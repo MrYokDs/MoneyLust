@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1794228120.085679,
-    "seen": 1794228519.026126,
-    "ast_hash": "791056bda8bff00492dcf85fb6ef6f78",
+    "mtime": 1795709288.80993,
+    "seen": 1795709322.6498435,
+    "ast_hash": "a8664bc289c050306424e2ecdeffa8c8",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -366,8 +366,8 @@
     "semantic_hash": "63573fce8447ccb55574a2109aac3877"
   },
   "src/store/stockPlannerSlice.ts": {
-    "mtime": 1794228451.2039752,
-    "seen": 1794228519.0261822,
+    "mtime": 1794228606.9006205,
+    "seen": 1795709322.6499166,
     "ast_hash": "bec846de039d59e5bf1d04691f405dbe",
     "semantic_hash": ""
   },
@@ -444,8 +444,8 @@
     "semantic_hash": "a7f95aac8eaad60fc60d963c9687f049"
   },
   "src/utils/stockMath.ts": {
-    "mtime": 1794228438.6623285,
-    "seen": 1794228519.0261917,
+    "mtime": 1794228607.8802392,
+    "seen": 1795709322.6499295,
     "ast_hash": "4c80e91ec416cb2b9495d468adf33313",
     "semantic_hash": ""
   },
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1781138831.1096463,
-    "seen": 1790806191.6642153,
-    "ast_hash": "21125356ade9de2a1e468dd851a3cb31",
+    "mtime": 1795709287.84143,
+    "seen": 1795709322.6499481,
+    "ast_hash": "a87fc6f36941e2dc8e00a662eccc507f",
     "semantic_hash": ""
   },
   "api/stock-search.js": {
@@ -762,9 +762,27 @@
     "semantic_hash": ""
   },
   "src/pages/SavedPlans/sections/CapitalManagementModal.tsx": {
-    "mtime": 1794228491.9888966,
-    "seen": 1794228519.0261621,
+    "mtime": 1794228606.880769,
+    "seen": 1795709322.649889,
     "ast_hash": "2267120aec17e9d1ae70d507a9a44c52",
+    "semantic_hash": ""
+  },
+  "public/apple-touch-icon.png": {
+    "mtime": 1795709257.05175,
+    "seen": 1795709322.649961,
+    "ast_hash": "1f6f9cc65f3d73b4874b7258984b6d9c",
+    "semantic_hash": ""
+  },
+  "public/icon-192.png": {
+    "mtime": 1795709257.0627565,
+    "seen": 1795709322.649962,
+    "ast_hash": "7cc0d8aa1a57a97864d085a6501fba0a",
+    "semantic_hash": ""
+  },
+  "public/icon-512.png": {
+    "mtime": 1795709257.2655025,
+    "seen": 1795709322.6499624,
+    "ast_hash": "482c6625ce2686299c94bd02edf834d9",
     "semantic_hash": ""
   }
 }
