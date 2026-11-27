@@ -1,12 +1,13 @@
 /**
  * Hook: useGistAutoSync.ts
- * จัดการระบบ Auto-Pull ข้อมูลจาก GitHub Gist อัตโนมัติตอนเปิดเว็บ
- * และตั้งเวลาตรวจสอบอัปเดตทุกๆ 1 นาที (เฉพาะตอนที่แท็บเบราว์เซอร์เปิดแสดงอยู่)
+ * จัดการระบบซิงค์ข้อมูล 2 ทางอัตโนมัติ (Two-Way Auto-Sync) กับ GitHub Gist:
+ * 1. Auto-Pull: ดึงข้อมูลล่าสุดตอนเปิดเว็บ และเช็คอัปเดตทุกๆ 1 นาที (เฉพาะตอนแท็บเปิดแสดงอยู่)
+ * 2. Auto-Push: อัปโหลดขึ้น GitHub อัตโนมัติแบบ Debounce (2 วินาที) เมื่อมีการแก้ไขแผนหรือพอร์ต
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { useSnackbar } from 'notistack';
-import { useAppDispatch } from '../store';
+import { useAppDispatch, useAppSelector } from '../store';
 import { reloadFromLocalStorage } from '../store/stockPlannerSlice';
 import {
   GistSyncConfig,
@@ -17,16 +18,20 @@ import {
   getAutoSyncEnabled,
   getGistSyncConfig,
   getLastSyncedGistSha,
+  uploadDataToGist,
 } from '../utils/githubGistSync';
 
 /** ระยะเวลาการตรวจสอบอัปเดตจาก GitHub อัตโนมัติ (1 นาที = 60,000 ms) */
 const AUTO_POLL_INTERVAL_MS = 60_000;
 
+/** ระยะเวลาหน่วง (Debounce) ก่อนยิง Auto-Push หลังแก้ไขข้อมูล (2 วินาที) */
+const AUTO_PUSH_DEBOUNCE_MS = 2_000;
+
 /**
- * Custom Hook สำหรับซิงค์ข้อมูลจาก GitHub Gist อัตโนมัติตอนเปิดเว็บและทุกๆ 1 นาที
+ * Custom Hook สำหรับซิงค์ข้อมูล 2 ทางอัตโนมัติกับ GitHub Gist (Auto-Pull + Debounced Auto-Push)
  * - เคารพการตั้งค่าเปิด/ปิด Auto-Sync จากผู้ใช้ (getAutoSyncEnabled)
  * - ใช้ configRef เพื่อไม่ให้ useEffect ยิงซ้ำเมื่อพิมพ์ Token ใน Modal
- * - ใช้ lastSyncedShaRef และ syncInFlightRef เพื่อป้องกันการซิงค์ซ้อนกันและไม่เขียนทับข้อมูลโดยไม่จำเป็น
+ * - ใช้ lastSyncedShaRef, syncInFlightRef และ skipNextAutoPushRef เพื่อป้องกันการซิงค์ซ้อนและลูปไม่รู้จบ
  * 
  * @returns void
  */
@@ -34,11 +39,66 @@ export const useGistAutoSync = (): void => {
   const dispatch = useAppDispatch();
   const { enqueueSnackbar } = useSnackbar();
 
+  const savedPlans = useAppSelector((state) => state.stockPlanner.savedPlans);
+  const portfolios = useAppSelector((state) => state.stockPlanner.portfolios);
+
   const configRef = useRef<GistSyncConfig>(getGistSyncConfig());
   const autoSyncEnabledRef = useRef<boolean>(getAutoSyncEnabled());
   const lastSyncedShaRef = useRef<string | null>(getLastSyncedGistSha());
   const syncInFlightRef = useRef<boolean>(false);
+  const pendingPushRef = useRef<boolean>(false);
+  const isFirstRenderRef = useRef<boolean>(true);
+  const skipNextAutoPushRef = useRef<boolean>(false);
+  const autoPushTimerRef = useRef<number | null>(null);
 
+  /**
+   * ดำเนินการอัปโหลดข้อมูลขึ้น GitHub อัตโนมัติ (Auto-Push) พร้อมคิวป้องกันการชนกับ Auto-Pull
+   * 
+   * @returns Promise<void>
+   */
+  const executeAutoPush = useCallback(async (): Promise<void> => {
+    if (!autoSyncEnabledRef.current) return;
+    const { token, gistId } = configRef.current;
+    if (!token || !gistId) return;
+
+    // หากมีการซิงค์อื่นกำลังทำงานอยู่ ให้เข้าคิวรอส่งต่อทันทีหลังเสร็จ
+    if (syncInFlightRef.current) {
+      pendingPushRef.current = true;
+      return;
+    }
+
+    syncInFlightRef.current = true;
+    try {
+      const res = await uploadDataToGist();
+      if (res.success) {
+        if (res.sha) {
+          lastSyncedShaRef.current = res.sha;
+        }
+        enqueueSnackbar('บันทึกข้อมูลขึ้น GitHub Cloud อัตโนมัติแล้ว', {
+          variant: 'success',
+          autoHideDuration: 2000,
+        });
+      } else {
+        enqueueSnackbar(`ซิงค์ขึ้น Cloud อัตโนมัติไม่สำเร็จ: ${res.message}`, {
+          variant: 'warning',
+          autoHideDuration: 3500,
+        });
+      }
+    } catch {
+      enqueueSnackbar('ซิงค์ขึ้น Cloud อัตโนมัติไม่สำเร็จ โปรดตรวจสอบอินเทอร์เน็ต', {
+        variant: 'warning',
+        autoHideDuration: 3500,
+      });
+    } finally {
+      syncInFlightRef.current = false;
+      if (pendingPushRef.current) {
+        pendingPushRef.current = false;
+        void executeAutoPush();
+      }
+    }
+  }, [enqueueSnackbar]);
+
+  // Effect 1: Auto-Pull ตอนเปิดเว็บ + เช็คอัปเดตทุกๆ 1 นาที + ดักฟัง Event การตั้งค่า/Push
   useEffect(() => {
     /**
      * ดึงข้อมูลล่าสุดจาก GitHub และอัปเดต LocalStorage + Redux Store
@@ -68,6 +128,8 @@ export const useGistAutoSync = (): void => {
           const applied = applyGistBackup(snapshot.rawContent, snapshot.sha);
           if (applied.success) {
             lastSyncedShaRef.current = snapshot.sha;
+            // ป้องกันการยิง Auto-Push ซ้ำกลับขึ้นไปจากการโหลดข้อมูลที่เพิ่ง Pull ลงมา
+            skipNextAutoPushRef.current = true;
             dispatch(reloadFromLocalStorage());
 
             if (isBackgroundPoll) {
@@ -87,6 +149,10 @@ export const useGistAutoSync = (): void => {
         // ทำงานแบบเงียบๆ ไม่รบกวนผู้ใช้หากอินเทอร์เน็ตขัดข้องชั่วคราว
       } finally {
         syncInFlightRef.current = false;
+        if (pendingPushRef.current) {
+          pendingPushRef.current = false;
+          void executeAutoPush();
+        }
       }
     };
 
@@ -103,11 +169,14 @@ export const useGistAutoSync = (): void => {
       }
     }, AUTO_POLL_INTERVAL_MS);
 
-    // 3. รับสัญญาณเมื่อมีการ Push สำเร็จ เพื่ออัปเดต lastSyncedShaRef ทันที
+    // 3. รับสัญญาณเมื่อมีการ Push หรือ Pull จาก Modal เพื่ออัปเดต lastSyncedShaRef ทันที
     const handleGistPushed = (event: Event) => {
-      const customEvent = event as CustomEvent<{ sha?: string | null }>;
+      const customEvent = event as CustomEvent<{ sha?: string | null; source?: 'push' | 'pull' }>;
       if (customEvent.detail?.sha) {
         lastSyncedShaRef.current = customEvent.detail.sha;
+      }
+      if (customEvent.detail?.source === 'pull') {
+        skipNextAutoPushRef.current = true;
       }
     };
 
@@ -122,6 +191,11 @@ export const useGistAutoSync = (): void => {
         lastSyncedShaRef.current = customEvent.detail.sha ?? null;
       } else {
         lastSyncedShaRef.current = getLastSyncedGistSha();
+      }
+
+      if (!autoSyncEnabledRef.current && autoPushTimerRef.current !== null) {
+        window.clearTimeout(autoPushTimerRef.current);
+        autoPushTimerRef.current = null;
       }
 
       // หากเพิ่งเชื่อมต่อใหม่หรือเพิ่งเปิด Auto-Sync ให้ดึงข้อมูลล่าสุดทันที
@@ -140,11 +214,39 @@ export const useGistAutoSync = (): void => {
 
     return () => {
       window.clearInterval(intervalId);
+      if (autoPushTimerRef.current !== null) {
+        window.clearTimeout(autoPushTimerRef.current);
+      }
       window.removeEventListener(GIST_PUSHED_EVENT, handleGistPushed);
       window.removeEventListener(GIST_CONFIG_CHANGED_EVENT, handleConfigChanged);
     };
-  }, [dispatch, enqueueSnackbar]);
+  }, [dispatch, enqueueSnackbar, executeAutoPush]);
+
+  // Effect 2: Auto-Push แบบ Debounce (2 วินาที) ทุกครั้งที่ข้อมูลแผนหรือพอร์ตเปลี่ยนแปลง
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
+
+    if (skipNextAutoPushRef.current) {
+      skipNextAutoPushRef.current = false;
+      return;
+    }
+
+    if (!autoSyncEnabledRef.current) return;
+    const { token, gistId } = configRef.current;
+    if (!token || !gistId) return;
+
+    if (autoPushTimerRef.current !== null) {
+      window.clearTimeout(autoPushTimerRef.current);
+    }
+
+    autoPushTimerRef.current = window.setTimeout(() => {
+      autoPushTimerRef.current = null;
+      void executeAutoPush();
+    }, AUTO_PUSH_DEBOUNCE_MS);
+  }, [savedPlans, portfolios, executeAutoPush]);
 };
 
 export default useGistAutoSync;
-

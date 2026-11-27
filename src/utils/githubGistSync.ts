@@ -72,14 +72,15 @@ const extractGistSha = (gistData: any): string | null => {
 };
 
 /**
- * ส่ง Custom Event แจ้งระบบ Auto-Sync ว่ามีการ Push หรืออัปเดต SHA ล่าสุดแล้ว
+ * ส่ง Custom Event แจ้งระบบ Auto-Sync ว่ามีการ Push หรือ Pull อัปเดต SHA ล่าสุดแล้ว
  * 
  * @param sha - ค่า SHA เวอร์ชันล่าสุดบน GitHub
+ * @param source - แหล่งที่มาของการอัปเดต ('push' หรือ 'pull') เพื่อป้องกันลูป Auto-Push หลังการ Pull
  * @returns void
  */
-const emitGistPushedEvent = (sha: string | null): void => {
+const emitGistPushedEvent = (sha: string | null, source: 'push' | 'pull' = 'push'): void => {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(GIST_PUSHED_EVENT, { detail: { sha } }));
+    window.dispatchEvent(new CustomEvent(GIST_PUSHED_EVENT, { detail: { sha, source } }));
   }
 };
 
@@ -501,7 +502,7 @@ export const downloadDataFromGist = async (): Promise<{
   if (importRes.success) {
     localStorage.setItem(STORAGE_LAST_SYNC_KEY, new Date().toISOString());
     saveLastSyncedGistSha(snapshot.sha);
-    emitGistPushedEvent(snapshot.sha);
+    emitGistPushedEvent(snapshot.sha, 'pull');
     return {
       success: true,
       sha: snapshot.sha,

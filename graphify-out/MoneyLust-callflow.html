@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>MoneyLust — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 636 nodes, 1531 edges, 31 communities. Commit: 99de5b6</p>
+<p class="subtitle">Generated from graphify knowledge graph: 636 nodes, 1535 edges, 31 communities. Commit: 557139f</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -94,9 +94,9 @@ flowchart LR
     class SERVE_API_35EC8E86 module;
     STOCKPLANNERSLICE_TS_D1B7833F("stockPlannerSlice.ts<br/><small>55 nodes</small>")
     class STOCKPLANNERSLICE_TS_D1B7833F module;
-    GITHUBGISTSYNC_TS_30710E2A("githubGistSync.ts<br/><small>43 nodes</small>")
+    GITHUBGISTSYNC_TS_30710E2A("githubGistSync.ts<br/><small>42 nodes</small>")
     class GITHUBGISTSYNC_TS_30710E2A module;
-    MARKETTABLE_TSX_0A21DB8E("MarketTable.tsx<br/><small>38 nodes</small>")
+    MARKETTABLE_TSX_0A21DB8E("MarketTable.tsx<br/><small>39 nodes</small>")
     class MARKETTABLE_TSX_0A21DB8E module;
     TRADINGNOTEHEADERWIDGET_TSX_7B1281C3("TradingNoteHeaderWidget.tsx<br/><small>37 nodes</small>")
     class TRADINGNOTEHEADERWIDGET_TSX_7B1281C3 module;
@@ -115,12 +115,12 @@ flowchart LR
     BUILD_GRAPH_321CBB04 -->|imports x57| STOCKPLANNERSLICE_TS_D1B7833F
     STOCKPLANNERSLICE_TS_D1B7833F -->|imports x40| BUILD_GRAPH_321CBB04
     MARKETTABLE_TSX_0A21DB8E -->|imports x25| BUILD_GRAPH_321CBB04
+    GITHUBGISTSYNC_TS_30710E2A -->|imports x16| BUILD_GRAPH_321CBB04
     TRADINGNOTEHEADERWIDGET_TSX_7B1281C3 -->|imports x15| BUILD_GRAPH_321CBB04
-    GITHUBGISTSYNC_TS_30710E2A -->|imports x14| BUILD_GRAPH_321CBB04
     STOCKPLANNER_TYPES_TS_7E5C734F -->|imports x13| BUILD_GRAPH_321CBB04
     BUILD_GRAPH_321CBB04 -->|imports x13| STOCKPLANNER_TYPES_TS_7E5C734F
-    BUILD_GRAPH_321CBB04 -->|imports x9| GITHUBGISTSYNC_TS_30710E2A
-    BUILD_GRAPH_321CBB04 -->|calls x9| MARKETTABLE_TSX_0A21DB8E
+    BUILD_GRAPH_321CBB04 -->|imports x10| MARKETTABLE_TSX_0A21DB8E
+    BUILD_GRAPH_321CBB04 -->|imports x8| GITHUBGISTSYNC_TS_30710E2A
     WEBULLTOKENMODAL_TSX_997FEA1B -->|imports x6| BUILD_GRAPH_321CBB04
     MARKETTABLE_TSX_0A21DB8E -->|imports x4| STOCKPLANNER_TYPES_TS_7E5C734F
     BUILD_GRAPH_321CBB04 -->|calls x3| WEBULLTOKENMODAL_TSX_997FEA1B
@@ -140,7 +140,7 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Graph Build</td><td>317</td><td><code>1, 0, 4, 5, 8, 11, 10, 12, 20, 14, 25, 16, 17</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>59</td><td><code>13, 7, 19, 30, 21</code></td></tr><tr><td>Serving API</td><td>48</td><td><code>15, 26, 28</code></td></tr><tr><td>stockPlannerSlice.ts</td><td>55</td><td><code>2</code></td></tr><tr><td>githubGistSync.ts</td><td>43</td><td><code>9</code></td></tr><tr><td>MarketTable.tsx</td><td>38</td><td><code>6</code></td></tr><tr><td>TradingNoteHeaderWidget.tsx</td><td>37</td><td><code>3</code></td></tr><tr><td>StockPlanner/types.ts</td><td>22</td><td><code>24</code></td></tr><tr><td>WebullTokenModal.tsx</td><td>11</td><td><code>29</code></td></tr><tr><td>rules/graphify.md</td><td>2</td><td><code>22</code></td></tr><tr><td>workflows/graphify.md</td><td>2</td><td><code>23</code></td></tr><tr><td>vite-env.d.ts</td><td>1</td><td><code>18</code></td></tr><tr><td>ref_child_process</td><td>1</td><td><code>27</code></td></tr>
+      <tr><td>Graph Build</td><td>317</td><td><code>1, 0, 4, 5, 8, 11, 10, 12, 20, 14, 25, 16, 17</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>59</td><td><code>13, 7, 19, 30, 21</code></td></tr><tr><td>Serving API</td><td>48</td><td><code>15, 26, 28</code></td></tr><tr><td>stockPlannerSlice.ts</td><td>55</td><td><code>2</code></td></tr><tr><td>githubGistSync.ts</td><td>42</td><td><code>9</code></td></tr><tr><td>MarketTable.tsx</td><td>39</td><td><code>6</code></td></tr><tr><td>TradingNoteHeaderWidget.tsx</td><td>37</td><td><code>3</code></td></tr><tr><td>StockPlanner/types.ts</td><td>22</td><td><code>24</code></td></tr><tr><td>WebullTokenModal.tsx</td><td>11</td><td><code>29</code></td></tr><tr><td>rules/graphify.md</td><td>2</td><td><code>22</code></td></tr><tr><td>workflows/graphify.md</td><td>2</td><td><code>23</code></td></tr><tr><td>vite-env.d.ts</td><td>1</td><td><code>18</code></td></tr><tr><td>ref_child_process</td><td>1</td><td><code>27</code></td></tr>
     </table>
   </div>
   <div class="card">
@@ -152,7 +152,7 @@ flowchart LR
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>636 nodes · 1531 edges · 31 communities (22 shown, 9 thin omitted)</li>
+      <li>636 nodes · 1535 edges · 31 communities (22 shown, 9 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 11 edges (avg confidence: 0.94)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `react` - 53 edges</li>
@@ -1592,17 +1592,17 @@ flowchart LR
 
 <!-- ====== 6. githubGistSync.ts ====== -->
 <h2 id="githubgistsync-ts">6. githubGistSync.ts</h2>
-<p>githubGistSync.ts groups implementation around utils, githubgistsyncts, databackupts, components, mostly in src/utils/githubGistSync.ts, src/utils/dataBackup.ts, src/components/DataBackupModal.tsx. This section covers 43 nodes and 116 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>githubGistSync.ts groups implementation around utils, githubgistsyncts, databackupts, components, mostly in src/utils/githubGistSync.ts, src/utils/dataBackup.ts, src/components/DataBackupModal.tsx. This section covers 42 nodes and 117 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: githubGistSync.ts (43 nodes, 116 edges)
+    %% Section: githubGistSync.ts (42 nodes, 117 edges)
     subgraph githubgistsync_ts_src_utils_githubGistSync_ts_f4f3a810["src/utils/githubGistSync.ts"]
-        src_utils_githubgistsync_uploaddatatogist_66ba4ecb("uploadDataToGist()<br/><small>src/utils/githubGistSync.ts</small>")
+        src_utils_githubgistsync_downloaddatafromgist_09da7d7c("downloadDataFromGist()<br/><small>src/utils/githubGistSync.ts</small>")
         src_utils_githubgistsync_setautosyncenabled_9ef10877("setAutoSyncEnabled()<br/><small>src/utils/githubGistSync.ts</small>")
         src_utils_githubgistsync_initializeorlinkgist_547e955a("initializeOrLinkGist()<br/><small>src/utils/githubGistSync.ts</small>")
-        src_utils_githubgistsync_downloaddatafromgist_09da7d7c("downloadDataFromGist()<br/><small>src/utils/githubGistSync.ts</small>")
+        src_utils_githubgistsync_uploaddatatogist_66ba4ecb("uploadDataToGist()<br/><small>src/utils/githubGistSync.ts</small>")
         src_utils_githubgistsync_disconnectgist_5d5ad12f("disconnectGist()<br/><small>src/utils/githubGistSync.ts</small>")
         src_utils_githubgistsync_getgistsyncstatus_e2781d7a("getGistSyncStatus()<br/><small>src/utils/githubGistSync.ts</small>")
         src_utils_githubgistsync_checkgistdifference_67e30b4e("checkGistDifference()<br/><small>src/utils/githubGistSync.ts</small>")
@@ -1639,6 +1639,7 @@ flowchart LR
     src_components_gistsyncstartupmodal_gistsyncstar_15d756a9 -->|calls| src_utils_githubgistsync_checkgistdifference_67e30b4e
     src_components_gistsyncstartupmodal_gistsyncstar_15d756a9 -->|calls| src_utils_githubgistsync_applygistbackup_334e87e7
     src_hooks_usegistautosync_usegistautosync_cfa73d67 -->|calls| src_utils_githubgistsync_applygistbackup_334e87e7
+    src_hooks_usegistautosync_usegistautosync_cfa73d67 -->|calls| src_utils_githubgistsync_uploaddatatogist_66ba4ecb
     src_utils_databackup_copybackuptoclipboard_2db01e5d -->|calls| src_utils_databackup_getexportpayload_19620802
     src_utils_databackup_downloadbackupjson_a406c7aa -->|calls| src_utils_databackup_getexportpayload_19620802
     src_utils_githubgistsync_applygistbackup_334e87e7 -->|calls| src_utils_databackup_importbackupfromjson_57feed49
@@ -1649,12 +1650,11 @@ flowchart LR
     src_utils_githubgistsync_uploaddatatogist_66ba4ecb -->|calls| src_utils_databackup_getexportpayload_19620802
     src_components_databackupmodal_aa0f4530 -->|imports| src_utils_databackup_copybackuptoclipboard_2db01e5d
     src_components_databackupmodal_aa0f4530 -->|imports| src_utils_databackup_downloadbackupjson_a406c7aa
-    src_components_databackupmodal_aa0f4530 -->|imports| src_utils_databackup_getexportpayload_19620802
-    %% Omitted for readability: 25 nodes, 10 edges
-    class src_utils_githubgistsync_uploaddatatogist_66ba4ecb function;
+    %% Omitted for readability: 24 nodes, 12 edges
+    class src_utils_githubgistsync_downloaddatafromgist_09da7d7c function;
     class src_utils_githubgistsync_setautosyncenabled_9ef10877 function;
     class src_utils_githubgistsync_initializeorlinkgist_547e955a function;
-    class src_utils_githubgistsync_downloaddatafromgist_09da7d7c function;
+    class src_utils_githubgistsync_uploaddatatogist_66ba4ecb function;
     class src_utils_githubgistsync_disconnectgist_5d5ad12f function;
     class src_utils_githubgistsync_getgistsyncstatus_e2781d7a function;
     class src_utils_githubgistsync_checkgistdifference_67e30b4e function;
@@ -1759,7 +1759,7 @@ flowchart LR
   <td><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
-  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+3 more</td>
+  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+5 more</td>
   <td>useGistAutoSync() node in src/hooks/useGistAutoSync.ts.</td>
 </tr>
 <tr>
@@ -1926,7 +1926,7 @@ flowchart LR
   <td>30</td>
   <td><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
+  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br>+1 more</td>
   <td><code>emitGistPushedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>extractGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+3 more</td>
   <td>uploadDataToGist() node in src/utils/githubGistSync.ts.</td>
 </tr>
@@ -1943,24 +1943,23 @@ flowchart LR
 <tr><td><code>src/components/GistSyncStartupModal.tsx</code></td><td>2 nodes</td></tr>
 <tr><td><code>src/hooks/useGistAutoSync.ts</code></td><td>2 nodes</td></tr>
 <tr><td><code>src/utils/version.ts</code></td><td>2 nodes</td></tr>
-<tr><td><code>package.json</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: calls x47, contains x35, imports x27, imports x7. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x48, contains x35, imports x28, imports x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 7. MarketTable.tsx ====== -->
 <h2 id="markettable-tsx">7. MarketTable.tsx</h2>
-<p>MarketTable.tsx groups implementation around market, pages, utils, sections, mostly in src/utils/stockApi.ts, pages/Market/types.ts, src/utils/webullService.ts. This section covers 38 nodes and 83 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>MarketTable.tsx groups implementation around market, pages, utils, sections, mostly in src/utils/stockApi.ts, pages/Market/types.ts, src/utils/webullService.ts. This section covers 39 nodes and 84 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: MarketTable.tsx (38 nodes, 83 edges)
+    %% Section: MarketTable.tsx (39 nodes, 84 edges)
     subgraph markettable_tsx_src_utils_stockApi_ts_ae49d998["src/utils/stockApi.ts"]
         src_utils_stockapi_fetchcompletestockdetail_4fb580c7("fetchCompleteStockDetail()<br/><small>src/utils/stockApi.ts</small>")
         src_utils_stockapi_687a2e84("stockApi.ts")
@@ -2009,7 +2008,7 @@ flowchart LR
     src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_utils_stockapi_formatmarketcap_aafb0659
     src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_pages_market_sections_marketsparkline_market_1e58e15b
     src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_utils_stockapi_687a2e84
-    %% Omitted for readability: 20 nodes, 0 edges
+    %% Omitted for readability: 21 nodes, 0 edges
     class src_utils_stockapi_fetchcompletestockdetail_4fb580c7 function;
     class src_utils_stockapi_687a2e84 api;
     class src_utils_stockapi_formatmarketcap_aafb0659 function;
@@ -2308,7 +2307,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x25, imports x21, calls x16, imports x9. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x25, imports x21, calls x16, imports x10. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -3413,7 +3412,7 @@ flowchart LR
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><td>Nodes</td><td>636</td></tr>
-      <tr><td>Edges</td><td>1531</td></tr>
+      <tr><td>Edges</td><td>1535</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
       <tr><td>Communities</td><td>31</td></tr>
       <tr><td>Documented Sections</td><td>13</td></tr>
@@ -3422,7 +3421,7 @@ flowchart LR
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>1520</td></tr>
+      <tr><td>EXTRACTED</td><td>1524</td></tr>
       <tr><td>INFERRED</td><td>11</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -3431,7 +3430,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>MoneyLust — Architecture Documentation</p>
-  <p>Generated: 2026-11-27 20:27 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-11-27 20:36 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

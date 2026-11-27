@@ -685,7 +685,7 @@ export const DataBackupModal: React.FC = () => {
                         เปิด Auto-Sync ข้อมูลอัตโนมัติ
                       </Typography>
                       <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: 'Prompt', fontSize: '0.72rem', display: 'block' }}>
-                        ดึงข้อมูลล่าสุดตอนเปิดเว็บ และเช็คอัปเดตทุก 1 นาที
+                        อัปโหลดอัตโนมัติเมื่อแก้ข้อมูล + ดึงอัปเดตตอนเปิดเว็บและทุก 1 นาที
                       </Typography>
                     </Box>
                   </Box>
