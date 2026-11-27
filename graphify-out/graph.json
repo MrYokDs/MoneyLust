@@ -222,7 +222,7 @@
       "file_type": "code",
       "norm_label": "portfolioheaderprops",
       "source_file": "src/pages/SavedPlans/sections/PortfolioHeader.tsx",
-      "source_location": "L18"
+      "source_location": "L19"
     },
     {
       "id": "src_pages_savedplans_sections_portfoliosummarycards_portfoliosummarycardsprops",
@@ -1331,7 +1331,7 @@
       "file_type": "code",
       "norm_label": "portfolioheader()",
       "source_file": "src/pages/SavedPlans/sections/PortfolioHeader.tsx",
-      "source_location": "L30"
+      "source_location": "L38"
     },
     {
       "id": "src_pages_savedplans_sections_savedplansmodals_savedplansmodals",
@@ -19057,7 +19057,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/SavedPlans/sections/PortfolioHeader.tsx",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
@@ -23102,7 +23102,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/SavedPlans/sections/PortfolioHeader.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -23113,7 +23113,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/SavedPlans/sections/PortfolioHeader.tsx",
-      "source_location": "L30",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -25429,5 +25429,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "127c0e8f96644e260f47204860737c06c2755dc1"
+  "built_at_commit": "99de5b68e37c6c078d05d4f670070fc2301830e4"
 }

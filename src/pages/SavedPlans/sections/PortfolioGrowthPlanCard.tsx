@@ -233,54 +233,70 @@ export const PortfolioGrowthPlanCard: React.FC<PortfolioGrowthPlanCardProps> = (
   return (
     <GlassCard
       sx={{
-        p: { xs: 2, sm: 3 },
-        mb: 4,
+        p: { xs: 2, sm: 2.5 },
+        mb: 3.5,
+        borderRadius: '16px',
+        overflow: 'hidden',
         background: (theme) =>
           theme.palette.mode === 'light'
-            ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(6, 182, 212, 0.06) 100%)'
-            : 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 182, 212, 0.05) 100%)',
-        border: '1px solid rgba(16, 185, 129, 0.25)',
+            ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(6, 182, 212, 0.04) 100%)'
+            : 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(6, 182, 212, 0.04) 100%)',
+        border: '1px solid rgba(16, 185, 129, 0.22)',
       }}
     >
-      <Stack spacing={2.5}>
-        {/* แถบหัวข้อและสถานะ */}
+      <Stack spacing={2.25}>
+        {/* แถบหัวข้อและปุ่มดำเนินการ (จัดวาง 2 ฝั่งบนจอใหญ่ / 2 แถวเรียบร้อยบนแท็บเล็ตและมือถือ ไม่ล้นขอบ) */}
         <Stack
-          direction={{ xs: 'column', sm: 'row' }}
+          direction={{ xs: 'column', lg: 'row' }}
           justifyContent="space-between"
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-          spacing={1.5}
+          alignItems={{ xs: 'stretch', lg: 'center' }}
+          gap={1.75}
         >
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          {/* ซ้าย: ไอคอน + ชื่อแผน + Badge สถานะ + เป้าหมาย */}
+          <Stack direction="row" alignItems="flex-start" spacing={1.5} sx={{ minWidth: 0, flex: 1 }}>
             <Box
               sx={{
-                p: 1.2,
-                borderRadius: 2,
+                width: 38,
+                height: 38,
+                borderRadius: '10px',
                 background: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 flexShrink: 0,
+                mt: 0.2,
               }}
             >
-              <Target size={20} />
+              <Target size={19} />
             </Box>
-            <Box>
-              <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
-                <Typography variant="h6" fontWeight="bold" fontFamily="Prompt" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Stack direction="row" alignItems="center" flexWrap="wrap" useFlexGap gap={1} mb={0.35}>
+                <Typography
+                  variant="subtitle1"
+                  fontWeight={700}
+                  fontFamily="Prompt"
+                  sx={{ fontSize: { xs: '0.98rem', sm: '1.1rem' }, lineHeight: 1.3 }}
+                >
                   แผนการเติบโตของพอร์ต (Linked Growth Plan)
                 </Typography>
                 {renderStatusBadge(benchmark)}
               </Stack>
-              <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
+              <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ display: 'block' }}>
                 เป้าหมาย {formatMoney(growthPlan.targetAmount)} (+{growthPlan.dailyReturnPercent}% / วัน)
               </Typography>
             </Box>
           </Stack>
 
+          {/* ขวา: ปุ่มจัดการแผน (รองรับ wrap ไม่ล้นขอบการ์ดและไม่เด้ง) */}
           <Stack
-            direction={{ xs: 'column-reverse', sm: 'row' }}
-            spacing={1}
-            sx={{ width: { xs: '100%', sm: 'auto' } }}
+            direction="row"
+            flexWrap="wrap"
+            useFlexGap
+            gap={1}
+            alignItems="center"
+            justifyContent={{ xs: 'flex-start', lg: 'flex-end' }}
+            sx={{ flexShrink: 0 }}
           >
             {growthPlan.recoveryStartCapital !== undefined && (
               <Button
@@ -291,12 +307,18 @@ export const PortfolioGrowthPlanCard: React.FC<PortfolioGrowthPlanCardProps> = (
                 onClick={() => dispatch(resetPortfolioGrowthPlanRecovery(portfolio.id))}
                 sx={{
                   fontFamily: 'Prompt',
-                  fontSize: '0.75rem',
-                  borderRadius: 2,
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  textTransform: 'none',
+                  borderRadius: '10px',
+                  minHeight: 34,
+                  px: 1.5,
                   whiteSpace: 'nowrap',
-                  width: { xs: '100%', sm: 'auto' },
-                  opacity: 0.75,
-                  '&:hover': { opacity: 1 },
+                  flex: { xs: '1 1 calc(50% - 4px)', sm: 'initial' },
+                  borderColor: 'rgba(148, 163, 184, 0.3)',
+                  opacity: 0.85,
+                  boxShadow: 'none',
+                  '&:hover': { opacity: 1, boxShadow: 'none', transform: 'none' },
                 }}
               >
                 รีเซ็ตช่วงฟื้นทุน
@@ -311,10 +333,17 @@ export const PortfolioGrowthPlanCard: React.FC<PortfolioGrowthPlanCardProps> = (
               onClick={onDeletePlan}
               sx={{
                 fontFamily: 'Prompt',
-                fontSize: '0.75rem',
-                borderRadius: 2,
+                fontSize: '0.76rem',
+                fontWeight: 600,
+                textTransform: 'none',
+                borderRadius: '10px',
+                minHeight: 34,
+                px: 1.5,
                 whiteSpace: 'nowrap',
-                width: { xs: '100%', sm: 'auto' },
+                flex: { xs: '1 1 calc(50% - 4px)', sm: 'initial' },
+                borderColor: 'rgba(239, 68, 68, 0.35)',
+                boxShadow: 'none',
+                '&:hover': { boxShadow: 'none', transform: 'none' },
               }}
             >
               ยกเลิกแผนนี้
@@ -322,21 +351,26 @@ export const PortfolioGrowthPlanCard: React.FC<PortfolioGrowthPlanCardProps> = (
 
             <Button
               variant="contained"
-              color="primary"
               size="small"
               endIcon={<ArrowRight size={14} />}
               onClick={onOpenPlan}
               sx={{
                 fontFamily: 'Prompt',
-                fontSize: { xs: '0.8rem', sm: '0.8rem' },
-                borderRadius: 2,
-                px: 2,
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                textTransform: 'none',
+                borderRadius: '10px',
+                minHeight: 34,
+                px: 1.75,
                 whiteSpace: 'nowrap',
-                width: { xs: '100%', sm: 'auto' },
-                boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
+                flex: { xs: '1 1 100%', sm: 'initial' },
+                backgroundColor: '#10b981',
+                color: '#ffffff',
+                boxShadow: 'none',
+                '&:hover': { backgroundColor: '#059669', boxShadow: 'none', transform: 'none' },
               }}
             >
-              ดูแผนและตารางรายวันแบบเต็ม
+              ดูแผนและตารางรายวัน
             </Button>
           </Stack>
         </Stack>
