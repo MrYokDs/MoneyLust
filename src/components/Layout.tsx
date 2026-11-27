@@ -27,7 +27,8 @@ import {
   Collapse,
   Menu,
   MenuItem,
-  ButtonBase
+  ButtonBase,
+  Tooltip
 } from '@mui/material';
 import {
   Menu as MenuIcon,
@@ -203,42 +204,49 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
             </Stack>
           )}
           {sidebarCollapsed && (
-            <Box
-              onClick={() => navigate(PATHS.MARKET)}
-              sx={{
-                width: 34,
-                height: 34,
-                p: '2px',
-                borderRadius: '50%',
-                background: 'linear-gradient(135deg, #10b981 0%, #e5c158 55%, #059669 100%)',
-                boxShadow: '0 0 10px rgba(16, 185, 129, 0.28), 0 0 6px rgba(229, 193, 88, 0.16)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                transition: 'transform 0.2s ease',
-                '&:hover': { transform: 'scale(1.07)' },
-              }}
-            >
+            <Tooltip title="ขยายแถบเมนู" placement="right" arrow>
               <Box
-                component="img"
-                src="/icon-192.png"
-                alt="MoneyLust Logo"
+                onClick={() => setSidebarCollapsed(false)}
+                aria-label="ขยายแถบเมนู"
                 sx={{
-                  width: '100%',
-                  height: '100%',
+                  width: 38,
+                  height: 38,
+                  p: '2px',
                   borderRadius: '50%',
-                  objectFit: 'cover',
-                  display: 'block',
-                  backgroundColor: '#0b1120',
+                  background: 'linear-gradient(135deg, #10b981 0%, #e5c158 55%, #059669 100%)',
+                  boxShadow: '0 0 12px rgba(16, 185, 129, 0.3), 0 0 6px rgba(229, 193, 88, 0.18)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  cursor: 'pointer',
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                  '&:hover': {
+                    transform: 'scale(1.08)',
+                    boxShadow: '0 0 16px rgba(16, 185, 129, 0.45), 0 0 10px rgba(229, 193, 88, 0.3)',
+                  },
                 }}
-              />
-            </Box>
+              >
+                <Box
+                  component="img"
+                  src="/icon-192.png"
+                  alt="MoneyLust Logo"
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    display: 'block',
+                    backgroundColor: '#0b1120',
+                  }}
+                />
+              </Box>
+            </Tooltip>
           )}
 
-          {!isMobile && (
+          {!isMobile && !sidebarCollapsed && (
             <IconButton
-              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              onClick={() => setSidebarCollapsed(true)}
               size="small"
               sx={{
                 opacity: 0.7,
@@ -252,7 +260,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                 },
               }}
             >
-              <ChevronLeft size={16} style={{ transform: sidebarCollapsed ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }} />
+              <ChevronLeft size={16} />
             </IconButton>
           )}
         </Toolbar>

@@ -14,7 +14,7 @@
       "file_type": "code",
       "norm_label": "layoutprops",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L52"
+      "source_location": "L53"
     },
     {
       "id": "src_pages_savedplans_sections_savedplansmodals_savedplansmodalsprops",
@@ -1247,7 +1247,7 @@
       "file_type": "code",
       "norm_label": "layout()",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L65"
+      "source_location": "L66"
     },
     {
       "id": "src_pages_investmentplan_investmentplan_investmentplan",
@@ -8122,7 +8122,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L691",
+      "source_location": "L699",
       "weight": 1.0
     },
     {
@@ -8134,7 +8134,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L692",
+      "source_location": "L700",
       "weight": 1.0
     },
     {
@@ -8146,7 +8146,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L693",
+      "source_location": "L701",
       "weight": 1.0
     },
     {
@@ -8158,7 +8158,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L94",
+      "source_location": "L95",
       "weight": 1.0
     },
     {
@@ -8170,7 +8170,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L95",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -17197,7 +17197,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L32",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -22530,7 +22530,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L52",
+      "source_location": "L53",
       "weight": 1.0
     },
     {
@@ -22541,7 +22541,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L65",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -25429,5 +25429,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "d6b10d0a9ae97a577c2c7705c3ec6c4a4bd8d8df"
+  "built_at_commit": "127c0e8f96644e260f47204860737c06c2755dc1"
 }

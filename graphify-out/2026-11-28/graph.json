@@ -8122,7 +8122,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L684",
+      "source_location": "L691",
       "weight": 1.0
     },
     {
@@ -8134,7 +8134,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L685",
+      "source_location": "L692",
       "weight": 1.0
     },
     {
@@ -8146,7 +8146,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L686",
+      "source_location": "L693",
       "weight": 1.0
     },
     {
@@ -25429,5 +25429,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "00e75e8c5ce4905e46248f752e90f45b9ca482a5"
+  "built_at_commit": "d6b10d0a9ae97a577c2c7705c3ec6c4a4bd8d8df"
 }
