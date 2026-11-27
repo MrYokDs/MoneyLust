@@ -13,6 +13,7 @@ export interface GistSyncStatus {
   gistUrl: string | null;
   lastSyncAt: string | null;
   lastSyncedSha: string | null;
+  autoSyncEnabled: boolean;
 }
 
 export interface GistSyncConfig {
@@ -33,6 +34,7 @@ const STORAGE_GIST_TOKEN_KEY = 'moneylust_github_token';
 const STORAGE_GIST_ID_KEY = 'moneylust_gist_id';
 const STORAGE_LAST_SYNC_KEY = 'moneylust_last_sync_time';
 const STORAGE_LAST_SYNC_SHA_KEY = 'moneylust_last_sync_sha';
+const STORAGE_AUTO_SYNC_KEY = 'moneylust_gist_auto_sync';
 const GIST_FILENAME = 'moneylust_data.json';
 const GIST_DESCRIPTION = 'MoneyLust Cloud Backup & Investment Plans (Auto-sync)';
 
@@ -128,9 +130,30 @@ export const getGistSyncConfig = (): GistSyncConfig => {
 };
 
 /**
+ * ตรวจสอบว่าผู้ใช้เปิดใช้งาน Auto-Sync อัตโนมัติอยู่หรือไม่ (ค่าเริ่มต้นคือ true)
+ * 
+ * @returns boolean true หากเปิดใช้งาน Auto-Sync
+ */
+export const getAutoSyncEnabled = (): boolean => {
+  const saved = localStorage.getItem(STORAGE_AUTO_SYNC_KEY);
+  return saved === null ? true : saved === 'true';
+};
+
+/**
+ * บันทึกการตั้งค่าเปิด/ปิด Auto-Sync อัตโนมัติ และแจ้งเตือนระบบ Auto-Sync ทันที
+ * 
+ * @param enabled - สถานะเปิด (true) หรือปิด (false)
+ * @returns void
+ */
+export const setAutoSyncEnabled = (enabled: boolean): void => {
+  localStorage.setItem(STORAGE_AUTO_SYNC_KEY, String(enabled));
+  emitGistConfigChangedEvent(getLastSyncedGistSha());
+};
+
+/**
  * ดึงสถานะการเชื่อมต่อ GitHub Gist ปัจจุบันจาก LocalStorage
  * 
- * @returns GistSyncStatus สถานะการเชื่อมต่อ รหัส Gist เวลาซิงค์ล่าสุด และ SHA ล่าสุด
+ * @returns GistSyncStatus สถานะการเชื่อมต่อ รหัส Gist เวลาซิงค์ล่าสุด SHA ล่าสุด และสถานะ Auto-Sync
  */
 export const getGistSyncStatus = (): GistSyncStatus => {
   const token = localStorage.getItem(STORAGE_GIST_TOKEN_KEY);
@@ -144,6 +167,7 @@ export const getGistSyncStatus = (): GistSyncStatus => {
     gistUrl: gistId ? `https://gist.github.com/${gistId}` : null,
     lastSyncAt,
     lastSyncedSha,
+    autoSyncEnabled: getAutoSyncEnabled(),
   };
 };
 

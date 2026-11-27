@@ -14,6 +14,7 @@ import {
   GIST_PUSHED_EVENT,
   applyGistBackup,
   fetchGistSnapshot,
+  getAutoSyncEnabled,
   getGistSyncConfig,
   getLastSyncedGistSha,
 } from '../utils/githubGistSync';
@@ -23,6 +24,7 @@ const AUTO_POLL_INTERVAL_MS = 60_000;
 
 /**
  * Custom Hook สำหรับซิงค์ข้อมูลจาก GitHub Gist อัตโนมัติตอนเปิดเว็บและทุกๆ 1 นาที
+ * - เคารพการตั้งค่าเปิด/ปิด Auto-Sync จากผู้ใช้ (getAutoSyncEnabled)
  * - ใช้ configRef เพื่อไม่ให้ useEffect ยิงซ้ำเมื่อพิมพ์ Token ใน Modal
  * - ใช้ lastSyncedShaRef และ syncInFlightRef เพื่อป้องกันการซิงค์ซ้อนกันและไม่เขียนทับข้อมูลโดยไม่จำเป็น
  * 
@@ -33,18 +35,20 @@ export const useGistAutoSync = (): void => {
   const { enqueueSnackbar } = useSnackbar();
 
   const configRef = useRef<GistSyncConfig>(getGistSyncConfig());
+  const autoSyncEnabledRef = useRef<boolean>(getAutoSyncEnabled());
   const lastSyncedShaRef = useRef<string | null>(getLastSyncedGistSha());
   const syncInFlightRef = useRef<boolean>(false);
 
   useEffect(() => {
     /**
      * ดึงข้อมูลล่าสุดจาก GitHub และอัปเดต LocalStorage + Redux Store
-     * เฉพาะเมื่อไฟล์บน GitHub มีอยู่จริง (sha !== null) และค่า sha เปลี่ยนไปจากเดิมเท่านั้น
+     * เฉพาะเมื่อเปิด Auto-Sync ไว้, ไฟล์บน GitHub มีอยู่จริง (sha !== null) และค่า sha เปลี่ยนไปจากเดิมเท่านั้น
      * 
      * @param isBackgroundPoll - true หากเป็นการเช็คอัตโนมัติรอบ 1 นาที, false หากเป็นการดึงตอนเปิดเว็บ
      * @returns Promise<void>
      */
     const pullIfUpdated = async (isBackgroundPoll: boolean): Promise<void> => {
+      if (!autoSyncEnabledRef.current) return;
       const { token, gistId } = configRef.current;
       if (!token || !gistId) return;
       if (syncInFlightRef.current) return;
@@ -86,14 +90,15 @@ export const useGistAutoSync = (): void => {
       }
     };
 
-    // 1. ดึงข้อมูลล่าสุดทันทีเมื่อเปิดหน้าเว็บ (หากตั้งค่า Token + Gist ID ครบแล้ว)
+    // 1. ดึงข้อมูลล่าสุดทันทีเมื่อเปิดหน้าเว็บ (หากตั้งค่า Token + Gist ID ครบและเปิด Auto-Sync อยู่)
     configRef.current = getGistSyncConfig();
+    autoSyncEnabledRef.current = getAutoSyncEnabled();
     lastSyncedShaRef.current = getLastSyncedGistSha();
     void pullIfUpdated(false);
 
-    // 2. ตั้งเวลาเช็คอัปเดตทุกๆ 1 นาที เฉพาะตอนที่แท็บเปิดแสดงอยู่ (visible)
+    // 2. ตั้งเวลาเช็คอัปเดตทุกๆ 1 นาที เฉพาะตอนที่แท็บเปิดแสดงอยู่ (visible) และเปิด Auto-Sync อยู่
     const intervalId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && autoSyncEnabledRef.current) {
         void pullIfUpdated(true);
       }
     }, AUTO_POLL_INTERVAL_MS);
@@ -106,16 +111,26 @@ export const useGistAutoSync = (): void => {
       }
     };
 
-    // 4. รับสัญญาณเมื่อเชื่อมต่อหรือยกเลิกการเชื่อมต่อ GitHub ใน Modal
+    // 4. รับสัญญาณเมื่อเชื่อมต่อ, ยกเลิกการเชื่อมต่อ หรือสลับ Auto-Sync ใน Modal
     const handleConfigChanged = (event: Event) => {
       const customEvent = event as CustomEvent<{ sha?: string | null }>;
+      const prevAutoSync = autoSyncEnabledRef.current;
       configRef.current = getGistSyncConfig();
+      autoSyncEnabledRef.current = getAutoSyncEnabled();
+
       if (customEvent.detail && 'sha' in customEvent.detail) {
         lastSyncedShaRef.current = customEvent.detail.sha ?? null;
       } else {
         lastSyncedShaRef.current = getLastSyncedGistSha();
       }
-      if (configRef.current.token && configRef.current.gistId && lastSyncedShaRef.current === null) {
+
+      // หากเพิ่งเชื่อมต่อใหม่หรือเพิ่งเปิด Auto-Sync ให้ดึงข้อมูลล่าสุดทันที
+      if (
+        autoSyncEnabledRef.current &&
+        configRef.current.token &&
+        configRef.current.gistId &&
+        (lastSyncedShaRef.current === null || !prevAutoSync)
+      ) {
         void pullIfUpdated(false);
       }
     };
