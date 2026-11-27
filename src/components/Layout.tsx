@@ -94,6 +94,13 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
   const dispatch = useAppDispatch();
   const portfolios = useAppSelector(state => state.stockPlanner.portfolios);
 
+  // ข้อมูลโปรไฟล์ผู้ใช้ตั้งต้น (เตรียมไว้สำหรับเชื่อมต่อระบบบัญชีผู้ใช้จริงในอนาคต)
+  const userProfile = {
+    username: 'Username',
+    role: 'Role',
+    initials: 'U',
+  };
+
   /**
    * สลับสถานะการเปิด/ปิดแถบเมนูด้านข้างสำหรับหน้าจอมือถือ
    * 
@@ -703,12 +710,12 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
 
             <Divider orientation="vertical" flexItem sx={{ opacity: 0.1, my: 1.5, display: { xs: 'none', sm: 'block' } }} />
 
-            {/* ส่วนโปรไฟล์ผู้ใช้ (บน Mobile แสดงทั้ง Avatar MM + Money Master / Investor Pro กดแล้วเปิดดรอปดาวน์) */}
+            {/* ส่วนโปรไฟล์ผู้ใช้ (บน Mobile แสดง Avatar + Username / Role กดแล้วเปิดดรอปดาวน์) */}
             {isMobile ? (
               <>
                 <ButtonBase
                   onClick={handleOpenLogoMenu}
-                  aria-label="เปิดเมนูเครื่องมือและการตั้งค่า Money Master"
+                  aria-label="เปิดเมนูเครื่องมือและการตั้งค่าผู้ใช้"
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
@@ -735,7 +742,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                       boxShadow: '0 0 8px rgba(16, 185, 129, 0.35)',
                     }}
                   >
-                    MM
+                    {userProfile.initials}
                   </Avatar>
                   <Stack sx={{ textAlign: 'left', minWidth: 0 }}>
                     <Typography
@@ -748,7 +755,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      Money Master
+                      {userProfile.username}
                     </Typography>
                     <Typography
                       variant="caption"
@@ -760,7 +767,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      Investor Pro
+                      {userProfile.role}
                     </Typography>
                   </Stack>
                   <ChevronDown size={14} style={{ opacity: 0.6, marginLeft: 2 }} />
@@ -898,14 +905,14 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                     fontSize: { xs: '0.75rem', sm: '0.9rem' },
                   }}
                 >
-                  MM
+                  {userProfile.initials}
                 </Avatar>
                 <Stack>
                   <Typography variant="subtitle2" fontWeight="bold" fontSize="0.875rem">
-                    Money Master
+                    {userProfile.username}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Investor Pro
+                    {userProfile.role}
                   </Typography>
                 </Stack>
               </Stack>
