@@ -6,15 +6,15 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1795709288.80993,
-    "seen": 1795709322.6498435,
-    "ast_hash": "a8664bc289c050306424e2ecdeffa8c8",
+    "mtime": 1795808528.5749016,
+    "seen": 1795808586.3948958,
+    "ast_hash": "d8efca923115cabe1b0e28b3928dff66",
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1791187767.0697508,
-    "seen": 1791187950.8672826,
-    "ast_hash": "0196ee7932111655ff246598da5e97bd",
+    "mtime": 1795808552.408658,
+    "seen": 1795808586.3949008,
+    "ast_hash": "a83d87ed001d7df8e057f7a8617e4a11",
     "semantic_hash": ""
   },
   "src/components/CurrencyTextField.tsx": {
@@ -366,9 +366,9 @@
     "semantic_hash": "63573fce8447ccb55574a2109aac3877"
   },
   "src/store/stockPlannerSlice.ts": {
-    "mtime": 1794228606.9006205,
-    "seen": 1795709322.6499166,
-    "ast_hash": "bec846de039d59e5bf1d04691f405dbe",
+    "mtime": 1795808526.153335,
+    "seen": 1795808586.394958,
+    "ast_hash": "b5a8941d5848a4f4bfdc9f1e3a84f840",
     "semantic_hash": ""
   },
   "src/theme.ts": {
@@ -420,9 +420,9 @@
     "semantic_hash": "c569c2e28a52a26f0835e32895dde518"
   },
   "src/utils/githubGistSync.ts": {
-    "mtime": 1791187738.3045392,
-    "seen": 1791187950.8673651,
-    "ast_hash": "cfb529989efdb505132b303ad3f08825",
+    "mtime": 1795808523.8157053,
+    "seen": 1795808586.3949652,
+    "ast_hash": "5fb4f72d746600eff81fde04c7307497",
     "semantic_hash": ""
   },
   "src/utils/growthPlanMath.ts": {
@@ -534,8 +534,8 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1795709287.84143,
-    "seen": 1795709322.6499481,
+    "mtime": 1795709353.0024014,
+    "seen": 1795808586.3949814,
     "ast_hash": "a87fc6f36941e2dc8e00a662eccc507f",
     "semantic_hash": ""
   },
@@ -783,6 +783,12 @@
     "mtime": 1795709257.2655025,
     "seen": 1795709322.6499624,
     "ast_hash": "482c6625ce2686299c94bd02edf834d9",
+    "semantic_hash": ""
+  },
+  "src/hooks/useGistAutoSync.ts": {
+    "mtime": 1795808584.4531472,
+    "seen": 1795808586.394921,
+    "ast_hash": "6dde81f7623893366109b095824026bb",
     "semantic_hash": ""
   }
 }

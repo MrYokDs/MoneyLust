@@ -387,6 +387,17 @@ export const stockPlannerSlice = createSlice({
         savePortfoliosToLocalStorage(state.portfolios);
       }
     },
+    /**
+     * โหลดข้อมูลแผนการลงทุนและพอร์ตโฟลิโอใหม่จาก LocalStorage เข้าสู่ Redux Store ทันที
+     * ใช้หลังจากระบบ Auto-Pull ดึงข้อมูลล่าสุดจาก GitHub Cloud โดยไม่ต้องรีโหลดหน้าเว็บ
+     * 
+     * @param state - สถานะปัจจุบันของ Slice
+     * @returns void
+     */
+    reloadFromLocalStorage: (state) => {
+      state.savedPlans = loadPlansFromLocalStorage();
+      state.portfolios = loadPortfoliosFromLocalStorage();
+    },
   },
 });
 
@@ -410,5 +421,6 @@ export const {
   updatePortfolioGrowthPlanRecovery,
   resetPortfolioGrowthPlanRecovery,
   updatePortfolioFirstTradeDate,
+  reloadFromLocalStorage,
 } = stockPlannerSlice.actions;
 export default stockPlannerSlice.reducer;

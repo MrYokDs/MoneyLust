@@ -8,7 +8,7 @@ import AppRoutes from './routes';
 import { useAppDispatch } from './store';
 import { updateCurrentParams } from './store/stockPlannerSlice';
 import { fetchLiveExchangeRate } from './utils/exchangeRate';
-import { GistSyncStartupModal } from './components/GistSyncStartupModal';
+import { useGistAutoSync } from './hooks/useGistAutoSync';
 
 /**
  * คอมโพเนนต์หลักของแอปพลิเคชัน (Root Application Component)
@@ -38,6 +38,9 @@ export const App: React.FC = () => {
 
   const dispatch = useAppDispatch();
 
+  // ซิงค์ข้อมูลล่าสุดจาก GitHub Cloud อัตโนมัติตอนเปิดเว็บ และเช็คอัปเดตทุกๆ 1 นาทีเมื่อเปิดแท็บอยู่
+  useGistAutoSync();
+
   // ดึงอัตราแลกเปลี่ยน USD/THB แบบเรียลไทม์ระดับ Global ทันทีที่เปิดแอป และคอยอัปเดตทุก 60 วินาที
   useEffect(() => {
     let isMounted = true;
@@ -64,7 +67,6 @@ export const App: React.FC = () => {
       <BrowserRouter>
         <Layout darkMode={darkMode} setDarkMode={setDarkMode}>
           <AppRoutes />
-          <GistSyncStartupModal />
         </Layout>
       </BrowserRouter>
     </ThemeProvider>

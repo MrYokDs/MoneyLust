@@ -1,14 +1,14 @@
 {
   "0": "SavedPlans/SavedPlans.tsx",
   "1": "react",
-  "2": "stockPlannerSlice.ts",
+  "2": "StockPlanner/StockPlanner.tsx",
   "3": "TradingNoteHeaderWidget.tsx",
   "4": "dependencies",
   "5": "package.json",
   "6": "MarketTable.tsx",
   "7": "React Page & Code Architecture Standards",
   "8": "compilerOptions",
-  "9": "DataBackupModal.tsx",
+  "9": "githubGistSync.ts",
   "10": "devDependencies",
   "11": "MoneyLust Project Guidelines & Standards",
   "12": "compilerOptions",
@@ -23,11 +23,12 @@
   "21": "Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)",
   "22": "rules/graphify.md",
   "23": "workflows/graphify.md",
-  "24": "StockPlanner/types.ts",
+  "24": "StockPlannerForm.tsx",
   "25": "scripts",
   "26": "stock-search.js",
   "27": "ref_child_process",
   "28": "_webullCore.d.ts",
-  "29": "WebullTokenModal.tsx",
-  "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)"
+  "29": "Layout.tsx",
+  "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
+  "31": "main.tsx"
 }
