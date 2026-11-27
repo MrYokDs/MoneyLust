@@ -109,44 +109,142 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'col', justifyContent: 'space-between', flexFlow: 'column' }}>
       <Box>
         {/* Logo Section */}
-        <Toolbar sx={{ display: 'flex', justifyContent: sidebarCollapsed ? 'center' : 'space-between', px: 2, py: 2 }}>
+        <Toolbar sx={{ display: 'flex', justifyContent: sidebarCollapsed ? 'center' : 'space-between', px: sidebarCollapsed ? 1 : 2, py: 1.75 }}>
           {!sidebarCollapsed && (
-            <Stack direction="row" alignItems="center" spacing={1}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1.25}
+              onClick={() => {
+                navigate(PATHS.MARKET);
+                if (isMobile) setMobileOpen(false);
+              }}
+              sx={{
+                cursor: 'pointer',
+                userSelect: 'none',
+                '&:hover .brand-logo-ring': {
+                  transform: 'scale(1.06)',
+                  boxShadow: '0 0 18px rgba(16, 185, 129, 0.4), 0 0 10px rgba(229, 193, 88, 0.3)',
+                },
+              }}
+            >
               <Box
+                className="brand-logo-ring"
                 sx={{
-                  p: 1,
-                  borderRadius: 2,
-                  background: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',
+                  width: 40,
+                  height: 40,
+                  p: '2px',
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #10b981 0%, #e5c158 55%, #059669 100%)',
+                  boxShadow: '0 0 14px rgba(16, 185, 129, 0.28), 0 0 8px rgba(229, 193, 88, 0.18)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 0 15px rgba(16, 185, 129, 0.4)'
+                  flexShrink: 0,
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                 }}
               >
-                <TrendingUp size={20} color="#fff" />
+                <Box
+                  component="img"
+                  src="/icon-192.png"
+                  alt="MoneyLust Logo"
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    display: 'block',
+                    backgroundColor: '#0b1120',
+                  }}
+                />
               </Box>
-              <Typography variant="h6" fontWeight="900" sx={{ background: 'linear-gradient(90deg, #10b981, #06b6d4)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-                MoneyLust
-              </Typography>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  variant="h6"
+                  fontWeight={900}
+                  sx={{
+                    lineHeight: 1.1,
+                    letterSpacing: '-0.02em',
+                    background:
+                      theme.palette.mode === 'light'
+                        ? 'linear-gradient(90deg, #047857 0%, #059669 52%, #b4861e 100%)'
+                        : 'linear-gradient(90deg, #10b981 0%, #34d399 48%, #e5c158 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
+                >
+                  MoneyLust
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    display: 'block',
+                    fontSize: '0.56rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.13em',
+                    lineHeight: 1.2,
+                    mt: 0.2,
+                    color:
+                      theme.palette.mode === 'light'
+                        ? 'rgba(180, 134, 30, 0.88)'
+                        : 'rgba(229, 193, 88, 0.78)',
+                  }}
+                >
+                  THE LUST FOR MONEY
+                </Typography>
+              </Box>
             </Stack>
           )}
           {sidebarCollapsed && (
             <Box
+              onClick={() => navigate(PATHS.MARKET)}
               sx={{
-                p: 0.8,
-                borderRadius: 2,
-                background: 'linear-gradient(135deg, #10b981 0%, #06b6d4 100%)',
+                width: 34,
+                height: 34,
+                p: '2px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #10b981 0%, #e5c158 55%, #059669 100%)',
+                boxShadow: '0 0 10px rgba(16, 185, 129, 0.28), 0 0 6px rgba(229, 193, 88, 0.16)',
                 display: 'flex',
                 alignItems: 'center',
-                boxShadow: '0 0 10px rgba(16, 185, 129, 0.3)'
+                justifyContent: 'center',
+                cursor: 'pointer',
+                transition: 'transform 0.2s ease',
+                '&:hover': { transform: 'scale(1.07)' },
               }}
             >
-              <TrendingUp size={16} color="#fff" />
+              <Box
+                component="img"
+                src="/icon-192.png"
+                alt="MoneyLust Logo"
+                sx={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  backgroundColor: '#0b1120',
+                }}
+              />
             </Box>
           )}
 
           {!isMobile && (
-            <IconButton onClick={() => setSidebarCollapsed(!sidebarCollapsed)} size="small" sx={{ opacity: 0.7 }}>
+            <IconButton
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              size="small"
+              sx={{
+                opacity: 0.7,
+                borderRadius: '8px',
+                '&:hover': {
+                  opacity: 1,
+                  backgroundColor:
+                    theme.palette.mode === 'light'
+                      ? 'rgba(15, 23, 42, 0.06)'
+                      : 'rgba(255, 255, 255, 0.06)',
+                },
+              }}
+            >
               <ChevronLeft size={16} style={{ transform: sidebarCollapsed ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }} />
             </IconButton>
           )}
