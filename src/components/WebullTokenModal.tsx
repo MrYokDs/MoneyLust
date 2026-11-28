@@ -297,7 +297,10 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
       <DialogContent
         sx={{
           px: { xs: 2, sm: 2.5 },
-          py: 2,
+          '&.MuiDialogContent-root': {
+            pt: 2,
+            pb: 2,
+          },
           maxHeight: '68vh',
           overflowY: 'auto',
         }}
