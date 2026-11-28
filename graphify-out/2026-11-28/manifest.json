@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1795811246.577838,
-    "seen": 1795811268.9004533,
-    "ast_hash": "622bf717dfcd223aea2d2042f80a1f76",
+    "mtime": 1795811765.5026884,
+    "seen": 1795811787.45713,
+    "ast_hash": "a21aef949cb7421f27460da4e0fe530b",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -24,9 +24,9 @@
     "semantic_hash": "6c5308a87a2b216bdb9ec5ceca0a078b"
   },
   "src/components/DataBackupModal.tsx": {
-    "mtime": 1795809245.144789,
-    "seen": 1795810576.767729,
-    "ast_hash": "6921cf37ce7ae7d8043c8ec05bbeb973",
+    "mtime": 1795811764.4889605,
+    "seen": 1795811787.4571364,
+    "ast_hash": "8576274665b7e1c60fcfedf9aa93b32c",
     "semantic_hash": ""
   },
   "src/components/DraggableTradingNote.tsx": {
@@ -216,14 +216,14 @@
     "semantic_hash": ""
   },
   "src/pages/SavedPlans/sections/PortfolioGrowthPlanCard.tsx": {
-    "mtime": 1795811245.7950468,
-    "seen": 1795811268.9004946,
+    "mtime": 1795811289.092075,
+    "seen": 1795811787.457172,
     "ast_hash": "d2848256a3d0862a17bd0a53b5804e45",
     "semantic_hash": ""
   },
   "src/pages/SavedPlans/sections/PortfolioHeader.tsx": {
-    "mtime": 1795811245.0901184,
-    "seen": 1795811268.9004953,
+    "mtime": 1795811289.1487908,
+    "seen": 1795811787.4571724,
     "ast_hash": "4406b44d0f545ebf74ab212c2b8b8c72",
     "semantic_hash": ""
   },
@@ -420,9 +420,9 @@
     "semantic_hash": "c569c2e28a52a26f0835e32895dde518"
   },
   "src/utils/githubGistSync.ts": {
-    "mtime": 1795809245.2632315,
-    "seen": 1795810576.7677898,
-    "ast_hash": "9a5320b43e8b38ead25bda6ea7f6e6d4",
+    "mtime": 1795811762.7295327,
+    "seen": 1795811787.4571955,
+    "ast_hash": "bf370f46c8033df0577c4e34855be1cf",
     "semantic_hash": ""
   },
   "src/utils/growthPlanMath.ts": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useGistAutoSync.ts": {
-    "mtime": 1795809245.180509,
-    "seen": 1795810576.7677453,
-    "ast_hash": "5ceb6d236b19fd145341c38b5abe0199",
+    "mtime": 1795811763.7072349,
+    "seen": 1795811787.4571536,
+    "ast_hash": "a89bc65bf68a8f3de09283f0cdebdc23",
     "semantic_hash": ""
   }
 }

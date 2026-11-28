@@ -1,6 +1,7 @@
 /**
  * Component: src/components/WebullTokenModal.tsx
- * หน้าต่าง Modal จัดการ Webull Access Token: ตรวจสอบสถานะ, ต่ออายุ (Refresh), และขอ Token ใหม่พร้อมอัปเดตไฟล์อัตโนมัติ
+ * หน้าต่าง Modal จัดการ Webull Access Token สไตล์ Minimal รองรับมือถือ ไม่ล้นและไม่เด้ง:
+ * ตรวจสอบสถานะ, ต่ออายุ (Refresh), และขอ Token ใหม่พร้อมอัปเดตไฟล์อัตโนมัติ
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -12,13 +13,11 @@ import {
   Box,
   Typography,
   Button,
-  Chip,
   Stack,
   CircularProgress,
   Alert,
   IconButton,
   Tooltip,
-  Paper,
   Divider,
   useTheme,
 } from '@mui/material';
@@ -48,6 +47,7 @@ interface WebullTokenModalProps {
 
 /**
  * คอมโพเนนต์หน้าต่างจัดการและต่ออายุ Webull Access Token
+ * ออกแบบสไตล์ Minimal คงที่ รองรับหน้าจอมือถือโดยไม่ตัดบรรทัดปุ่มหรือล้นขอบ
  * 
  * @param props - พารามิเตอร์ open, onClose, onTokenUpdated
  * @returns JSX Element สำหรับ Dialog
@@ -69,12 +69,14 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
   const [copied, setCopied] = useState<boolean>(false);
   const [alertMessage, setAlertMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
 
-  const pollIntervalRef = useRef<any>(null);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   /**
    * ดึงข้อมูลสถานะล่าสุดของ Token จาก API
+   * 
+   * @returns Promise<void>
    */
-  const loadStatus = useCallback(async () => {
+  const loadStatus = useCallback(async (): Promise<void> => {
     setIsLoadingStatus(true);
     const info = await fetchWebullTokenStatus();
     setTokenInfo(info);
@@ -84,15 +86,13 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
   // โหลดสถานะเมื่อเปิด Modal
   useEffect(() => {
     if (open) {
-      loadStatus();
+      void loadStatus();
       setAlertMessage(null);
       setIsPollingVerification(false);
       setPendingToken(null);
-    } else {
-      if (pollIntervalRef.current) {
-        clearInterval(pollIntervalRef.current);
-        pollIntervalRef.current = null;
-      }
+    } else if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
     }
   }, [open, loadStatus]);
 
@@ -107,11 +107,13 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
 
   /**
    * คัดลอก Token ลงใน Clipboard
+   * 
+   * @returns void
    */
-  const handleCopyToken = () => {
+  const handleCopyToken = (): void => {
     const tokenToCopy = pendingToken || tokenInfo?.token;
     if (tokenToCopy) {
-      navigator.clipboard.writeText(tokenToCopy);
+      void navigator.clipboard.writeText(tokenToCopy);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -119,15 +121,17 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
 
   /**
    * ดำเนินการต่ออายุ Token ปัจจุบัน (Refresh)
+   * 
+   * @returns Promise<void>
    */
-  const handleRefreshToken = async () => {
+  const handleRefreshToken = async (): Promise<void> => {
     setIsRefreshing(true);
     setAlertMessage(null);
     try {
       const res = await refreshWebullToken();
       if (res.success && res.token) {
         setTokenInfo(res);
-        setAlertMessage({ type: 'success', text: 'ต่ออายุ Token และบันทึกลง .env.local สำเร็จเรียบร้อย!' });
+        setAlertMessage({ type: 'success', text: 'ต่ออายุ Token และบันทึกลง .env.local สำเร็จแล้ว' });
         if (onTokenUpdated) onTokenUpdated(res.token);
       } else {
         setAlertMessage({ type: 'error', text: res.message || 'ไม่สามารถต่ออายุ Token ได้ กรุณากดขอ Token ใหม่' });
@@ -141,8 +145,10 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
 
   /**
    * เริ่มต้นการขอ Token ใหม่ผ่านแอป Webull (Create Token)
+   * 
+   * @returns Promise<void>
    */
-  const handleCreateNewToken = async () => {
+  const handleCreateNewToken = async (): Promise<void> => {
     setIsCreating(true);
     setAlertMessage(null);
     try {
@@ -152,10 +158,9 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
         setIsPollingVerification(true);
         setAlertMessage({
           type: 'info',
-          text: 'ระบบส่งคำขอแล้ว! กรุณาเปิดแอป Webull บนมือถือ แล้วแตะ "อนุมัติ" (Authorize)',
+          text: 'ส่งคำขอแล้ว! กรุณาเปิดแอป Webull บนมือถือแล้วแตะ "อนุมัติ" (Authorize)',
         });
 
-        // เริ่มต้นการ Poll เช็คสถานะการอนุมัติทุกๆ 2 วินาที
         const targetToken = res.token;
         let attempts = 0;
         const maxAttempts = 60; // 120 วินาที
@@ -164,7 +169,7 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
         pollIntervalRef.current = setInterval(async () => {
           attempts += 1;
           if (attempts > maxAttempts) {
-            clearInterval(pollIntervalRef.current);
+            if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
             setIsPollingVerification(false);
             setAlertMessage({ type: 'error', text: 'หมดเวลารอการอนุมัติ กรุณากดขอ Token ใหม่อีกครั้ง' });
             return;
@@ -172,12 +177,12 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
 
           const verifyRes = await verifyWebullToken(targetToken);
           if (verifyRes.success && verifyRes.isVerified) {
-            clearInterval(pollIntervalRef.current);
+            if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
             setIsPollingVerification(false);
             setTokenInfo(verifyRes);
             setAlertMessage({
               type: 'success',
-              text: 'อนุมัติสำเร็จ! บันทึก Access Token ใหม่ลง .env.local เรียบร้อย ข้อมูลพร้อมใช้งานทันที',
+              text: 'อนุมัติสำเร็จ! บันทึก Access Token ใหม่ลง .env.local เรียบร้อยแล้ว',
             });
             if (onTokenUpdated) onTokenUpdated(targetToken);
           }
@@ -192,288 +197,352 @@ export const WebullTokenModal: React.FC<WebullTokenModalProps> = ({
     }
   };
 
-  const isNormal = tokenInfo?.isNormal && !tokenInfo?.isExpired;
+  const isNormal = Boolean(tokenInfo?.isNormal && !tokenInfo?.isExpired);
   const isExpiringSoon = isNormal && (tokenInfo?.daysRemaining ?? 15) <= 2;
-  const isExpired = tokenInfo?.isExpired || (!isNormal && tokenInfo?.status !== 'NORMAL');
+  const isExpired = Boolean(tokenInfo?.isExpired || (!isNormal && tokenInfo?.status !== 'NORMAL'));
+
+  const borderColor = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.08)';
+  const subtleBg = isLight ? 'rgba(15, 23, 42, 0.03)' : 'rgba(255, 255, 255, 0.03)';
+  const flatBtnSx = {
+    borderRadius: '10px',
+    textTransform: 'none' as const,
+    fontFamily: 'Prompt',
+    fontWeight: 600,
+    fontSize: '0.8rem',
+    whiteSpace: 'nowrap' as const,
+    minHeight: 38,
+    boxShadow: 'none',
+    transition: 'background-color 0.15s ease, border-color 0.15s ease',
+    '&:hover': {
+      boxShadow: 'none',
+      transform: 'none',
+    },
+  };
+
+  const statusColor = isExpired ? '#ef4444' : isExpiringSoon ? '#f59e0b' : '#10b981';
+  const statusLabel = isExpired ? 'หมดอายุ' : isExpiringSoon ? 'ใกล้หมดอายุ' : 'พร้อมใช้งาน';
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="sm"
+      maxWidth="xs"
       fullWidth
       PaperProps={{
         sx: {
+          m: { xs: 1.5, sm: 3 },
+          width: { xs: 'calc(100% - 24px)', sm: '100%' },
+          maxWidth: 440,
           borderRadius: '16px',
-          bgcolor: isLight ? '#ffffff' : '#111827',
+          backgroundColor: isLight ? '#ffffff' : '#0b1120',
           backgroundImage: 'none',
-          border: '1px solid',
-          borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)',
-          boxShadow: isLight ? '0 10px 40px rgba(0,0,0,0.1)' : '0 20px 60px rgba(0,0,0,0.5)',
+          border: `1px solid ${borderColor}`,
+          boxShadow: isLight ? '0 16px 40px rgba(15, 23, 42, 0.12)' : '0 20px 48px rgba(0, 0, 0, 0.55)',
+          overflow: 'hidden',
         },
       }}
     >
+      {/* Minimal Header */}
       <DialogTitle
         sx={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          pb: 1.5,
-          borderBottom: '1px solid',
-          borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)',
+          px: { xs: 2, sm: 2.5 },
+          py: 1.75,
+          borderBottom: `1px solid ${borderColor}`,
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1.5}>
+        <Stack direction="row" alignItems="center" spacing={1.25} sx={{ minWidth: 0 }}>
           <Box
             sx={{
-              p: 1,
-              borderRadius: '10px',
-              bgcolor: 'rgba(16, 185, 129, 0.12)',
+              width: 32,
+              height: 32,
+              borderRadius: '8px',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
               color: '#10b981',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              flexShrink: 0,
             }}
           >
-            <KeyRound size={22} />
+            <KeyRound size={17} />
           </Box>
-          <Box>
-            <Typography variant="h6" fontWeight="bold" sx={{ fontFamily: 'Prompt', fontSize: '1.1rem' }}>
-              จัดการ Webull Access Token
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              variant="subtitle1"
+              fontWeight={700}
+              noWrap
+              sx={{ fontFamily: 'Prompt', fontSize: { xs: '0.94rem', sm: '1rem' }, lineHeight: 1.25 }}
+            >
+              Webull Access Token
             </Typography>
-            <Typography variant="caption" color="text.secondary">
-              เชื่อมต่อ Webull OpenAPI สด ปลอดภัย ไร้กังวลเรื่อง Token หมดอายุ
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              noWrap
+              sx={{ display: 'block', fontFamily: 'Prompt', fontSize: '0.72rem', lineHeight: 1.25 }}
+            >
+              เชื่อมต่อ OpenAPI สดและต่ออายุอัตโนมัติ
             </Typography>
           </Box>
         </Stack>
-        <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary' }}>
-          <X size={20} />
+        <IconButton size="small" onClick={onClose} sx={{ opacity: 0.65, flexShrink: 0, '&:hover': { opacity: 1 } }}>
+          <X size={18} />
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ py: 2.5 }}>
-        {/* Status Alert Banner */}
+      {/* Scrollable Content */}
+      <DialogContent
+        sx={{
+          px: { xs: 2, sm: 2.5 },
+          py: 2,
+          maxHeight: '68vh',
+          overflowY: 'auto',
+        }}
+      >
         {alertMessage && (
           <Alert
             severity={alertMessage.type}
+            onClose={() => setAlertMessage(null)}
             sx={{
-              mb: 2.5,
+              mb: 2,
+              py: 0.25,
               borderRadius: '10px',
-              fontSize: '0.85rem',
+              fontSize: '0.78rem',
+              fontFamily: 'Prompt',
               alignItems: 'center',
             }}
-            onClose={() => setAlertMessage(null)}
           >
             {alertMessage.text}
           </Alert>
         )}
 
-        {isExpired && !alertMessage && (
+        {isExpired && !alertMessage && !isLoadingStatus && (
           <Alert
             severity="error"
             sx={{
-              mb: 2.5,
+              mb: 2,
+              py: 0.25,
               borderRadius: '10px',
-              fontSize: '0.85rem',
+              fontSize: '0.78rem',
+              fontFamily: 'Prompt',
               alignItems: 'center',
             }}
           >
-            Webull Access Token หมดอายุแล้ว กรุณากดปุ่ม <strong>"ขอ Token ใหม่"</strong> ด้านล่างเพื่อส่งคำขออนุมัติไปยังแอปมือถือ
+            Token หมดอายุแล้ว กรุณากด <strong>ขอ Token ใหม่</strong> ด้านล่างเพื่ออนุมัติในแอป
           </Alert>
         )}
 
-        {/* Current Token Card */}
-        <Paper
+        {/* Minimal Status Card */}
+        <Box
           sx={{
-            p: 2.5,
-            mb: 2.5,
+            p: 1.75,
+            mb: 1.75,
             borderRadius: '12px',
-            bgcolor: isLight ? '#f9fafb' : 'rgba(255,255,255,0.03)',
-            border: '1px solid',
-            borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)',
+            backgroundColor: subtleBg,
+            border: `1px solid ${borderColor}`,
           }}
         >
-          <Box display="flex" alignItems="center" justifyContent="space-between" mb={1.5} flexWrap="wrap" gap={1}>
-            <Typography variant="subtitle2" fontWeight="bold" sx={{ color: 'text.secondary' }}>
-              สถานะการเชื่อมต่อ OpenAPI
+          {/* Status Header Row */}
+          <Stack direction="row" alignItems="center" justifyContent="space-between" mb={1.5} gap={1}>
+            <Typography variant="caption" fontWeight={700} sx={{ fontFamily: 'Prompt', color: 'text.secondary', fontSize: '0.78rem' }}>
+              สถานะ OpenAPI
             </Typography>
             {isLoadingStatus ? (
-              <CircularProgress size={18} sx={{ color: '#10b981' }} />
-            ) : isNormal ? (
-              <Chip
-                icon={<ShieldCheck size={16} />}
-                label={isExpiringSoon ? 'ใกล้หมดอายุ' : 'พร้อมใช้งาน (NORMAL)'}
-                color={isExpiringSoon ? 'warning' : 'success'}
-                size="small"
-                sx={{ fontWeight: 600, fontSize: '0.75rem' }}
-              />
+              <CircularProgress size={16} sx={{ color: '#10b981' }} />
             ) : (
-              <Chip
-                icon={<AlertTriangle size={16} />}
-                label="หมดอายุ / ไม่ถูกต้อง"
-                color="error"
-                size="small"
-                sx={{ fontWeight: 600, fontSize: '0.75rem' }}
-              />
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={0.6}
+                sx={{
+                  px: 1,
+                  py: 0.3,
+                  borderRadius: '999px',
+                  backgroundColor: `${statusColor}1a`,
+                  border: `1px solid ${statusColor}44`,
+                }}
+              >
+                {isExpired ? (
+                  <AlertTriangle size={13} color={statusColor} />
+                ) : (
+                  <ShieldCheck size={13} color={statusColor} />
+                )}
+                <Typography
+                  variant="caption"
+                  sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.72rem', color: statusColor, lineHeight: 1 }}
+                >
+                  {statusLabel}
+                </Typography>
+              </Stack>
             )}
-          </Box>
+          </Stack>
 
-          <Stack spacing={1.2}>
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography variant="body2" color="text.secondary">
-                อายุการใช้งานคงเหลือ:
+          {/* Info Rows */}
+          <Stack spacing={0.9}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+              <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'Prompt', fontSize: '0.78rem' }}>
+                อายุคงเหลือ
               </Typography>
-              <Typography variant="body2" fontWeight="bold" sx={{ color: isNormal ? '#10b981' : '#ef4444' }}>
+              <Typography
+                variant="body2"
+                fontWeight={700}
+                sx={{ fontFamily: 'Prompt', fontSize: '0.82rem', color: isNormal ? '#10b981' : '#ef4444' }}
+              >
                 {tokenInfo?.daysRemaining !== undefined
                   ? `${tokenInfo.daysRemaining} วัน (~${tokenInfo.hoursRemaining || 0} ชม.)`
                   : '-'}
               </Typography>
-            </Box>
+            </Stack>
 
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography variant="body2" color="text.secondary">
-                วันและเวลาที่หมดอายุ:
+            <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+              <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'Prompt', fontSize: '0.78rem' }}>
+                หมดอายุ
               </Typography>
-              <Typography variant="body2" fontWeight="500">
+              <Typography variant="body2" fontWeight={500} sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
                 {tokenInfo?.expiresDate || '-'}
               </Typography>
-            </Box>
-
-            <Divider sx={{ my: 0.5, opacity: 0.5 }} />
-
-            {/* Token String & Copy button */}
-            <Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                Access Token ปัจจุบัน (บันทึกใน .env.local):
-              </Typography>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  p: 1.2,
-                  borderRadius: '8px',
-                  bgcolor: isLight ? '#ffffff' : '#0b0f19',
-                  border: '1px solid',
-                  borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)',
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontFamily: 'monospace',
-                    fontSize: '0.82rem',
-                    letterSpacing: '0.5px',
-                    color: 'text.primary',
-                    wordBreak: 'break-all',
-                  }}
-                >
-                  {pendingToken || tokenInfo?.token || 'ยังไม่มี Token'}
-                </Typography>
-                <Tooltip title={copied ? 'คัดลอกเรียบร้อย!' : 'คัดลอก Token'}>
-                  <IconButton size="small" onClick={handleCopyToken} sx={{ ml: 1, color: copied ? '#10b981' : 'text.secondary' }}>
-                    {copied ? <Check size={18} /> : <Copy size={18} />}
-                  </IconButton>
-                </Tooltip>
-              </Box>
-            </Box>
+            </Stack>
           </Stack>
-        </Paper>
 
-        {/* Polling Step-by-Step Interactive Guide */}
-        {isPollingVerification && (
-          <Paper
+          <Divider sx={{ my: 1.5, borderColor }} />
+
+          {/* Token Copy Box */}
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.6, fontFamily: 'Prompt', fontSize: '0.72rem' }}>
+            Access Token ปัจจุบัน (.env.local)
+          </Typography>
+          <Box
             sx={{
-              p: 2.5,
-              mb: 2,
-              borderRadius: '12px',
-              bgcolor: 'rgba(16, 185, 129, 0.08)',
-              border: '1.5px solid #10b981',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1,
+              px: 1.25,
+              py: 0.9,
+              borderRadius: '10px',
+              backgroundColor: isLight ? '#ffffff' : 'rgba(0, 0, 0, 0.28)',
+              border: `1px solid ${borderColor}`,
             }}
           >
-            <Stack direction="row" alignItems="center" spacing={1.5} mb={1.5}>
-              <CircularProgress size={22} sx={{ color: '#10b981' }} />
-              <Typography variant="subtitle1" fontWeight="bold" sx={{ color: '#10b981', fontFamily: 'Prompt' }}>
+            <Typography
+              variant="caption"
+              sx={{
+                fontFamily: 'monospace',
+                fontSize: '0.76rem',
+                color: 'text.primary',
+                wordBreak: 'break-all',
+                lineHeight: 1.4,
+              }}
+            >
+              {pendingToken || tokenInfo?.token || 'ยังไม่มี Token'}
+            </Typography>
+            <Tooltip title={copied ? 'คัดลอกแล้ว' : 'คัดลอก Token'}>
+              <IconButton
+                size="small"
+                onClick={handleCopyToken}
+                sx={{ flexShrink: 0, p: 0.6, color: copied ? '#10b981' : 'text.secondary' }}
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Box>
+
+        {/* Polling Step-by-Step Guide */}
+        {isPollingVerification && (
+          <Box
+            sx={{
+              p: 1.75,
+              mb: 1.75,
+              borderRadius: '12px',
+              backgroundColor: 'rgba(16, 185, 129, 0.08)',
+              border: '1px solid rgba(16, 185, 129, 0.35)',
+            }}
+          >
+            <Stack direction="row" alignItems="center" spacing={1.25} mb={1}>
+              <CircularProgress size={18} sx={{ color: '#10b981' }} />
+              <Typography variant="body2" fontWeight={700} sx={{ color: '#10b981', fontFamily: 'Prompt', fontSize: '0.84rem' }}>
                 กำลังรอคุณกดอนุมัติในแอป Webull...
               </Typography>
             </Stack>
-
-            <Stack spacing={1} pl={0.5}>
-              <Box display="flex" alignItems="center" gap={1}>
-                <Smartphone size={18} color="#10b981" />
-                <Typography variant="body2">
-                  1. เปิดแอปพลิเคชัน <strong>Webull</strong> บนโทรศัพท์มือถือของคุณ
-                </Typography>
-              </Box>
-              <Box display="flex" alignItems="center" gap={1}>
-                <ShieldCheck size={18} color="#10b981" />
-                <Typography variant="body2">
-                  2. แตะที่การแจ้งเตือน (Push Notification) หรือเมนูแจ้งเตือนระบบ
-                </Typography>
-              </Box>
-              <Box display="flex" alignItems="center" gap={1}>
-                <Check size={18} color="#10b981" />
-                <Typography variant="body2">
-                  3. กดปุ่ม <strong>"อนุมัติ" (Authorize / Confirm)</strong>
-                </Typography>
-              </Box>
+            <Stack spacing={0.6} sx={{ pl: 0.25 }}>
+              <Typography variant="caption" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', color: 'text.secondary' }}>
+                1. เปิดแอป <strong>Webull</strong> บนมือถือ
+              </Typography>
+              <Typography variant="caption" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', color: 'text.secondary' }}>
+                2. แตะการแจ้งเตือน (Push Notification)
+              </Typography>
+              <Typography variant="caption" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', color: 'text.secondary' }}>
+                3. กด <strong>อนุมัติ (Authorize)</strong> ระบบจะบันทึกให้อัตโนมัติ
+              </Typography>
             </Stack>
-
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-              * เมื่อคุณกดอนุมัติแล้ว ระบบจะบันทึก Token ใหม่ลงใน .env.local และเปิดใช้งานให้อัตโนมัติทันที
-            </Typography>
-          </Paper>
+          </Box>
         )}
 
-        {/* Actions Guide */}
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', px: 0.5 }}>
-          💡 <strong>เคล็ดลับ</strong>: หาก Token ยังไม่หมดอายุ คุณสามารถกด <strong>"ต่ออายุทันที (Refresh)"</strong> เพื่อขยายวันใช้งานได้โดยไม่ต้องเปิดแอปมือถือ แต่หาก Token หมดอายุแล้ว ให้กด <strong>"ขอ Token ใหม่"</strong>
+        {/* Concise Minimal Hint */}
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontFamily: 'Prompt', fontSize: '0.73rem', lineHeight: 1.5 }}>
+          หากยังไม่หมดอายุกด <strong>ต่ออายุ (Refresh)</strong> ได้ทันทีโดยไม่ต้องเปิดแอป แต่หากหมดอายุแล้วให้กด <strong>ขอ Token ใหม่</strong>
         </Typography>
       </DialogContent>
 
+      {/* Clean Responsive Footer (ไม่ตัดบรรทัดปุ่มบนมือถือ) */}
       <DialogActions
         sx={{
-          px: 3,
-          py: 2,
-          borderTop: '1px solid',
-          borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)',
-          justifyContent: 'space-between',
+          px: { xs: 2, sm: 2.5 },
+          py: 1.5,
+          borderTop: `1px solid ${borderColor}`,
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          gap: 1,
         }}
       >
-        <Button onClick={onClose} color="inherit" sx={{ fontWeight: 500 }}>
-          ปิดหน้าต่าง
-        </Button>
-
-        <Stack direction="row" spacing={1.5}>
-          {/* Refresh Token Button */}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 1,
+            width: '100%',
+          }}
+        >
           <Button
             variant="outlined"
-            color="primary"
-            startIcon={isRefreshing ? <CircularProgress size={16} /> : <RefreshCw size={16} />}
+            startIcon={isRefreshing ? <CircularProgress size={14} /> : <RefreshCw size={14} />}
             onClick={handleRefreshToken}
             disabled={isRefreshing || isCreating || isPollingVerification}
-            sx={{ fontWeight: 600, borderRadius: '8px' }}
+            sx={{
+              ...flatBtnSx,
+              px: 1.25,
+              color: 'text.primary',
+              borderColor,
+              '&:hover': {
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.06)',
+                boxShadow: 'none',
+                transform: 'none',
+              },
+            }}
           >
-            ต่ออายุทันที (Refresh)
+            ต่ออายุ (Refresh)
           </Button>
 
-          {/* Create New Token Button */}
           <Button
             variant="contained"
-            color="success"
-            startIcon={isCreating ? <CircularProgress size={16} color="inherit" /> : <Smartphone size={16} />}
+            startIcon={isCreating ? <CircularProgress size={14} color="inherit" /> : <Smartphone size={14} />}
             onClick={handleCreateNewToken}
             disabled={isRefreshing || isCreating || isPollingVerification}
             sx={{
-              fontWeight: 600,
-              borderRadius: '8px',
-              bgcolor: '#10b981',
-              '&:hover': { bgcolor: '#059669' },
+              ...flatBtnSx,
+              px: 1.25,
+              backgroundColor: '#10b981',
+              color: '#ffffff',
+              '&:hover': { backgroundColor: '#059669', boxShadow: 'none', transform: 'none' },
             }}
           >
             ขอ Token ใหม่
           </Button>
-        </Stack>
+        </Box>
       </DialogActions>
     </Dialog>
   );
