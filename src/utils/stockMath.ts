@@ -330,17 +330,18 @@ export const calculateStockTranches = (
 };
 
 /**
- * แปลงตัวเลขเป็นข้อความสกุลเงินบาท (THB) พร้อมใส่เครื่องหมายคอมม่าและทศนิยม 2 ตำแหน่ง
+ * แปลงตัวเลขเป็นข้อความสกุลเงินบาท (THB) พร้อมใส่เครื่องหมายคอมม่าและทศนิยมตามที่กำหนด
  * 
  * @param amount - จำนวนเงินบาท
+ * @param decimals - จำนวนตำแหน่งทศนิยม (ค่าเริ่มต้น 2 ตำแหน่ง)
  * @returns ข้อความฟอร์แมตสกุลเงิน เช่น "฿1,250.00"
  */
-export const formatTHB = (amount: number): string => {
+export const formatTHB = (amount: number, decimals: number = 2): string => {
   return new Intl.NumberFormat('th-TH', {
     style: 'currency',
     currency: 'THB',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   }).format(amount);
 };
 
@@ -362,14 +363,15 @@ export const formatNumber = (num: number, decimals: number = 0): string => {
  * แปลงตัวเลขเป็นข้อความสกุลเงินดอลลาร์สหรัฐ (USD) พร้อมสัญลักษณ์ $
  * 
  * @param amount - จำนวนเงินดอลลาร์
+ * @param decimals - จำนวนตำแหน่งทศนิยม (ค่าเริ่มต้น 2 ตำแหน่ง)
  * @returns ข้อความฟอร์แมตสกุลเงิน เช่น "$1,250.00"
  */
-export const formatUSD = (amount: number): string => {
+export const formatUSD = (amount: number, decimals: number = 2): string => {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   }).format(amount);
 };
 
@@ -380,18 +382,20 @@ export const formatUSD = (amount: number): string => {
  * @param currency - สกุลเงินเป้าหมาย ('THB' หรือ 'USD')
  * @param _showExchange - แสดงอัตราแลกเปลี่ยนเทียบเคียง (ไม่บังคับ)
  * @param _exchangeRate - อัตราแลกเปลี่ยนที่ใช้อ้างอิง
+ * @param decimals - จำนวนตำแหน่งทศนิยม (ค่าเริ่มต้น 2 ตำแหน่ง)
  * @returns ข้อความสกุลเงินที่ฟอร์แมตแล้ว
  */
 export const formatCurrency = (
   amount: number,
   currency: 'THB' | 'USD' = 'THB',
   _showExchange: boolean = false,
-  _exchangeRate: number = 36.5
+  _exchangeRate: number = 36.5,
+  decimals: number = 2
 ): string => {
   if (currency === 'THB') {
-    return formatTHB(amount);
+    return formatTHB(amount, decimals);
   } else {
-    return formatUSD(amount);
+    return formatUSD(amount, decimals);
   }
 };
 
@@ -522,14 +526,14 @@ export const calculateStopLossLevels = (
   }
 
   // 1. ระดับคุมความเสี่ยงแนะนำ (Conservative): ขาดทุนได้ไม่เกินเท่านี้ เพื่อให้ 2 วันเฉลี่ยยังเหลือกำไรสุทธิ 50% ของเป้าหมาย
-  // สูตร: (P / 2) / (100 + P) * 100
+  // สูตร: (P / 2) / (100 + P) * 100 (คำนวณราคาทศนิยม 3 ตำแหน่งเพื่อรองรับหุ้นราคาต่ำกว่า $1)
   const conservativeLossPercent = parseFloat((((p / 2) / (100 + p)) * 100).toFixed(2));
-  const conservativeStopPrice = parseFloat(Math.max(0.01, cost * (1 - conservativeLossPercent / 100)).toFixed(2));
+  const conservativeStopPrice = parseFloat(Math.max(0.001, cost * (1 - conservativeLossPercent / 100)).toFixed(3));
 
   // 2. ระดับวิกฤตกันทุนเดิม (Breakeven): คืนเฉพาะกำไรที่เพิ่งได้มา ไม่กินทุนของวันก่อนหน้า
-  // สูตร: P / (100 + P) * 100
+  // สูตร: P / (100 + P) * 100 (คำนวณราคาทศนิยม 3 ตำแหน่งเพื่อรองรับหุ้นราคาต่ำกว่า $1)
   const breakevenLossPercent = parseFloat(((p / (100 + p)) * 100).toFixed(2));
-  const breakevenStopPrice = parseFloat(Math.max(0.01, cost * (1 - breakevenLossPercent / 100)).toFixed(2));
+  const breakevenStopPrice = parseFloat(Math.max(0.001, cost * (1 - breakevenLossPercent / 100)).toFixed(3));
 
   // 3. Risk-Reward Ratio (เป้าหมายกำไร เทียบกับ ความเสี่ยงที่ยอมรับ)
   const riskRewardRatio = conservativeLossPercent > 0 ? parseFloat((p / conservativeLossPercent).toFixed(2)) : 0;

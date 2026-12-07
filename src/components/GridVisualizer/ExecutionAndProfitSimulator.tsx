@@ -360,7 +360,7 @@ export const ExecutionAndProfitSimulator: React.FC<ExecutionAndProfitSimulatorPr
                           </Typography>
                         </Box>
                         <Typography variant="body1" fontWeight="bold" color="warning.light" sx={{ flexShrink: 0, fontSize: { xs: '0.9rem', sm: '1rem' } }}>
-                          {formatCurrency(stopLoss.conservativeStopPrice, currency, false, exchangeRate)}
+                          {formatCurrency(stopLoss.conservativeStopPrice, currency, false, exchangeRate, 3)}
                         </Typography>
                       </Stack>
                     </Box>
@@ -384,7 +384,7 @@ export const ExecutionAndProfitSimulator: React.FC<ExecutionAndProfitSimulatorPr
                           </Typography>
                         </Box>
                         <Typography variant="body1" fontWeight="bold" color="error.light" sx={{ flexShrink: 0, fontSize: { xs: '0.9rem', sm: '1rem' } }}>
-                          {formatCurrency(stopLoss.breakevenStopPrice, currency, false, exchangeRate)}
+                          {formatCurrency(stopLoss.breakevenStopPrice, currency, false, exchangeRate, 3)}
                         </Typography>
                       </Stack>
                     </Box>

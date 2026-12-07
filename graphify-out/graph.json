@@ -339,7 +339,7 @@
       "file_type": "code",
       "norm_label": "stoplosslevels",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L487"
+      "source_location": "L491"
     },
     {
       "id": "api_webull_quote_webullquoteapiresponse",
@@ -1475,7 +1475,7 @@
       "file_type": "code",
       "norm_label": "calculateportfoliosummary()",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L433"
+      "source_location": "L437"
     },
     {
       "id": "src_utils_stockmath_calculatestocktranches",
@@ -1499,7 +1499,7 @@
       "file_type": "code",
       "norm_label": "convertcurrencyamount()",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L408"
+      "source_location": "L412"
     },
     {
       "id": "src_components_currencytextfield_currencytextfield",
@@ -1763,7 +1763,7 @@
       "file_type": "code",
       "norm_label": "calculatestoplosslevels()",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L507"
+      "source_location": "L511"
     },
     {
       "id": "src_utils_stockmath_formatcurrency",
@@ -1775,7 +1775,7 @@
       "file_type": "code",
       "norm_label": "formatcurrency()",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L385"
+      "source_location": "L388"
     },
     {
       "id": "src_utils_stockmath_formatnumber",
@@ -1787,7 +1787,7 @@
       "file_type": "code",
       "norm_label": "formatnumber()",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L354"
+      "source_location": "L355"
     },
     {
       "id": "src_utils_stockmath_formatthb",
@@ -1799,7 +1799,7 @@
       "file_type": "code",
       "norm_label": "formatthb()",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L338"
+      "source_location": "L339"
     },
     {
       "id": "src_utils_stockmath_formatusd",
@@ -1811,7 +1811,7 @@
       "file_type": "code",
       "norm_label": "formatusd()",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L367"
+      "source_location": "L369"
     },
     {
       "id": "scripts_webull_quote_format_market_cap",
@@ -10198,7 +10198,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L392",
+      "source_location": "L396",
       "weight": 1.0
     },
     {
@@ -10210,7 +10210,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L394",
+      "source_location": "L398",
       "weight": 1.0
     },
     {
@@ -24536,7 +24536,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L338",
+      "source_location": "L339",
       "weight": 1.0
     },
     {
@@ -24547,7 +24547,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L354",
+      "source_location": "L355",
       "weight": 1.0
     },
     {
@@ -24558,7 +24558,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L367",
+      "source_location": "L369",
       "weight": 1.0
     },
     {
@@ -24569,7 +24569,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L385",
+      "source_location": "L388",
       "weight": 1.0
     },
     {
@@ -24580,7 +24580,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L408",
+      "source_location": "L412",
       "weight": 1.0
     },
     {
@@ -24591,7 +24591,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L433",
+      "source_location": "L437",
       "weight": 1.0
     },
     {
@@ -24613,7 +24613,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L487",
+      "source_location": "L491",
       "weight": 1.0
     },
     {
@@ -24624,7 +24624,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/stockMath.ts",
-      "source_location": "L507",
+      "source_location": "L511",
       "weight": 1.0
     },
     {
@@ -25477,5 +25477,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "8c6b2648972185fd3afbd71f5afa16ad9fce016f"
+  "built_at_commit": "ffc91499cd02423a0d19b1e79f24c72880689df3"
 }
