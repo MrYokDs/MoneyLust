@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Box, Container, Grid } from '@mui/material';
+import { Alert, Box, Container, Grid } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import dayjs from 'dayjs';
 import { useAppSelector } from '../../store';
@@ -23,10 +23,10 @@ import {
 import {
   analyzePullbackFromBars,
   evaluateCandidateEligibility,
-  evaluatePositionAction,
   fetchPositiveNewsCatalyst,
   findStaleProfitablePositionToRotate,
   isFreshBreakoutCandidate,
+  replayPositionWithBars,
   simulateBuyExecution,
   simulateSellExecution,
 } from '../../utils/tradingBotEngine';
@@ -132,10 +132,32 @@ export const TradingBot: React.FC = () => {
     },
   ]);
   const [lastScanTime, setLastScanTime] = useState<string | null>(null);
+  const [rateLimitUntilMs, setRateLimitUntilMs] = useState<number | null>(null);
+  const [rateLimitRemainSec, setRateLimitRemainSec] = useState<number>(0);
 
   const scanInFlightRef = useRef<boolean>(false);
   const accountRef = useRef<PaperAccountState>(paperAccount);
   const lastWindowNoticeRef = useRef<number>(0);
+  const rateLimitUntilRef = useRef<number | null>(null);
+
+  // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
+  useEffect(() => {
+    rateLimitUntilRef.current = rateLimitUntilMs;
+    if (!rateLimitUntilMs) {
+      setRateLimitRemainSec(0);
+      return;
+    }
+    const tick = () => {
+      const diff = Math.max(0, Math.ceil((rateLimitUntilMs - Date.now()) / 1000));
+      setRateLimitRemainSec(diff);
+      if (diff <= 0) {
+        setRateLimitUntilMs(null);
+      }
+    };
+    tick();
+    const t = window.setInterval(tick, 1000);
+    return () => window.clearInterval(t);
+  }, [rateLimitUntilMs]);
 
   useEffect(() => {
     accountRef.current = paperAccount;
@@ -319,16 +341,45 @@ export const TradingBot: React.FC = () => {
     });
   };
 
-  // ลูปทำงานหลักของบอทจำลองทุก 5 วินาทีเมื่อเปิดบอท (อิงราคาจริงจาก Webull API)
+  // ลูปทำงานหลักของบอทจำลองตามรอบที่ตั้งไว้ (ค่าเริ่มต้นทุก 5 นาที) พร้อมไล่ตรวจแท่งเทียน 1m ย้อนหลังเทียบเวลาส่งคำสั่งและป้องกัน Rate Limit
   useEffect(() => {
     if (!isRunning) return;
 
+    const triggerRateLimitCooldown = (reasonMsg?: string) => {
+      const cooldownMs = 10 * 60_000; // พัก 10 นาทีอัตโนมัติ
+      const until = Date.now() + cooldownMs;
+      rateLimitUntilRef.current = until;
+      setRateLimitUntilMs(until);
+      appendLog('error', `⚠️ ถึงขีดจำกัด Rate Limit ของ Webull API (${reasonMsg || '429'}) — พักการยิง API อัตโนมัติ 10 นาที`);
+      enqueueSnackbar('ถึงขีดจำกัด Rate Limit ของ Webull API — พักบอทอัตโนมัติ 10 นาที', {
+        variant: 'error',
+        autoHideDuration: 6000,
+      });
+    };
+
     const runBotCycle = async (): Promise<void> => {
       if (scanInFlightRef.current) return;
+      if (rateLimitUntilRef.current && Date.now() < rateLimitUntilRef.current) return;
+
+      // พักการยิง API อัตโนมัติในวันเสาร์-อาทิตย์ (ตามเวลาตลาดสหรัฐฯ) เพื่อประหยัด Quota เมื่อเปิดรัน 24 ชม.
+      const nyDay = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })).getDay();
+      if (nyDay === 0 || nyDay === 6) {
+        if (Date.now() - lastWindowNoticeRef.current > 30 * 60_000) {
+          lastWindowNoticeRef.current = Date.now();
+          appendLog('info', 'ตลาดหุ้นสหรัฐฯ ปิดทำการวันเสาร์-อาทิตย์ — พักการยิง API อัตโนมัติ');
+        }
+        return;
+      }
+
       scanInFlightRef.current = true;
       try {
         const res = await fetchWebullScreener('gainers', config.scanPeriod);
         setLastScanTime(dayjs().format('HH:mm:ss'));
+
+        if (res.isRateLimited) {
+          triggerRateLimitCooldown(res.message);
+          return;
+        }
 
         if (!res.success || !Array.isArray(res.data)) {
           appendLog('warning', `ไม่สามารถดึงข้อมูล Webull Screener ได้: ${res.message || 'API ไม่ตอบสนอง'}`);
@@ -343,9 +394,11 @@ export const TradingBot: React.FC = () => {
         const newTrades = [...accountRef.current.trades];
         let stateChanged = false;
 
-        // 1. อัปเดตราคาจริงของหุ้นที่ถืออยู่ และประเมินการขาย (TP / Trailing / Auto SL) หรือซื้อไม้ถัว
+        // 1. อัปเดตราคาจริง + ไล่ตรวจแท่งเทียน 1m ย้อนหลังตั้งแต่เวลาที่ส่งคำสั่งซื้อ เพื่อดูว่า TP / SL / ไม้ถัว เกิดก่อนกัน
         const remainingPositions: PaperPosition[] = [];
         const soldSymbolsThisCycle = new Set<string>();
+        const replayBarCount = Math.max(15, config.scanIntervalMinutes * 3);
+
         for (const pos of nextPositions) {
           let livePrice = pos.currentPrice;
           let liveVolume = config.minVolume;
@@ -356,54 +409,67 @@ export const TradingBot: React.FC = () => {
             liveVolume = fromScreener.volume;
           } else {
             const quoteRes = await fetchWebullStockQuote(pos.symbol);
+            if (quoteRes.isRateLimited) {
+              triggerRateLimitCooldown(quoteRes.message);
+              remainingPositions.push(pos);
+              continue;
+            }
             if (quoteRes.success && quoteRes.data && quoteRes.data.currentPrice > 0) {
               livePrice = quoteRes.data.currentPrice;
               liveVolume = quoteRes.data.volume || liveVolume;
             }
           }
 
-          const updatedPos: PaperPosition = {
-            ...pos,
-            currentPrice: livePrice,
-            highestPrice: Math.max(pos.highestPrice || pos.avgCost, livePrice),
-          };
-          if (livePrice !== pos.currentPrice) stateChanged = true;
+          // ดึงแท่งเทียน 1m ย้อนหลังเพื่อไล่ตรวจเหตุการณ์ตามลำดับเวลาจริงตั้งแต่หลังส่งคำสั่งซื้อ
+          const posBarsRes = await fetchWebullIntradayBars(pos.symbol, replayBarCount);
+          if (posBarsRes.isRateLimited) {
+            triggerRateLimitCooldown(posBarsRes.message);
+            remainingPositions.push({ ...pos, currentPrice: livePrice });
+            continue;
+          }
 
-          const decision = evaluatePositionAction(updatedPos, config);
+          const { decision, updatedPosition } = replayPositionWithBars(
+            pos,
+            posBarsRes.success ? posBarsRes.bars : [],
+            livePrice,
+            config
+          );
+          if (livePrice !== pos.currentPrice || updatedPosition.pendingStopLossBreached !== pos.pendingStopLossBreached) {
+            stateChanged = true;
+          }
 
           if (decision.action === 'SELL') {
-            if (config.enforceLiquidityCheck && liveVolume < Math.max(1000, updatedPos.shares * 5)) {
-              appendLog('warning', `${updatedPos.symbol}: ถึงจุดขายแต่ Volume ตลาดต่ำ (${liveVolume.toLocaleString()}) รอสภาพคล่อง`);
-              remainingPositions.push(updatedPos);
+            if (config.enforceLiquidityCheck && liveVolume < Math.max(1000, updatedPosition.shares * 5)) {
+              appendLog('warning', `${updatedPosition.symbol}: ถึงจุดขายแต่ Volume ตลาดต่ำ (${liveVolume.toLocaleString()}) รอสภาพคล่อง`);
+              remainingPositions.push(updatedPosition);
             } else {
-              // ขายด้วยราคาลิมิตที่ล็อกไว้ (Take Profit Limit / Stop Loss Limit / Trailing Limit)
-              const { trade, netProceeds } = simulateSellExecution(updatedPos, decision.limitPrice, decision.reason, config);
+              // ขายด้วยราคาลิมิตที่ล็อกไว้ (หรือราคาล่าสุดกรณีหลุด SL ต่อเนื่อง)
+              const { trade, netProceeds } = simulateSellExecution(updatedPosition, decision.limitPrice, decision.reason, config);
               nextCash = Number((nextCash + netProceeds).toFixed(2));
               newTrades.unshift(trade);
-              soldSymbolsThisCycle.add(updatedPos.symbol);
+              soldSymbolsThisCycle.add(updatedPosition.symbol);
               stateChanged = true;
               const plVal = trade.realizedPL ?? 0;
               appendLog(
                 plVal >= 0 ? 'success' : 'error',
-                `ขาย ${updatedPos.symbol} (${updatedPos.shares} หุ้น @ $${trade.price.toFixed(3)}) | ${decision.reason} | P/L: ${plVal >= 0 ? '+' : ''}$${plVal.toFixed(2)}`
+                `ขาย ${updatedPosition.symbol} (${updatedPosition.shares} หุ้น @ $${trade.price.toFixed(3)}) | ${decision.reason} | P/L: ${plVal >= 0 ? '+' : ''}$${plVal.toFixed(2)}`
               );
             }
           } else if (decision.action === 'BUY_NEXT_TRANCHE') {
-            const trancheBudget = Math.min(updatedPos.allocatedBudget / updatedPos.maxTranches, nextCash);
+            const trancheBudget = Math.min(updatedPosition.allocatedBudget / updatedPosition.maxTranches, nextCash);
             const stockObj: ScreenerStockItem = {
               ...(fromScreener || {
-                symbol: updatedPos.symbol,
-                name: updatedPos.name,
+                symbol: updatedPosition.symbol,
+                name: updatedPosition.name,
                 change: 0,
-                changePercent: updatedPos.entryChangePercent,
+                changePercent: updatedPosition.entryChangePercent,
                 volume: liveVolume,
                 marketCap: 0,
                 sparkline: [],
               }),
-              // ส่งซื้อไม้ถัวด้วยราคาลิมิตตามแผนขั้นบันไดเป๊ะๆ
               price: decision.limitPrice,
             };
-            const buyRes = simulateBuyExecution(stockObj, trancheBudget, updatedPos.allocatedBudget, updatedPos.maxTranches, config, updatedPos);
+            const buyRes = simulateBuyExecution(stockObj, trancheBudget, updatedPosition.allocatedBudget, updatedPosition.maxTranches, config, updatedPosition);
             if (buyRes) {
               nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
               remainingPositions.push(buyRes.position);
@@ -411,10 +477,10 @@ export const TradingBot: React.FC = () => {
               stateChanged = true;
               appendLog('info', `ซื้อถัว ${buyRes.position.symbol} ไม้ ${buyRes.position.tranchesFilled}/${buyRes.position.maxTranches} @ $${buyRes.trade.price.toFixed(3)} (ต้นทุนใหม่ $${buyRes.position.avgCost.toFixed(3)})`);
             } else {
-              remainingPositions.push(updatedPos);
+              remainingPositions.push(updatedPosition);
             }
           } else {
-            remainingPositions.push(updatedPos);
+            remainingPositions.push(updatedPosition);
           }
         }
         nextPositions = remainingPositions;
@@ -584,18 +650,30 @@ export const TradingBot: React.FC = () => {
     };
 
     void runBotCycle();
+    const intervalMs = Math.max(1, config.scanIntervalMinutes || 5) * 60_000;
     const intervalId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void runBotCycle();
-      }
-    }, 5000);
+      void runBotCycle();
+    }, intervalMs);
 
     return () => window.clearInterval(intervalId);
-  }, [isRunning, config, appendLog]);
+  }, [isRunning, config, appendLog, enqueueSnackbar]);
 
   return (
     <Box sx={{ py: 3, px: { xs: 1.5, sm: 3 }, minHeight: '100vh' }}>
       <Container maxWidth="xl" disableGutters>
+        {/* แถบแจ้งเตือน Rate Limit พร้อมตัวนับถอยหลัง Cooldown */}
+        {rateLimitUntilMs && rateLimitRemainSec > 0 && (
+          <Alert
+            severity="error"
+            onClose={() => setRateLimitUntilMs(null)}
+            sx={{ mb: 2.5, borderRadius: '12px', fontFamily: 'Prompt', fontSize: '0.84rem' }}
+          >
+            ⚠️ <strong>ถึงขีดจำกัด Rate Limit (429) ของ Webull API</strong> — บอทกำลังพักการยิง API อัตโนมัติเพื่อป้องกันการถูกบล็อก จะกลับมาทำงานต่อในอีก{' '}
+            <strong>
+              {Math.floor(rateLimitRemainSec / 60)} นาที {rateLimitRemainSec % 60} วินาที
+            </strong>
+          </Alert>
+        )}
         {/* 1. แถบควบคุมบอท + เลือกพอร์ต + เปิด/ปิดบอท */}
         <BotHeaderBar
           isRunning={isRunning}

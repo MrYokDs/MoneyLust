@@ -8,11 +8,31 @@ import { executeWebullRequest } from '../_webullCore.js';
 
 export interface WebullBarItem {
   time: string;
+  timestampMs: number;
   open: number;
   high: number;
   low: number;
   close: number;
   volume: number;
+}
+
+/**
+ * แปลงเวลาของแท่งเทียนเป็น Unix Timestamp (มิลลิวินาที)
+ * 
+ * @param rawTime - ค่าเวลาจาก Webull API (ISO string, วินาที หรือ มิลลิวินาที)
+ * @returns Unix timestamp หน่วยมิลลิวินาที
+ */
+function parseBarTimestampMs(rawTime: any): number {
+  if (!rawTime) return 0;
+  if (typeof rawTime === 'number') {
+    return rawTime > 1e12 ? rawTime : rawTime * 1000;
+  }
+  const num = Number(rawTime);
+  if (Number.isFinite(num) && num > 0) {
+    return num > 1e12 ? num : num * 1000;
+  }
+  const parsed = Date.parse(String(rawTime));
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 /**
@@ -46,8 +66,10 @@ async function fetchBarsDirect(symbol: string, count = 240): Promise<WebullBarIt
     const close = parseFloat(item.close ?? item.c ?? '0');
     const volume = parseFloat(item.volume ?? item.v ?? '0');
     if (high > 0 && close > 0) {
+      const rawTime = item.time ?? item.t ?? '';
       bars.push({
-        time: String(item.time ?? item.t ?? ''),
+        time: String(rawTime),
+        timestampMs: parseBarTimestampMs(rawTime),
         open: open > 0 ? open : close,
         high,
         low: low > 0 ? low : close,
@@ -57,6 +79,8 @@ async function fetchBarsDirect(symbol: string, count = 240): Promise<WebullBarIt
     }
   }
 
+  // เรียงแท่งเทียนจากเก่าไปใหม่เสมอเพื่อให้การไล่เช็กตามลำดับเวลาแม่นยำ
+  bars.sort((a, b) => a.timestampMs - b.timestampMs);
   return bars;
 }
 
@@ -92,6 +116,9 @@ export default async function handler(req: any, res: any) {
     });
   } catch (err: any) {
     const message = err?.message || 'Failed to fetch Webull intraday bars';
+    if (message.includes('429') || message.toLowerCase().includes('rate limit')) {
+      return res.status(429).json({ success: false, bars: [], message });
+    }
     if (message.includes('401') || message.toLowerCase().includes('token')) {
       return res.status(401).json({ success: false, bars: [], message });
     }

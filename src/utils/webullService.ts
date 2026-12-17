@@ -11,6 +11,7 @@ export interface WebullQuoteData {
   success: boolean;
   data: WebullRealTimeQuote | null;
   message?: string;
+  isRateLimited?: boolean;
 }
 
 /**
@@ -37,6 +38,14 @@ export const fetchWebullStockQuote = async (symbol: string): Promise<WebullQuote
         success: false,
         data: null,
         message: 'Webull Access Token หมดอายุ กรุณาขอ Token ใหม่',
+      };
+    }
+    if (response.status === 429) {
+      return {
+        success: false,
+        data: null,
+        isRateLimited: true,
+        message: 'ถึงขีดจำกัด Rate Limit (429) ของ Webull API',
       };
     }
     if (!response.ok) {
@@ -79,6 +88,7 @@ export interface ScreenerResponse {
   count: number;
   data: ScreenerStockItem[];
   message?: string;
+  isRateLimited?: boolean;
 }
 
 /**
@@ -106,6 +116,18 @@ export const fetchWebullScreener = async (
         count: 0,
         data: [],
         message: 'Webull Access Token หมดอายุ กรุณาขอ Token ใหม่',
+      };
+    }
+    if (res.status === 429) {
+      return {
+        success: false,
+        source: 'Webull',
+        direction,
+        period,
+        count: 0,
+        data: [],
+        isRateLimited: true,
+        message: 'ถึงขีดจำกัด Rate Limit (429) ของ Webull API',
       };
     }
     if (!res.ok) {
@@ -139,6 +161,7 @@ export const fetchWebullScreener = async (
 
 export interface WebullBarItem {
   time: string;
+  timestampMs?: number;
   open: number;
   high: number;
   low: number;
@@ -152,6 +175,7 @@ export interface WebullBarsResponse {
   count: number;
   bars: WebullBarItem[];
   message?: string;
+  isRateLimited?: boolean;
 }
 
 /**
@@ -178,6 +202,16 @@ export const fetchWebullIntradayBars = async (
     if (res.status === 401) {
       emitTokenExpiredEvent();
       return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: 'Webull Token หมดอายุ' };
+    }
+    if (res.status === 429) {
+      return {
+        success: false,
+        symbol: cleanSymbol,
+        count: 0,
+        bars: [],
+        isRateLimited: true,
+        message: 'ถึงขีดจำกัด Rate Limit (429) ของ Webull API',
+      };
     }
     if (!res.ok) {
       return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: `HTTP Error ${res.status}` };

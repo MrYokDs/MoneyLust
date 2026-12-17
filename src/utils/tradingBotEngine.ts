@@ -347,6 +347,168 @@ export const analyzePullbackFromBars = (
   };
 };
 
+/**
+ * ไล่ตรวจแท่งเทียน 1 นาที (Chronological Replay) เฉพาะแท่งที่เกิดขึ้นหลังเวลาที่บอทส่งคำสั่งซื้อ/ตรวจล่าสุด
+ * เพื่อวิเคราะห์ตามลำดับเวลาจริงว่าเหตุการณ์ไหนเกิดก่อน (TP, Stop Loss, Gap Down หรือ Buy Limit ไม้ถัว)
+ * - หากราคาทะลุเกิน Take Profit Limit (bar.high > TP) ถือว่ามีวอลุ่มจับคู่ขายทำกำไรสำเร็จที่ราคา TP
+ * - หากราคากระโดดหลุด Stop Loss แบบ Gap Down จะติดธง pendingStopLossBreached และหากรอบถัดไปราคายังต่ำกว่า SL จะตัดขาดทุน ณ ราคาล่าสุดตามจริง
+ * 
+ * @param position - สถานะหุ้นที่ถืออยู่
+ * @param bars - รายการแท่งเทียน 1 นาทีล่าสุด (เรียงจากเก่าไปใหม่)
+ * @param livePrice - ราคาตลาดล่าสุด ณ รอบที่เช็ก
+ * @param config - ค่าตั้งค่าบอท
+ * @returns คำตัดสินใจ (HOLD | BUY_NEXT_TRANCHE | SELL) พร้อมสถานะ position ที่อัปเดตเวลา/ธงแล้ว
+ */
+export const replayPositionWithBars = (
+  position: PaperPosition,
+  bars: WebullBarItem[],
+  livePrice: number,
+  config: BotConfig
+): { decision: PositionEvaluationDecision; updatedPosition: PaperPosition } => {
+  const afterMs = Math.max(position.openedAtMs || 0, position.lastEvaluatedAtMs || 0);
+  const partialNote =
+    position.tranchesFilled < position.maxTranches
+      ? ` (เข้าจริง ${position.tranchesFilled}/${position.maxTranches} ไม้ — ปิดจบรอบและยกเลิกไม้ที่เหลือ)`
+      : '';
+
+  // กรณีรอบก่อนราคากระโดดหลุด Stop Loss แบบ Gap Down (ขาย Limit ไม่ออก) -> เช็กรอบนี้ถ้ายังต่ำกว่า SL ให้ตัดขาดทุน ณ ราคาล่าสุดตามจริง
+  if (position.pendingStopLossBreached && livePrice <= position.stopLossPrice) {
+    return {
+      decision: {
+        action: 'SELL',
+        limitPrice: livePrice,
+        reason: `ตัดขาดทุน ณ ราคาล่าสุด ($${livePrice.toFixed(3)}) หลังราคาหลุด SL ($${position.stopLossPrice.toFixed(3)}) ต่อเนื่อง${partialNote}`,
+      },
+      updatedPosition: { ...position, currentPrice: livePrice, lastEvaluatedAtMs: Date.now() },
+    };
+  }
+
+  // คัดเฉพาะแท่งเทียนที่เกิดขึ้น "หลัง" เวลาที่บอทส่งคำสั่งหรือตรวจรอบก่อน (เทียบเวลาจริง!)
+  const relevantBars = bars
+    .filter((b) => (b.timestampMs ? b.timestampMs >= afterMs - 60_000 : true))
+    .sort((a, b) => (a.timestampMs || 0) - (b.timestampMs || 0));
+
+  let runningHighest = Math.max(position.highestPrice || position.avgCost, livePrice);
+  let pendingBreach = Boolean(position.pendingStopLossBreached);
+  let latestBarMs = afterMs;
+
+  for (const bar of relevantBars) {
+    if (bar.timestampMs && bar.timestampMs > latestBarMs) {
+      latestBarMs = bar.timestampMs;
+    }
+
+    const barTimeLabel = bar.timestampMs ? dayjs(bar.timestampMs).format('HH:mm') : '';
+    const timeSuffix = barTimeLabel ? ` @ ${barTimeLabel}` : '';
+
+    // 1. ตรวจสอบกรณีราคาเปิดกระโดดหลุดต่ำกว่า Stop Loss (Gap Down) -> Stop-Limit อาจไม่แมตช์ในนาทีนั้น
+    if (bar.open < position.stopLossPrice) {
+      if (pendingBreach && bar.close <= position.stopLossPrice) {
+        return {
+          decision: {
+            action: 'SELL',
+            limitPrice: bar.close,
+            reason: `ตัดขาดทุน ณ ราคาล่าสุด ($${bar.close.toFixed(3)}) หลังหลุด SL ต่อเนื่อง${timeSuffix}${partialNote}`,
+          },
+          updatedPosition: { ...position, currentPrice: bar.close, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+        };
+      }
+      pendingBreach = true;
+      continue;
+    }
+
+    const hitSL = bar.low <= position.stopLossPrice;
+    const hitTP = bar.high > position.takeProfitPrice || (bar.high >= position.takeProfitPrice && bar.volume > 0);
+
+    // 2. กรณีในแท่ง 1 นาทีเดียวกันแตะทั้ง TP และ SL -> เทียบระยะจากราคาเปิด (bar.open) ว่าเหตุการณ์ไหนเกิดก่อน
+    if (hitSL && hitTP) {
+      const distToSL = Math.abs(bar.open - position.stopLossPrice);
+      const distToTP = Math.abs(position.takeProfitPrice - bar.open);
+      if (distToSL <= distToTP) {
+        return {
+          decision: {
+            action: 'SELL',
+            limitPrice: position.stopLossPrice,
+            reason: `Sell Limit ตัดขาดทุน (แตะ SL $${position.stopLossPrice.toFixed(3)} ก่อน${timeSuffix})${partialNote}`,
+          },
+          updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+        };
+      }
+      if (!config.useTrailingStop) {
+        return {
+          decision: {
+            action: 'SELL',
+            limitPrice: position.takeProfitPrice,
+            reason: `Sell Limit ทำกำไรสำเร็จ (ราคาทะลุ TP $${position.takeProfitPrice.toFixed(3)}${timeSuffix})${partialNote}`,
+          },
+          updatedPosition: { ...position, currentPrice: position.takeProfitPrice, highestPrice: Math.max(runningHighest, bar.high), lastEvaluatedAtMs: latestBarMs },
+        };
+      }
+    }
+
+    // 3. แตะ Stop Loss (ราคาลงผ่าน stopLossPrice แบบปกติ)
+    if (hitSL) {
+      return {
+        decision: {
+          action: 'SELL',
+          limitPrice: position.stopLossPrice,
+          reason: `Sell Limit ตัดขาดทุนสำเร็จ (แตะ SL $${position.stopLossPrice.toFixed(3)}${timeSuffix})${partialNote}`,
+        },
+        updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+      };
+    }
+
+    // 4. แตะหรือทะลุ Take Profit (ถือว่ามีวอลุ่มผ่านและคำสั่งขายทำกำไรสำเร็จ)
+    if (hitTP) {
+      runningHighest = Math.max(runningHighest, bar.high);
+      if (!config.useTrailingStop) {
+        return {
+          decision: {
+            action: 'SELL',
+            limitPrice: position.takeProfitPrice,
+            reason: `Sell Limit ทำกำไรสำเร็จ (ทะลุ TP $${position.takeProfitPrice.toFixed(3)}${timeSuffix})${partialNote}`,
+          },
+          updatedPosition: { ...position, currentPrice: position.takeProfitPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+        };
+      }
+      const trailingLimitPrice = Number((runningHighest * (1 - config.trailingStopPercent / 100)).toFixed(3));
+      if (bar.low <= trailingLimitPrice) {
+        return {
+          decision: {
+            action: 'SELL',
+            limitPrice: trailingLimitPrice,
+            reason: `Trailing Sell Limit ล็อกกำไร (ที่ $${trailingLimitPrice.toFixed(3)}${timeSuffix})${partialNote}`,
+          },
+          updatedPosition: { ...position, currentPrice: trailingLimitPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+        };
+      }
+    } else if (bar.high > runningHighest) {
+      runningHighest = bar.high;
+    }
+
+    // 5. ตรวจสอบ Buy Limit ไม้ถัวเฉลี่ย (หากราคาแท่งนั้นลงทะลุจุดรับไม้ถัดไป)
+    if (position.tranchesFilled < position.maxTranches) {
+      const nextPlannedPrice = position.trancheTargetPrices?.[position.tranchesFilled];
+      if (nextPlannedPrice && nextPlannedPrice > 0 && bar.low < nextPlannedPrice) {
+        return {
+          decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: nextPlannedPrice },
+          updatedPosition: { ...position, currentPrice: livePrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
+        };
+      }
+    }
+  }
+
+  // Fallback เช็กกับราคาตลาดล่าสุด (กรณีไม่มีแท่งเทียนใหม่ในรอบนี้)
+  const updatedPosition: PaperPosition = {
+    ...position,
+    currentPrice: livePrice,
+    highestPrice: runningHighest,
+    lastEvaluatedAtMs: Math.max(latestBarMs, Date.now()),
+    pendingStopLossBreached: pendingBreach && livePrice <= position.stopLossPrice,
+  };
+  const fallbackDecision = evaluatePositionAction(updatedPosition, config);
+  return { decision: fallbackDecision, updatedPosition };
+};
+
 export type NewsVerdictCategory = 'GOOD' | 'SPECULATIVE' | 'BAD' | 'NEUTRAL';
 
 export interface NewsCatalystResult {
@@ -423,14 +585,25 @@ export const classifyNewsHeadline = (
   return { category: 'NEUTRAL', keyword: null };
 };
 
+/** แคชข่าวรายตัวไว้ 20 นาที เพื่อประหยัดโควต้า API และป้องกัน Rate Limit เมื่อรัน 24 ชม. */
+const NEWS_CACHE_TTL_MS = 20 * 60_000;
+const newsResultCache = new Map<string, { expiresAt: number; result: NewsCatalystResult }>();
+
 /**
  * ตรวจสอบข่าวล่าสุดภายใน 24 ชม. แบบ 2 ชั้น (Webull News API หลัก -> Yahoo Finance สำรอง)
+ * พร้อมแคชผลลัพธ์ 20 นาทีต่อหุ้นเพื่อลดการยิง API ซ้ำซ้อน
  * แยกประเภทข่าวเป็น: ข่าวดี (GOOD), ข่าวเก็งกำไร (SPECULATIVE), ข่าวร้าย (BAD) หรือข่าวทั่วไป (NEUTRAL)
  * 
  * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
  * @returns Promise<NewsCatalystResult> ผลลัพธ์การวิเคราะห์ข่าวพร้อมแหล่งที่มา
  */
 export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCatalystResult> => {
+  const cleanKey = symbol.trim().toUpperCase();
+  const cached = newsResultCache.get(cleanKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.result;
+  }
+
   const cutoffSec = Math.floor(Date.now() / 1000) - 24 * 3600;
   type NormalizedArticle = {
     title: string;
@@ -510,8 +683,9 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
     }
   }
 
+  let finalResult: NewsCatalystResult;
   if (bestGood) {
-    return {
+    finalResult = {
       category: 'GOOD',
       hasPositiveNews: true,
       isBadNews: false,
@@ -520,10 +694,8 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
       matchedKeyword: bestGood.keyword,
       labelThai: `ข่าวดี [${bestGood.source}] (${bestGood.keyword})`,
     };
-  }
-
-  if (bestSpeculative) {
-    return {
+  } else if (bestSpeculative) {
+    finalResult = {
       category: 'SPECULATIVE',
       hasPositiveNews: true,
       isBadNews: false,
@@ -532,17 +704,20 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
       matchedKeyword: bestSpeculative.keyword,
       labelThai: `ข่าวเก็งกำไร [${bestSpeculative.source}] (${bestSpeculative.keyword})`,
     };
+  } else {
+    finalResult = {
+      category: 'NEUTRAL',
+      hasPositiveNews: false,
+      isBadNews: false,
+      source: articles[0]?.source || null,
+      headline: articles[0]?.title || null,
+      matchedKeyword: null,
+      labelThai: 'ไม่มีข่าวเด่นใน 24 ชม.',
+    };
   }
 
-  return {
-    category: 'NEUTRAL',
-    hasPositiveNews: false,
-    isBadNews: false,
-    source: articles[0]?.source || null,
-    headline: articles[0]?.title || null,
-    matchedKeyword: null,
-    labelThai: 'ไม่มีข่าวเด่นใน 24 ชม.',
-  };
+  newsResultCache.set(cleanKey, { expiresAt: Date.now() + NEWS_CACHE_TTL_MS, result: finalResult });
+  return finalResult;
 };
 
 /**
@@ -673,6 +848,8 @@ export const simulateBuyExecution = (
     stopLossPrice,
     openedAt: existingPosition ? existingPosition.openedAt : dayjs().format('HH:mm:ss'),
     openedAtMs: existingPosition ? existingPosition.openedAtMs : Date.now(),
+    lastEvaluatedAtMs: Date.now(),
+    pendingStopLossBreached: false,
   };
 
   const reason = existingPosition

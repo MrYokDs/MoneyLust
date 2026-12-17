@@ -162,7 +162,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
           </Typography>
 
           <Grid container spacing={1.5}>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <FormControl fullWidth size="small" disabled={isRunning}>
                 <InputLabel sx={{ fontFamily: 'Prompt', fontSize: '0.82rem' }}>ช่วงตลาดที่สแกน</InputLabel>
                 <Select
@@ -171,15 +171,31 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                   onChange={(e) => onChangeConfig('scanPeriod', e.target.value as BotScanPeriod)}
                   sx={{ borderRadius: '10px', fontFamily: 'Prompt', fontSize: '0.84rem' }}
                 >
-                  <MenuItem value="preMarket" sx={{ fontFamily: 'Prompt' }}>Pre-Market (ก่อนตลาดเปิด)</MenuItem>
-                  <MenuItem value="1d" sx={{ fontFamily: 'Prompt' }}>1-Day (ตลาดปกติ)</MenuItem>
-                  <MenuItem value="afterHours" sx={{ fontFamily: 'Prompt' }}>After-Hours (หลังตลาดปิด)</MenuItem>
-                  <MenuItem value="5m" sx={{ fontFamily: 'Prompt' }}>5 Minutes (หุ้นพุ่งระยะสั้น)</MenuItem>
+                  <MenuItem value="preMarket" sx={{ fontFamily: 'Prompt' }}>Pre-Market</MenuItem>
+                  <MenuItem value="1d" sx={{ fontFamily: 'Prompt' }}>1-Day (ปกติ)</MenuItem>
+                  <MenuItem value="afterHours" sx={{ fontFamily: 'Prompt' }}>After-Hours</MenuItem>
+                  <MenuItem value="5m" sx={{ fontFamily: 'Prompt' }}>5 Minutes</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
 
-            <Grid size={{ xs: 6, sm: 3 }}>
+            <Grid size={{ xs: 6, sm: 4 }}>
+              <FormControl fullWidth size="small" disabled={isRunning}>
+                <InputLabel sx={{ fontFamily: 'Prompt', fontSize: '0.82rem' }}>รอบเช็ก API</InputLabel>
+                <Select
+                  label="รอบเช็ก API"
+                  value={config.scanIntervalMinutes}
+                  onChange={(e) => onChangeConfig('scanIntervalMinutes', Number(e.target.value))}
+                  sx={{ borderRadius: '10px', fontFamily: 'Prompt', fontSize: '0.84rem' }}
+                >
+                  <MenuItem value={1} sx={{ fontFamily: 'Prompt' }}>ทุก 1 นาที</MenuItem>
+                  <MenuItem value={3} sx={{ fontFamily: 'Prompt' }}>ทุก 3 นาที</MenuItem>
+                  <MenuItem value={5} sx={{ fontFamily: 'Prompt' }}>ทุก 5 นาที (แนะนำ 24 ชม.)</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+
+            <Grid size={{ xs: 6, sm: 4 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -193,7 +209,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               />
             </Grid>
 
-            <Grid size={{ xs: 6, sm: 3 }}>
+            <Grid size={{ xs: 6, sm: 4 }}>
               <TextField
                 fullWidth
                 size="small"

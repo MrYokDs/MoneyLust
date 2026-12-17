@@ -12,6 +12,8 @@ export interface BotConfig {
   strategyMode: BotStrategyMode;
   /** ช่วงเวลาตลาดที่ให้บอทสแกนจาก Webull Screener */
   scanPeriod: BotScanPeriod;
+  /** รอบความถี่ในการยิง API เช็กข้อมูลและตรวจแท่งเทียนย้อนหลัง (นาที — แนะนำ 5 นาทีเพื่อรัน 24 ชม. ไม่ติด Rate Limit) */
+  scanIntervalMinutes: number;
   /** โฟกัสเฉพาะหุ้นขึ้นสูงสุด Top N ตัวแรกของวัน (ค่าเริ่มต้น 10 ตัวแรก) */
   topRankLimit: number;
   /** อิงช่วงเวลาเข้าซื้อตามโน้ตเตือนสติ (Auto DST) เป็นค่าเริ่มต้น */
@@ -94,8 +96,12 @@ export interface PaperPosition {
   takeProfitPrice: number;
   stopLossPrice: number;
   openedAt: string;
-  /** เวลาที่เปิด Position (Unix timestamp ms) ใช้คำนวณระยะเวลาถือค้างสำหรับสลับพอร์ต */
+  /** เวลาที่เปิด Position (Unix timestamp ms) ใช้คำนวณระยะเวลาถือค้างและกรองแท่งเทียนหลังส่งคำสั่ง */
   openedAtMs?: number;
+  /** เวลาของแท่งเทียนล่าสุดที่ตรวจไปแล้ว (Unix timestamp ms) เพื่อไม่ตรวจซ้ำแท่งเดิม */
+  lastEvaluatedAtMs?: number;
+  /** สถานะแจ้งว่าราคาเคยดิ่งหลุด Stop Loss แบบ Gap Down รอเช็กรอบถัดไปเพื่อตัดขาดทุน ณ ราคาล่าสุด */
+  pendingStopLossBreached?: boolean;
 }
 
 export interface PaperTradeRecord {
@@ -138,6 +144,7 @@ export interface PaperAccountState {
 export const DEFAULT_BOT_CONFIG: BotConfig = {
   strategyMode: 'hybrid',
   scanPeriod: 'preMarket',
+  scanIntervalMinutes: 5,
   topRankLimit: 10,
   useTradingNoteWindow: true,
   holdUntilEndOfDay: true,
