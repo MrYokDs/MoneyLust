@@ -89,6 +89,16 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.scanIntervalSeconds = 15;
       localStorage.setItem(scan15sFlag, '1');
     }
+    // ปิด Trailing Stop เป็นค่าเริ่มต้น (ล็อกขายทันทีที่ TP +2.5%) และปรับกำไรขั้นต่ำสลับพอร์ตเป็น 1% (Migrate ครั้งเดียว)
+    const trailingOffFlag = 'moneylust_bot_trailing_off_v1';
+    if (!localStorage.getItem(trailingOffFlag)) {
+      parsed.useTrailingStop = false;
+      parsed.trailingStopPercent = 1.5;
+      if (typeof parsed.rotationMinProfitPercent !== 'number' || parsed.rotationMinProfitPercent >= 2.5) {
+        parsed.rotationMinProfitPercent = 1;
+      }
+      localStorage.setItem(trailingOffFlag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;

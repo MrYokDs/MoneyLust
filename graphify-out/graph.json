@@ -2976,7 +2976,7 @@
       "file_type": "code",
       "norm_label": "loadsavedpaperaccount()",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L103"
+      "source_location": "L113"
     },
     {
       "id": "src_pages_tradingbot_tradingbot_tradingbot",
@@ -2988,7 +2988,7 @@
       "file_type": "code",
       "norm_label": "tradingbot()",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L135"
+      "source_location": "L145"
     },
     {
       "id": "src_utils_tradingbotengine_analyzepullbackfrombars",
@@ -10700,6 +10700,18 @@
     },
     {
       "source": "src_pages_tradingbot_tradingbot_tradingbot",
+      "target": "src_pages_tradingbot_sections_botconfigpanel_botconfigpanel",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/pages/TradingBot/TradingBot.tsx",
+      "source_location": "L1007",
+      "weight": 1.0
+    },
+    {
+      "source": "src_pages_tradingbot_tradingbot_tradingbot",
       "target": "src_pages_tradingbot_sections_botpositionsandlogsection_botpositionsandlogsection",
       "relation": "calls",
       "_origin": "ast",
@@ -10707,7 +10719,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L1010",
+      "source_location": "L1020",
       "weight": 1.0
     },
     {
@@ -10719,7 +10731,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L1022",
+      "source_location": "L1032",
       "weight": 1.0
     },
     {
@@ -10731,7 +10743,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L137",
+      "source_location": "L147",
       "weight": 1.0
     },
     {
@@ -10743,7 +10755,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L140",
+      "source_location": "L150",
       "weight": 1.0
     },
     {
@@ -10755,7 +10767,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L258",
+      "source_location": "L268",
       "weight": 1.0
     },
     {
@@ -10767,7 +10779,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L337",
+      "source_location": "L347",
       "weight": 1.0
     },
     {
@@ -10779,7 +10791,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L399",
+      "source_location": "L409",
       "weight": 1.0
     },
     {
@@ -10791,7 +10803,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L412",
+      "source_location": "L422",
       "weight": 1.0
     },
     {
@@ -10803,7 +10815,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L447",
+      "source_location": "L457",
       "weight": 1.0
     },
     {
@@ -10815,7 +10827,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L460",
+      "source_location": "L470",
       "weight": 1.0
     },
     {
@@ -10827,7 +10839,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L467",
+      "source_location": "L477",
       "weight": 1.0
     },
     {
@@ -10839,7 +10851,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L512",
+      "source_location": "L522",
       "weight": 1.0
     },
     {
@@ -10851,7 +10863,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L590",
+      "source_location": "L600",
       "weight": 1.0
     },
     {
@@ -10863,7 +10875,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L591",
+      "source_location": "L601",
       "weight": 1.0
     },
     {
@@ -10875,7 +10887,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L655",
+      "source_location": "L665",
       "weight": 1.0
     },
     {
@@ -10887,7 +10899,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L672",
+      "source_location": "L682",
       "weight": 1.0
     },
     {
@@ -10899,7 +10911,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L684",
+      "source_location": "L694",
       "weight": 1.0
     },
     {
@@ -10911,7 +10923,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L687",
+      "source_location": "L697",
       "weight": 1.0
     },
     {
@@ -10923,7 +10935,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L704",
+      "source_location": "L714",
       "weight": 1.0
     },
     {
@@ -10935,7 +10947,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L742",
+      "source_location": "L752",
       "weight": 1.0
     },
     {
@@ -10947,7 +10959,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L847",
+      "source_location": "L857",
       "weight": 1.0
     },
     {
@@ -10959,7 +10971,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L975",
+      "source_location": "L985",
       "weight": 1.0
     },
     {
@@ -10971,19 +10983,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L986",
-      "weight": 1.0
-    },
-    {
-      "source": "src_pages_tradingbot_tradingbot_tradingbot",
-      "target": "src_pages_tradingbot_sections_botconfigpanel_botconfigpanel",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L997",
+      "source_location": "L996",
       "weight": 1.0
     },
     {
@@ -27068,7 +27068,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L103",
+      "source_location": "L113",
       "weight": 1.0
     },
     {
@@ -27079,7 +27079,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L135",
+      "source_location": "L145",
       "weight": 1.0
     },
     {
@@ -29421,7 +29421,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L145",
+      "source_location": "L155",
       "weight": 1.0
     },
     {
@@ -29433,7 +29433,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L146",
+      "source_location": "L156",
       "weight": 1.0
     },
     {
@@ -29558,5 +29558,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "3e36d0272b9d55410e533b05aaec21996d98a6f0"
+  "built_at_commit": "c46b94bb3d60a7d1e0d65eddc3901723a7fd1163"
 }
