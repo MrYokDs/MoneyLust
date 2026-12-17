@@ -508,14 +508,18 @@ export const replayPositionWithBars = (
   return { decision: fallbackDecision, updatedPosition };
 };
 
-export type NewsVerdictCategory = 'GOOD' | 'SPECULATIVE' | 'BAD' | 'NEUTRAL';
+export type NewsVerdictCategory = 'GOOD' | 'SPECULATIVE' | 'OFFERING_OR_NEGATIVE' | 'CRITICAL_BAD' | 'NEUTRAL';
 
 export interface NewsCatalystResult {
-  /** ผลการคัดกรองข่าว: GOOD (ข่าวดี), SPECULATIVE (ข่าวเก็งกำไร), BAD (ข่าวร้ายห้ามเข้า), NEUTRAL (ทั่วไป/ไม่มีข่าว) */
+  /** ผลการคัดกรองข่าว: GOOD (ข่าวดี), SPECULATIVE (เก็งกำไร), OFFERING_OR_NEGATIVE (เพิ่มทุน/ลบอ่อน), CRITICAL_BAD (ข่าวร้ายวิกฤต), NEUTRAL (ทั่วไป) */
   category: NewsVerdictCategory;
   /** true หากเป็นข่าวดีหรือข่าวเก็งกำไรที่เข้าซื้อได้ */
   hasPositiveNews: boolean;
-  /** true หากพบข่าวร้าย/เพิ่มทุนที่ต้องบล็อกการเข้าซื้อทันที */
+  /** true หากพบข่าวร้ายวิกฤต (ล้มละลาย/โกง/เพิกถอน) — บล็อกทุกกรณี */
+  isCriticalBadNews: boolean;
+  /** true หากพบข่าวเพิ่มทุน (Offering/Dilution) หรือข่าวลบทั่วไป — บล็อกเฉพาะหุ้นเพิ่งพุ่ง/สลับพอร์ต แต่ยอมให้เก็งกำไรตอนย่อตัวได้ */
+  isOfferingOrSoftBadNews: boolean;
+  /** true หากพบข่าวร้ายระดับใดก็ได้ (ใช้เพื่อความเข้ากันได้ย้อนหลัง) */
   isBadNews: boolean;
   /** แหล่งที่มาของข่าว ('Webull' หรือ 'Yahoo') */
   source: 'Webull' | 'Yahoo' | null;
@@ -539,19 +543,27 @@ const SPECULATIVE_NEWS_KEYWORDS = [
   'unusual volume', 'momentum', 'speculation', 'rumor', 'ai ', 'artificial intelligence',
   'quantum', 'crypto', 'bitcoin', 'blockchain', 'drone', 'robot', 'space', 'ev ',
   'defense', 'insider buying', 'activist', 'stake', '13d', '13g', 'launches', 'unveils',
-  'announces', 'top gainer',
+  'announces', 'top gainer', 'reverse split',
 ];
 
-const BAD_NEWS_KEYWORDS = [
+/** ข่าวร้ายวิกฤตระดับทำลายพื้นฐาน — บล็อกการเข้าซื้อทุกกรณี */
+const CRITICAL_BAD_NEWS_KEYWORDS = [
+  'bankruptcy', 'chapter 11', 'delist', 'delisting', 'nasdaq deficiency',
+  'lawsuit', 'class action', 'sec investigation', 'sec probe', 'fraud',
+  'clinical hold', 'failed trial',
+];
+
+/** ข่าวเพิ่มทุน / Dilution / ข่าวลบทั่วไป — บล็อกเฉพาะตอนหุ้นเพิ่งพุ่ง (≤25%) หรือสลับพอร์ต แต่ยอมให้เก็งกำไรตอนย่อตัวพร้อมแจ้งเตือนได้ */
+const OFFERING_OR_SOFT_BAD_KEYWORDS = [
   'offering', 'public offering', 'direct offering', 'private placement', 'dilution',
-  'dilutive', 'at-the-market', 'bankruptcy', 'chapter 11', 'delist', 'delisting',
-  'nasdaq deficiency', 'reverse split', 'lawsuit', 'class action', 'sec investigation',
-  'sec probe', 'fraud', 'misses', 'missed', 'guidance cut', 'downgrade', 'layoffs',
-  'recall', 'clinical hold', 'failed trial', 'halts',
+  'dilutive', 'at-the-market', 'misses', 'missed', 'guidance cut', 'downgrade',
+  'layoffs', 'recall',
 ];
 
 /**
- * จำแนกข้อความพาดหัวข่าวและ Sentiment เป็นหมวดหมู่ข่าวดี, ข่าวเก็งกำไร, ข่าวร้าย หรือข่าวทั่วไป
+ * จำแนกข้อความพาดหัวข่าวและ Sentiment เป็น 5 หมวดหมู่:
+ * ข่าวร้ายวิกฤต (CRITICAL_BAD), ข่าวเพิ่มทุน/ลบอ่อน (OFFERING_OR_NEGATIVE), ข่าวดี (GOOD), ข่าวเก็งกำไร (SPECULATIVE) หรือทั่วไป (NEUTRAL)
+ * (หมายเหตุ: ไม่บล็อกคำว่า halts และจัด reverse split เป็นข่าวเก็งกำไร)
  * 
  * @param text - พาดหัวข่าวและเนื้อหาย่อ
  * @param sentiment - ค่า Sentiment จาก Webull API (ถ้ามี)
@@ -563,19 +575,25 @@ export const classifyNewsHeadline = (
 ): { category: NewsVerdictCategory; keyword: string | null } => {
   const lower = text.toLowerCase();
 
-  // 1. ตรวจจับข่าวร้าย/เพิ่มทุนก่อนเสมอ (ความปลอดภัยสูงสุด)
-  const badKw = BAD_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
-  if (badKw || sentiment === 'NEGATIVE') {
-    return { category: 'BAD', keyword: (badKw || 'NEGATIVE SENTIMENT').toUpperCase() };
+  // 1. ตรวจจับข่าวร้ายวิกฤตก่อนเสมอ (บล็อกทุกกรณี)
+  const criticalKw = CRITICAL_BAD_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
+  if (criticalKw) {
+    return { category: 'CRITICAL_BAD', keyword: criticalKw.toUpperCase() };
   }
 
-  // 2. ตรวจจับข่าวดีพื้นฐาน / Catalyst แรง
+  // 2. ตรวจจับข่าวเพิ่มทุน / Dilution / ข่าวลบอ่อน (บล็อกเฉพาะตอนเพิ่งพุ่ง/สลับพอร์ต แต่ยอมให้เล่นจังหวะย่อตัวได้)
+  const offeringKw = OFFERING_OR_SOFT_BAD_KEYWORDS.find((kw) => lower.includes(kw));
+  if (offeringKw || sentiment === 'NEGATIVE') {
+    return { category: 'OFFERING_OR_NEGATIVE', keyword: (offeringKw || 'NEGATIVE SENTIMENT').toUpperCase() };
+  }
+
+  // 3. ตรวจจับข่าวดีพื้นฐาน / Catalyst แรง
   const goodKw = GOOD_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
   if (goodKw || sentiment === 'POSITIVE') {
     return { category: 'GOOD', keyword: (goodKw || 'POSITIVE SENTIMENT').toUpperCase() };
   }
 
-  // 3. ตรวจจับข่าวเก็งกำไร / กระแสโมเมนตัม
+  // 4. ตรวจจับข่าวเก็งกำไร / กระแสโมเมนตัม (รวม Reverse Split)
   const specKw = SPECULATIVE_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
   if (specKw) {
     return { category: 'SPECULATIVE', keyword: specKw.trim().toUpperCase() };
@@ -591,7 +609,7 @@ const newsResultCache = new Map<string, { expiresAt: number; result: NewsCatalys
 /**
  * ตรวจสอบข่าวล่าสุดภายใน 24 ชม. แบบ 2 ชั้น (Webull News API หลัก -> Yahoo Finance สำรอง)
  * พร้อมแคชผลลัพธ์ 20 นาทีต่อหุ้นเพื่อลดการยิง API ซ้ำซ้อน
- * แยกประเภทข่าวเป็น: ข่าวดี (GOOD), ข่าวเก็งกำไร (SPECULATIVE), ข่าวร้าย (BAD) หรือข่าวทั่วไป (NEUTRAL)
+ * แยกประเภทข่าวเป็น: ข่าวดี (GOOD), ข่าวเก็งกำไร (SPECULATIVE), เพิ่มทุน/ลบอ่อน (OFFERING_OR_NEGATIVE), ข่าวร้ายวิกฤต (CRITICAL_BAD) หรือทั่วไป (NEUTRAL)
  * 
  * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
  * @returns Promise<NewsCatalystResult> ผลลัพธ์การวิเคราะห์ข่าวพร้อมแหล่งที่มา
@@ -656,26 +674,33 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
     }
   }
 
+  let bestOffering: (NormalizedArticle & { keyword: string | null }) | null = null;
   let bestGood: (NormalizedArticle & { keyword: string | null }) | null = null;
   let bestSpeculative: (NormalizedArticle & { keyword: string | null }) | null = null;
 
   for (const art of articles) {
     const verdict = classifyNewsHeadline(art.combinedText, art.sentiment);
 
-    // หากพบข่าวร้าย (เช่น เพิ่มทุน/Dilution/Reverse Split) ให้บล็อกทันที!
-    if (verdict.category === 'BAD') {
-      return {
-        category: 'BAD',
+    // หากพบข่าวร้ายวิกฤต (ล้มละลาย/SEC/Fraud/เพิกถอน) ให้บล็อกทันทีและแคชไว้
+    if (verdict.category === 'CRITICAL_BAD') {
+      const criticalRes: NewsCatalystResult = {
+        category: 'CRITICAL_BAD',
         hasPositiveNews: false,
+        isCriticalBadNews: true,
+        isOfferingOrSoftBadNews: false,
         isBadNews: true,
         source: art.source,
         headline: art.title,
         matchedKeyword: verdict.keyword,
-        labelThai: `ข่าวร้าย [${art.source}] (${verdict.keyword})`,
+        labelThai: `ข่าวร้ายวิกฤต [${art.source}] (${verdict.keyword})`,
       };
+      newsResultCache.set(cleanKey, { expiresAt: Date.now() + NEWS_CACHE_TTL_MS, result: criticalRes });
+      return criticalRes;
     }
 
-    if (verdict.category === 'GOOD' && !bestGood) {
+    if (verdict.category === 'OFFERING_OR_NEGATIVE' && !bestOffering) {
+      bestOffering = { ...art, keyword: verdict.keyword };
+    } else if (verdict.category === 'GOOD' && !bestGood) {
       bestGood = { ...art, keyword: verdict.keyword };
     } else if (verdict.category === 'SPECULATIVE' && !bestSpeculative) {
       bestSpeculative = { ...art, keyword: verdict.keyword };
@@ -683,10 +708,24 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
   }
 
   let finalResult: NewsCatalystResult;
-  if (bestGood) {
+  if (bestOffering) {
+    finalResult = {
+      category: 'OFFERING_OR_NEGATIVE',
+      hasPositiveNews: false,
+      isCriticalBadNews: false,
+      isOfferingOrSoftBadNews: true,
+      isBadNews: true,
+      source: bestOffering.source,
+      headline: bestOffering.title,
+      matchedKeyword: bestOffering.keyword,
+      labelThai: `ข่าวเพิ่มทุน/ลบ [${bestOffering.source}] (${bestOffering.keyword})`,
+    };
+  } else if (bestGood) {
     finalResult = {
       category: 'GOOD',
       hasPositiveNews: true,
+      isCriticalBadNews: false,
+      isOfferingOrSoftBadNews: false,
       isBadNews: false,
       source: bestGood.source,
       headline: bestGood.title,
@@ -697,6 +736,8 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
     finalResult = {
       category: 'SPECULATIVE',
       hasPositiveNews: true,
+      isCriticalBadNews: false,
+      isOfferingOrSoftBadNews: false,
       isBadNews: false,
       source: bestSpeculative.source,
       headline: bestSpeculative.title,
@@ -707,6 +748,8 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
     finalResult = {
       category: 'NEUTRAL',
       hasPositiveNews: false,
+      isCriticalBadNews: false,
+      isOfferingOrSoftBadNews: false,
       isBadNews: false,
       source: articles[0]?.source || null,
       headline: articles[0]?.title || null,
@@ -717,6 +760,93 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
 
   newsResultCache.set(cleanKey, { expiresAt: Date.now() + NEWS_CACHE_TTL_MS, result: finalResult });
   return finalResult;
+};
+
+export interface FallbackCandidateEvaluation {
+  stock: ScreenerStockItem;
+  allowedBudget: number;
+  cappedByMarketCap: boolean;
+  maxTranches: number;
+  safetyScore: number;
+  summaryReason: string;
+}
+
+/**
+ * คัดเลือกหุ้นที่ปลอดภัยและใกล้เคียงกฎมากที่สุด 1 ตัวจากรายชื่อ Top N (โหมดสำรองเมื่อครบ 2 นาทีแล้วยังไม่มีตัวตรงกฎ 100%)
+ * - ยังคงบังคับกฎความปลอดภัยแข็ง (Hard Safety): Volume ≥ เกณฑ์, ซื้อขั้นต่ำ 100 หุ้นไหวรวมค่าธรรมเนียม, ไม่ใช่ Penny < $0.50 พุ่งเกิน 150%, และไม่มีข่าวร้ายวิกฤต
+ * - ให้คะแนนความใกล้เคียงกฎจาก: การย่อตัวจากยอดวัน & ยอด 30 นาที, ระดับ % ที่ยังไม่ร้อนแรงเกินไป, สภาพคล่อง Volume และสถานะข่าว
+ * 
+ * @param evaluatedItems - รายชื่อหุ้นที่ผ่านเกณฑ์พื้นฐานพร้อมผลวิเคราะห์กราฟและข่าวแล้ว
+ * @param config - ค่าตั้งค่าบอทปัจจุบัน
+ * @returns หุ้นที่ปลอดภัยและใกล้เคียงกฎที่สุด หรือ null หากไม่มีตัวใดผ่านเกณฑ์ความปลอดภัยขั้นพื้นฐานเลย
+ */
+export const selectSafestFallbackCandidate = (
+  evaluatedItems: Array<{
+    stock: ScreenerStockItem;
+    allowedBudget: number;
+    cappedByMarketCap: boolean;
+    maxTranches: number;
+    pullback: PullbackAnalysisResult;
+    news: NewsCatalystResult;
+  }>,
+  config: BotConfig
+): FallbackCandidateEvaluation | null => {
+  const safePool = evaluatedItems.filter((item) => !item.news.isCriticalBadNews);
+  if (safePool.length === 0) return null;
+
+  const targetPullback = Math.max(1, config.minPullbackFromHighPercent || 10);
+
+  const scored: FallbackCandidateEvaluation[] = safePool.map((item) => {
+    const { stock, pullback, news } = item;
+    let score = 50;
+
+    // 1. คะแนนความใกล้เคียงเกณฑ์ย่อตัว (ยิ่งย่อจากยอดวัน & ยอด 30 นาทีใกล้เป้า ยิ่งปลอดภัย)
+    const minPullbackAchieved = Math.min(pullback.pullbackFromSessionHighPct, pullback.pullbackFromWindowHighPct);
+    const avgPullback = (pullback.pullbackFromSessionHighPct + pullback.pullbackFromWindowHighPct) / 2;
+    score += Math.min(35, (minPullbackAchieved / targetPullback) * 25 + (avgPullback / targetPullback) * 10);
+
+    // หักคะแนนหากราคาชิดยอดดอยมากเกินไป (ย่อ < 1.5%)
+    if (pullback.pullbackFromWindowHighPct < 1.5) score -= 18;
+    if (pullback.pullbackFromSessionHighPct < 1.5) score -= 12;
+
+    // 2. คะแนนความไม่ร้อนแรงเกินไป (หุ้นที่ขึ้น 15% - 80% ปลอดภัยกว่าหุ้นที่พุ่งเกิน 150%)
+    if (stock.changePercent <= 60) {
+      score += 15;
+    } else if (stock.changePercent <= 100) {
+      score += 8;
+    } else if (stock.changePercent > 150) {
+      score -= 15;
+    }
+
+    // 3. คะแนนสภาพคล่อง Volume (ยิ่ง Volume สูง ยิ่งเข้าออกง่าย)
+    if (stock.volume > 0) {
+      score += Math.min(12, Math.log10(Math.max(1, stock.volume / 100_000)) * 4);
+    }
+
+    // 4. คะแนนจากข่าว (ข่าวดี/เก็งกำไรบวกเพิ่ม, ข่าวเพิ่มทุนหักคะแนน)
+    if (news.category === 'GOOD') score += 18;
+    else if (news.category === 'SPECULATIVE') score += 10;
+    else if (news.isOfferingOrSoftBadNews) score -= 22;
+
+    const newsNote =
+      news.category === 'GOOD' || news.category === 'SPECULATIVE'
+        ? ` | ${news.labelThai}`
+        : news.isOfferingOrSoftBadNews
+          ? ` | ⚠️ ${news.labelThai}`
+          : '';
+
+    return {
+      stock,
+      allowedBudget: item.allowedBudget,
+      cappedByMarketCap: item.cappedByMarketCap,
+      maxTranches: item.maxTranches,
+      safetyScore: Number(score.toFixed(1)),
+      summaryReason: `โหมดสำรองครบ 2 นาที (คะแนนปลอดภัย ${score.toFixed(0)} | ย่อจากยอดวัน -${pullback.pullbackFromSessionHighPct.toFixed(1)}% / 30น. -${pullback.pullbackFromWindowHighPct.toFixed(1)}%${newsNote})`,
+    };
+  });
+
+  scored.sort((a, b) => b.safetyScore - a.safetyScore);
+  return scored[0];
 };
 
 /**

@@ -26,7 +26,10 @@ import {
   fetchPositiveNewsCatalyst,
   findStaleProfitablePositionToRotate,
   isFreshBreakoutCandidate,
+  NewsCatalystResult,
+  PullbackAnalysisResult,
   replayPositionWithBars,
+  selectSafestFallbackCandidate,
   simulateBuyExecution,
   simulateSellExecution,
 } from '../../utils/tradingBotEngine';
@@ -47,6 +50,8 @@ const STORAGE_BOT_CONFIG_KEY = 'moneylust_paper_bot_config';
 const STORAGE_PAPER_ACCOUNT_KEY = 'moneylust_paper_bot_account';
 const DEFAULT_PAPER_CASH = 2000;
 const DEFAULT_PAPER_TARGET = 5000;
+/** ระยะเวลารอสูงสุด (2 นาที) หากยังหาตัวตรงกฎ 100% ไม่ได้ บอทจะเลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ */
+const FALLBACK_WAIT_MS = 2 * 60_000;
 
 /**
  * โหลดค่าตั้งค่าบอทจาก LocalStorage (หากไม่มีจะใช้ DEFAULT_BOT_CONFIG)
@@ -145,6 +150,8 @@ export const TradingBot: React.FC = () => {
   const accountRef = useRef<PaperAccountState>(paperAccount);
   const lastWindowNoticeRef = useRef<number>(0);
   const rateLimitUntilRef = useRef<number | null>(null);
+  const noPickSinceRef = useRef<number>(Date.now());
+  const fallbackTimerRef = useRef<number | null>(null);
 
   // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
   useEffect(() => {
@@ -349,7 +356,15 @@ export const TradingBot: React.FC = () => {
 
   // ลูปทำงานหลักของบอทจำลองตามรอบที่ตั้งไว้ (ค่าเริ่มต้นทุก 5 นาที) พร้อมไล่ตรวจแท่งเทียน 1m ย้อนหลังเทียบเวลาส่งคำสั่งและป้องกัน Rate Limit
   useEffect(() => {
-    if (!isRunning) return;
+    if (!isRunning) {
+      if (fallbackTimerRef.current) {
+        window.clearTimeout(fallbackTimerRef.current);
+        fallbackTimerRef.current = null;
+      }
+      return;
+    }
+
+    noPickSinceRef.current = Date.now();
 
     const triggerRateLimitCooldown = (reasonMsg?: string) => {
       const cooldownMs = 10 * 60_000; // พัก 10 นาทีอัตโนมัติ
@@ -363,7 +378,7 @@ export const TradingBot: React.FC = () => {
       });
     };
 
-    const runBotCycle = async (): Promise<void> => {
+    const runBotCycle = async (forceFallbackCheck: boolean = false): Promise<void> => {
       if (scanInFlightRef.current) return;
       if (rateLimitUntilRef.current && Date.now() < rateLimitUntilRef.current) return;
 
@@ -508,6 +523,17 @@ export const TradingBot: React.FC = () => {
           const currentTotalEquity =
             nextCash + nextPositions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0);
           const topList = res.data.slice(0, config.topRankLimit);
+          let boughtCountThisCycle = 0;
+
+          // เก็บรายชื่อผู้สมัครที่ผ่านเกณฑ์ความปลอดภัยพื้นฐานไว้สำหรับโหมดสำรอง (เมื่อครบ 2 นาทียังไม่พบตัวตรงกฎ 100%)
+          const fallbackPool: Array<{
+            stock: ScreenerStockItem;
+            allowedBudget: number;
+            cappedByMarketCap: boolean;
+            maxTranches: number;
+            pullback: PullbackAnalysisResult;
+            news?: NewsCatalystResult;
+          }> = [];
 
           for (const candidate of topList) {
             // ห้ามซื้อซ้ำตัวที่ยังถืออยู่ หรือเพิ่งปิดขายในรอบเดียวกัน (หากจะเข้าใหม่รอบหน้าต้องเริ่มประเมินเงื่อนไขทั้งหมดใหม่)
@@ -537,8 +563,9 @@ export const TradingBot: React.FC = () => {
               if (!stalePos) continue;
 
               const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
-              if (newsRes.isBadNews) {
-                appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อ`);
+              // สลับพอร์ตเพื่อเข้าหุ้นเพิ่งพุ่ง: บล็อกทั้งข่าวร้ายวิกฤตและข่าวเพิ่มทุน/ลบ
+              if (newsRes.isCriticalBadNews || newsRes.isOfferingOrSoftBadNews) {
+                appendLog('warning', `บล็อกสลับพอร์ต ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อ`);
                 continue;
               }
               if (!newsRes.hasPositiveNews) continue;
@@ -562,12 +589,18 @@ export const TradingBot: React.FC = () => {
               continue;
             }
 
-            // หากไม่ใช่หุ้นเพิ่งพุ่ง (≤ 25%) ต้องผ่านเกณฑ์วิเคราะห์กราฟย้อนหลัง (ไม่ซื้อยอดดอย 30 นาที + ช่วงย่อตัว)
+            const screenerHigh =
+              Array.isArray(candidate.sparkline) && candidate.sparkline.length > 0
+                ? Math.max(...candidate.sparkline)
+                : candidate.price;
+
+            // หากไม่ใช่หุ้นเพิ่งพุ่ง (≤ 25%) ต้องผ่านเกณฑ์วิเคราะห์กราฟย้อนหลัง (ไม่ซื้อยอดดอย 30 นาที + ช่วงย่อตัวทั้ง 2 จุด)
             if (isFreshBreakout) {
               if (!entryTag) {
                 const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
-                if (newsRes.isBadNews) {
-                  appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อแม้เพิ่งขึ้น`);
+                // หุ้นเพิ่งพุ่ง ≤ 25%: บล็อกทั้งข่าวร้ายวิกฤตและข่าวเพิ่มทุน/ลบ
+                if (newsRes.isCriticalBadNews || newsRes.isOfferingOrSoftBadNews) {
+                  appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อตอนเพิ่งพุ่ง`);
                   continue;
                 }
                 entryTag = newsRes.hasPositiveNews
@@ -575,10 +608,6 @@ export const TradingBot: React.FC = () => {
                   : ` | หุ้นเพิ่งพุ่งตลอดวัน ≤${config.freshBreakoutMaxPercent}% (เข้าทันที)`;
               }
             } else if (config.enablePullbackGuard) {
-              const screenerHigh =
-                Array.isArray(candidate.sparkline) && candidate.sparkline.length > 0
-                  ? Math.max(...candidate.sparkline)
-                  : candidate.price;
               const pullback = analyzePullbackFromBars(
                 candidate.price,
                 candidateBars,
@@ -587,16 +616,31 @@ export const TradingBot: React.FC = () => {
               );
 
               if (!pullback.canBuy) {
+                // เก็บเข้ากลุ่มสำรอง (ผ่าน Volume/งบ/กฎ Penny แล้ว แค่ยังไม่ย่อครบ 100%)
+                if (hasFreeSlot && nextCash >= 10) {
+                  fallbackPool.push({
+                    stock: candidate,
+                    allowedBudget: check.allowedBudget,
+                    cappedByMarketCap: check.cappedByMarketCap,
+                    maxTranches: check.maxTranches,
+                    pullback,
+                  });
+                }
                 continue;
               }
 
-              // ตรวจข่าวกันข่าวร้าย (เช่น เพิ่มทุน/Reverse Split) ก่อนเข้าซื้อช่วงย่อตัวด้วย
+              // ช่วงย่อตัว: บล็อกเฉพาะข่าวร้ายวิกฤต (ล้มละลาย/SEC/Fraud/เพิกถอน) ส่วนข่าวเพิ่มทุนยอมให้เก็งกำไรได้พร้อมแจ้งเตือน
               const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
-              if (newsRes.isBadNews) {
+              if (newsRes.isCriticalBadNews) {
                 appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ยกเลิกการเข้าซื้อ`);
                 continue;
               }
-              entryTag = ` | ${pullback.reason}${newsRes.hasPositiveNews ? ` | ${newsRes.labelThai}` : ''}`;
+              const newsTag = newsRes.isOfferingOrSoftBadNews
+                ? ` | ⚠️ ${newsRes.labelThai} (เก็งกำไรช่วงย่อ)`
+                : newsRes.hasPositiveNews
+                  ? ` | ${newsRes.labelThai}`
+                  : '';
+              entryTag = ` | ${pullback.reason}${newsTag}`;
             }
 
             // หากต้องสลับพอร์ต ให้ดำเนินการขายทำกำไรตัวเก่าที่ค้างอยู่นานก่อน
@@ -632,10 +676,73 @@ export const TradingBot: React.FC = () => {
               nextPositions.push(buyRes.position);
               newTrades.unshift(buyRes.trade);
               stateChanged = true;
+              boughtCountThisCycle += 1;
+              noPickSinceRef.current = Date.now();
+              if (fallbackTimerRef.current) {
+                window.clearTimeout(fallbackTimerRef.current);
+                fallbackTimerRef.current = null;
+              }
               appendLog(
                 'success',
                 `เข้าซื้อ ${candidate.symbol} (ปัจจุบัน +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${entryTag}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
               );
+            }
+          }
+
+          // 4. โหมดสำรองอัตโนมัติ (2 นาที): หากยังมีโควต้าและเงินสดเหลือ แต่ครบ 2 นาทียังเลือกหุ้นตรงกฎ 100% ไม่ได้เลย ให้เลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุด
+          if (boughtCountThisCycle === 0 && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
+            const elapsedNoPickMs = Date.now() - noPickSinceRef.current;
+            if (forceFallbackCheck || elapsedNoPickMs >= FALLBACK_WAIT_MS) {
+              if (fallbackTimerRef.current) {
+                window.clearTimeout(fallbackTimerRef.current);
+                fallbackTimerRef.current = null;
+              }
+
+              const enrichedPool = [];
+              for (const item of fallbackPool) {
+                const news = item.news || (await fetchPositiveNewsCatalyst(item.stock.symbol));
+                enrichedPool.push({ ...item, news });
+              }
+
+              const safest = selectSafestFallbackCandidate(enrichedPool, config);
+              if (safest) {
+                const equalTrancheBudgetInclusive = Number((safest.allowedBudget / safest.maxTranches).toFixed(2));
+                const firstTrancheBudget = Math.min(equalTrancheBudgetInclusive, nextCash);
+                const buyRes = simulateBuyExecution(
+                  safest.stock,
+                  firstTrancheBudget,
+                  safest.allowedBudget,
+                  safest.maxTranches,
+                  config
+                );
+                if (buyRes) {
+                  nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
+                  nextPositions.push(buyRes.position);
+                  newTrades.unshift(buyRes.trade);
+                  stateChanged = true;
+                  noPickSinceRef.current = Date.now();
+                  appendLog(
+                    'success',
+                    `🛡️ เข้าซื้อ ${safest.stock.symbol} (+${safest.stock.changePercent.toFixed(1)}% -> แบ่ง ${safest.maxTranches} ไม้เท่ากัน${safest.cappedByMarketCap ? ' | คุม 1% MCap' : ''} | ${safest.summaryReason}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
+                  );
+                }
+              } else {
+                noPickSinceRef.current = Date.now();
+                appendLog(
+                  'info',
+                  `ครบ 2 นาทีแล้ว แต่ยังไม่มีหุ้นใน Top ${config.topRankLimit} ที่ผ่านเกณฑ์ความปลอดภัยขั้นพื้นฐาน (Volume/งบขั้นต่ำ/ไม่ติดข่าววิกฤต) — รอตรวจรอบถัดไป`
+                );
+              }
+            } else if (!fallbackTimerRef.current) {
+              const waitMs = Math.max(5_000, FALLBACK_WAIT_MS - elapsedNoPickMs);
+              appendLog(
+                'info',
+                `รอบนี้ยังไม่พบตัวตรงกฎ 100% — ตั้งเวลารอ ${Math.ceil(waitMs / 1000)} วินาที หากครบ 2 นาทียังไม่มีตัวตรงกฎจะเลือกตัวปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ`
+              );
+              fallbackTimerRef.current = window.setTimeout(() => {
+                fallbackTimerRef.current = null;
+                void runBotCycle(true);
+              }, waitMs);
             }
           }
         }
@@ -655,13 +762,19 @@ export const TradingBot: React.FC = () => {
       }
     };
 
-    void runBotCycle();
+    void runBotCycle(false);
     const intervalMs = Math.max(1, config.scanIntervalMinutes || 5) * 60_000;
     const intervalId = window.setInterval(() => {
-      void runBotCycle();
+      void runBotCycle(false);
     }, intervalMs);
 
-    return () => window.clearInterval(intervalId);
+    return () => {
+      window.clearInterval(intervalId);
+      if (fallbackTimerRef.current) {
+        window.clearTimeout(fallbackTimerRef.current);
+        fallbackTimerRef.current = null;
+      }
+    };
   }, [isRunning, config, appendLog, enqueueSnackbar]);
 
   return (
