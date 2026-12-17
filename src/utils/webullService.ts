@@ -137,3 +137,54 @@ export const fetchWebullScreener = async (
   }
 };
 
+export interface WebullBarItem {
+  time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface WebullBarsResponse {
+  success: boolean;
+  symbol: string;
+  count: number;
+  bars: WebullBarItem[];
+  message?: string;
+}
+
+/**
+ * ดึงข้อมูลแท่งเทียน 1 นาที (1m Bars รวม After-Hours, Pre-Market และเวลาปกติ) จาก Webull OpenAPI
+ * ใช้สำหรับให้บอทวิเคราะห์จุดสูงสุด 30 นาทีที่ผ่านมาและจังหวะย่อตัว (Pullback) ก่อนส่งคำสั่งซื้อ
+ * 
+ * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
+ * @param count - จำนวนแท่งเทียน 1 นาที (ค่าเริ่มต้น 240 แท่ง)
+ * @returns Promise<WebullBarsResponse> รายการแท่งเทียน 1 นาที
+ */
+export const fetchWebullIntradayBars = async (
+  symbol: string,
+  count: number = 240
+): Promise<WebullBarsResponse> => {
+  const cleanSymbol = symbol.trim().toUpperCase();
+  if (!cleanSymbol) {
+    return { success: false, symbol: '', count: 0, bars: [], message: 'ไม่ได้ระบุรหัสหุ้น' };
+  }
+
+  try {
+    const res = await fetch(
+      `/api/webull/bars?symbol=${encodeURIComponent(cleanSymbol)}&count=${count}`
+    );
+    if (res.status === 401) {
+      emitTokenExpiredEvent();
+      return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: 'Webull Token หมดอายุ' };
+    }
+    if (!res.ok) {
+      return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: `HTTP Error ${res.status}` };
+    }
+    return (await res.json()) as WebullBarsResponse;
+  } catch (err: any) {
+    return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: err.message || 'Network error' };
+  }
+};
+

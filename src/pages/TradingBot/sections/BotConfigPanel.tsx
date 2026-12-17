@@ -348,6 +348,69 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
             </Box>
           </Box>
 
+          {/* กล่องวิเคราะห์กราฟ 1m ย้อนหลัง: ห้ามซื้อยอดดอย 30 นาที + ซื้อเฉพาะช่วงย่อตัว */}
+          <Box
+            sx={{
+              mt: 1.25,
+              p: 1.25,
+              borderRadius: '10px',
+              backgroundColor: 'rgba(16, 185, 129, 0.06)',
+              border: '1px solid rgba(16, 185, 129, 0.22)',
+            }}
+          >
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  color="success"
+                  disabled={isRunning}
+                  checked={config.enablePullbackGuard}
+                  onChange={(e) => onChangeConfig('enablePullbackGuard', e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant="caption" fontWeight={700} fontFamily="Prompt">
+                  วิเคราะห์กราฟ 1m ย้อนหลัง (AF/PM/ตลาดเปิด): ห้ามซื้อยอดดอย &amp; ซื้อเฉพาะช่วงย่อ
+                </Typography>
+              }
+              sx={{ m: 0 }}
+            />
+            {config.enablePullbackGuard && (
+              <Grid container spacing={1.25} mt={0.5}>
+                <Grid size={{ xs: 6 }}>
+                  <TextField
+                    fullWidth
+                    size="small"
+                    type="number"
+                    label="ห้ามซื้อยอดดอยรอบ (นาที)"
+                    disabled={isRunning}
+                    value={config.peakAvoidWindowMinutes}
+                    onChange={(e) =>
+                      onChangeConfig('peakAvoidWindowMinutes', Math.max(5, Math.round(parsePositiveNumber(e.target.value, 30))))
+                    }
+                    inputProps={{ step: 5, min: 5, max: 240 }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                  />
+                </Grid>
+                <Grid size={{ xs: 6 }}>
+                  <TextField
+                    fullWidth
+                    size="small"
+                    type="number"
+                    label="ต้องย่อจากยอดอย่างน้อย (%)"
+                    disabled={isRunning}
+                    value={config.minPullbackFromHighPercent}
+                    onChange={(e) =>
+                      onChangeConfig('minPullbackFromHighPercent', parsePositiveNumber(e.target.value, 10))
+                    }
+                    inputProps={{ step: 1, min: 1, max: 80 }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                  />
+                </Grid>
+              </Grid>
+            )}
+          </Box>
+
           {/* กล่องอิงเวลาเข้าซื้อตามโน้ตเตือนสติ */}
           <Box
             sx={{

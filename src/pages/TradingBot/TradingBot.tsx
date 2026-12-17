@@ -14,8 +14,14 @@ import { useAppSelector } from '../../store';
 import { getCachedExchangeRate } from '../../utils/exchangeRate';
 import { calculatePortfolioSummary } from '../../utils/stockMath';
 import { checkActiveTradingWindow, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
-import { fetchWebullScreener, fetchWebullStockQuote, ScreenerStockItem } from '../../utils/webullService';
 import {
+  fetchWebullIntradayBars,
+  fetchWebullScreener,
+  fetchWebullStockQuote,
+  ScreenerStockItem,
+} from '../../utils/webullService';
+import {
+  analyzePullbackFromBars,
   evaluateCandidateEligibility,
   evaluatePositionAction,
   simulateBuyExecution,
@@ -429,7 +435,30 @@ export const TradingBot: React.FC = () => {
               continue;
             }
 
-            const firstTrancheBudget = Math.min(check.allowedBudget / check.maxTranches, nextCash);
+            // วิเคราะห์กราฟ 1 นาทีย้อนหลัง (AF/PM/ตลาดเปิด) เพื่อไม่ไล่ซื้อยอดดอย 30 นาที และเข้าซื้อเฉพาะช่วงย่อตัว
+            let pullbackNote = '';
+            if (config.enablePullbackGuard) {
+              const barsRes = await fetchWebullIntradayBars(candidate.symbol, 240);
+              const screenerHigh =
+                Array.isArray(candidate.sparkline) && candidate.sparkline.length > 0
+                  ? Math.max(...candidate.sparkline)
+                  : candidate.price;
+              const pullback = analyzePullbackFromBars(
+                candidate.price,
+                barsRes.success ? barsRes.bars : [],
+                screenerHigh,
+                config
+              );
+
+              if (!pullback.canBuy) {
+                continue;
+              }
+              pullbackNote = ` | ${pullback.reason}`;
+            }
+
+            // แบ่งงบไม้เท่าๆ กันโดยคิดค่าธรรมเนียมรวมไว้ในงบแต่ละไม้เรียบร้อยแล้ว
+            const equalTrancheBudgetInclusive = Number((check.allowedBudget / check.maxTranches).toFixed(2));
+            const firstTrancheBudget = Math.min(equalTrancheBudgetInclusive, nextCash);
             const buyRes = simulateBuyExecution(
               candidate,
               firstTrancheBudget,
@@ -444,7 +473,7 @@ export const TradingBot: React.FC = () => {
               stateChanged = true;
               appendLog(
                 'success',
-                `เข้าซื้อ ${candidate.symbol} (Top Gainer +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้${check.cappedByMarketCap ? ' | คุมเพดาน 1% MCap' : ''}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
+                `เข้าซื้อ ${candidate.symbol} (ปัจจุบัน +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${pullbackNote}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
               );
             }
           }

@@ -11,7 +11,7 @@
 
 import dayjs from 'dayjs';
 import { calculateStopLossLevels } from './stockMath';
-import { ScreenerStockItem } from './webullService';
+import { ScreenerStockItem, WebullBarItem } from './webullService';
 import { BotConfig, PaperPosition, PaperTradeRecord } from '../pages/TradingBot/types';
 
 /**
@@ -222,7 +222,9 @@ export const evaluateCandidateEligibility = (
     totalEquity
   );
   const maxTranches = calculateDynamicTranches(stock.changePercent, config);
-  const firstTrancheBudget = Math.min(allowedBudget / maxTranches, availableCash);
+  // แบ่งงบต่อไม้เท่าๆ กันโดยรวมค่าธรรมเนียมไว้ในงบแต่ละไม้เรียบร้อยแล้ว
+  const equalTrancheBudgetInclusive = Number((allowedBudget / maxTranches).toFixed(2));
+  const firstTrancheBudget = Math.min(equalTrancheBudgetInclusive, availableCash);
 
   const { shares, minRequiredShares, minOrderCost } = calculateAffordableShares(
     stock.price,
@@ -233,11 +235,115 @@ export const evaluateCandidateEligibility = (
   if (shares < minRequiredShares) {
     return {
       eligible: false,
-      reason: `งบไม้แรก ($${firstTrancheBudget.toFixed(2)}) ไม่พอซื้อขั้นต่ำ ${minRequiredShares} หุ้น (ต้องใช้ ~$${minOrderCost.toFixed(2)} รวมค่าธรรมเนียม)`,
+      reason: `งบไม้แรก ($${firstTrancheBudget.toFixed(2)} รวมค่าธรรมเนียม) ไม่พอซื้อขั้นต่ำ ${minRequiredShares} หุ้น (ต้องใช้ ~$${minOrderCost.toFixed(2)})`,
     };
   }
 
   return { eligible: true, allowedBudget, cappedByMarketCap, maxTranches };
+};
+
+export interface PullbackAnalysisResult {
+  canBuy: boolean;
+  sessionHigh: number;
+  windowHigh: number;
+  pullbackFromSessionHighPct: number;
+  pullbackFromWindowHighPct: number;
+  dropLast5mPct: number;
+  reason: string;
+}
+
+/**
+ * วิเคราะห์กราฟแท่งเทียน 1 นาทีย้อนหลัง (รวม After-Hours, Pre-Market และเวลาปกติ) ก่อนตัดสินใจซื้อ
+ * - ห้ามเข้าซื้อเด็ดขาดหากราคาปัจจุบันเป็นจุดสูงสุด (หรือใกล้ยอดดอยภายใน 1.5%) ของช่วง 30 นาทีที่ผ่านมาหรือสูงสุดของวัน
+ * - อนุญาตให้เข้าซื้อเฉพาะเมื่อราคาย่อตัวลงมาจากจุดสูงสุดอย่างน้อย minPullbackFromHighPercent% แล้ว
+ * 
+ * @param currentPrice - ราคาปัจจุบัน ณ จังหวะที่บอทกำลังตัดสินใจซื้อ (USD)
+ * @param bars - รายการแท่งเทียน 1 นาทีย้อนหลัง (เรียงจากเก่าไปใหม่)
+ * @param screenerHigh - ราคาสูงสุดของวันจาก Screener (ใช้เสริมกรณีแท่งเทียนมีไม่ครบทั้งวัน)
+ * @param config - ค่าตั้งค่าบอทปัจจุบัน
+ * @returns PullbackAnalysisResult ผลการวิเคราะห์ว่าควรเข้าซื้อหรือไม่ พร้อมเหตุผลและตัวเลข % ย่อตัว
+ */
+export const analyzePullbackFromBars = (
+  currentPrice: number,
+  bars: WebullBarItem[],
+  screenerHigh: number,
+  config: BotConfig
+): PullbackAnalysisResult => {
+  const windowMinutes = Math.max(5, config.peakAvoidWindowMinutes || 30);
+  const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 10);
+
+  const allHighs = bars.map((b) => b.high).filter((h) => h > 0);
+  const sessionHigh = Math.max(screenerHigh || 0, ...allHighs, currentPrice);
+
+  const recentWindowBars = bars.slice(-windowMinutes);
+  const windowHigh =
+    recentWindowBars.length > 0
+      ? Math.max(...recentWindowBars.map((b) => b.high), currentPrice)
+      : sessionHigh;
+
+  const recent5mBars = bars.slice(-5);
+  const high5m =
+    recent5mBars.length > 0
+      ? Math.max(...recent5mBars.map((b) => b.high), currentPrice)
+      : currentPrice;
+
+  const pullbackFromSessionHighPct =
+    sessionHigh > 0 ? Number((((sessionHigh - currentPrice) / sessionHigh) * 100).toFixed(2)) : 0;
+  const pullbackFromWindowHighPct =
+    windowHigh > 0 ? Number((((windowHigh - currentPrice) / windowHigh) * 100).toFixed(2)) : 0;
+  const dropLast5mPct =
+    high5m > 0 ? Number((((high5m - currentPrice) / high5m) * 100).toFixed(2)) : 0;
+
+  // 1. ห้ามซื้อหากราคาปัจจุบันเป็นจุดสูงสุดของรอบ 30 นาทีที่ผ่านมา (หรือใกล้ยอดดอยภายใน 1.5%)
+  if (currentPrice >= windowHigh * 0.985) {
+    return {
+      canBuy: false,
+      sessionHigh,
+      windowHigh,
+      pullbackFromSessionHighPct,
+      pullbackFromWindowHighPct,
+      dropLast5mPct,
+      reason: `ราคาปัจจุบัน ($${currentPrice.toFixed(3)}) อยู่ยอดดอยรอบ ${windowMinutes} นาที ($${windowHigh.toFixed(3)}) — ไม่ไล่ซื้อตอนพุ่งสุด`,
+    };
+  }
+
+  // 2. ห้ามซื้อหากราคาปัจจุบันยังอยู่ใกล้จุดสูงสุดของทั้งวัน (รวม AF/PM/ตลาดปกติ)
+  if (currentPrice >= sessionHigh * 0.985) {
+    return {
+      canBuy: false,
+      sessionHigh,
+      windowHigh,
+      pullbackFromSessionHighPct,
+      pullbackFromWindowHighPct,
+      dropLast5mPct,
+      reason: `ราคาปัจจุบัน ($${currentPrice.toFixed(3)}) อยู่จุดสูงสุดของวัน ($${sessionHigh.toFixed(3)}) — รอจังหวะย่อตัว`,
+    };
+  }
+
+  // 3. ตรวจสอบว่าย่อตัวลงมาจากจุดสูงสุดอย่างน้อยตามเกณฑ์ที่กำหนดแล้วหรือไม่
+  const maxPullbackObserved = Math.max(pullbackFromSessionHighPct, pullbackFromWindowHighPct);
+  if (maxPullbackObserved < minPullbackPct) {
+    return {
+      canBuy: false,
+      sessionHigh,
+      windowHigh,
+      pullbackFromSessionHighPct,
+      pullbackFromWindowHighPct,
+      dropLast5mPct,
+      reason: `ย่อตัวเพียง -${maxPullbackObserved.toFixed(1)}% (ยังไม่ถึงเกณฑ์ย่อขั้นต่ำ -${minPullbackPct}%)`,
+    };
+  }
+
+  const fiveMinNote = dropLast5mPct >= 5 ? ` | 5 นาทีล่าสุดย่อ -${dropLast5mPct.toFixed(1)}%` : '';
+  return {
+    canBuy: true,
+    sessionHigh,
+    windowHigh,
+    pullbackFromSessionHighPct,
+    pullbackFromWindowHighPct,
+    dropLast5mPct,
+    reason: `ผ่านเกณฑ์ย่อตัว: ย่อจากยอดวัน -${pullbackFromSessionHighPct.toFixed(1)}% (ยอด $${sessionHigh.toFixed(3)})${fiveMinNote}`,
+  };
 };
 
 /**

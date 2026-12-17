@@ -50,6 +50,12 @@ export interface BotConfig {
   useTrailingStop: boolean;
   /** ระยะห่าง Trailing Stop จากจุดสูงสุด (%) */
   trailingStopPercent: number;
+  /** เปิดใช้งานระบบวิเคราะห์กราฟ 1 นาทีย้อนหลัง: ห้ามซื้อที่ยอดดอย 30 นาทีและเข้าซื้อเฉพาะช่วงย่อตัว (Pullback) */
+  enablePullbackGuard: boolean;
+  /** ช่วงเวลาย้อนหลัง (นาที) ที่ห้ามเข้าซื้อหากราคาปัจจุบันเป็นจุดสูงสุด (ค่าเริ่มต้น 30 นาที) */
+  peakAvoidWindowMinutes: number;
+  /** ต้องย่อตัวลงมาจากจุดสูงสุดของวัน/ช่วงที่ผ่านมาอย่างน้อยกี่ % ถึงจะเข้าซื้อ (ค่าเริ่มต้น 10%) */
+  minPullbackFromHighPercent: number;
   /** ค่าธรรมเนียมการเทรดจำลองต่อรายการ (%) */
   feePercent: number;
   /** ตรวจสอบสภาพคล่อง Volume ขั้นต่ำก่อนจับคู่ออเดอร์ขาย */
@@ -139,6 +145,9 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   stopLossPercent: 6.52,
   useTrailingStop: true,
   trailingStopPercent: 3,
+  enablePullbackGuard: true,
+  peakAvoidWindowMinutes: 30,
+  minPullbackFromHighPercent: 10,
   feePercent: 0.1,
   enforceLiquidityCheck: true,
 };
