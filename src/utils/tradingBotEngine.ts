@@ -841,7 +841,7 @@ export const selectSafestFallbackCandidate = (
       cappedByMarketCap: item.cappedByMarketCap,
       maxTranches: item.maxTranches,
       safetyScore: Number(score.toFixed(1)),
-      summaryReason: `โหมดสำรองครบ 2 นาที (คะแนนปลอดภัย ${score.toFixed(0)} | ย่อจากยอดวัน -${pullback.pullbackFromSessionHighPct.toFixed(1)}% / 30น. -${pullback.pullbackFromWindowHighPct.toFixed(1)}%${newsNote})`,
+      summaryReason: `โหมดสำรองครบ 6 นาที (คะแนนปลอดภัย ${score.toFixed(0)} | ย่อจากยอดวัน -${pullback.pullbackFromSessionHighPct.toFixed(1)}% / 30น. -${pullback.pullbackFromWindowHighPct.toFixed(1)}%${newsNote})`,
     };
   });
 
@@ -1119,6 +1119,24 @@ export const evaluatePositionAction = (
       if (dropFromLastEntryPct >= config.gridDropPercent) {
         return { action: 'BUY_NEXT_TRANCHE', limitPrice: currentPrice };
       }
+    }
+  }
+
+  // 4. กฎปล่อยหุ้นซึม (Time-Stop / Momentum Decay): ถือเกินเวลาที่กำหนด (ค่าเริ่มต้น 6 ชม.) และราคาวนอยู่แถวทุน (-2% ถึง +3%) -> ขายหมุนเงินไปหาตัวใหม่
+  if (config.enableTimeStop && position.openedAtMs && position.avgCost > 0) {
+    const maxHoldMs = Math.max(0.5, config.timeStopHours || 6) * 3600_000;
+    const heldMs = Date.now() - position.openedAtMs;
+    const unrealizedPct = ((currentPrice - position.avgCost) / position.avgCost) * 100;
+    const minBand = typeof config.timeStopMinChangePercent === 'number' ? config.timeStopMinChangePercent : -2;
+    const maxBand = typeof config.timeStopMaxChangePercent === 'number' ? config.timeStopMaxChangePercent : 3;
+
+    if (heldMs >= maxHoldMs && unrealizedPct >= minBand && unrealizedPct <= maxBand) {
+      const heldHrs = (heldMs / 3600_000).toFixed(1);
+      return {
+        action: 'SELL',
+        limitPrice: currentPrice,
+        reason: `ปล่อยหุ้นซึม (Time-Stop ถือครบ ${heldHrs} ชม. ราคาวนแถวทุน ${unrealizedPct >= 0 ? '+' : ''}${unrealizedPct.toFixed(1)}%)${partialNote}`,
+      };
     }
   }
 

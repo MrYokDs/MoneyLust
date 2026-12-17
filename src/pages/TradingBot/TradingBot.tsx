@@ -50,8 +50,8 @@ const STORAGE_BOT_CONFIG_KEY = 'moneylust_paper_bot_config';
 const STORAGE_PAPER_ACCOUNT_KEY = 'moneylust_paper_bot_account';
 const DEFAULT_PAPER_CASH = 2000;
 const DEFAULT_PAPER_TARGET = 5000;
-/** ระยะเวลารอสูงสุด (2 นาที) หากยังหาตัวตรงกฎ 100% ไม่ได้ บอทจะเลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ */
-const FALLBACK_WAIT_MS = 2 * 60_000;
+/** ระยะเวลารอสูงสุด (6 นาที) หากยังหาตัวตรงกฎ 100% ไม่ได้ บอทจะเลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ */
+const FALLBACK_WAIT_MS = 6 * 60_000;
 
 /**
  * โหลดค่าตั้งค่าบอทจาก LocalStorage (หากไม่มีจะใช้ DEFAULT_BOT_CONFIG)
@@ -689,7 +689,7 @@ export const TradingBot: React.FC = () => {
             }
           }
 
-          // 4. โหมดสำรองอัตโนมัติ (2 นาที): หากยังมีโควต้าและเงินสดเหลือ แต่ครบ 2 นาทียังเลือกหุ้นตรงกฎ 100% ไม่ได้เลย ให้เลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุด
+          // 4. โหมดสำรองอัตโนมัติ (6 นาที): หากยังมีโควต้าและเงินสดเหลือ แต่ครบ 6 นาทียังเลือกหุ้นตรงกฎ 100% ไม่ได้เลย ให้เลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุด
           if (boughtCountThisCycle === 0 && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
             const elapsedNoPickMs = Date.now() - noPickSinceRef.current;
             if (forceFallbackCheck || elapsedNoPickMs >= FALLBACK_WAIT_MS) {
@@ -730,14 +730,14 @@ export const TradingBot: React.FC = () => {
                 noPickSinceRef.current = Date.now();
                 appendLog(
                   'info',
-                  `ครบ 2 นาทีแล้ว แต่ยังไม่มีหุ้นใน Top ${config.topRankLimit} ที่ผ่านเกณฑ์ความปลอดภัยขั้นพื้นฐาน (Volume/งบขั้นต่ำ/ไม่ติดข่าววิกฤต) — รอตรวจรอบถัดไป`
+                  `ครบ 6 นาทีแล้ว แต่ยังไม่มีหุ้นใน Top ${config.topRankLimit} ที่ผ่านเกณฑ์ความปลอดภัยขั้นพื้นฐาน (Volume/งบขั้นต่ำ/ไม่ติดข่าววิกฤต) — รอตรวจรอบถัดไป`
                 );
               }
             } else if (!fallbackTimerRef.current) {
               const waitMs = Math.max(5_000, FALLBACK_WAIT_MS - elapsedNoPickMs);
               appendLog(
                 'info',
-                `รอบนี้ยังไม่พบตัวตรงกฎ 100% — ตั้งเวลารอ ${Math.ceil(waitMs / 1000)} วินาที หากครบ 2 นาทียังไม่มีตัวตรงกฎจะเลือกตัวปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ`
+                `รอบนี้ยังไม่พบตัวตรงกฎ 100% — ตั้งเวลารอ ${Math.ceil(waitMs / 60_000)} นาที หากครบ 6 นาทียังไม่มีตัวตรงกฎจะเลือกตัวปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ`
               );
               fallbackTimerRef.current = window.setTimeout(() => {
                 fallbackTimerRef.current = null;
