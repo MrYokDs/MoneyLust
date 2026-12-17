@@ -34,12 +34,12 @@ export const getPreviousClosePrice = (stock: ScreenerStockItem): number => {
 
 /**
  * คำนวณจำนวนไม้ที่ควรแบ่งซื้ออัตโนมัติจาก % เปลี่ยนแปลงเทียบราคาปิดวันก่อนหน้า ณ จังหวะเข้าซื้อ
- * - ขึ้น < 30%        -> 1 ไม้ (ไม่ต้องแบ่ง)
- * - ขึ้น 30% - 59.9%  -> 2 ไม้ (รับที่ราคาเข้า, 0%)
- * - ขึ้น 60% - 89.9%  -> 2 ไม้ (รับที่ราคาเข้า, 30%)
- * - ขึ้น 90% - 119.9% -> 3 ไม้ (รับที่ราคาเข้า, 60%, 30%)
- * - ขึ้น 120% - 149.9% -> 4 ไม้ (รับที่ราคาเข้า, 90%, 60%, 30%)
- * - ขึ้น >= 150%      -> 5 ไม้ (รับที่ราคาเข้า, 120%, 90%, 60%, 30%)
+ * (สูตรขั้นบันไดทีละ 30% ลงไปจนถึงระดับ +30%: Math.min(5, Math.max(1, Math.floor(changePercent / 30))))
+ * - ขึ้น < 60%         -> 1 ไม้ (ไม่ต้องแบ่ง)
+ * - ขึ้น 60% - 89.9%   -> 2 ไม้ (60%, 30%)
+ * - ขึ้น 90% - 119.9%  -> 3 ไม้ (90%, 60%, 30%)
+ * - ขึ้น 120% - 149.9% -> 4 ไม้ (120%, 90%, 60%, 30%)
+ * - ขึ้น >= 150%       -> 5 ไม้ (150%, 120%, 90%, 60%, 30%)
  * 
  * @param changePercent - เปอร์เซ็นต์การเปลี่ยนแปลงของราคาหุ้นเทียบวันก่อนหน้า (%)
  * @param config - ค่าตั้งค่าบอทปัจจุบัน
@@ -49,16 +49,12 @@ export const calculateDynamicTranches = (changePercent: number, config: BotConfi
   if (!config.autoDynamicTranches) {
     return config.strategyMode === 'momentum' ? 1 : Math.max(1, config.gridTranches);
   }
-  if (changePercent >= 150) return 5;
-  if (changePercent >= 120) return 4;
-  if (changePercent >= 90) return 3;
-  if (changePercent >= 30) return 2;
-  return 1;
+  return Math.min(5, Math.max(1, Math.floor(changePercent / 30)));
 };
 
 /**
- * สร้างแผนราคา Buy Limit ของแต่ละไม้ตามขั้นบันได 30% จากราคาปิดวันก่อนหน้า (prevClose)
- * เช่น หุ้น +150% -> แบ่ง 5 ไม้ที่ระดับ [+150%, +120%, +90%, +60%, +30%]
+ * สร้างแผนราคา Buy Limit ของแต่ละไม้ตามขั้นบันได 30% ลงไปจนถึงระดับ +30% จากราคาปิดวันก่อนหน้า (prevClose)
+ * เช่น หุ้น +60% -> [60%, 30%], +90% -> [90%, 60%, 30%], +150% -> [150%, 120%, 90%, 60%, 30%]
  * 
  * @param stock - ข้อมูลหุ้น ณ จังหวะเข้าซื้อไม้แรก
  * @param config - ค่าตั้งค่าบอทปัจจุบัน
@@ -75,7 +71,6 @@ export const buildDynamicTranchePrices = (
 
   const prevClose = getPreviousClosePrice(stock);
   if (!config.autoDynamicTranches || prevClose <= 0) {
-    // โหมดกำหนดเอง: ลดลงทีละ gridDropPercent จากราคาเข้าซื้อ
     return Array.from({ length: maxTranches }, (_, idx) =>
       Number(Math.max(0.001, stock.price * Math.pow(1 - config.gridDropPercent / 100, idx)).toFixed(4))
     );
@@ -88,11 +83,9 @@ export const buildDynamicTranchePrices = (
     levelPercents = [stock.changePercent, 90, 60, 30];
   } else if (stock.changePercent >= 90) {
     levelPercents = [stock.changePercent, 60, 30];
-  } else if (stock.changePercent >= 60) {
-    levelPercents = [stock.changePercent, 30];
   } else {
-    // 30% - 59.9%: ไม้ 1 ที่ราคาเข้า, ไม้ 2 ที่ราคาปิดวันก่อนหน้า (0%)
-    levelPercents = [stock.changePercent, 0];
+    // 60% - 89.9%: แบ่ง 2 ไม้ที่ราคาเข้า และ +30%
+    levelPercents = [stock.changePercent, 30];
   }
 
   return levelPercents.map((pct, idx) =>
