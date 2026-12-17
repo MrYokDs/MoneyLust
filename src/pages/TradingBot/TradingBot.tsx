@@ -13,7 +13,7 @@ import dayjs from 'dayjs';
 import { useAppSelector } from '../../store';
 import { getCachedExchangeRate } from '../../utils/exchangeRate';
 import { calculatePortfolioSummary } from '../../utils/stockMath';
-import { checkActiveTradingWindow, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
+import { checkActiveTradingWindow, getLiveUsMarketScanPeriod, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
 import {
   fetchWebullIntradayBars,
   fetchWebullScreener,
@@ -25,6 +25,7 @@ import {
   evaluateCandidateEligibility,
   fetchPositiveNewsCatalyst,
   findStaleProfitablePositionToRotate,
+  getPreviousClosePrice,
   isFreshBreakoutCandidate,
   NewsCatalystResult,
   PullbackAnalysisResult,
@@ -397,7 +398,10 @@ export const TradingBot: React.FC = () => {
 
       scanInFlightRef.current = true;
       try {
-        const res = await fetchWebullScreener('gainers', config.scanPeriod);
+        // สลับช่วงเวลา Screener อัตโนมัติตามรอบตลาดสหรัฐฯ จริง (Pre-Market -> ตลาดปกติ 1d -> After-Hours)
+        // ป้องกันการดึงราคาค้างจาก Pre-Market เมื่อตลาดปกติเปิดทำการแล้ว (ยกเว้นกรณีผู้ใช้เลือกโหมด 5m เอง)
+        const liveScanPeriod = config.scanPeriod === '5m' ? '5m' : getLiveUsMarketScanPeriod();
+        const res = await fetchWebullScreener('gainers', liveScanPeriod);
         setLastScanTime(dayjs().format('HH:mm:ss'));
 
         if (res.isRateLimited) {
@@ -618,7 +622,31 @@ export const TradingBot: React.FC = () => {
                 ? await fetchWebullIntradayBars(candidate.symbol, 960)
                 : { success: false, bars: [] };
             const candidateBars = barsRes.success ? barsRes.bars : [];
-            const isFreshBreakout = isFreshBreakoutCandidate(candidate, candidateBars, config);
+
+            // ซิงก์ราคาล่าสุดจากแท่งเทียน 1m ที่สดใหม่ (ภายใน 15 นาที) เพื่อให้ราคาเข้าซื้อและ % ย่อตัวตรงกับตลาดจริง ณ วินาทีนั้นเสมอ
+            const latestBar = candidateBars.length > 0 ? candidateBars[candidateBars.length - 1] : null;
+            const prevCloseForSync = getPreviousClosePrice(candidate);
+            let liveCandidate = candidate;
+            if (
+              latestBar &&
+              latestBar.close > 0 &&
+              (!latestBar.timestampMs || Date.now() - latestBar.timestampMs <= 15 * 60_000)
+            ) {
+              const syncedPrice = Number(latestBar.close.toFixed(4));
+              const syncedChange = prevCloseForSync > 0 ? Number((syncedPrice - prevCloseForSync).toFixed(4)) : candidate.change;
+              const syncedChangePct =
+                prevCloseForSync > 0
+                  ? Number((((syncedPrice - prevCloseForSync) / prevCloseForSync) * 100).toFixed(2))
+                  : candidate.changePercent;
+              liveCandidate = {
+                ...candidate,
+                price: syncedPrice,
+                change: syncedChange,
+                changePercent: syncedChangePct,
+              };
+            }
+            const liveRankPrefix = `[สแกน #${candidateRank}] ${liveCandidate.symbol} (+${liveCandidate.changePercent.toFixed(1)}% | $${liveCandidate.price.toFixed(3)})`;
+            const isFreshBreakout = isFreshBreakoutCandidate(liveCandidate, candidateBars, config);
 
             // ตรวจว่ายังมีโควต้า/เงินสดพอ หรือต้องใช้โหมดสลับพอร์ต (Profit Rotation) สำหรับหุ้นข่าวดีที่เพิ่งพุ่ง
             const hasFreeSlot = nextPositions.length < config.maxOpenPositions;
@@ -651,22 +679,22 @@ export const TradingBot: React.FC = () => {
               : nextCash;
 
             const check = evaluateCandidateEligibility(
-              candidate,
+              liveCandidate,
               config,
               simulatedCashAfterRotate,
               currentTotalEquity
             );
             if (!check.eligible) {
               if (hasFreeSlot && nextCash >= 10) {
-                appendLog('info', `${rankPrefix} -> ข้าม: ${check.reason}`);
+                appendLog('info', `${liveRankPrefix} -> ข้าม: ${check.reason}`);
               }
               continue;
             }
 
             const screenerHigh =
-              Array.isArray(candidate.sparkline) && candidate.sparkline.length > 0
-                ? Math.max(...candidate.sparkline)
-                : candidate.price;
+              Array.isArray(liveCandidate.sparkline) && liveCandidate.sparkline.length > 0
+                ? Math.max(...liveCandidate.sparkline)
+                : liveCandidate.price;
 
             // หากไม่ใช่หุ้นเพิ่งพุ่งจริงใน 5 นาทีล่าสุด (≤ 25% + ข่าวดี/เก็งกำไร) ต้องผ่านเกณฑ์วิเคราะห์กราฟย้อนหลัง (ไม่ซื้อยอดดอย 30 นาที + ช่วงย่อตัวทั้ง 2 จุด)
             let passedAsFreshBreakout = false;
@@ -674,10 +702,10 @@ export const TradingBot: React.FC = () => {
               if (entryTag) {
                 passedAsFreshBreakout = true;
               } else {
-                const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
+                const newsRes = await fetchPositiveNewsCatalyst(liveCandidate.symbol);
                 // หุ้นเพิ่งพุ่ง 5 นาทีล่าสุด ≤ 25%: บล็อกข่าวร้ายวิกฤต/เพิ่มทุน และต้องมีข่าวดีหรือข่าวเก็งกำไรยืนยันจริง
                 if (newsRes.isCriticalBadNews || newsRes.isOfferingOrSoftBadNews) {
-                  appendLog('warning', `${rankPrefix} -> บล็อกตอนเพิ่งพุ่ง: พบ${newsRes.labelThai}`);
+                  appendLog('warning', `${liveRankPrefix} -> บล็อกตอนเพิ่งพุ่ง: พบ${newsRes.labelThai}`);
                   continue;
                 }
                 if (newsRes.hasPositiveNews) {
@@ -689,7 +717,7 @@ export const TradingBot: React.FC = () => {
 
             if (!passedAsFreshBreakout && config.enablePullbackGuard) {
               const pullback = analyzePullbackFromBars(
-                candidate.price,
+                liveCandidate.price,
                 candidateBars,
                 screenerHigh,
                 config
@@ -698,12 +726,12 @@ export const TradingBot: React.FC = () => {
               if (!pullback.canBuy) {
                 appendLog(
                   'info',
-                  `${rankPrefix} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / 30น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%) -> ข้าม: ${pullback.reason}`
+                  `${liveRankPrefix} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / 30น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%) -> ข้าม: ${pullback.reason}`
                 );
                 // เก็บเข้ากลุ่มสำรอง (ผ่าน Volume/งบ/กฎ Penny แล้ว แค่ยังไม่ย่อครบ 100%)
                 if (hasFreeSlot && nextCash >= 10) {
                   fallbackPool.push({
-                    stock: candidate,
+                    stock: liveCandidate,
                     entryRank: candidateRank,
                     allowedBudget: check.allowedBudget,
                     cappedByMarketCap: check.cappedByMarketCap,
@@ -715,9 +743,9 @@ export const TradingBot: React.FC = () => {
               }
 
               // ช่วงย่อตัว: บล็อกเฉพาะข่าวร้ายวิกฤต (ล้มละลาย/SEC/Fraud/เพิกถอน) ส่วนข่าวเพิ่มทุนยอมให้เก็งกำไรได้พร้อมแจ้งเตือน
-              const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
+              const newsRes = await fetchPositiveNewsCatalyst(liveCandidate.symbol);
               if (newsRes.isCriticalBadNews) {
-                appendLog('warning', `${rankPrefix} -> บล็อกข่าวร้ายวิกฤต: พบ${newsRes.labelThai}`);
+                appendLog('warning', `${liveRankPrefix} -> บล็อกข่าวร้ายวิกฤต: พบ${newsRes.labelThai}`);
                 continue;
               }
               const newsTag = newsRes.isOfferingOrSoftBadNews
@@ -733,7 +761,7 @@ export const TradingBot: React.FC = () => {
               const { trade: sellTrade, netProceeds } = simulateSellExecution(
                 rotatedOutPos,
                 rotatedOutPos.currentPrice,
-                `Sell Limit สลับพอร์ตทำกำไร (เข้าหุ้นข่าวดี ${candidate.symbol})`,
+                `Sell Limit สลับพอร์ตทำกำไร (เข้าหุ้นข่าวดี ${liveCandidate.symbol})`,
                 config
               );
               nextCash = Number((nextCash + netProceeds).toFixed(2));
@@ -742,7 +770,7 @@ export const TradingBot: React.FC = () => {
               stateChanged = true;
               appendLog(
                 'success',
-                `สลับพอร์ต: ขายทำกำไร ${rotatedOutPos.symbol} @ $${sellTrade.price.toFixed(3)} (+$${(sellTrade.realizedPL ?? 0).toFixed(2)}) เพื่อเข้าหุ้นข่าวดี ${candidate.symbol}`
+                `สลับพอร์ต: ขายทำกำไร ${rotatedOutPos.symbol} @ $${sellTrade.price.toFixed(3)} (+$${(sellTrade.realizedPL ?? 0).toFixed(2)}) เพื่อเข้าหุ้นข่าวดี ${liveCandidate.symbol}`
               );
             }
 
@@ -750,7 +778,7 @@ export const TradingBot: React.FC = () => {
             const equalTrancheBudgetInclusive = Number((check.allowedBudget / check.maxTranches).toFixed(2));
             const firstTrancheBudget = Math.min(equalTrancheBudgetInclusive, nextCash);
             const buyRes = simulateBuyExecution(
-              candidate,
+              liveCandidate,
               firstTrancheBudget,
               check.allowedBudget,
               check.maxTranches,
@@ -771,7 +799,7 @@ export const TradingBot: React.FC = () => {
               }
               appendLog(
                 'success',
-                `เข้าซื้อ ${candidate.symbol} (ปัจจุบัน +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${entryTag}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
+                `เข้าซื้อ ${liveCandidate.symbol} (ปัจจุบัน +${liveCandidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${entryTag}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
               );
             }
           }

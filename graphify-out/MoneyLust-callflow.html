@@ -60,25 +60,24 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>MoneyLust — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 716 nodes, 1788 edges, 33 communities. Commit: 1f7a712</p>
+<p class="subtitle">Generated from graphify knowledge graph: 717 nodes, 1793 edges, 32 communities. Commit: 80ea4fe</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
     <a href="#build-graph">Graph Build</a>
     <a href="#cli-skills">CLI &amp; Skill Installers</a>
     <a href="#serve-api">Serving API</a>
-    <a href="#stockplannerslice-ts">stockPlannerSlice.ts</a>
-    <a href="#tradingbot-tradingbot-tsx">TradingBot/TradingBot.tsx</a>
     <a href="#savedplans-savedplans-tsx">SavedPlans/SavedPlans.tsx</a>
-    <a href="#stockplanner-stockplanner-tsx">StockPlanner/StockPlanner.tsx</a>
+    <a href="#tradingbot-tradingbot-tsx">TradingBot/TradingBot.tsx</a>
     <a href="#githubgistsync-ts">githubGistSync.ts</a>
+    <a href="#stockplanner-stockplanner-tsx">StockPlanner/StockPlanner.tsx</a>
     <a href="#tradingnoteheaderwidget-tsx">TradingNoteHeaderWidget.tsx</a>
     <a href="#markettable-tsx">MarketTable.tsx</a>
     <a href="#webulltokenmodal-tsx">WebullTokenModal.tsx</a>
     <a href="#rules-graphify-md">rules/graphify.md</a>
     <a href="#workflows-graphify-md">workflows/graphify.md</a>
     <a href="#vite-env-d-ts">vite-env.d.ts</a>
-    <a href="#other">Other</a>
+    <a href="#ref-child-process">ref_child_process</a>
 </div>
 
 <!-- ====== Architecture Overview ====== -->
@@ -88,25 +87,23 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    BUILD_GRAPH_321CBB04("Graph Build<br/><small>252 nodes</small>")
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>254 nodes</small>")
     class BUILD_GRAPH_321CBB04 module;
     CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>59 nodes</small>")
     class CLI_SKILLS_9964CBB8 module;
     SERVE_API_35EC8E86("Serving API<br/><small>62 nodes</small>")
     class SERVE_API_35EC8E86 module;
-    STOCKPLANNERSLICE_TS_D1B7833F("stockPlannerSlice.ts<br/><small>70 nodes</small>")
-    class STOCKPLANNERSLICE_TS_D1B7833F module;
-    TRADINGBOT_TRADINGBOT_TSX_01322B08("TradingBot/TradingBot.tsx<br/><small>64 nodes</small>")
-    class TRADINGBOT_TRADINGBOT_TSX_01322B08 module;
-    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794("SavedPlans/SavedPlans.tsx<br/><small>48 nodes</small>")
+    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794("SavedPlans/SavedPlans.tsx<br/><small>96 nodes</small>")
     class SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 module;
+    TRADINGBOT_TRADINGBOT_TSX_01322B08("TradingBot/TradingBot.tsx<br/><small>67 nodes</small>")
+    class TRADINGBOT_TRADINGBOT_TSX_01322B08 module;
+    GITHUBGISTSYNC_TS_30710E2A("githubGistSync.ts<br/><small>54 nodes</small>")
+    class GITHUBGISTSYNC_TS_30710E2A module;
     STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC("StockPlanner/StockPlanner.tsx<br/><small>42 nodes</small>")
     class STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC module;
-    GITHUBGISTSYNC_TS_30710E2A("githubGistSync.ts<br/><small>42 nodes</small>")
-    class GITHUBGISTSYNC_TS_30710E2A module;
     TRADINGNOTEHEADERWIDGET_TSX_7B1281C3("TradingNoteHeaderWidget.tsx<br/><small>37 nodes</small>")
     class TRADINGNOTEHEADERWIDGET_TSX_7B1281C3 module;
-    MARKETTABLE_TSX_0A21DB8E("MarketTable.tsx<br/><small>23 nodes</small>")
+    MARKETTABLE_TSX_0A21DB8E("MarketTable.tsx<br/><small>29 nodes</small>")
     class MARKETTABLE_TSX_0A21DB8E module;
     WEBULLTOKENMODAL_TSX_997FEA1B("WebullTokenModal.tsx<br/><small>11 nodes</small>")
     class WEBULLTOKENMODAL_TSX_997FEA1B module;
@@ -116,20 +113,20 @@ flowchart LR
     class WORKFLOWS_GRAPHIFY_MD_C6A40BAC module;
     VITE_ENV_D_TS_23591423("vite-env.d.ts<br/><small>1 nodes</small>")
     class VITE_ENV_D_TS_23591423 module;
-    OTHER_D0941E68("Other<br/><small>1 nodes</small>")
-    class OTHER_D0941E68 module;
-    STOCKPLANNERSLICE_TS_D1B7833F -->|imports x50| BUILD_GRAPH_321CBB04
-    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 -->|imports x37| BUILD_GRAPH_321CBB04
-    STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC -->|imports x32| BUILD_GRAPH_321CBB04
-    TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|imports x26| BUILD_GRAPH_321CBB04
-    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 -->|imports x26| STOCKPLANNERSLICE_TS_D1B7833F
-    BUILD_GRAPH_321CBB04 -->|imports x26| STOCKPLANNERSLICE_TS_D1B7833F
-    MARKETTABLE_TSX_0A21DB8E -->|imports x15| BUILD_GRAPH_321CBB04
+    REF_CHILD_PROCESS_6197CD3D("ref_child_process<br/><small>1 nodes</small>")
+    class REF_CHILD_PROCESS_6197CD3D module;
+    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 -->|imports x79| BUILD_GRAPH_321CBB04
+    STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC -->|imports x33| BUILD_GRAPH_321CBB04
+    TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|imports x28| BUILD_GRAPH_321CBB04
+    BUILD_GRAPH_321CBB04 -->|imports x27| SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794
+    GITHUBGISTSYNC_TS_30710E2A -->|imports x18| BUILD_GRAPH_321CBB04
+    MARKETTABLE_TSX_0A21DB8E -->|imports x16| BUILD_GRAPH_321CBB04
     TRADINGNOTEHEADERWIDGET_TSX_7B1281C3 -->|imports x15| BUILD_GRAPH_321CBB04
-    STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC -->|imports x14| STOCKPLANNERSLICE_TS_D1B7833F
-    STOCKPLANNERSLICE_TS_D1B7833F -->|calls x14| SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794
-    BUILD_GRAPH_321CBB04 -->|imports x10| SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794
-    BUILD_GRAPH_321CBB04 -->|imports x10| TRADINGBOT_TRADINGBOT_TSX_01322B08
+    STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC -->|imports x14| SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794
+    GITHUBGISTSYNC_TS_30710E2A -->|imports x11| SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794
+    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 -->|imports x10| GITHUBGISTSYNC_TS_30710E2A
+    BUILD_GRAPH_321CBB04 -->|imports x9| STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC
+    TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|calls x8| TRADINGNOTEHEADERWIDGET_TSX_7B1281C3
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -146,19 +143,19 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Graph Build</td><td>252</td><td><code>1, 4, 5, 8, 0, 10, 24, 12, 20, 14, 25, 16, 17</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>59</td><td><code>13, 7, 19, 30, 21</code></td></tr><tr><td>Serving API</td><td>62</td><td><code>15, 26, 28</code></td></tr><tr><td>stockPlannerSlice.ts</td><td>70</td><td><code>2</code></td></tr><tr><td>TradingBot/TradingBot.tsx</td><td>64</td><td><code>31</code></td></tr><tr><td>SavedPlans/SavedPlans.tsx</td><td>48</td><td><code>35</code></td></tr><tr><td>StockPlanner/StockPlanner.tsx</td><td>42</td><td><code>11</code></td></tr><tr><td>githubGistSync.ts</td><td>42</td><td><code>9</code></td></tr><tr><td>TradingNoteHeaderWidget.tsx</td><td>37</td><td><code>3</code></td></tr><tr><td>MarketTable.tsx</td><td>23</td><td><code>6</code></td></tr><tr><td>WebullTokenModal.tsx</td><td>11</td><td><code>29</code></td></tr><tr><td>rules/graphify.md</td><td>2</td><td><code>22</code></td></tr><tr><td>workflows/graphify.md</td><td>2</td><td><code>23</code></td></tr><tr><td>vite-env.d.ts</td><td>1</td><td><code>18</code></td></tr><tr><td>Other</td><td>1</td><td><code>27</code></td></tr>
+      <tr><td>Graph Build</td><td>254</td><td><code>1, 4, 5, 8, 0, 10, 24, 12, 20, 14, 25, 16, 17</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>59</td><td><code>13, 7, 19, 30, 21</code></td></tr><tr><td>Serving API</td><td>62</td><td><code>15, 26, 28</code></td></tr><tr><td>SavedPlans/SavedPlans.tsx</td><td>96</td><td><code>2</code></td></tr><tr><td>TradingBot/TradingBot.tsx</td><td>67</td><td><code>31</code></td></tr><tr><td>githubGistSync.ts</td><td>54</td><td><code>9</code></td></tr><tr><td>StockPlanner/StockPlanner.tsx</td><td>42</td><td><code>11</code></td></tr><tr><td>TradingNoteHeaderWidget.tsx</td><td>37</td><td><code>3</code></td></tr><tr><td>MarketTable.tsx</td><td>29</td><td><code>6</code></td></tr><tr><td>WebullTokenModal.tsx</td><td>11</td><td><code>29</code></td></tr><tr><td>rules/graphify.md</td><td>2</td><td><code>22</code></td></tr><tr><td>workflows/graphify.md</td><td>2</td><td><code>23</code></td></tr><tr><td>vite-env.d.ts</td><td>1</td><td><code>18</code></td></tr><tr><td>ref_child_process</td><td>1</td><td><code>27</code></td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Core Flow</h4>
-    <div class="arrow-chain">CLI &amp; Skill Installers -&gt; SavedPlans/SavedPlans.tsx -&gt; Graph Build -&gt; stockPlannerSlice.ts -&gt; StockPlanner/StockPlanner.tsx -&gt; TradingBot/TradingBot.tsx -&gt; TradingNoteHeaderWidget.tsx</div>
+    <div class="arrow-chain">CLI &amp; Skill Installers -&gt; githubGistSync.ts -&gt; Graph Build -&gt; SavedPlans/SavedPlans.tsx -&gt; StockPlanner/StockPlanner.tsx -&gt; TradingBot/TradingBot.tsx -&gt; TradingNoteHeaderWidget.tsx</div>
   </div>
 </div>
 <div class="grid">
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>716 nodes · 1788 edges · 33 communities (24 shown, 9 thin omitted)</li>
+      <li>717 nodes · 1793 edges · 32 communities (23 shown, 9 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.93)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `react` - 59 edges</li>
@@ -170,20 +167,15 @@ flowchart LR
 <hr>
 <!-- ====== 2. Graph Build ====== -->
 <h2 id="build-graph">2. Graph Build</h2>
-<p>Graph Build groups implementation around packagejson, pages, sections, react, mostly in package.json, tsconfig.app.json, AGENTS.md. This section covers 252 nodes and 459 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Graph Build groups implementation around packagejson, pages, sections, react, mostly in package.json, tsconfig.app.json, AGENTS.md. This section covers 254 nodes and 458 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Graph Build (252 nodes, 459 edges)
-    subgraph build_graph_src_utils_stockMath_ts_145fbcee["src/utils/stockMath.ts"]
-        src_utils_stockmath_formatnumber_6171afe4("formatNumber()<br/><small>src/utils/stockMath.ts</small>")
-        src_utils_stockmath_formatcurrency_428ae72f("formatCurrency()<br/><small>src/utils/stockMath.ts</small>")
-        src_utils_stockmath_calculatestoplosslevels_2efdf00a("calculateStopLossLevels()<br/><small>src/utils/stockMath.ts</small>")
-    end
-    subgraph build_graph_components_GridVisualizer_ExecutionA_4549bf10["components/GridVisualizer/ExecutionAndProfitSimulator.tsx"]
-        src_components_gridvisualizer_executionandprofit_f4e6a463("ExecutionAndProfitSimulator.tsx")
-        src_components_gridvisualizer_executionandprofit_8ad91b4e("ExecutionAndProfitSimulator()<br/><small>components/GridVisualizer/ExecutionAndProfitSimulator.tsx</small>")
+    %% Section: Graph Build (254 nodes, 458 edges)
+    subgraph build_graph_SavedPlans_sections_PlanGridView_tsx_186e7fd1["SavedPlans/sections/PlanGridView.tsx"]
+        src_pages_savedplans_sections_plangridview_5dd58038("PlanGridView.tsx")
+        src_pages_savedplans_sections_plangridview_plang_68b34c3c("PlanGridView()<br/><small>SavedPlans/sections/PlanGridView.tsx</small>")
     end
     subgraph build_graph_components_GridVisualizer_FundSplitD_c70402a6["components/GridVisualizer/FundSplitDiagram.tsx"]
         src_components_gridvisualizer_fundsplitdiagram_22b6f7f1("FundSplitDiagram.tsx")
@@ -197,11 +189,16 @@ flowchart LR
         src_components_currencytextfield_currencytextfie_3a2603e5("CurrencyTextField()<br/><small>src/components/CurrencyTextField.tsx</small>")
         src_components_currencytextfield_formatnumberwit_165ee4cb("formatNumberWithCommas()<br/><small>src/components/CurrencyTextField.tsx</small>")
     end
+    subgraph build_graph_src_utils_stockMath_ts_145fbcee["src/utils/stockMath.ts"]
+        src_utils_stockmath_formatnumber_6171afe4("formatNumber()<br/><small>src/utils/stockMath.ts</small>")
+        src_utils_stockmath_formatcurrency_428ae72f("formatCurrency()<br/><small>src/utils/stockMath.ts</small>")
+    end
     src_pages_savedplans_sections_capitalmanagementm_5600110d("CapitalManagementModal()<br/><small>SavedPlans/sections/CapitalManagementModal.tsx</small>")
     src_pages_savedplans_sections_portfoliosummaryca_584bdcc5("PortfolioSummaryCards.tsx")
     src_pages_stockplanner_sections_stockplannerform_18c73545("StockPlannerForm.tsx")
     src_components_gridvisualizer_averagecostchart_a_41bb7e2b("AverageCostChart()<br/><small>components/GridVisualizer/AverageCostChart.tsx</small>")
     src_components_gridvisualizer_costreductionsumma_6c6d264b("CostReductionSummary()<br/><small>components/GridVisualizer/CostReductionSummary.tsx</small>")
+    src_components_gridvisualizer_executionandprofit_8ad91b4e("ExecutionAndProfitSimulator()<br/><small>components/GridVisualizer/ExecutionAndProfitSimulator.tsx</small>")
     package_582681c2("package.json")
     src_components_glasscard_glasscard_6fe56a7b("GlassCard()<br/><small>src/components/GlassCard.tsx</small>")
     src_components_currencytextfield_currencytextfie_3a2603e5 -->|calls| src_components_currencytextfield_formatnumberwit_165ee4cb
@@ -211,7 +208,6 @@ flowchart LR
     src_components_gridvisualizer_costreductionsumma_6c6d264b -->|calls| src_utils_stockmath_formatcurrency_428ae72f
     src_components_gridvisualizer_costreductionsumma_6c6d264b -->|calls| src_components_glasscard_glasscard_6fe56a7b
     src_components_gridvisualizer_executionandprofit_8ad91b4e -->|calls| src_utils_stockmath_formatnumber_6171afe4
-    src_components_gridvisualizer_executionandprofit_8ad91b4e -->|calls| src_utils_stockmath_calculatestoplosslevels_2efdf00a
     src_components_gridvisualizer_executionandprofit_8ad91b4e -->|calls| src_components_glasscard_glasscard_6fe56a7b
     src_components_gridvisualizer_executionandprofit_8ad91b4e -->|calls| src_utils_stockmath_formatcurrency_428ae72f
     src_components_gridvisualizer_fundsplitdiagram_f_704f3c7b -->|calls| src_utils_stockmath_formatcurrency_428ae72f
@@ -223,28 +219,29 @@ flowchart LR
     src_components_gridvisualizer_gridvisualizer_gri_331d8e8f -->|calls| src_components_gridvisualizer_executionandprofit_8ad91b4e
     src_pages_savedplans_sections_capitalmanagementm_5600110d -->|calls| src_utils_stockmath_formatcurrency_428ae72f
     src_pages_savedplans_sections_capitalmanagementm_5600110d -->|calls| src_components_currencytextfield_currencytextfie_3a2603e5
-    src_components_gridvisualizer_executionandprofit_f4e6a463 -->|imports| src_components_glasscard_glasscard_6fe56a7b
-    src_components_gridvisualizer_executionandprofit_f4e6a463 -->|imports| src_utils_stockmath_calculatestoplosslevels_2efdf00a
-    src_components_gridvisualizer_executionandprofit_f4e6a463 -->|imports| src_utils_stockmath_formatcurrency_428ae72f
-    src_components_gridvisualizer_executionandprofit_f4e6a463 -->|imports| src_utils_stockmath_formatnumber_6171afe4
+    src_pages_savedplans_sections_plangridview_plang_68b34c3c -->|calls| src_components_glasscard_glasscard_6fe56a7b
+    src_pages_savedplans_sections_plangridview_plang_68b34c3c -->|calls| src_utils_stockmath_formatcurrency_428ae72f
     src_components_gridvisualizer_fundsplitdiagram_22b6f7f1 -->|imports| src_components_glasscard_glasscard_6fe56a7b
-    %% Omitted for readability: 234 nodes, 12 edges
-    class src_utils_stockmath_formatnumber_6171afe4 function;
-    class src_utils_stockmath_formatcurrency_428ae72f function;
-    class src_utils_stockmath_calculatestoplosslevels_2efdf00a function;
-    class src_components_gridvisualizer_executionandprofit_f4e6a463 ui;
-    class src_components_gridvisualizer_executionandprofit_8ad91b4e ui;
+    src_components_gridvisualizer_fundsplitdiagram_22b6f7f1 -->|imports| src_utils_stockmath_formatcurrency_428ae72f
+    src_components_gridvisualizer_fundsplitdiagram_22b6f7f1 -->|imports| src_utils_stockmath_formatnumber_6171afe4
+    src_components_gridvisualizer_gridvisualizer_b15eb736 -->|imports| src_components_gridvisualizer_averagecostchart_a_41bb7e2b
+    %% Omitted for readability: 236 nodes, 10 edges
+    class src_pages_savedplans_sections_plangridview_5dd58038 ui;
+    class src_pages_savedplans_sections_plangridview_plang_68b34c3c ui;
     class src_components_gridvisualizer_fundsplitdiagram_22b6f7f1 ui;
     class src_components_gridvisualizer_fundsplitdiagram_f_704f3c7b ui;
     class src_components_gridvisualizer_gridvisualizer_b15eb736 ui;
     class src_components_gridvisualizer_gridvisualizer_gri_331d8e8f ui;
     class src_components_currencytextfield_currencytextfie_3a2603e5 ui;
     class src_components_currencytextfield_formatnumberwit_165ee4cb ui;
+    class src_utils_stockmath_formatnumber_6171afe4 function;
+    class src_utils_stockmath_formatcurrency_428ae72f function;
     class src_pages_savedplans_sections_capitalmanagementm_5600110d api;
     class src_pages_savedplans_sections_portfoliosummaryca_584bdcc5 ui;
     class src_pages_stockplanner_sections_stockplannerform_18c73545 ui;
     class src_components_gridvisualizer_averagecostchart_a_41bb7e2b ui;
     class src_components_gridvisualizer_costreductionsumma_6c6d264b ui;
+    class src_components_gridvisualizer_executionandprofit_8ad91b4e ui;
     class package_582681c2 function;
     class src_components_glasscard_glasscard_6fe56a7b ui;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
@@ -350,6 +347,14 @@ flowchart LR
 </tr>
 <tr>
   <td>11</td>
+  <td><code>PortfolioHeaderProps</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioHeader.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>PortfolioHeaderProps node in SavedPlans/sections/PortfolioHeader.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
   <td><code>PortfolioSummaryCardsProps</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioSummaryCards.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -357,7 +362,7 @@ flowchart LR
   <td>PortfolioSummaryCardsProps node in SavedPlans/sections/PortfolioSummaryCards.tsx.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>13</td>
   <td><code>TimelineItem</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>PlanGridView.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PlanGridView.tsx</small><br><code>PlanTableView.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PlanTableView.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
@@ -365,7 +370,7 @@ flowchart LR
   <td>TimelineItem node in pages/SavedPlans/types.ts.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>14</td>
   <td><code>CurrencyExchangeFieldProps</code><br><small style="color:var(--muted)">StockPlanner/sections/CurrencyExchangeField.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -373,7 +378,7 @@ flowchart LR
   <td>CurrencyExchangeFieldProps node in StockPlanner/sections/CurrencyExchangeField.tsx.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>15</td>
   <td><code>ExitStrategySectionProps</code><br><small style="color:var(--muted)">StockPlanner/sections/ExitStrategySection.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -381,7 +386,7 @@ flowchart LR
   <td>ExitStrategySectionProps node in StockPlanner/sections/ExitStrategySection.tsx.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>16</td>
   <td><code>InvestmentParamsSectionProps</code><br><small style="color:var(--muted)">StockPlanner/sections/InvestmentParamsSection.tsx</small></td>
   <td><span class="tag tag-async">Async</span></td>
   <td>External entry / no inbound edge</td>
@@ -389,7 +394,15 @@ flowchart LR
   <td>InvestmentParamsSectionProps node in StockPlanner/sections/InvestmentParamsSection.tsx.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>17</td>
+  <td><code>TradingFeeSectionProps</code><br><small style="color:var(--muted)">StockPlanner/sections/TradingFeeSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>TradingFeeSectionProps node in StockPlanner/sections/TradingFeeSection.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
   <td><code>TrancheDetailsTableProps</code><br><small style="color:var(--muted)">StockPlanner/sections/TrancheDetailsTable.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -397,7 +410,7 @@ flowchart LR
   <td>TrancheDetailsTableProps node in StockPlanner/sections/TrancheDetailsTable.tsx.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>19</td>
   <td><code>PaperAccountSettingsModalProps</code><br><small style="color:var(--muted)">TradingBot/sections/PaperAccountSettingsModal.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -405,7 +418,7 @@ flowchart LR
   <td>PaperAccountSettingsModalProps node in TradingBot/sections/PaperAccountSettingsModal.tsx.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>20</td>
   <td><code>PortfolioSummary</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>PortfolioSummaryCards.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioSummaryCards.tsx</small><br><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
@@ -413,7 +426,7 @@ flowchart LR
   <td>PortfolioSummary node in src/types/portfolio.ts.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>21</td>
   <td><code>CalculationResult</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>AverageCostChart.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small><br><code>CostReductionSummary.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/CostReductionSummary.tsx</small><br><code>ExecutionAndProfitSimulator.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/ExecutionAndProfitSimulator.tsx</small><br>+10 more</td>
@@ -421,7 +434,15 @@ flowchart LR
   <td>CalculationResult node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>22</td>
+  <td><code>FeeMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>FeeMode node in src/types/stock.ts.</td>
+</tr>
+<tr>
+  <td>23</td>
   <td><code>StopLossLevels</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -429,7 +450,7 @@ flowchart LR
   <td>StopLossLevels node in src/utils/stockMath.ts.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>24</td>
   <td><code>CurrencyTextField()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CapitalManagementModal()</code><br><small style="color:var(--muted)">SavedPlans/sections/CapitalManagementModal.tsx</small><br><code>CapitalManagementModal.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/CapitalManagementModal.tsx</small><br><code>ExitStrategySection()</code><br><small style="color:var(--muted)">StockPlanner/sections/ExitStrategySection.tsx</small><br>+9 more</td>
@@ -437,7 +458,7 @@ flowchart LR
   <td>CurrencyTextField() node in src/components/CurrencyTextField.tsx.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>25</td>
   <td><code>formatNumberWithCommas()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CurrencyTextField()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small></td>
@@ -445,7 +466,7 @@ flowchart LR
   <td>formatNumberWithCommas() node in src/components/CurrencyTextField.tsx.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>26</td>
   <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>AverageCostChart()</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small><br><code>AverageCostChart.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small><br><code>BotConfigPanel()</code><br><small style="color:var(--muted)">TradingBot/sections/BotConfigPanel.tsx</small><br>+27 more</td>
@@ -453,7 +474,7 @@ flowchart LR
   <td>GlassCard() node in src/components/GlassCard.tsx.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>27</td>
   <td><code>AverageCostChart()</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small><br><code>GridVisualizer.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
@@ -461,7 +482,7 @@ flowchart LR
   <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>28</td>
   <td><code>CostReductionSummary()</code><br><small style="color:var(--muted)">components/GridVisualizer/CostReductionSummary.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small><br><code>GridVisualizer.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
@@ -469,7 +490,7 @@ flowchart LR
   <td>CostReductionSummary() node in components/GridVisualizer/CostReductionSummary.tsx.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>29</td>
   <td><code>ExecutionAndProfitSimulator()</code><br><small style="color:var(--muted)">components/GridVisualizer/ExecutionAndProfitSimulator.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small><br><code>GridVisualizer.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
@@ -477,36 +498,12 @@ flowchart LR
   <td>ExecutionAndProfitSimulator() node in components/GridVisualizer/ExecutionAndProfitSimulator.tsx.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>30</td>
   <td><code>FundSplitDiagram()</code><br><small style="color:var(--muted)">components/GridVisualizer/FundSplitDiagram.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small><br><code>GridVisualizer.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
   <td><code>formatCurrency()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>formatNumber()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small><br>+1 more</td>
   <td>FundSplitDiagram() node in components/GridVisualizer/FundSplitDiagram.tsx.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
-  <td><code>AverageCostChart()</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small><br><code>CostReductionSummary()</code><br><small style="color:var(--muted)">components/GridVisualizer/CostReductionSummary.tsx</small><br><code>ExecutionAndProfitSimulator()</code><br><small style="color:var(--muted)">components/GridVisualizer/ExecutionAndProfitSimulator.tsx</small><br>+1 more</td>
-  <td>GridVisualizer() node in components/GridVisualizer/GridVisualizer.tsx.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>CapitalManagementModal()</code><br><small style="color:var(--muted)">SavedPlans/sections/CapitalManagementModal.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><code>CurrencyTextField()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small><br><code>formatCurrency()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
-  <td>CapitalManagementModal() node in SavedPlans/sections/CapitalManagementModal.tsx.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>PlanGridView()</code><br><small style="color:var(--muted)">SavedPlans/sections/PlanGridView.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><code>formatCurrency()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
-  <td>PlanGridView() node in SavedPlans/sections/PlanGridView.tsx.</td>
 </tr>
 </table>
 
@@ -519,15 +516,15 @@ flowchart LR
 <tr><td><code>tsconfig.app.json</code></td><td>24 nodes</td></tr>
 <tr><td><code>AGENTS.md</code></td><td>17 nodes</td></tr>
 <tr><td><code>tsconfig.node.json</code></td><td>11 nodes</td></tr>
-<tr><td><code>src/utils/stockMath.ts</code></td><td>8 nodes</td></tr>
 <tr><td><code>skills/autonomous-build-verification/SKILL.md</code></td><td>7 nodes</td></tr>
+<tr><td><code>src/utils/stockMath.ts</code></td><td>7 nodes</td></tr>
 <tr><td><code>src/components/CurrencyTextField.tsx</code></td><td>4 nodes</td></tr>
 <tr><td><code>TradingBot/sections/PaperAccountSettingsModal.tsx</code></td><td>4 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x165, imports x115, imports x109, calls x43. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x166, imports x115, imports x107, calls x42. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -1239,37 +1236,37 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 5. stockPlannerSlice.ts ====== -->
-<h2 id="stockplannerslice-ts">5. stockPlannerSlice.ts</h2>
-<p>stockPlannerSlice.ts groups implementation around pages, types, investmentplan, sections, mostly in src/store/stockPlannerSlice.ts, src/types/stock.ts, src/types/growthPlan.ts. This section covers 70 nodes and 179 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<!-- ====== 5. SavedPlans/SavedPlans.tsx ====== -->
+<h2 id="savedplans-savedplans-tsx">5. SavedPlans/SavedPlans.tsx</h2>
+<p>SavedPlans/SavedPlans.tsx groups implementation around pages, sections, store, types, mostly in src/store/stockPlannerSlice.ts, src/types/growthPlan.ts, src/types/stock.ts. This section covers 96 nodes and 232 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: stockPlannerSlice.ts (70 nodes, 179 edges)
-    subgraph stockplannerslice_ts_src_utils_growthPlanMath_ts_f780e07d["src/utils/growthPlanMath.ts"]
-        src_utils_growthplanmath_074826ff("growthPlanMath.ts")
-        src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34("calculateDailyGrowthPlan()<br/><small>src/utils/growthPlanMath.ts</small>")
-        src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b("getPortfolioFirstTradeDate()<br/><small>src/utils/growthPlanMath.ts</small>")
-        src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609("findPortfolioBenchmarkPosition()<br/><small>src/utils/growthPlanMath.ts</small>")
-    end
-    subgraph stockplannerslice_ts_pages_InvestmentPlan_Invest_ecc77320["pages/InvestmentPlan/InvestmentPlan.tsx"]
+    %% Section: SavedPlans/SavedPlans.tsx (96 nodes, 232 edges)
+    subgraph savedplans_savedplans_tsx_pages_InvestmentPlan_I_a5d4b268["pages/InvestmentPlan/InvestmentPlan.tsx"]
         src_pages_investmentplan_investmentplan_26428a99("InvestmentPlan.tsx")
         src_pages_investmentplan_investmentplan_investme_5adb3358("InvestmentPlan()<br/><small>pages/InvestmentPlan/InvestmentPlan.tsx</small>")
         src_pages_investmentplan_investmentplan_loadsave_06d92b61("loadSavedConfig()<br/><small>pages/InvestmentPlan/InvestmentPlan.tsx</small>")
     end
-    subgraph stockplannerslice_ts_InvestmentPlan_sections_Dai_73459606["InvestmentPlan/sections/DailyGrowthTable.tsx"]
-        src_pages_investmentplan_sections_dailygrowthtab_864ca9e5("DailyGrowthTable.tsx")
-        src_pages_investmentplan_sections_dailygrowthtab_d62fd860("DailyGrowthTable()<br/><small>InvestmentPlan/sections/DailyGrowthTable.tsx</small>")
+    subgraph savedplans_savedplans_tsx_src_utils_growthPlanMa_3b2c0a3e["src/utils/growthPlanMath.ts"]
+        src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34("calculateDailyGrowthPlan()<br/><small>src/utils/growthPlanMath.ts</small>")
+        src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b("getPortfolioFirstTradeDate()<br/><small>src/utils/growthPlanMath.ts</small>")
+        src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609("findPortfolioBenchmarkPosition()<br/><small>src/utils/growthPlanMath.ts</small>")
     end
-    subgraph stockplannerslice_ts_src_utils_exchangeRate_ts_c4269193["src/utils/exchangeRate.ts"]
+    subgraph savedplans_savedplans_tsx_pages_SavedPlans_Saved_9d21bcb5["pages/SavedPlans/SavedPlans.tsx"]
+        src_pages_savedplans_savedplans_0d66ecba("SavedPlans.tsx")
+        src_pages_savedplans_savedplans_savedplans_f51d9af9("SavedPlans()<br/><small>pages/SavedPlans/SavedPlans.tsx</small>")
+    end
+    subgraph savedplans_savedplans_tsx_src_utils_exchangeRate_a2f621ba["src/utils/exchangeRate.ts"]
         src_utils_exchangerate_fetchliveexchangerate_2602a2c5("fetchLiveExchangeRate()<br/><small>src/utils/exchangeRate.ts</small>")
         src_utils_exchangerate_getcachedexchangerate_94c651a2("getCachedExchangeRate()<br/><small>src/utils/exchangeRate.ts</small>")
     end
+    src_pages_investmentplan_sections_dailygrowthtab_d62fd860("DailyGrowthTable()<br/><small>InvestmentPlan/sections/DailyGrowthTable.tsx</small>")
     src_pages_investmentplan_sections_growthplanform_2bd7df26("GrowthPlanForm()<br/><small>InvestmentPlan/sections/GrowthPlanForm.tsx</small>")
     src_pages_investmentplan_sections_portfoliobench_724569ee("PortfolioBenchmarkCard()<br/><small>InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small>")
     src_pages_savedplans_sections_portfoliogrowthpla_a05b99f1("PortfolioGrowthPlanCard.tsx")
-    src_pages_savedplans_savedplans_savedplans_f51d9af9("SavedPlans()<br/><small>pages/SavedPlans/SavedPlans.tsx</small>")
+    src_pages_savedplans_sections_portfolioheader_po_1d22378f("PortfolioHeader()<br/><small>SavedPlans/sections/PortfolioHeader.tsx</small>")
     src_store_index_useappselector_caada1c4("useAppSelector<br/><small>src/store/index.ts</small>")
     src_store_stockplannerslice_cde95586("stockPlannerSlice.ts")
     src_utils_stockmath_calculateportfoliosummary_1b1131c0("calculatePortfolioSummary()<br/><small>src/utils/stockMath.ts</small>")
@@ -1283,6 +1280,7 @@ flowchart LR
     src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_pages_investmentplan_sections_dailygrowthtab_d62fd860
     src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_store_index_useappselector_caada1c4
     src_pages_investmentplan_investmentplan_loadsave_06d92b61 -->|calls| src_utils_exchangerate_getcachedexchangerate_94c651a2
+    src_pages_savedplans_savedplans_savedplans_f51d9af9 -->|calls| src_pages_savedplans_sections_portfolioheader_po_1d22378f
     src_pages_savedplans_savedplans_savedplans_f51d9af9 -->|calls| src_store_index_useappselector_caada1c4
     src_pages_savedplans_savedplans_savedplans_f51d9af9 -->|calls| src_utils_exchangerate_getcachedexchangerate_94c651a2
     src_pages_savedplans_savedplans_savedplans_f51d9af9 -->|calls| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
@@ -1296,23 +1294,22 @@ flowchart LR
     src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b
     src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
     src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_exchangerate_getcachedexchangerate_94c651a2
-    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_pages_investmentplan_sections_growthplanform_2bd7df26
-    %% Omitted for readability: 52 nodes, 10 edges
-    class src_utils_growthplanmath_074826ff module;
-    class src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34 function;
-    class src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b function;
-    class src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609 function;
+    %% Omitted for readability: 78 nodes, 16 edges
     class src_pages_investmentplan_investmentplan_26428a99 ui;
     class src_pages_investmentplan_investmentplan_investme_5adb3358 ui;
     class src_pages_investmentplan_investmentplan_loadsave_06d92b61 ui;
-    class src_pages_investmentplan_sections_dailygrowthtab_864ca9e5 ui;
-    class src_pages_investmentplan_sections_dailygrowthtab_d62fd860 ui;
+    class src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34 function;
+    class src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b function;
+    class src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609 function;
+    class src_pages_savedplans_savedplans_0d66ecba ui;
+    class src_pages_savedplans_savedplans_savedplans_f51d9af9 ui;
     class src_utils_exchangerate_fetchliveexchangerate_2602a2c5 function;
     class src_utils_exchangerate_getcachedexchangerate_94c651a2 function;
+    class src_pages_investmentplan_sections_dailygrowthtab_d62fd860 ui;
     class src_pages_investmentplan_sections_growthplanform_2bd7df26 ui;
     class src_pages_investmentplan_sections_portfoliobench_724569ee ui;
     class src_pages_savedplans_sections_portfoliogrowthpla_a05b99f1 ui;
-    class src_pages_savedplans_savedplans_savedplans_f51d9af9 ui;
+    class src_pages_savedplans_sections_portfolioheader_po_1d22378f ui;
     class src_store_index_useappselector_caada1c4 ui;
     class src_store_stockplannerslice_cde95586 module;
     class src_utils_stockmath_calculateportfoliosummary_1b1131c0 function;
@@ -1387,6 +1384,30 @@ flowchart LR
 </tr>
 <tr>
   <td>7</td>
+  <td><code>SavedPlansModalsProps</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>SavedPlansModalsProps node in SavedPlans/sections/SavedPlansModals.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>TimelineFilterProps</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>TimelineFilterProps node in SavedPlans/sections/TimelineFilter.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>PlanToDelete</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlansModals.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>PlanToDelete node in pages/SavedPlans/types.ts.</td>
+</tr>
+<tr>
+  <td>10</td>
   <td><code>PortfolioSelectFieldProps</code><br><small style="color:var(--muted)">StockPlanner/sections/PortfolioSelectField.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1394,15 +1415,7 @@ flowchart LR
   <td>PortfolioSelectFieldProps node in StockPlanner/sections/PortfolioSelectField.tsx.</td>
 </tr>
 <tr>
-  <td>8</td>
-  <td><code>TradingFeeSectionProps</code><br><small style="color:var(--muted)">StockPlanner/sections/TradingFeeSection.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>TradingFeeSectionProps node in StockPlanner/sections/TradingFeeSection.tsx.</td>
-</tr>
-<tr>
-  <td>9</td>
+  <td>11</td>
   <td><code>BotHeaderBarProps</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1410,7 +1423,7 @@ flowchart LR
   <td>BotHeaderBarProps node in TradingBot/sections/BotHeaderBar.tsx.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>12</td>
   <td><code>StockPlannerState</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1418,7 +1431,7 @@ flowchart LR
   <td>StockPlannerState node in src/store/stockPlannerSlice.ts.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>13</td>
   <td><code>DailyGrowthItem</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>DailyGrowthTable.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small><br><code>growthPlanMath.ts</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>PortfolioBenchmarkCard.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small></td>
@@ -1426,7 +1439,7 @@ flowchart LR
   <td>DailyGrowthItem node in src/types/growthPlan.ts.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>14</td>
   <td><code>GrowthPlanConfig</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>growthPlanMath.ts</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>portfolio.ts</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -1434,7 +1447,7 @@ flowchart LR
   <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>15</td>
   <td><code>GrowthPlanResult</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1442,7 +1455,7 @@ flowchart LR
   <td>GrowthPlanResult node in src/types/growthPlan.ts.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>16</td>
   <td><code>PortfolioBenchmark</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>DailyGrowthTable.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small><br><code>growthPlanMath.ts</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>PortfolioBenchmarkCard.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small></td>
@@ -1450,7 +1463,15 @@ flowchart LR
   <td>PortfolioBenchmark node in src/types/growthPlan.ts.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>17</td>
+  <td><code>CapitalAdjustment</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br><code>types.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>CapitalAdjustment node in src/types/portfolio.ts.</td>
+</tr>
+<tr>
+  <td>18</td>
   <td><code>Portfolio</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>BotHeaderBar.tsx</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small><br><code>GrowthPlanForm.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/GrowthPlanForm.tsx</small><br><code>PortfolioGrowthPlanCard.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small><br>+5 more</td>
@@ -1458,7 +1479,7 @@ flowchart LR
   <td>Portfolio node in src/types/portfolio.ts.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>19</td>
   <td><code>CurrencyMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>DailyGrowthTable.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small><br><code>growthPlan.ts</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small><br><code>growthPlanMath.ts</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br>+5 more</td>
@@ -1466,7 +1487,7 @@ flowchart LR
   <td>CurrencyMode node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>20</td>
   <td><code>DropMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -1474,15 +1495,7 @@ flowchart LR
   <td>DropMode node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>18</td>
-  <td><code>FeeMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>FeeMode node in src/types/stock.ts.</td>
-</tr>
-<tr>
-  <td>19</td>
+  <td>21</td>
   <td><code>RoundingMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -1490,7 +1503,7 @@ flowchart LR
   <td>RoundingMode node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>22</td>
   <td><code>TrancheDetail</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
@@ -1498,7 +1511,7 @@ flowchart LR
   <td>TrancheDetail node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>23</td>
   <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
@@ -1506,7 +1519,7 @@ flowchart LR
   <td>InvestmentPlan() node in pages/InvestmentPlan/InvestmentPlan.tsx.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>24</td>
   <td><code>loadSavedConfig()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
@@ -1514,7 +1527,7 @@ flowchart LR
   <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>25</td>
   <td><code>DailyGrowthTable()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
@@ -1522,7 +1535,7 @@ flowchart LR
   <td>DailyGrowthTable() node in InvestmentPlan/sections/DailyGrowthTable.tsx.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>26</td>
   <td><code>GrowthPlanForm()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/GrowthPlanForm.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
@@ -1530,7 +1543,7 @@ flowchart LR
   <td>GrowthPlanForm() node in InvestmentPlan/sections/GrowthPlanForm.tsx.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>27</td>
   <td><code>PortfolioBenchmarkCard()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
@@ -1538,7 +1551,7 @@ flowchart LR
   <td>PortfolioBenchmarkCard() node in InvestmentPlan/sections/PortfolioBenchmarkCard.tsx.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>28</td>
   <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
@@ -1546,36 +1559,20 @@ flowchart LR
   <td>SavedPlans() node in pages/SavedPlans/SavedPlans.tsx.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>29</td>
+  <td><code>EmptyPlansAlert()</code><br><small style="color:var(--muted)">SavedPlans/sections/EmptyPlansAlert.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>EmptyPlansAlert() node in SavedPlans/sections/EmptyPlansAlert.tsx.</td>
+</tr>
+<tr>
+  <td>30</td>
   <td><code>PortfolioGrowthPlanCard()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
   <td><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>findPortfolioBenchmarkPosition()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small><br>+1 more</td>
   <td>PortfolioGrowthPlanCard() node in SavedPlans/sections/PortfolioGrowthPlanCard.tsx.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>loadPlansFromLocalStorage()</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>stockPlannerSlice</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>loadPortfoliosFromLocalStorage()</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>stockPlannerSlice</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>savePlansToLocalStorage()</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>stockPlannerSlice</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
 </table>
 
@@ -1585,8 +1582,8 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>src/store/stockPlannerSlice.ts</code></td><td>8 nodes</td></tr>
-<tr><td><code>src/types/stock.ts</code></td><td>6 nodes</td></tr>
 <tr><td><code>src/types/growthPlan.ts</code></td><td>5 nodes</td></tr>
+<tr><td><code>src/types/stock.ts</code></td><td>5 nodes</td></tr>
 <tr><td><code>src/utils/growthPlanMath.ts</code></td><td>5 nodes</td></tr>
 <tr><td><code>pages/InvestmentPlan/types.ts</code></td><td>4 nodes</td></tr>
 <tr><td><code>src/utils/exchangeRate.ts</code></td><td>4 nodes</td></tr>
@@ -1596,34 +1593,33 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: imports x64, contains x39, calls x26, references x21. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x92, contains x46, imports x31, calls x30. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 6. TradingBot/TradingBot.tsx ====== -->
 <h2 id="tradingbot-tradingbot-tsx">6. TradingBot/TradingBot.tsx</h2>
-<p>TradingBot/TradingBot.tsx groups implementation around utils, tradingbotenginets, tradingbot, pages, mostly in src/utils/tradingBotEngine.ts, pages/TradingBot/types.ts, src/utils/webullService.ts. This section covers 64 nodes and 135 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>TradingBot/TradingBot.tsx groups implementation around utils, tradingbotenginets, tradingbot, pages, mostly in src/utils/tradingBotEngine.ts, pages/TradingBot/types.ts, src/utils/webullService.ts. This section covers 67 nodes and 150 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: TradingBot/TradingBot.tsx (64 nodes, 135 edges)
+    %% Section: TradingBot/TradingBot.tsx (67 nodes, 150 edges)
     subgraph tradingbot_tradingbot_tsx_src_utils_tradingBotEn_5ede3580["src/utils/tradingBotEngine.ts"]
         src_utils_tradingbotengine_3ef524ac("tradingBotEngine.ts")
         src_utils_tradingbotengine_evaluatecandidateelig_1654f5d2("evaluateCandidateEligibility()<br/><small>src/utils/tradingBotEngine.ts</small>")
-        src_utils_tradingbotengine_simulatebuyexecution_464b6480("simulateBuyExecution()<br/><small>src/utils/tradingBotEngine.ts</small>")
         src_utils_tradingbotengine_simulatesellexecution_b24bbd37("simulateSellExecution()<br/><small>src/utils/tradingBotEngine.ts</small>")
         src_utils_tradingbotengine_replaypositionwithbar_41f3cd8d("replayPositionWithBars()<br/><small>src/utils/tradingBotEngine.ts</small>")
+        src_utils_tradingbotengine_simulatebuyexecution_464b6480("simulateBuyExecution()<br/><small>src/utils/tradingBotEngine.ts</small>")
+        src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527("getPreviousClosePrice()<br/><small>src/utils/tradingBotEngine.ts</small>")
         src_utils_tradingbotengine_isfreshbreakoutcandid_052aa446("isFreshBreakoutCandidate()<br/><small>src/utils/tradingBotEngine.ts</small>")
         src_utils_tradingbotengine_findstaleprofitablepo_bb049449("findStaleProfitablePositionToRotate()<br/><small>src/utils/tradingBotEngine.ts</small>")
         src_utils_tradingbotengine_fetchpositivenewscata_367003bd("fetchPositiveNewsCatalyst()<br/><small>src/utils/tradingBotEngine.ts</small>")
-        src_utils_tradingbotengine_analyzepullbackfromba_21c0a2c8("analyzePullbackFromBars()<br/><small>src/utils/tradingBotEngine.ts</small>")
-        src_utils_tradingbotengine_selectsafestfallbackc_c95a94fa("selectSafestFallbackCandidate()<br/><small>src/utils/tradingBotEngine.ts</small>")
     end
-    subgraph tradingbot_tradingbot_tsx_TradingBot_sections_Bo_3d92efd8["TradingBot/sections/BotPositionsAndLogSection.tsx"]
-        src_pages_tradingbot_sections_botpositionsandlog_e284e86a("BotPositionsAndLogSection.tsx")
-        src_pages_tradingbot_sections_botpositionsandlog_340cc9eb("BotPositionsAndLogSection()<br/><small>TradingBot/sections/BotPositionsAndLogSection.tsx</small>")
+    subgraph tradingbot_tradingbot_tsx_TradingBot_sections_Bo_da133b44["TradingBot/sections/BotConfigPanel.tsx"]
+        src_pages_tradingbot_sections_botconfigpanel_fc2671d9("BotConfigPanel.tsx")
+        src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7("BotConfigPanel()<br/><small>TradingBot/sections/BotConfigPanel.tsx</small>")
     end
     subgraph tradingbot_tradingbot_tsx_pages_TradingBot_Tradi_1e0fa52f["pages/TradingBot/TradingBot.tsx"]
         src_pages_tradingbot_tradingbot_9bc48e7e("TradingBot.tsx")
@@ -1633,51 +1629,52 @@ flowchart LR
         src_utils_webullservice_fetchwebullscreener_56082a70("fetchWebullScreener()<br/><small>src/utils/webullService.ts</small>")
         src_utils_webullservice_fetchwebullintradaybars_f178a72b("fetchWebullIntradayBars()<br/><small>src/utils/webullService.ts</small>")
     end
-    src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7("BotConfigPanel()<br/><small>TradingBot/sections/BotConfigPanel.tsx</small>")
-    src_pages_tradingbot_sections_botheaderbar_bothe_a8c11e77("BotHeaderBar()<br/><small>TradingBot/sections/BotHeaderBar.tsx</small>")
+    src_pages_tradingbot_sections_botpositionsandlog_e284e86a("BotPositionsAndLogSection.tsx")
+    src_utils_stockmath_calculatestoplosslevels_2efdf00a("calculateStopLossLevels()<br/><small>src/utils/stockMath.ts</small>")
+    src_utils_usmarkettime_getliveusmarketscanperiod_53ca83db("getLiveUsMarketScanPeriod()<br/><small>src/utils/usMarketTime.ts</small>")
+    src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7 -->|calls| src_utils_stockmath_calculatestoplosslevels_2efdf00a
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_simulatesellexecution_b24bbd37
+    src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_usmarkettime_getliveusmarketscanperiod_53ca83db
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_webullservice_fetchwebullscreener_56082a70
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_webullservice_fetchwebullintradaybars_f178a72b
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_replaypositionwithbar_41f3cd8d
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_simulatebuyexecution_464b6480
+    src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_isfreshbreakoutcandid_052aa446
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_findstaleprofitablepo_bb049449
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_fetchpositivenewscata_367003bd
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_evaluatecandidateelig_1654f5d2
-    src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_analyzepullbackfromba_21c0a2c8
-    src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_selectsafestfallbackc_c95a94fa
-    src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_pages_tradingbot_sections_botheaderbar_bothe_a8c11e77
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7
-    src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_pages_tradingbot_sections_botpositionsandlog_340cc9eb
+    src_utils_tradingbotengine_evaluatecandidateelig_1654f5d2 -->|calls| src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527
+    src_utils_tradingbotengine_isfreshbreakoutcandid_052aa446 -->|calls| src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527
+    src_pages_tradingbot_sections_botconfigpanel_fc2671d9 -->|imports| src_utils_stockmath_calculatestoplosslevels_2efdf00a
+    src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_usmarkettime_getliveusmarketscanperiod_53ca83db
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_webullservice_fetchwebullintradaybars_f178a72b
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_webullservice_fetchwebullscreener_56082a70
-    src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_analyzepullbackfromba_21c0a2c8
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_evaluatecandidateelig_1654f5d2
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_fetchpositivenewscata_367003bd
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_findstaleprofitablepo_bb049449
+    src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_isfreshbreakoutcandid_052aa446
-    src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_replaypositionwithbar_41f3cd8d
-    src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_selectsafestfallbackc_c95a94fa
-    src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_simulatebuyexecution_464b6480
-    %% Omitted for readability: 46 nodes, 6 edges
+    %% Omitted for readability: 49 nodes, 8 edges
     class src_utils_tradingbotengine_3ef524ac module;
     class src_utils_tradingbotengine_evaluatecandidateelig_1654f5d2 function;
-    class src_utils_tradingbotengine_simulatebuyexecution_464b6480 function;
     class src_utils_tradingbotengine_simulatesellexecution_b24bbd37 function;
     class src_utils_tradingbotengine_replaypositionwithbar_41f3cd8d function;
+    class src_utils_tradingbotengine_simulatebuyexecution_464b6480 function;
+    class src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527 function;
     class src_utils_tradingbotengine_isfreshbreakoutcandid_052aa446 function;
     class src_utils_tradingbotengine_findstaleprofitablepo_bb049449 function;
     class src_utils_tradingbotengine_fetchpositivenewscata_367003bd function;
-    class src_utils_tradingbotengine_analyzepullbackfromba_21c0a2c8 function;
-    class src_utils_tradingbotengine_selectsafestfallbackc_c95a94fa function;
-    class src_pages_tradingbot_sections_botpositionsandlog_e284e86a ui;
-    class src_pages_tradingbot_sections_botpositionsandlog_340cc9eb ui;
+    class src_pages_tradingbot_sections_botconfigpanel_fc2671d9 ui;
+    class src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7 ui;
     class src_pages_tradingbot_tradingbot_9bc48e7e ui;
     class src_pages_tradingbot_tradingbot_tradingbot_6ec4349d ui;
     class src_utils_webullservice_fetchwebullscreener_56082a70 function;
     class src_utils_webullservice_fetchwebullintradaybars_f178a72b function;
-    class src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7 ui;
-    class src_pages_tradingbot_sections_botheaderbar_bothe_a8c11e77 ui;
+    class src_pages_tradingbot_sections_botpositionsandlog_e284e86a ui;
+    class src_utils_stockmath_calculatestoplosslevels_2efdf00a function;
+    class src_utils_usmarkettime_getliveusmarketscanperiod_53ca83db function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -1928,16 +1925,16 @@ flowchart LR
   <td><code>TradingBot()</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td><code>analyzePullbackFromBars()</code><br><small style="color:var(--muted)">src/utils/tradingBotEngine.ts</small><br><code>BotConfigPanel()</code><br><small style="color:var(--muted)">TradingBot/sections/BotConfigPanel.tsx</small><br><code>BotHeaderBar()</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small><br>+21 more</td>
+  <td><code>analyzePullbackFromBars()</code><br><small style="color:var(--muted)">src/utils/tradingBotEngine.ts</small><br><code>BotConfigPanel()</code><br><small style="color:var(--muted)">TradingBot/sections/BotConfigPanel.tsx</small><br><code>BotHeaderBar()</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small><br>+23 more</td>
   <td>TradingBot() node in pages/TradingBot/TradingBot.tsx.</td>
 </tr>
 <tr>
   <td>30</td>
-  <td><code>analyzePullbackFromBars()</code><br><small style="color:var(--muted)">src/utils/tradingBotEngine.ts</small></td>
+  <td><code>calculateStopLossLevels()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>TradingBot()</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small><br><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
+  <td><code>BotConfigPanel()</code><br><small style="color:var(--muted)">TradingBot/sections/BotConfigPanel.tsx</small><br><code>BotConfigPanel.tsx</code><br><small style="color:var(--muted)">TradingBot/sections/BotConfigPanel.tsx</small><br><code>calculateEffectiveStopLossPercent()</code><br><small style="color:var(--muted)">src/utils/tradingBotEngine.ts</small><br>+3 more</td>
   <td>No direct outbound edge</td>
-  <td>Orchestrates analysis and returns structured documentation data.</td>
+  <td>Verifies imports, entry points, or version behavior.</td>
 </tr>
 </table>
 
@@ -1950,98 +1947,100 @@ flowchart LR
 <tr><td><code>pages/TradingBot/types.ts</code></td><td>10 nodes</td></tr>
 <tr><td><code>src/utils/webullService.ts</code></td><td>10 nodes</td></tr>
 <tr><td><code>pages/TradingBot/TradingBot.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>TradingBot/sections/BotConfigPanel.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>TradingBot/sections/BotPositionsAndLogSection.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>TradingBot/sections/BotConfigPanel.tsx</code></td><td>2 nodes</td></tr>
 <tr><td><code>package.json</code></td><td>1 nodes</td></tr>
 <tr><td><code>pages/StockPlanner/types.ts</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x50, imports x32, calls x30, imports x9. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x52, imports x39, calls x34, imports x11. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
-<!-- ====== 7. SavedPlans/SavedPlans.tsx ====== -->
-<h2 id="savedplans-savedplans-tsx">7. SavedPlans/SavedPlans.tsx</h2>
-<p>SavedPlans/SavedPlans.tsx groups implementation around pages, savedplans, store, stockplannerslice, mostly in src/components/Layout.tsx, SavedPlans/sections/PortfolioHeader.tsx, SavedPlans/sections/SavedPlansModals.tsx. This section covers 48 nodes and 79 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<!-- ====== 7. githubGistSync.ts ====== -->
+<h2 id="githubgistsync-ts">7. githubGistSync.ts</h2>
+<p>githubGistSync.ts groups implementation around utils, githubgistsyncts, databackupts, components, mostly in src/utils/githubGistSync.ts, src/utils/dataBackup.ts, src/components/Layout.tsx. This section covers 54 nodes and 148 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: SavedPlans/SavedPlans.tsx (48 nodes, 79 edges)
-    subgraph savedplans_savedplans_tsx_External_generated_303363a5["External / generated"]
-        src_store_stockplannerslice_updatecurrentparams_4362e005("store stockplannerslice updatecurrentpa...")
-        src_routes_index_paths_56cb1a11("src_routes_index_paths")
-        src_store_stockplannerslice_reorderportfolios_2da0507b("store stockplannerslice reorderportfolios")
-        src_store_stockplannerslice_adjustbasecapital_4a1fed39("store stockplannerslice adjustbasecapital")
+    %% Section: githubGistSync.ts (54 nodes, 148 edges)
+    subgraph githubgistsync_ts_src_utils_githubGistSync_ts_f4f3a810["src/utils/githubGistSync.ts"]
+        src_utils_githubgistsync_setautosyncenabled_9ef10877("setAutoSyncEnabled()<br/><small>src/utils/githubGistSync.ts</small>")
+        src_utils_githubgistsync_initializeorlinkgist_547e955a("initializeOrLinkGist()<br/><small>src/utils/githubGistSync.ts</small>")
+        src_utils_githubgistsync_uploaddatatogist_66ba4ecb("uploadDataToGist()<br/><small>src/utils/githubGistSync.ts</small>")
+        src_utils_githubgistsync_downloaddatafromgist_09da7d7c("downloadDataFromGist()<br/><small>src/utils/githubGistSync.ts</small>")
+        src_utils_githubgistsync_disconnectgist_5d5ad12f("disconnectGist()<br/><small>src/utils/githubGistSync.ts</small>")
     end
-    subgraph savedplans_savedplans_tsx_src_App_tsx_4676c507["src/App.tsx"]
+    subgraph githubgistsync_ts_src_utils_dataBackup_ts_a8b774dd["src/utils/dataBackup.ts"]
+        src_utils_databackup_downloadbackupjson_a406c7aa("downloadBackupJson()<br/><small>src/utils/dataBackup.ts</small>")
+        src_utils_databackup_copybackuptoclipboard_2db01e5d("copyBackupToClipboard()<br/><small>src/utils/dataBackup.ts</small>")
+        src_utils_databackup_importbackupfromjson_57feed49("importBackupFromJson()<br/><small>src/utils/dataBackup.ts</small>")
+    end
+    subgraph githubgistsync_ts_src_App_tsx_b1e91a48["src/App.tsx"]
         src_app_46efd68e("App.tsx")
         src_app_app_f316b20d("App()<br/><small>src/App.tsx</small>")
     end
-    subgraph savedplans_savedplans_tsx_src_components_Layout_3d41e59e["src/components/Layout.tsx"]
+    subgraph githubgistsync_ts_src_components_DataBackupModal_4ab329f0["src/components/DataBackupModal.tsx"]
+        src_components_databackupmodal_aa0f4530("DataBackupModal.tsx")
+        src_components_databackupmodal_databackupmodal_5dc7ae81("DataBackupModal()<br/><small>src/components/DataBackupModal.tsx</small>")
+    end
+    subgraph githubgistsync_ts_src_components_Layout_tsx_51c83e19["src/components/Layout.tsx"]
         src_components_layout_6a1731c9("Layout.tsx")
         src_components_layout_layout_9d02fce8("Layout()<br/><small>src/components/Layout.tsx</small>")
     end
-    subgraph savedplans_savedplans_tsx_src_routes_AppRoutes_t_47470c69["src/routes/AppRoutes.tsx"]
-        src_routes_approutes_e4ac7cd5("AppRoutes.tsx")
-        src_routes_approutes_approutes_b57f1c47("AppRoutes()<br/><small>src/routes/AppRoutes.tsx</small>")
+    subgraph githubgistsync_ts_src_hooks_useGistAutoSync_ts_53c0c8c0["src/hooks/useGistAutoSync.ts"]
+        src_hooks_usegistautosync_86336219("useGistAutoSync.ts")
+        src_hooks_usegistautosync_usegistautosync_cfa73d67("useGistAutoSync()<br/><small>src/hooks/useGistAutoSync.ts</small>")
     end
-    subgraph savedplans_savedplans_tsx_src_theme_ts_5f95fe51["src/theme.ts"]
-        src_theme_gettheme_b69fd646("getTheme()<br/><small>src/theme.ts</small>")
-        src_theme_83cd09e2("theme.ts")
-    end
-    ref_react_router_dom_c1b488e2("react-router-dom<br/><small>package.json</small>")
-    src_pages_savedplans_savedplans_0d66ecba("SavedPlans.tsx")
-    src_pages_savedplans_types_9b0222c5("types.ts")
-    src_routes_index_72551c6f("index.ts")
-    src_routes_paths_paths_92038ab7("PATHS<br/><small>src/routes/paths.ts</small>")
     src_store_index_useappdispatch_24a9c1d7("useAppDispatch()<br/><small>src/store/index.ts</small>")
+    src_theme_gettheme_b69fd646("getTheme()<br/><small>src/theme.ts</small>")
     src_app_app_f316b20d -->|calls| src_store_index_useappdispatch_24a9c1d7
+    src_app_app_f316b20d -->|calls| src_hooks_usegistautosync_usegistautosync_cfa73d67
     src_app_app_f316b20d -->|calls| src_theme_gettheme_b69fd646
     src_app_app_f316b20d -->|calls| src_components_layout_layout_9d02fce8
-    src_app_app_f316b20d -->|calls| src_routes_approutes_approutes_b57f1c47
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_setautosyncenabled_9ef10877
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_initializeorlinkgist_547e955a
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_uploaddatatogist_66ba4ecb
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_downloaddatafromgist_09da7d7c
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_disconnectgist_5d5ad12f
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_databackup_downloadbackupjson_a406c7aa
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_databackup_copybackuptoclipboard_2db01e5d
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_databackup_importbackupfromjson_57feed49
+    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_store_index_useappdispatch_24a9c1d7
+    src_components_layout_layout_9d02fce8 -->|calls| src_components_databackupmodal_databackupmodal_5dc7ae81
     src_components_layout_layout_9d02fce8 -->|calls| src_store_index_useappdispatch_24a9c1d7
+    src_hooks_usegistautosync_usegistautosync_cfa73d67 -->|calls| src_store_index_useappdispatch_24a9c1d7
+    src_hooks_usegistautosync_usegistautosync_cfa73d67 -->|calls| src_utils_githubgistsync_uploaddatatogist_66ba4ecb
+    src_utils_githubgistsync_downloaddatafromgist_09da7d7c -->|calls| src_utils_databackup_importbackupfromjson_57feed49
+    src_utils_githubgistsync_uploaddatatogist_66ba4ecb -->|calls| src_utils_githubgistsync_initializeorlinkgist_547e955a
+    src_app_46efd68e -->|imports| src_hooks_usegistautosync_usegistautosync_cfa73d67
     src_app_46efd68e -->|imports| src_theme_gettheme_b69fd646
     src_app_46efd68e -->|imports| src_components_layout_layout_9d02fce8
-    src_app_46efd68e -->|imports| src_routes_approutes_approutes_b57f1c47
     src_app_46efd68e -->|imports| src_store_index_useappdispatch_24a9c1d7
-    src_app_46efd68e -->|imports| src_store_stockplannerslice_updatecurrentparams_4362e005
-    src_app_46efd68e -->|imports| ref_react_router_dom_c1b488e2
-    src_app_46efd68e -->|imports| src_theme_83cd09e2
-    src_app_46efd68e -->|imports| src_components_layout_6a1731c9
-    src_app_46efd68e -->|imports| src_routes_index_72551c6f
-    src_components_layout_6a1731c9 -->|imports| src_routes_index_paths_56cb1a11
-    src_components_layout_6a1731c9 -->|imports| src_routes_paths_paths_92038ab7
-    src_components_layout_6a1731c9 -->|imports| src_store_index_useappdispatch_24a9c1d7
-    src_components_layout_6a1731c9 -->|imports| src_store_stockplannerslice_reorderportfolios_2da0507b
-    src_components_layout_6a1731c9 -->|imports| ref_react_router_dom_c1b488e2
-    src_components_layout_6a1731c9 -->|imports| src_routes_index_72551c6f
-    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_routes_index_paths_56cb1a11
-    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_routes_paths_paths_92038ab7
-    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_index_useappdispatch_24a9c1d7
-    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_adjustbasecapital_4a1fed39
-    %% Omitted for readability: 30 nodes, 6 edges
-    class src_store_stockplannerslice_updatecurrentparams_4362e005 ui;
-    class src_routes_index_paths_56cb1a11 api;
-    class src_store_stockplannerslice_reorderportfolios_2da0507b ui;
-    class src_store_stockplannerslice_adjustbasecapital_4a1fed39 api;
+    src_app_46efd68e -->|imports| src_hooks_usegistautosync_86336219
+    %% Omitted for readability: 36 nodes, 15 edges
+    class src_utils_githubgistsync_setautosyncenabled_9ef10877 function;
+    class src_utils_githubgistsync_initializeorlinkgist_547e955a function;
+    class src_utils_githubgistsync_uploaddatatogist_66ba4ecb function;
+    class src_utils_githubgistsync_downloaddatafromgist_09da7d7c function;
+    class src_utils_githubgistsync_disconnectgist_5d5ad12f function;
+    class src_utils_databackup_downloadbackupjson_a406c7aa function;
+    class src_utils_databackup_copybackuptoclipboard_2db01e5d entry;
+    class src_utils_databackup_importbackupfromjson_57feed49 function;
     class src_app_46efd68e ui;
     class src_app_app_f316b20d ui;
+    class src_components_databackupmodal_aa0f4530 ui;
+    class src_components_databackupmodal_databackupmodal_5dc7ae81 ui;
     class src_components_layout_6a1731c9 ui;
     class src_components_layout_layout_9d02fce8 ui;
-    class src_routes_approutes_e4ac7cd5 api;
-    class src_routes_approutes_approutes_b57f1c47 api;
-    class src_theme_gettheme_b69fd646 function;
-    class src_theme_83cd09e2 module;
-    class ref_react_router_dom_c1b488e2 api;
-    class src_pages_savedplans_savedplans_0d66ecba ui;
-    class src_pages_savedplans_types_9b0222c5 klass;
-    class src_routes_index_72551c6f api;
-    class src_routes_paths_paths_92038ab7 klass;
+    class src_hooks_usegistautosync_86336219 ui;
+    class src_hooks_usegistautosync_usegistautosync_cfa73d67 ui;
     class src_store_index_useappdispatch_24a9c1d7 ui;
+    class src_theme_gettheme_b69fd646 function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -2073,46 +2072,54 @@ flowchart LR
 </tr>
 <tr>
   <td>2</td>
-  <td><code>PortfolioHeaderProps</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioHeader.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>ImportResult</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>PortfolioHeaderProps node in SavedPlans/sections/PortfolioHeader.tsx.</td>
+  <td>ImportResult node in src/utils/dataBackup.ts.</td>
 </tr>
 <tr>
   <td>3</td>
-  <td><code>SavedPlansModalsProps</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>MoneyLustBackupPayload</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>SavedPlansModalsProps node in SavedPlans/sections/SavedPlansModals.tsx.</td>
+  <td>MoneyLustBackupPayload node in src/utils/dataBackup.ts.</td>
 </tr>
 <tr>
   <td>4</td>
-  <td><code>TimelineFilterProps</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
+  <td><code>GistDiffResult</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>GistSyncStartupModal.tsx</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small></td>
   <td>No direct outbound edge</td>
-  <td>TimelineFilterProps node in SavedPlans/sections/TimelineFilter.tsx.</td>
+  <td>GistDiffResult node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>5</td>
-  <td><code>PlanToDelete</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
+  <td><code>GistSnapshotResult</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
-  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlansModals.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>PlanToDelete node in pages/SavedPlans/types.ts.</td>
+  <td>GistSnapshotResult node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>6</td>
-  <td><code>CapitalAdjustment</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br><code>types.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
+  <td><code>GistSyncConfig</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>useGistAutoSync.ts</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
   <td>No direct outbound edge</td>
-  <td>CapitalAdjustment node in src/types/portfolio.ts.</td>
+  <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 <tr>
   <td>7</td>
+  <td><code>GistSyncStatus</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>GistSyncStatus node in src/utils/githubGistSync.ts.</td>
+</tr>
+<tr>
+  <td>8</td>
   <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>main.tsx</code><br><small style="color:var(--muted)">src/main.tsx</small></td>
@@ -2120,7 +2127,23 @@ flowchart LR
   <td>App() node in src/App.tsx.</td>
 </tr>
 <tr>
-  <td>8</td>
+  <td>9</td>
+  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
+  <td><code>copyBackupToClipboard()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br><code>disconnectGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>downloadBackupJson()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br>+8 more</td>
+  <td>DataBackupModal() node in src/components/DataBackupModal.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>GistSyncStartupModal()</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>checkGistDifference()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td>GistSyncStartupModal() node in src/components/GistSyncStartupModal.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
   <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
@@ -2128,47 +2151,15 @@ flowchart LR
   <td>Layout() node in src/components/Layout.tsx.</td>
 </tr>
 <tr>
-  <td>9</td>
-  <td><code>EmptyPlansAlert()</code><br><small style="color:var(--muted)">SavedPlans/sections/EmptyPlansAlert.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>EmptyPlansAlert() node in SavedPlans/sections/EmptyPlansAlert.tsx.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>PortfolioHeader()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioHeader.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>PortfolioHeader() node in SavedPlans/sections/PortfolioHeader.tsx.</td>
-</tr>
-<tr>
-  <td>11</td>
-  <td><code>SavedPlansModals()</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>SavedPlansModals() node in SavedPlans/sections/SavedPlansModals.tsx.</td>
-</tr>
-<tr>
   <td>12</td>
-  <td><code>TimelineFilter()</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
+  <td><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>TimelineFilter() node in SavedPlans/sections/TimelineFilter.tsx.</td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+5 more</td>
+  <td>useGistAutoSync() node in src/hooks/useGistAutoSync.ts.</td>
 </tr>
 <tr>
   <td>13</td>
-  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+2 more</td>
-  <td>AppRoutes() node in src/routes/AppRoutes.tsx.</td>
-</tr>
-<tr>
-  <td>14</td>
   <td><code>useAppDispatch()</code><br><small style="color:var(--muted)">src/store/index.ts</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+17 more</td>
@@ -2176,7 +2167,7 @@ flowchart LR
   <td>useAppDispatch() node in src/store/index.ts.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>14</td>
   <td><code>getTheme()</code><br><small style="color:var(--muted)">src/theme.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
@@ -2184,124 +2175,132 @@ flowchart LR
   <td>getTheme() node in src/theme.ts.</td>
 </tr>
 <tr>
+  <td>15</td>
+  <td><code>copyBackupToClipboard()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td><span class="tag tag-cmd">Entry</span></td>
+  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
+  <td><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td>copyBackupToClipboard() node in src/utils/dataBackup.ts.</td>
+</tr>
+<tr>
   <td>16</td>
-  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>main.tsx</code><br><small style="color:var(--muted)">src/main.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>exchangeRate.ts</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br>+14 more</td>
-  <td>Module file in src/App.tsx.</td>
+  <td><code>downloadBackupJson()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
+  <td><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td>downloadBackupJson() node in src/utils/dataBackup.ts.</td>
 </tr>
 <tr>
   <td>17</td>
-  <td><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>APP_VERSION</code><br><small style="color:var(--muted)">src/utils/version.ts</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+17 more</td>
-  <td>Module file in src/components/Layout.tsx.</td>
+  <td><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>checkGistDifference()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>copyBackupToClipboard()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+5 more</td>
+  <td>No direct outbound edge</td>
+  <td>Exports documentation data to a target format.</td>
 </tr>
 <tr>
   <td>18</td>
-  <td><code>pages/InvestmentPlan.tsx</code><br><small style="color:var(--muted)">src/pages/InvestmentPlan.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td><code>importBackupFromJson()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+2 more</td>
   <td>No direct outbound edge</td>
-  <td>Module file in src/pages/InvestmentPlan.tsx.</td>
+  <td>importBackupFromJson() node in src/utils/dataBackup.ts.</td>
 </tr>
 <tr>
   <td>19</td>
-  <td><code>pages/SavedPlans.tsx</code><br><small style="color:var(--muted)">src/pages/SavedPlans.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>Module file in src/pages/SavedPlans.tsx.</td>
+  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>GistSyncStartupModal()</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small><br><code>GistSyncStartupModal.tsx</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br>+1 more</td>
+  <td><code>importBackupFromJson()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br><code>saveLastSyncedGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td>applyGistBackup() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>20</td>
-  <td><code>SavedPlans/index.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/index.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Module file in pages/SavedPlans/index.ts.</td>
+  <td><code>checkGistDifference()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>GistSyncStartupModal()</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small><br><code>GistSyncStartupModal.tsx</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small></td>
+  <td><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
+  <td>checkGistDifference() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>21</td>
-  <td><code>SavedPlans/SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>CalculationResult</code><br><small style="color:var(--muted)">src/types/stock.ts</small><br>+50 more</td>
-  <td>Module file in pages/SavedPlans/SavedPlans.tsx.</td>
+  <td><code>disconnectGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
+  <td><code>emitGistConfigChangedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td>disconnectGist() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>22</td>
-  <td><code>EmptyPlansAlert.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/EmptyPlansAlert.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
-  <td>Module file in SavedPlans/sections/EmptyPlansAlert.tsx.</td>
+  <td><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
+  <td><code>emitGistPushedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getGistSyncConfig()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+2 more</td>
+  <td>downloadDataFromGist() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>23</td>
-  <td><code>PortfolioHeader.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioHeader.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
-  <td>Module file in SavedPlans/sections/PortfolioHeader.tsx.</td>
+  <td><code>emitGistConfigChangedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>disconnectGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>initializeOrLinkGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>saveGitHubToken()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 <tr>
   <td>24</td>
-  <td><code>SavedPlansModals.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br><code>PlanToDelete</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small><br>+2 more</td>
-  <td>Module file in SavedPlans/sections/SavedPlansModals.tsx.</td>
+  <td><code>emitGistPushedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>emitGistPushedEvent() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>25</td>
-  <td><code>TimelineFilter.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
-  <td>Module file in SavedPlans/sections/TimelineFilter.tsx.</td>
+  <td><code>extractGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>initializeOrLinkGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>extractGistSha() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>26</td>
-  <td><code>SavedPlans/types.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>PlanGridView.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PlanGridView.tsx</small><br><code>PlanTableView.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PlanTableView.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+1 more</td>
-  <td><code>CalculationResult</code><br><small style="color:var(--muted)">src/types/stock.ts</small><br><code>CapitalAdjustment</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small><br><code>index.ts</code><br><small style="color:var(--muted)">src/types/index.ts</small><br>+2 more</td>
-  <td>Module file in pages/SavedPlans/types.ts.</td>
+  <td><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>checkGistDifference()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+2 more</td>
+  <td><code>extractGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getGistSyncConfig()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>withCacheBuster()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td>fetchGistSnapshot() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>27</td>
-  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">src/pages/InvestmentPlan.tsx</small><br><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br>+11 more</td>
-  <td>Module file in src/routes/AppRoutes.tsx.</td>
+  <td><code>getAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>getGistSyncStatus()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br><code>useGistAutoSync.ts</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>getAutoSyncEnabled() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>28</td>
-  <td><code>routes/index.ts</code><br><small style="color:var(--muted)">src/routes/index.ts</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br>+2 more</td>
+  <td><code>getGistSyncConfig()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br>+1 more</td>
   <td>No direct outbound edge</td>
-  <td>Module file in src/routes/index.ts.</td>
+  <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 <tr>
   <td>29</td>
-  <td><code>paths.ts</code><br><small style="color:var(--muted)">src/routes/paths.ts</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>Module file in src/routes/paths.ts.</td>
+  <td><code>getGistSyncStatus()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
+  <td><code>getAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td>getGistSyncStatus() node in src/utils/githubGistSync.ts.</td>
 </tr>
 <tr>
   <td>30</td>
-  <td><code>PATHS</code><br><small style="color:var(--muted)">src/routes/paths.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br>+2 more</td>
+  <td><code>getLastSyncedGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>setAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br><code>useGistAutoSync.ts</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
   <td>No direct outbound edge</td>
-  <td>PATHS node in src/routes/paths.ts.</td>
+  <td>getLastSyncedGistSha() node in src/utils/githubGistSync.ts.</td>
 </tr>
 </table>
 
@@ -2310,19 +2309,19 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>src/components/Layout.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>SavedPlans/sections/PortfolioHeader.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>SavedPlans/sections/SavedPlansModals.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>SavedPlans/sections/TimelineFilter.tsx</code></td><td>3 nodes</td></tr>
+      <tr><td><code>src/utils/githubGistSync.ts</code></td><td>25 nodes</td></tr>
+<tr><td><code>src/utils/dataBackup.ts</code></td><td>8 nodes</td></tr>
+<tr><td><code>src/components/Layout.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>src/App.tsx</code></td><td>2 nodes</td></tr>
-<tr><td><code>SavedPlans/sections/EmptyPlansAlert.tsx</code></td><td>2 nodes</td></tr>
-<tr><td><code>pages/SavedPlans/types.ts</code></td><td>2 nodes</td></tr>
-<tr><td><code>src/routes/AppRoutes.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/components/DataBackupModal.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/components/GistSyncStartupModal.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/hooks/useGistAutoSync.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/theme.ts</code></td><td>2 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: imports x34, imports x18, contains x14, re exports x7. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x56, imports x40, contains x39, imports x13. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -2691,370 +2690,8 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 9. githubGistSync.ts ====== -->
-<h2 id="githubgistsync-ts">9. githubGistSync.ts</h2>
-<p>githubGistSync.ts groups implementation around utils, githubgistsyncts, databackupts, components, mostly in src/utils/githubGistSync.ts, src/utils/dataBackup.ts, src/components/DataBackupModal.tsx. This section covers 42 nodes and 117 internal edges; the diagram shows only representative relationships to stay readable.</p>
-
-<div class="mermaid">
-%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
-flowchart LR
-    %% Section: githubGistSync.ts (42 nodes, 117 edges)
-    subgraph githubgistsync_ts_src_utils_githubGistSync_ts_f4f3a810["src/utils/githubGistSync.ts"]
-        src_utils_githubgistsync_downloaddatafromgist_09da7d7c("downloadDataFromGist()<br/><small>src/utils/githubGistSync.ts</small>")
-        src_utils_githubgistsync_setautosyncenabled_9ef10877("setAutoSyncEnabled()<br/><small>src/utils/githubGistSync.ts</small>")
-        src_utils_githubgistsync_initializeorlinkgist_547e955a("initializeOrLinkGist()<br/><small>src/utils/githubGistSync.ts</small>")
-        src_utils_githubgistsync_uploaddatatogist_66ba4ecb("uploadDataToGist()<br/><small>src/utils/githubGistSync.ts</small>")
-        src_utils_githubgistsync_disconnectgist_5d5ad12f("disconnectGist()<br/><small>src/utils/githubGistSync.ts</small>")
-        src_utils_githubgistsync_getgistsyncstatus_e2781d7a("getGistSyncStatus()<br/><small>src/utils/githubGistSync.ts</small>")
-        src_utils_githubgistsync_checkgistdifference_67e30b4e("checkGistDifference()<br/><small>src/utils/githubGistSync.ts</small>")
-        src_utils_githubgistsync_applygistbackup_334e87e7("applyGistBackup()<br/><small>src/utils/githubGistSync.ts</small>")
-    end
-    subgraph githubgistsync_ts_src_utils_dataBackup_ts_a8b774dd["src/utils/dataBackup.ts"]
-        src_utils_databackup_downloadbackupjson_a406c7aa("downloadBackupJson()<br/><small>src/utils/dataBackup.ts</small>")
-        src_utils_databackup_copybackuptoclipboard_2db01e5d("copyBackupToClipboard()<br/><small>src/utils/dataBackup.ts</small>")
-        src_utils_databackup_importbackupfromjson_57feed49("importBackupFromJson()<br/><small>src/utils/dataBackup.ts</small>")
-        src_utils_databackup_getexportpayload_19620802("getExportPayload()<br/><small>src/utils/dataBackup.ts</small>")
-    end
-    subgraph githubgistsync_ts_src_components_DataBackupModal_4ab329f0["src/components/DataBackupModal.tsx"]
-        src_components_databackupmodal_aa0f4530("DataBackupModal.tsx")
-        src_components_databackupmodal_databackupmodal_5dc7ae81("DataBackupModal()<br/><small>src/components/DataBackupModal.tsx</small>")
-    end
-    subgraph githubgistsync_ts_src_components_GistSyncStartup_be13f82c["src/components/GistSyncStartupModal.tsx"]
-        src_components_gistsyncstartupmodal_61731412("GistSyncStartupModal.tsx")
-        src_components_gistsyncstartupmodal_gistsyncstar_15d756a9("GistSyncStartupModal()<br/><small>src/components/GistSyncStartupModal.tsx</small>")
-    end
-    subgraph githubgistsync_ts_src_hooks_useGistAutoSync_ts_53c0c8c0["src/hooks/useGistAutoSync.ts"]
-        src_hooks_usegistautosync_86336219("useGistAutoSync.ts")
-        src_hooks_usegistautosync_usegistautosync_cfa73d67("useGistAutoSync()<br/><small>src/hooks/useGistAutoSync.ts</small>")
-    end
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_setautosyncenabled_9ef10877
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_initializeorlinkgist_547e955a
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_uploaddatatogist_66ba4ecb
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_downloaddatafromgist_09da7d7c
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_disconnectgist_5d5ad12f
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_databackup_downloadbackupjson_a406c7aa
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_databackup_copybackuptoclipboard_2db01e5d
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_databackup_importbackupfromjson_57feed49
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_githubgistsync_getgistsyncstatus_e2781d7a
-    src_components_databackupmodal_databackupmodal_5dc7ae81 -->|calls| src_utils_databackup_getexportpayload_19620802
-    src_components_gistsyncstartupmodal_gistsyncstar_15d756a9 -->|calls| src_utils_githubgistsync_checkgistdifference_67e30b4e
-    src_components_gistsyncstartupmodal_gistsyncstar_15d756a9 -->|calls| src_utils_githubgistsync_applygistbackup_334e87e7
-    src_hooks_usegistautosync_usegistautosync_cfa73d67 -->|calls| src_utils_githubgistsync_applygistbackup_334e87e7
-    src_hooks_usegistautosync_usegistautosync_cfa73d67 -->|calls| src_utils_githubgistsync_uploaddatatogist_66ba4ecb
-    src_utils_databackup_copybackuptoclipboard_2db01e5d -->|calls| src_utils_databackup_getexportpayload_19620802
-    src_utils_databackup_downloadbackupjson_a406c7aa -->|calls| src_utils_databackup_getexportpayload_19620802
-    src_utils_githubgistsync_applygistbackup_334e87e7 -->|calls| src_utils_databackup_importbackupfromjson_57feed49
-    src_utils_githubgistsync_checkgistdifference_67e30b4e -->|calls| src_utils_databackup_getexportpayload_19620802
-    src_utils_githubgistsync_downloaddatafromgist_09da7d7c -->|calls| src_utils_databackup_importbackupfromjson_57feed49
-    src_utils_githubgistsync_initializeorlinkgist_547e955a -->|calls| src_utils_databackup_getexportpayload_19620802
-    src_utils_githubgistsync_uploaddatatogist_66ba4ecb -->|calls| src_utils_githubgistsync_initializeorlinkgist_547e955a
-    src_utils_githubgistsync_uploaddatatogist_66ba4ecb -->|calls| src_utils_databackup_getexportpayload_19620802
-    src_components_databackupmodal_aa0f4530 -->|imports| src_utils_databackup_copybackuptoclipboard_2db01e5d
-    src_components_databackupmodal_aa0f4530 -->|imports| src_utils_databackup_downloadbackupjson_a406c7aa
-    %% Omitted for readability: 24 nodes, 12 edges
-    class src_utils_githubgistsync_downloaddatafromgist_09da7d7c function;
-    class src_utils_githubgistsync_setautosyncenabled_9ef10877 function;
-    class src_utils_githubgistsync_initializeorlinkgist_547e955a function;
-    class src_utils_githubgistsync_uploaddatatogist_66ba4ecb function;
-    class src_utils_githubgistsync_disconnectgist_5d5ad12f function;
-    class src_utils_githubgistsync_getgistsyncstatus_e2781d7a function;
-    class src_utils_githubgistsync_checkgistdifference_67e30b4e function;
-    class src_utils_githubgistsync_applygistbackup_334e87e7 function;
-    class src_utils_databackup_downloadbackupjson_a406c7aa function;
-    class src_utils_databackup_copybackuptoclipboard_2db01e5d entry;
-    class src_utils_databackup_importbackupfromjson_57feed49 function;
-    class src_utils_databackup_getexportpayload_19620802 function;
-    class src_components_databackupmodal_aa0f4530 ui;
-    class src_components_databackupmodal_databackupmodal_5dc7ae81 ui;
-    class src_components_gistsyncstartupmodal_61731412 ui;
-    class src_components_gistsyncstartupmodal_gistsyncstar_15d756a9 ui;
-    class src_hooks_usegistautosync_86336219 ui;
-    class src_hooks_usegistautosync_usegistautosync_cfa73d67 ui;
-    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
-    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
-    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
-    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
-    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
-    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
-    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
-    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
-    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
-</div>
-
-<h3>Call Details</h3>
-<table class="call-table">
-<tr>
-  <th style="width:5%">#</th>
-  <th style="width:28%">Node</th>
-  <th style="width:10%">Type</th>
-  <th style="width:17%">Caller</th>
-  <th style="width:20%">Callees</th>
-  <th style="width:20%">Description</th>
-</tr>
-<tr>
-  <td>1</td>
-  <td><code>ImportResult</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>ImportResult node in src/utils/dataBackup.ts.</td>
-</tr>
-<tr>
-  <td>2</td>
-  <td><code>MoneyLustBackupPayload</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>MoneyLustBackupPayload node in src/utils/dataBackup.ts.</td>
-</tr>
-<tr>
-  <td>3</td>
-  <td><code>GistDiffResult</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>GistSyncStartupModal.tsx</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>GistDiffResult node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>4</td>
-  <td><code>GistSnapshotResult</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>GistSnapshotResult node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>5</td>
-  <td><code>GistSyncConfig</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>useGistAutoSync.ts</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>Reads, resolves, or persists project configuration.</td>
-</tr>
-<tr>
-  <td>6</td>
-  <td><code>GistSyncStatus</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>GistSyncStatus node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>7</td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
-  <td><code>copyBackupToClipboard()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br><code>disconnectGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>downloadBackupJson()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br>+8 more</td>
-  <td>DataBackupModal() node in src/components/DataBackupModal.tsx.</td>
-</tr>
-<tr>
-  <td>8</td>
-  <td><code>GistSyncStartupModal()</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>checkGistDifference()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>GistSyncStartupModal() node in src/components/GistSyncStartupModal.tsx.</td>
-</tr>
-<tr>
-  <td>9</td>
-  <td><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
-  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+5 more</td>
-  <td>useGistAutoSync() node in src/hooks/useGistAutoSync.ts.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>copyBackupToClipboard()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td><span class="tag tag-cmd">Entry</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
-  <td><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td>copyBackupToClipboard() node in src/utils/dataBackup.ts.</td>
-</tr>
-<tr>
-  <td>11</td>
-  <td><code>downloadBackupJson()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
-  <td><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td>downloadBackupJson() node in src/utils/dataBackup.ts.</td>
-</tr>
-<tr>
-  <td>12</td>
-  <td><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>checkGistDifference()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>copyBackupToClipboard()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+5 more</td>
-  <td>No direct outbound edge</td>
-  <td>Exports documentation data to a target format.</td>
-</tr>
-<tr>
-  <td>13</td>
-  <td><code>importBackupFromJson()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+2 more</td>
-  <td>No direct outbound edge</td>
-  <td>importBackupFromJson() node in src/utils/dataBackup.ts.</td>
-</tr>
-<tr>
-  <td>14</td>
-  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>GistSyncStartupModal()</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small><br><code>GistSyncStartupModal.tsx</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br>+1 more</td>
-  <td><code>importBackupFromJson()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br><code>saveLastSyncedGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>applyGistBackup() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>15</td>
-  <td><code>checkGistDifference()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>GistSyncStartupModal()</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small><br><code>GistSyncStartupModal.tsx</code><br><small style="color:var(--muted)">src/components/GistSyncStartupModal.tsx</small></td>
-  <td><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small></td>
-  <td>checkGistDifference() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>16</td>
-  <td><code>disconnectGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
-  <td><code>emitGistConfigChangedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>disconnectGist() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>17</td>
-  <td><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
-  <td><code>emitGistPushedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getGistSyncConfig()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+2 more</td>
-  <td>downloadDataFromGist() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>18</td>
-  <td><code>emitGistConfigChangedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>disconnectGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>initializeOrLinkGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>saveGitHubToken()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>Reads, resolves, or persists project configuration.</td>
-</tr>
-<tr>
-  <td>19</td>
-  <td><code>emitGistPushedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>emitGistPushedEvent() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>20</td>
-  <td><code>extractGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>initializeOrLinkGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>extractGistSha() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>21</td>
-  <td><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>checkGistDifference()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+2 more</td>
-  <td><code>extractGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getGistSyncConfig()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>withCacheBuster()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>fetchGistSnapshot() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>22</td>
-  <td><code>getAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>getGistSyncStatus()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br><code>useGistAutoSync.ts</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>getAutoSyncEnabled() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>23</td>
-  <td><code>getGistSyncConfig()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>Reads, resolves, or persists project configuration.</td>
-</tr>
-<tr>
-  <td>24</td>
-  <td><code>getGistSyncStatus()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
-  <td><code>getAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>getGistSyncStatus() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>25</td>
-  <td><code>getLastSyncedGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>setAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br><code>useGistAutoSync.ts</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>getLastSyncedGistSha() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>26</td>
-  <td><code>initializeOrLinkGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><code>emitGistConfigChangedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>extractGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getExportPayload()</code><br><small style="color:var(--muted)">src/utils/dataBackup.ts</small><br>+2 more</td>
-  <td>initializeOrLinkGist() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>27</td>
-  <td><code>saveGitHubToken()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>emitGistConfigChangedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>Turns a local path or remote repository into analysis context.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>saveLastSyncedGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>applyGistBackup()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>downloadDataFromGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>initializeOrLinkGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>saveLastSyncedGistSha() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>setAutoSyncEnabled()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small></td>
-  <td><code>emitGistConfigChangedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>getLastSyncedGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td>setAutoSyncEnabled() node in src/utils/githubGistSync.ts.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>uploadDataToGist()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>useGistAutoSync()</code><br><small style="color:var(--muted)">src/hooks/useGistAutoSync.ts</small><br>+1 more</td>
-  <td><code>emitGistPushedEvent()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>extractGistSha()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br><code>fetchGistSnapshot()</code><br><small style="color:var(--muted)">src/utils/githubGistSync.ts</small><br>+3 more</td>
-  <td>uploadDataToGist() node in src/utils/githubGistSync.ts.</td>
-</tr>
-</table>
-
-<div class="grid">
-  <div class="card">
-    <h4>Key Files</h4>
-    <table style="width:100%;font-size:0.85rem;">
-      <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>src/utils/githubGistSync.ts</code></td><td>25 nodes</td></tr>
-<tr><td><code>src/utils/dataBackup.ts</code></td><td>8 nodes</td></tr>
-<tr><td><code>src/components/DataBackupModal.tsx</code></td><td>2 nodes</td></tr>
-<tr><td><code>src/components/GistSyncStartupModal.tsx</code></td><td>2 nodes</td></tr>
-<tr><td><code>src/hooks/useGistAutoSync.ts</code></td><td>2 nodes</td></tr>
-<tr><td><code>src/utils/version.ts</code></td><td>2 nodes</td></tr>
-    </table>
-  </div>
-  <div class="card">
-    <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: calls x48, contains x35, imports x28, imports x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
-  </div>
-</div>
-<hr>
-
-<!-- ====== 10. TradingNoteHeaderWidget.tsx ====== -->
-<h2 id="tradingnoteheaderwidget-tsx">10. TradingNoteHeaderWidget.tsx</h2>
+<!-- ====== 9. TradingNoteHeaderWidget.tsx ====== -->
+<h2 id="tradingnoteheaderwidget-tsx">9. TradingNoteHeaderWidget.tsx</h2>
 <p>TradingNoteHeaderWidget.tsx groups implementation around utils, components, trading, note, mostly in src/utils/finnhubMarketHolidays.ts, src/utils/usMarketTime.ts, components/trading-note/FloatingTradingNoteWindow.tsx. This section covers 37 nodes and 93 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -3419,14 +3056,14 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 11. MarketTable.tsx ====== -->
-<h2 id="markettable-tsx">11. MarketTable.tsx</h2>
-<p>MarketTable.tsx groups implementation around market, pages, sections, typests, mostly in pages/Market/types.ts, Market/sections/MarketTable.tsx, Market/sections/MarketHeader.tsx. This section covers 23 nodes and 51 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<!-- ====== 10. MarketTable.tsx ====== -->
+<h2 id="markettable-tsx">10. MarketTable.tsx</h2>
+<p>MarketTable.tsx groups implementation around market, pages, sections, typests, mostly in pages/Market/types.ts, Market/sections/MarketTable.tsx, Market/sections/MarketHeader.tsx. This section covers 29 nodes and 64 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: MarketTable.tsx (23 nodes, 51 edges)
+    %% Section: MarketTable.tsx (29 nodes, 64 edges)
     subgraph markettable_tsx_pages_Market_types_ts_711052c0["pages/Market/types.ts"]
         src_pages_market_types_getdefaultmarketperiodbyt_04e8a648("getDefaultMarketPeriodByTime()<br/><small>pages/Market/types.ts</small>")
         src_pages_market_types_marketdirection_943ad7e1("MarketDirection<br/><small>pages/Market/types.ts</small>")
@@ -3434,25 +3071,25 @@ flowchart LR
         src_pages_market_types_872459a7("types.ts")
         src_pages_market_types_market_period_options_2e780d6c("MARKET_PERIOD_OPTIONS<br/><small>pages/Market/types.ts</small>")
     end
-    subgraph markettable_tsx_Market_sections_MarketHeader_tsx_1492360f["Market/sections/MarketHeader.tsx"]
-        src_pages_market_sections_marketheader_ea7c0788("MarketHeader.tsx")
-        src_pages_market_sections_marketheader_markethea_cd1436dc("MarketHeader()<br/><small>Market/sections/MarketHeader.tsx</small>")
-        src_pages_market_sections_marketheader_markethea_f817a148("MarketHeaderProps<br/><small>Market/sections/MarketHeader.tsx</small>")
-    end
     subgraph markettable_tsx_Market_sections_MarketTable_tsx_f7228bef["Market/sections/MarketTable.tsx"]
         src_pages_market_sections_markettable_2b5e6b2f("MarketTable.tsx")
         src_pages_market_sections_markettable_markettabl_a3588e99("MarketTable()<br/><small>Market/sections/MarketTable.tsx</small>")
         src_pages_market_sections_markettable_formatvolu_6267008d("formatVolume()<br/><small>Market/sections/MarketTable.tsx</small>")
     end
-    subgraph markettable_tsx_Market_sections_MarketSparkline_0e30c756["Market/sections/MarketSparkline.tsx"]
-        src_pages_market_sections_marketsparkline_market_1e58e15b("MarketSparkline()<br/><small>Market/sections/MarketSparkline.tsx</small>")
-        src_pages_market_sections_marketsparkline_517991fa("MarketSparkline.tsx")
+    subgraph markettable_tsx_Market_sections_MarketHeader_tsx_1492360f["Market/sections/MarketHeader.tsx"]
+        src_pages_market_sections_marketheader_ea7c0788("MarketHeader.tsx")
+        src_pages_market_sections_marketheader_markethea_cd1436dc("MarketHeader()<br/><small>Market/sections/MarketHeader.tsx</small>")
     end
     subgraph markettable_tsx_pages_Market_Market_tsx_7fabfda9["pages/Market/Market.tsx"]
         src_pages_market_market_9e38d636("Market.tsx")
         src_pages_market_market_market_c1f9fb62("Market()<br/><small>pages/Market/Market.tsx</small>")
     end
+    subgraph markettable_tsx_src_routes_AppRoutes_tsx_2d4b094f["src/routes/AppRoutes.tsx"]
+        src_routes_approutes_e4ac7cd5("AppRoutes.tsx")
+        src_routes_approutes_approutes_b57f1c47("AppRoutes()<br/><small>src/routes/AppRoutes.tsx</small>")
+    end
     src_pages_market_types_screenerstockitem_e8eb4be8("market types screenerstockitem")
+    src_pages_market_sections_marketsparkline_market_1e58e15b("MarketSparkline()<br/><small>Market/sections/MarketSparkline.tsx</small>")
     src_utils_stockapi_formatmarketcap_aafb0659("formatMarketCap()<br/><small>src/utils/stockApi.ts</small>")
     src_utils_webullservice_screenerstockitem_6208a47f("ScreenerStockItem<br/><small>src/utils/webullService.ts</small>")
     src_pages_market_market_market_c1f9fb62 -->|calls| src_pages_market_sections_marketheader_markethea_cd1436dc
@@ -3461,6 +3098,7 @@ flowchart LR
     src_pages_market_sections_markettable_markettabl_a3588e99 -->|calls| src_pages_market_sections_marketsparkline_market_1e58e15b
     src_pages_market_sections_markettable_markettabl_a3588e99 -->|calls| src_pages_market_sections_markettable_formatvolu_6267008d
     src_pages_market_sections_markettable_markettabl_a3588e99 -->|calls| src_utils_stockapi_formatmarketcap_aafb0659
+    src_routes_approutes_approutes_b57f1c47 -->|calls| src_pages_market_market_market_c1f9fb62
     src_pages_market_market_9e38d636 -->|imports| src_pages_market_sections_marketheader_markethea_cd1436dc
     src_pages_market_market_9e38d636 -->|imports| src_pages_market_sections_markettable_markettabl_a3588e99
     src_pages_market_market_9e38d636 -->|imports| src_pages_market_types_getdefaultmarketperiodbyt_04e8a648
@@ -3478,24 +3116,23 @@ flowchart LR
     src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_utils_stockapi_formatmarketcap_aafb0659
     src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_pages_market_sections_marketsparkline_market_1e58e15b
     src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_pages_market_types_marketperiod_18892ca2
-    src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_pages_market_types_screenerstockitem_e8eb4be8
-    %% Omitted for readability: 5 nodes, 4 edges
+    %% Omitted for readability: 11 nodes, 5 edges
     class src_pages_market_types_getdefaultmarketperiodbyt_04e8a648 function;
     class src_pages_market_types_marketdirection_943ad7e1 klass;
     class src_pages_market_types_marketperiod_18892ca2 klass;
     class src_pages_market_types_872459a7 klass;
     class src_pages_market_types_market_period_options_2e780d6c klass;
-    class src_pages_market_sections_marketheader_ea7c0788 ui;
-    class src_pages_market_sections_marketheader_markethea_cd1436dc ui;
-    class src_pages_market_sections_marketheader_markethea_f817a148 ui;
     class src_pages_market_sections_markettable_2b5e6b2f ui;
     class src_pages_market_sections_markettable_markettabl_a3588e99 ui;
     class src_pages_market_sections_markettable_formatvolu_6267008d ui;
-    class src_pages_market_sections_marketsparkline_market_1e58e15b ui;
-    class src_pages_market_sections_marketsparkline_517991fa ui;
+    class src_pages_market_sections_marketheader_ea7c0788 ui;
+    class src_pages_market_sections_marketheader_markethea_cd1436dc ui;
     class src_pages_market_market_9e38d636 ui;
     class src_pages_market_market_market_c1f9fb62 ui;
+    class src_routes_approutes_e4ac7cd5 api;
+    class src_routes_approutes_approutes_b57f1c47 api;
     class src_pages_market_types_screenerstockitem_e8eb4be8 function;
+    class src_pages_market_sections_marketsparkline_market_1e58e15b ui;
     class src_utils_stockapi_formatmarketcap_aafb0659 function;
     class src_utils_webullservice_screenerstockitem_6208a47f klass;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
@@ -3625,6 +3262,14 @@ flowchart LR
 </tr>
 <tr>
   <td>14</td>
+  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+2 more</td>
+  <td>AppRoutes() node in src/routes/AppRoutes.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
   <td><code>formatMarketCap()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>fetchStockSummary()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>MarketTable()</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
@@ -3632,7 +3277,15 @@ flowchart LR
   <td>formatMarketCap() node in src/utils/stockApi.ts.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>16</td>
+  <td><code>pages/InvestmentPlan.tsx</code><br><small style="color:var(--muted)">src/pages/InvestmentPlan.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/pages/InvestmentPlan.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
   <td><code>pages/Market.tsx</code><br><small style="color:var(--muted)">src/pages/Market.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
@@ -3640,7 +3293,7 @@ flowchart LR
   <td>Module file in src/pages/Market.tsx.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>18</td>
   <td><code>Market/index.ts</code><br><small style="color:var(--muted)">pages/Market/index.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -3648,7 +3301,7 @@ flowchart LR
   <td>Module file in pages/Market/index.ts.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>19</td>
   <td><code>Market/Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -3656,7 +3309,7 @@ flowchart LR
   <td>Module file in pages/Market/Market.tsx.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>20</td>
   <td><code>MarketHeader.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketHeader.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small></td>
@@ -3664,7 +3317,7 @@ flowchart LR
   <td>Module file in Market/sections/MarketHeader.tsx.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>21</td>
   <td><code>MarketSparkline.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketSparkline.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
@@ -3672,7 +3325,7 @@ flowchart LR
   <td>Module file in Market/sections/MarketSparkline.tsx.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>22</td>
   <td><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small></td>
@@ -3680,7 +3333,7 @@ flowchart LR
   <td>Module file in Market/sections/MarketTable.tsx.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>23</td>
   <td><code>Market/types.ts</code><br><small style="color:var(--muted)">pages/Market/types.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>MarketHeader.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketHeader.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
@@ -3688,7 +3341,7 @@ flowchart LR
   <td>Module file in pages/Market/types.ts.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>24</td>
   <td><code>MARKET_PERIOD_OPTIONS</code><br><small style="color:var(--muted)">pages/Market/types.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>MarketHeader.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketHeader.tsx</small></td>
@@ -3696,7 +3349,39 @@ flowchart LR
   <td>MARKET_PERIOD_OPTIONS node in pages/Market/types.ts.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>25</td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">src/pages/InvestmentPlan.tsx</small><br><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br>+11 more</td>
+  <td>Module file in src/routes/AppRoutes.tsx.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>routes/index.ts</code><br><small style="color:var(--muted)">src/routes/index.ts</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/routes/index.ts.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>paths.ts</code><br><small style="color:var(--muted)">src/routes/paths.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/routes/paths.ts.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>PATHS</code><br><small style="color:var(--muted)">src/routes/paths.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>PATHS node in src/routes/paths.ts.</td>
+</tr>
+<tr>
+  <td>29</td>
   <td><code>src_pages_market_types_screenerstockitem</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
@@ -3715,20 +3400,20 @@ flowchart LR
 <tr><td><code>Market/sections/MarketHeader.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>Market/sections/MarketSparkline.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>pages/Market/Market.tsx</code></td><td>2 nodes</td></tr>
-<tr><td><code>src/pages/Market.tsx</code></td><td>1 nodes</td></tr>
-<tr><td><code>pages/Market/index.ts</code></td><td>1 nodes</td></tr>
-<tr><td><code>src/utils/stockApi.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/routes/AppRoutes.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/routes/paths.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/pages/InvestmentPlan.tsx</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: imports x16, contains x13, calls x6, re exports x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x19, contains x15, imports x10, re exports x9. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
-<!-- ====== 12. WebullTokenModal.tsx ====== -->
-<h2 id="webulltokenmodal-tsx">12. WebullTokenModal.tsx</h2>
+<!-- ====== 11. WebullTokenModal.tsx ====== -->
+<h2 id="webulltokenmodal-tsx">11. WebullTokenModal.tsx</h2>
 <p>WebullTokenModal.tsx groups implementation around webulltokenservicets, utils, components, webulltokenmodaltsx, mostly in src/utils/webullTokenService.ts, src/components/WebullTokenModal.tsx, src/components/WebullTokenBadge.tsx. This section covers 11 nodes and 25 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -3908,8 +3593,8 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 13. rules/graphify.md ====== -->
-<h2 id="rules-graphify-md">13. rules/graphify.md</h2>
+<!-- ====== 12. rules/graphify.md ====== -->
+<h2 id="rules-graphify-md">12. rules/graphify.md</h2>
 <p>rules/graphify.md groups implementation around rules, graphifymd, agents, graphify, mostly in .agents/rules/graphify.md. This section covers 2 nodes and 1 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -3975,8 +3660,8 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 14. workflows/graphify.md ====== -->
-<h2 id="workflows-graphify-md">14. workflows/graphify.md</h2>
+<!-- ====== 13. workflows/graphify.md ====== -->
+<h2 id="workflows-graphify-md">13. workflows/graphify.md</h2>
 <p>workflows/graphify.md groups implementation around workflows, graphifymd, agents, workflow, mostly in .agents/workflows/graphify.md. This section covers 2 nodes and 1 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -4042,8 +3727,8 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 15. vite-env.d.ts ====== -->
-<h2 id="vite-env-d-ts">15. vite-env.d.ts</h2>
+<!-- ====== 14. vite-env.d.ts ====== -->
+<h2 id="vite-env-d-ts">14. vite-env.d.ts</h2>
 <p>vite-env.d.ts groups implementation around vite, envdts, mostly in src/vite-env.d.ts. This section covers 1 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -4098,14 +3783,14 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 16. Other ====== -->
-<h2 id="other">16. Other</h2>
-<p>Other groups implementation around ref, child, process, mostly in unmapped files. This section covers 1 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<!-- ====== 15. ref_child_process ====== -->
+<h2 id="ref-child-process">15. ref_child_process</h2>
+<p>ref_child_process groups implementation around ref, child, process, mostly in unmapped files. This section covers 1 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Other (1 nodes, 0 edges)
+    %% Section: ref_child_process (1 nodes, 0 edges)
     ref_child_process_a097a181("ref_child_process")
     class ref_child_process_a097a181 function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
@@ -4160,17 +3845,17 @@ flowchart LR
   <div class="card">
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>Nodes</td><td>716</td></tr>
-      <tr><td>Edges</td><td>1788</td></tr>
+      <tr><td>Nodes</td><td>717</td></tr>
+      <tr><td>Edges</td><td>1793</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
-      <tr><td>Communities</td><td>33</td></tr>
-      <tr><td>Documented Sections</td><td>15</td></tr>
+      <tr><td>Communities</td><td>32</td></tr>
+      <tr><td>Documented Sections</td><td>14</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>1775</td></tr>
+      <tr><td>EXTRACTED</td><td>1780</td></tr>
       <tr><td>INFERRED</td><td>13</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -4179,7 +3864,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>MoneyLust — Architecture Documentation</p>
-  <p>Generated: 2026-12-17 14:25 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-12-17 15:02 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

@@ -96,6 +96,30 @@ export const isUsMarketOpen = (date: Date = new Date()): boolean => {
 };
 
 /**
+ * ระบุช่วงเวลาสแกน Webull Screener ที่ตรงกับรอบตลาดหุ้นสหรัฐฯ ปัจจุบันโดยอัตโนมัติ (ตามเวลา New York)
+ * ป้องกันปัญหาดึงราคาค้างจากช่วง Pre-Market เมื่อตลาดปกติเปิดทำการแล้ว
+ * - 04:00 - 09:29 ET -> 'preMarket'
+ * - 09:30 - 15:59 ET -> '1d' (ตลาดปกติ)
+ * - 16:00 - 03:59 ET -> 'afterHours'
+ * 
+ * @param date - เวลาปัจจุบัน
+ * @returns ช่วงเวลาสแกนที่ตรงกับตลาดจริง ณ ขณะนั้น
+ */
+export const getLiveUsMarketScanPeriod = (date: Date = new Date()): 'preMarket' | '1d' | 'afterHours' => {
+  const nyDateStr = date.toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const nyDate = new Date(nyDateStr);
+  const currentNyMinutes = nyDate.getHours() * 60 + nyDate.getMinutes();
+
+  if (currentNyMinutes >= 4 * 60 && currentNyMinutes < 9 * 60 + 30) {
+    return 'preMarket';
+  }
+  if (currentNyMinutes >= 9 * 60 + 30 && currentNyMinutes < 16 * 60) {
+    return '1d';
+  }
+  return 'afterHours';
+};
+
+/**
  * ดึงข้อมูลฤดูกาลและช่วงเวลาทำการของตลาดสหรัฐฯ ตามเดือนปัจจุบัน
  * พร้อมคำนวณช่วงเวลาเข้าซื้อที่ปรับตามเวลาของแต่ละช่วงเดือน
  * 
