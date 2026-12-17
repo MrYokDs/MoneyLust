@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797509850.7472885,
-    "seen": 1797509874.1899526,
-    "ast_hash": "3b0d6e97fcf06806976a15056d6f1606",
+    "mtime": 1797510076.179219,
+    "seen": 1797510102.8649466,
+    "ast_hash": "3375148759525bbbcda18468f92a2da0",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1797509626.8452394,
-    "seen": 1797509874.1900525,
-    "ast_hash": "ba021602a4fbcc12c14baa47a51d3b76",
+    "mtime": 1797510076.03348,
+    "seen": 1797510102.865025,
+    "ast_hash": "70c34de44130e51603cd3086e1f92c31",
     "semantic_hash": ""
   },
   ".agents/rules/graphify.md": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "src/utils/webullService.ts": {
-    "mtime": 1797509555.7339861,
-    "seen": 1797509608.7797108,
-    "ast_hash": "9d1a582e01ba6b8f591641ae44aab698",
+    "mtime": 1797510076.073264,
+    "seen": 1797510102.8650205,
+    "ast_hash": "bb0528614066f53ad16d1fa6f804f3b4",
     "semantic_hash": ""
   },
   "api/webull/screener.ts": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797509850.7133362,
-    "seen": 1797509874.1900206,
-    "ast_hash": "36ea962bf6e379c272fb04e50c646aa9",
+    "mtime": 1797510076.146344,
+    "seen": 1797510102.8649998,
+    "ast_hash": "9ef577c4e9db4cb0580d8d5ba0f3e405",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -846,15 +846,21 @@
     "semantic_hash": ""
   },
   "src/utils/tradingBotEngine.ts": {
-    "mtime": 1797509850.6544662,
-    "seen": 1797509874.1900434,
-    "ast_hash": "222f5cdf9c39c92cec7a14d575495fec",
+    "mtime": 1797510076.1067593,
+    "seen": 1797510102.8650181,
+    "ast_hash": "6ba0479a58e6f7b22fcbe2b8c681519a",
     "semantic_hash": ""
   },
   "api/webull/bars.ts": {
     "mtime": 1797509626.3376317,
     "seen": 1797509874.1899445,
     "ast_hash": "bbdac0707b74794f08c9d16e1a85e0fb",
+    "semantic_hash": ""
+  },
+  "api/webull/news.ts": {
+    "mtime": 1797510076.0000682,
+    "seen": 1797510102.8649397,
+    "ast_hash": "ba932994aaaa5098372c1de7fa483294",
     "semantic_hash": ""
   }
 }

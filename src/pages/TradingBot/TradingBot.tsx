@@ -58,9 +58,15 @@ const loadSavedBotConfig = (): BotConfig => {
     const raw = localStorage.getItem(STORAGE_BOT_CONFIG_KEY);
     if (!raw) return DEFAULT_BOT_CONFIG;
     const parsed = JSON.parse(raw);
-    // อัปเกรดค่าเริ่มต้น Volume จาก 500k เดิมเป็น 1M อัตโนมัติสำหรับผู้ใช้ที่ยังไม่เคยปรับเอง
+    // อัปเกรดค่าเริ่มต้น Volume จาก 500k เดิมเป็น 1M และกำไรต่อไม้จาก 15% เป็น 10% (ขั้นต่ำ 5%)
     if (parsed.minVolume === 500000) {
       parsed.minVolume = DEFAULT_BOT_CONFIG.minVolume;
+    }
+    if (parsed.takeProfitPercent === 15) {
+      parsed.takeProfitPercent = DEFAULT_BOT_CONFIG.takeProfitPercent;
+    }
+    if (typeof parsed.takeProfitPercent === 'number' && parsed.takeProfitPercent < 5) {
+      parsed.takeProfitPercent = 5;
     }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
@@ -339,6 +345,7 @@ export const TradingBot: React.FC = () => {
 
         // 1. อัปเดตราคาจริงของหุ้นที่ถืออยู่ และประเมินการขาย (TP / Trailing / Auto SL) หรือซื้อไม้ถัว
         const remainingPositions: PaperPosition[] = [];
+        const soldSymbolsThisCycle = new Set<string>();
         for (const pos of nextPositions) {
           let livePrice = pos.currentPrice;
           let liveVolume = config.minVolume;
@@ -373,6 +380,7 @@ export const TradingBot: React.FC = () => {
               const { trade, netProceeds } = simulateSellExecution(updatedPos, decision.limitPrice, decision.reason, config);
               nextCash = Number((nextCash + netProceeds).toFixed(2));
               newTrades.unshift(trade);
+              soldSymbolsThisCycle.add(updatedPos.symbol);
               stateChanged = true;
               const plVal = trade.realizedPL ?? 0;
               appendLog(
@@ -430,7 +438,10 @@ export const TradingBot: React.FC = () => {
           const topList = res.data.slice(0, config.topRankLimit);
 
           for (const candidate of topList) {
-            if (nextPositions.some((p) => p.symbol === candidate.symbol)) continue;
+            // ห้ามซื้อซ้ำตัวที่ยังถืออยู่ หรือเพิ่งปิดขายในรอบเดียวกัน (หากจะเข้าใหม่รอบหน้าต้องเริ่มประเมินเงื่อนไขทั้งหมดใหม่)
+            if (nextPositions.some((p) => p.symbol === candidate.symbol) || soldSymbolsThisCycle.has(candidate.symbol)) {
+              continue;
+            }
 
             // ดึงแท่งเทียน 1m เพื่อตรวจสอบทั้งเงื่อนไขพิเศษ "หุ้นเพิ่งพุ่ง ≤ 25%" และ "กฎห้ามซื้อยอดดอย 30 นาที"
             const barsRes =

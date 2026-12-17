@@ -585,8 +585,10 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 label="กำไรต่อไม้ที่คาดหวัง (%)"
                 disabled={isRunning}
                 value={config.takeProfitPercent}
-                onChange={(e) => onChangeConfig('takeProfitPercent', parsePositiveNumber(e.target.value, 15))}
-                inputProps={{ step: 1, min: 1 }}
+                onChange={(e) => onChangeConfig('takeProfitPercent', Math.max(5, parsePositiveNumber(e.target.value, 10)))}
+                inputProps={{ step: 1, min: 5 }}
+                helperText="เริ่มต้น 10% (ขั้นต่ำ 5%)"
+                FormHelperTextProps={{ sx: { fontFamily: 'Prompt', fontSize: '0.67rem', mx: 0.25 } }}
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>

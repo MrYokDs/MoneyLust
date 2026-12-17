@@ -106,7 +106,8 @@ export const calculateEffectiveStopLossPercent = (config: BotConfig): number => 
   if (!config.autoStopLossFromProfit) {
     return Math.max(0.5, config.stopLossPercent);
   }
-  const levels = calculateStopLossLevels(config.takeProfitPercent, 100);
+  const safeExpectedProfit = Math.max(5, config.takeProfitPercent);
+  const levels = calculateStopLossLevels(safeExpectedProfit, 100);
   return levels.conservativeLossPercent > 0 ? levels.conservativeLossPercent : config.stopLossPercent;
 };
 
@@ -645,8 +646,9 @@ export const simulateBuyExecution = (
     ? Number(((existingPosition.avgCost * existingPosition.shares + grossAmount + fee) / totalShares).toFixed(4))
     : Number(((grossAmount + fee) / shares).toFixed(4));
 
+  const effectiveTpPct = Math.max(5, config.takeProfitPercent);
   const effectiveSlPct = calculateEffectiveStopLossPercent(config);
-  const takeProfitPrice = Number((newAvgCost * (1 + config.takeProfitPercent / 100)).toFixed(3));
+  const takeProfitPrice = Number((newAvgCost * (1 + effectiveTpPct / 100)).toFixed(3));
   const stopLossPrice = Number(Math.max(0.001, newAvgCost * (1 - effectiveSlPct / 100)).toFixed(3));
 
   const trancheTargetPrices = existingPosition?.trancheTargetPrices
@@ -757,16 +759,19 @@ export const evaluatePositionAction = (
 ): PositionEvaluationDecision => {
   const { currentPrice, highestPrice, lastEntryPrice, takeProfitPrice, stopLossPrice, tranchesFilled, maxTranches } = position;
 
+  const partialNote =
+    tranchesFilled < maxTranches ? ` (เข้าจริง ${tranchesFilled}/${maxTranches} ไม้ — ปิดจบรอบและยกเลิกไม้ที่เหลือ)` : '';
+
   // 1. ตรวจสอบ Stop-Limit (ล็อกขาดทุนตาม % ตัดขาดทุนที่คำนวณจากทุนซื้อ)
   if (currentPrice <= stopLossPrice) {
     return {
       action: 'SELL',
       limitPrice: stopLossPrice,
-      reason: `Sell Limit ตัดขาดทุน (ล็อกราคา $${stopLossPrice.toFixed(3)})`,
+      reason: `Sell Limit ตัดขาดทุน (ล็อกราคา $${stopLossPrice.toFixed(3)})${partialNote}`,
     };
   }
 
-  // 2. ตรวจสอบ Take Profit Limit / Trailing Stop Limit
+  // 2. ตรวจสอบ Take Profit Limit / Trailing Stop Limit (แม้เข้าไม่ครบทุกไม้ แต่ถึงเป้าแล้วถือว่าจบรอบ ต้องขายทันที)
   if (config.useTrailingStop) {
     if (highestPrice >= takeProfitPrice) {
       const trailingLimitPrice = Number((highestPrice * (1 - config.trailingStopPercent / 100)).toFixed(3));
@@ -774,7 +779,7 @@ export const evaluatePositionAction = (
         return {
           action: 'SELL',
           limitPrice: trailingLimitPrice,
-          reason: `Trailing Sell Limit ล็อกกำไร (ที่ $${trailingLimitPrice.toFixed(3)})`,
+          reason: `Trailing Sell Limit ล็อกกำไร (ที่ $${trailingLimitPrice.toFixed(3)})${partialNote}`,
         };
       }
     }
@@ -782,7 +787,7 @@ export const evaluatePositionAction = (
     return {
       action: 'SELL',
       limitPrice: takeProfitPrice,
-      reason: `Sell Limit ถึงเป้ากำไร (ล็อกราคา $${takeProfitPrice.toFixed(3)})`,
+      reason: `Sell Limit ถึงเป้ากำไร (ล็อกราคา $${takeProfitPrice.toFixed(3)})${partialNote}`,
     };
   }
 
