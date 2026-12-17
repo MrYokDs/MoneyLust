@@ -14,13 +14,13 @@ import {
   MenuItem,
   useTheme,
 } from '@mui/material';
-import { Bot, Power, RotateCcw, Wallet } from 'lucide-react';
+import { Bot, Monitor, Power, RotateCcw, Smartphone, Wallet } from 'lucide-react';
 import { Portfolio } from '../../../types';
 
 interface BotHeaderBarProps {
   /** สถานะการทำงานของบอท (ค่าเริ่มต้น false = ปิด) */
   isRunning: boolean;
-  /** ฟังก์ชันสลับเปิด/ปิดบอท */
+  /** ฟังก์ชันสลับเปิด/ปิดบอท (หรือส่งคำสั่งระยะไกลกรณีอยู่โหมดรีโมต) */
   onToggleBot: () => void;
   /** รหัสพอร์ตที่เลือกใช้งานกับบอทจำลอง */
   selectedPortfolioId: string;
@@ -32,6 +32,16 @@ interface BotHeaderBarProps {
   onResetPaperAccount: () => void;
   /** เวลาสแกนล่าสุด */
   lastScanTime: string | null;
+  /** เชื่อมต่อ GitHub Sync ข้ามเครื่องแล้วหรือไม่ */
+  isRemoteSyncConnected?: boolean;
+  /** true หากเครื่องนี้กำลังอยู่ในโหมดรีโมต (มีเครื่องหลักอื่นออนไลน์อยู่) */
+  isRemoteMode?: boolean;
+  /** ชื่อเครื่องหลักที่กำลังรันอยู่ */
+  remoteRunnerLabel?: string | null;
+  /** ชื่อเครื่องปัจจุบัน */
+  currentDeviceLabel?: string;
+  /** ฟังก์ชันย้ายสิทธิ์เครื่องหลักมารันบนเครื่องนี้ */
+  onClaimRunner?: () => void;
 }
 
 /**
@@ -48,6 +58,11 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
   onSelectPortfolio,
   onResetPaperAccount,
   lastScanTime,
+  isRemoteSyncConnected = false,
+  isRemoteMode = false,
+  remoteRunnerLabel = null,
+  currentDeviceLabel = 'Desktop',
+  onClaimRunner,
 }) => {
   const theme = useTheme();
   const isLight = theme.palette.mode === 'light';
@@ -140,6 +155,36 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
                 {isRunning ? 'กำลังทำงาน (Active)' : 'ปิดอยู่ (Stopped)'}
               </Typography>
             </Stack>
+            {isRemoteSyncConnected && (
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={0.6}
+                sx={{
+                  px: 1.05,
+                  py: 0.3,
+                  borderRadius: '999px',
+                  backgroundColor: isRemoteMode ? 'rgba(56, 189, 248, 0.14)' : 'rgba(139, 92, 246, 0.14)',
+                  border: `1px solid ${isRemoteMode ? 'rgba(56, 189, 248, 0.35)' : 'rgba(139, 92, 246, 0.35)'}`,
+                }}
+              >
+                {isRemoteMode ? <Smartphone size={12} color="#38bdf8" /> : <Monitor size={12} color="#a78bfa" />}
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: 'Prompt',
+                    fontSize: '0.7rem',
+                    fontWeight: 600,
+                    color: isRemoteMode ? '#38bdf8' : '#a78bfa',
+                    lineHeight: 1,
+                  }}
+                >
+                  {isRemoteMode
+                    ? `โหมดรีโมต (คุม ${remoteRunnerLabel || 'เครื่องหลัก'})`
+                    : `เครื่องหลัก (${currentDeviceLabel})`}
+                </Typography>
+              </Stack>
+            )}
           </Stack>
           <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ display: 'block', mt: 0.25 }}>
             จำลองการเทรดทั้งตลาดอิงราคาจริงจาก Webull OpenAPI
@@ -185,6 +230,23 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
           </Select>
         </FormControl>
 
+        {/* ปุ่มสลับมารันบนเครื่องนี้ (แสดงเฉพาะตอนอยู่โหมดรีโมต) */}
+        {isRemoteSyncConnected && isRemoteMode && onClaimRunner && (
+          <Button
+            variant="outlined"
+            color="info"
+            size="small"
+            startIcon={<Monitor size={14} />}
+            onClick={onClaimRunner}
+            sx={{
+              ...flatBtnSx,
+              px: 1.4,
+            }}
+          >
+            สลับมารันเครื่องนี้
+          </Button>
+        )}
+
         {/* ปุ่มรีเซ็ตพอร์ตจำลอง */}
         <Button
           variant="outlined"
@@ -192,7 +254,7 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
           size="small"
           startIcon={<RotateCcw size={15} />}
           onClick={onResetPaperAccount}
-          disabled={isRunning}
+          disabled={isRunning || isRemoteMode}
           sx={{
             ...flatBtnSx,
             flex: { xs: '1 1 calc(45% - 4px)', sm: 'initial' },
@@ -209,7 +271,7 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
           รีเซ็ตพอร์ต
         </Button>
 
-        {/* ปุ่มเปิด / ปิดบอท (Primary Control) */}
+        {/* ปุ่มเปิด / ปิดบอท (Primary Control / Remote Control) */}
         <Button
           variant="contained"
           size="small"
@@ -218,7 +280,7 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
           sx={{
             ...flatBtnSx,
             flex: { xs: '1 1 calc(55% - 4px)', sm: 'initial' },
-            minWidth: 145,
+            minWidth: 155,
             backgroundColor: isRunning ? '#ef4444' : '#10b981',
             color: '#ffffff',
             '&:hover': {
@@ -228,7 +290,13 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
             },
           }}
         >
-          {isRunning ? 'หยุดบอท (Stop)' : 'เปิดบอท (Start)'}
+          {isRemoteMode
+            ? isRunning
+              ? 'สั่งหยุดบอท (รีโมต)'
+              : 'สั่งเปิดบอท (รีโมต)'
+            : isRunning
+              ? 'หยุดบอท (Stop)'
+              : 'เปิดบอท (Start)'}
         </Button>
       </Stack>
     </Stack>

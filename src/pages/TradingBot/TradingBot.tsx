@@ -15,6 +15,16 @@ import { getCachedExchangeRate } from '../../utils/exchangeRate';
 import { calculatePortfolioSummary } from '../../utils/stockMath';
 import { checkActiveTradingWindow, getUsMarket23hSessionStatus, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
 import {
+  BotRemoteSyncState,
+  fetchBotRemoteState,
+  getCurrentDeviceLabel,
+  getOrCreateDeviceId,
+  isAnotherRunnerOnline,
+  isBotRemoteSyncConfigured,
+  pushBotRemoteState,
+} from '../../utils/botRemoteSync';
+import { GIST_CONFIG_CHANGED_EVENT } from '../../utils/githubGistSync';
+import {
   fetchWebullIntradayBars,
   fetchWebullScreener,
   fetchWebullStockQuote,
@@ -225,8 +235,25 @@ export const TradingBot: React.FC = () => {
   const [rateLimitUntilMs, setRateLimitUntilMs] = useState<number | null>(null);
   const [rateLimitRemainSec, setRateLimitRemainSec] = useState<number>(0);
 
+  // สถานะการเชื่อมบอทข้ามเครื่อง (GitHub Gist Sync + Remote Control)
+  const [isRemoteSyncConnected, setIsRemoteSyncConnected] = useState<boolean>(isBotRemoteSyncConfigured);
+  const [isRemoteMode, setIsRemoteMode] = useState<boolean>(false);
+  const [remoteRunnerLabel, setRemoteRunnerLabel] = useState<string | null>(null);
+
+  const myDeviceIdRef = useRef<string>(getOrCreateDeviceId());
+  const myDeviceLabelRef = useRef<string>(getCurrentDeviceLabel());
   const scanInFlightRef = useRef<boolean>(false);
   const accountRef = useRef<PaperAccountState>(paperAccount);
+  const configRef = useRef<BotConfig>(config);
+  const logsRef = useRef<BotLogEntry[]>(logs);
+  const lastScanTimeRef = useRef<string | null>(lastScanTime);
+  const isRunningRef = useRef<boolean>(isRunning);
+  const isRemoteModeRef = useRef<boolean>(isRemoteMode);
+  const remoteStateRef = useRef<BotRemoteSyncState | null>(null);
+  const lastControlAppliedAtRef = useRef<number>(0);
+  const lastRemotePushMsRef = useRef<number>(0);
+  const remoteSyncInFlightRef = useRef<boolean>(false);
+  const isInitialRemotePullRef = useRef<boolean>(true);
   const lastWindowNoticeRef = useRef<number>(0);
   const rateLimitUntilRef = useRef<number | null>(null);
   const noPickSinceRef = useRef<number>(Date.now());
@@ -263,6 +290,7 @@ export const TradingBot: React.FC = () => {
   }, [paperAccount]);
 
   useEffect(() => {
+    configRef.current = config;
     try {
       localStorage.setItem(STORAGE_BOT_CONFIG_KEY, JSON.stringify(config));
     } catch {
@@ -272,12 +300,25 @@ export const TradingBot: React.FC = () => {
 
   // บันทึก Activity Log ลง LocalStorage อัตโนมัติเพื่อให้คงอยู่แม้รีเฟรชหน้าเว็บ
   useEffect(() => {
+    logsRef.current = logs;
     try {
       localStorage.setItem(STORAGE_BOT_LOGS_KEY, JSON.stringify(logs.slice(0, 300)));
     } catch {
       // ignore
     }
   }, [logs]);
+
+  useEffect(() => {
+    lastScanTimeRef.current = lastScanTime;
+  }, [lastScanTime]);
+
+  useEffect(() => {
+    isRunningRef.current = isRunning;
+  }, [isRunning]);
+
+  useEffect(() => {
+    isRemoteModeRef.current = isRemoteMode;
+  }, [isRemoteMode]);
 
   /**
    * เพิ่มบันทึกข้อความใหม่ลงใน Activity Log (จำกัด 300 รายการล่าสุดและเซฟลง LocalStorage)
@@ -427,28 +468,247 @@ export const TradingBot: React.FC = () => {
   };
 
   /**
-   * สลับสถานะเปิด/ปิดการทำงานของบอท
+   * อัปโหลดสถานะบอทปัจจุบันขึ้น GitHub Gist (moneylust_bot_state.json) เพื่อซิงค์ข้ามอุปกรณ์
+   * 
+   * @param overrides - ฟิลด์ที่ต้องการแทนที่เฉพาะจุด (เช่น desiredRunning หรือสลับสิทธิ์เครื่องหลัก)
+   * @returns Promise<void>
+   */
+  const pushBotStateToCloud = useCallback(async (overrides?: Partial<BotRemoteSyncState>): Promise<void> => {
+    if (!isBotRemoteSyncConfigured()) return;
+
+    const nowMs = Date.now();
+    const prevRemote = remoteStateRef.current;
+    const isRemote = isRemoteModeRef.current && !overrides?.runnerDeviceId;
+
+    const payload: BotRemoteSyncState = {
+      version: 1,
+      desiredRunning: overrides?.desiredRunning ?? isRunningRef.current,
+      runnerDeviceId: overrides?.runnerDeviceId ?? (isRemote && prevRemote ? prevRemote.runnerDeviceId : myDeviceIdRef.current),
+      runnerDeviceLabel: overrides?.runnerDeviceLabel ?? (isRemote && prevRemote ? prevRemote.runnerDeviceLabel : myDeviceLabelRef.current),
+      runnerOnlineAtMs: overrides?.runnerOnlineAtMs ?? (isRemote && prevRemote ? prevRemote.runnerOnlineAtMs : nowMs),
+      controlUpdatedAtMs: overrides?.controlUpdatedAtMs ?? (prevRemote?.controlUpdatedAtMs || nowMs),
+      controlUpdatedBy: overrides?.controlUpdatedBy ?? (prevRemote?.controlUpdatedBy || myDeviceLabelRef.current),
+      lastScanTime: overrides?.lastScanTime !== undefined ? overrides.lastScanTime : lastScanTimeRef.current,
+      config: overrides?.config ?? configRef.current,
+      account: overrides?.account ?? accountRef.current,
+      logs: overrides?.logs ?? logsRef.current.slice(0, 150),
+      pendingBuyOrder: overrides?.pendingBuyOrder !== undefined ? overrides.pendingBuyOrder : pendingBuyOrderRef.current,
+      pushedAtMs: nowMs,
+    };
+
+    const res = await pushBotRemoteState(payload);
+    if (res.success) {
+      remoteStateRef.current = payload;
+      lastRemotePushMsRef.current = nowMs;
+    }
+  }, []);
+
+  /**
+   * ย้ายสิทธิ์ "เครื่องหลัก (Primary Runner)" มารันบนอุปกรณ์ปัจจุบันอย่างชัดเจน
+   * 
+   * @returns void
+   */
+  const handleClaimRunner = (): void => {
+    const nowMs = Date.now();
+    lastControlAppliedAtRef.current = nowMs;
+    setIsRemoteMode(false);
+    isRemoteModeRef.current = false;
+    setRemoteRunnerLabel(null);
+    appendLog('info', `🖥️ ย้ายสิทธิ์เครื่องหลักมารันบน "${myDeviceLabelRef.current}" แล้ว`);
+    enqueueSnackbar(`ย้ายสิทธิ์เครื่องหลักมาที่ ${myDeviceLabelRef.current} เรียบร้อย`, { variant: 'info' });
+    void pushBotStateToCloud({
+      runnerDeviceId: myDeviceIdRef.current,
+      runnerDeviceLabel: myDeviceLabelRef.current,
+      runnerOnlineAtMs: nowMs,
+      controlUpdatedAtMs: nowMs,
+      controlUpdatedBy: myDeviceLabelRef.current,
+    });
+  };
+
+  /**
+   * สลับสถานะเปิด/ปิดการทำงานของบอท (หากอยู่โหมดรีโมต จะส่งคำสั่งไปให้เครื่องหลักทำตามโดยไม่แย่งสิทธิ์เครื่องหลัก)
    * 
    * @returns void
    */
   const handleToggleBot = (): void => {
-    setIsRunning((prev) => {
-      const next = !prev;
-      if (next) {
-        lastWindowNoticeRef.current = 0;
-        appendLog('success', `เปิดบอทแล้ว (Top ${config.topRankLimit} Gainers | โหมด ${config.strategyMode.toUpperCase()} | เป้ากำไร +${config.takeProfitPercent}%)`);
-        enqueueSnackbar('เปิดบอทเทรดจำลองแล้ว — เริ่มทำงานทันที', { variant: 'success' });
-      } else {
-        appendLog('warning', 'หยุดการทำงานบอทชั่วคราวแล้ว');
-        enqueueSnackbar('ปิดการทำงานบอทแล้ว', { variant: 'info' });
-      }
-      return next;
+    const next = !isRunningRef.current;
+    const nowMs = Date.now();
+    lastControlAppliedAtRef.current = nowMs;
+
+    if (isRemoteModeRef.current && remoteStateRef.current) {
+      setIsRunning(next);
+      isRunningRef.current = next;
+      const targetLabel = remoteStateRef.current.runnerDeviceLabel || 'เครื่องหลัก';
+      enqueueSnackbar(
+        `ส่งคำสั่ง "${next ? 'เปิดบอท' : 'หยุดบอท'}" ไปยัง ${targetLabel} แล้ว (มีผลภายใน ~15 วิ)`,
+        { variant: next ? 'success' : 'info' }
+      );
+      void pushBotStateToCloud({
+        desiredRunning: next,
+        controlUpdatedAtMs: nowMs,
+        controlUpdatedBy: myDeviceLabelRef.current,
+      });
+      return;
+    }
+
+    setIsRunning(next);
+    isRunningRef.current = next;
+    if (next) {
+      lastWindowNoticeRef.current = 0;
+      appendLog('success', `เปิดบอทแล้ว (Top ${config.topRankLimit} Gainers | โหมด ${config.strategyMode.toUpperCase()} | เป้ากำไร +${config.takeProfitPercent}%)`);
+      enqueueSnackbar('เปิดบอทเทรดจำลองแล้ว — เริ่มทำงานทันที', { variant: 'success' });
+    } else {
+      appendLog('warning', 'หยุดการทำงานบอทชั่วคราวแล้ว');
+      enqueueSnackbar('ปิดการทำงานบอทแล้ว', { variant: 'info' });
+    }
+
+    void pushBotStateToCloud({
+      desiredRunning: next,
+      runnerDeviceId: myDeviceIdRef.current,
+      runnerDeviceLabel: myDeviceLabelRef.current,
+      runnerOnlineAtMs: nowMs,
+      controlUpdatedAtMs: nowMs,
+      controlUpdatedBy: myDeviceLabelRef.current,
     });
   };
 
-  // ลูปทำงานหลักของบอทจำลองตามรอบที่ตั้งไว้ (ค่าเริ่มต้นทุก 5 นาที) พร้อมไล่ตรวจแท่งเทียน 1m ย้อนหลังเทียบเวลาส่งคำสั่งและป้องกัน Rate Limit
+  // ลูปซิงค์สถานะบอทข้ามอุปกรณ์ + รีโมตสั่งเปิด/หยุด ทุกๆ 15 วินาทีผ่าน GitHub Gist เดิม
   useEffect(() => {
-    if (!isRunning) {
+    const handleConfigChange = () => {
+      setIsRemoteSyncConnected(isBotRemoteSyncConfigured());
+    };
+    window.addEventListener(GIST_CONFIG_CHANGED_EVENT, handleConfigChange);
+
+    if (!isBotRemoteSyncConfigured()) {
+      return () => window.removeEventListener(GIST_CONFIG_CHANGED_EVENT, handleConfigChange);
+    }
+
+    const pollRemoteSync = async (): Promise<void> => {
+      if (remoteSyncInFlightRef.current) return;
+      // เครื่องรองพักการดึงตอนพับจอ ส่วนเครื่องหลักยังคงดึงเพื่อรับคำสั่งหยุด/เปิดระยะไกลได้เสมอ
+      if (isRemoteModeRef.current && document.visibilityState !== 'visible') return;
+
+      remoteSyncInFlightRef.current = true;
+      try {
+        const res = await fetchBotRemoteState();
+        if (!res.success) return;
+
+        const remote = res.state;
+        if (remote) {
+          remoteStateRef.current = remote;
+          const otherOnline = isAnotherRunnerOnline(remote, myDeviceIdRef.current);
+
+          if (otherOnline) {
+            // มีเครื่องหลักอีกเครื่องออนไลน์อยู่ -> เครื่องนี้เข้าสู่ "โหมดรีโมต" (0 Webull API calls!)
+            if (!isRemoteModeRef.current) {
+              setIsRemoteMode(true);
+              isRemoteModeRef.current = true;
+            }
+            setRemoteRunnerLabel(remote.runnerDeviceLabel || 'เครื่องหลัก');
+            setPaperAccount(remote.account);
+            setConfig(remote.config);
+            if (Array.isArray(remote.logs) && remote.logs.length > 0) {
+              setLogs(remote.logs);
+            }
+            setLastScanTime(remote.lastScanTime);
+            pendingBuyOrderRef.current = remote.pendingBuyOrder || null;
+            // อัปเดตสวิตช์แสดงผลตามสถานะล่าสุด (ยกเว้นเพิ่งกดสั่งรีโมตไปภายใน 10 วิ)
+            if (remote.controlUpdatedAtMs >= lastControlAppliedAtRef.current) {
+              lastControlAppliedAtRef.current = remote.controlUpdatedAtMs;
+              setIsRunning(remote.desiredRunning);
+              isRunningRef.current = remote.desiredRunning;
+            }
+            isInitialRemotePullRef.current = false;
+            return;
+          }
+
+          // ไม่มีเครื่องอื่นออนไลน์เป็นเครื่องหลัก -> เครื่องนี้คือ "เครื่องหลัก (Primary Runner)"
+          if (isRemoteModeRef.current) {
+            setIsRemoteMode(false);
+            isRemoteModeRef.current = false;
+            setRemoteRunnerLabel(null);
+          }
+
+          // โหลดประวัติล่าสุดจาก Cloud ในครั้งแรกที่เปิดเครื่อง (หาก Cloud มีประวัติมากกว่าในเครื่องนี้)
+          if (isInitialRemotePullRef.current) {
+            isInitialRemotePullRef.current = false;
+            if (
+              remote.account &&
+              (remote.account.trades.length > accountRef.current.trades.length ||
+                (remote.account.positions.length > 0 && accountRef.current.positions.length === 0))
+            ) {
+              setPaperAccount(remote.account);
+              accountRef.current = remote.account;
+              if (Array.isArray(remote.logs) && remote.logs.length > 0) {
+                setLogs(remote.logs);
+                logsRef.current = remote.logs;
+              }
+              if (remote.pendingBuyOrder) {
+                pendingBuyOrderRef.current = remote.pendingBuyOrder;
+                persistPendingBuyOrder(remote.pendingBuyOrder);
+              }
+            }
+            lastControlAppliedAtRef.current = Math.max(lastControlAppliedAtRef.current, remote.controlUpdatedAtMs || 0);
+          } else if (remote.controlUpdatedAtMs > lastControlAppliedAtRef.current) {
+            // ตรวจพบคำสั่งระยะไกลใหม่ (เช่น มือถือกดสั่งเปิด/หยุดบอท!)
+            lastControlAppliedAtRef.current = remote.controlUpdatedAtMs;
+            if (remote.desiredRunning !== isRunningRef.current) {
+              setIsRunning(remote.desiredRunning);
+              isRunningRef.current = remote.desiredRunning;
+              appendLog(
+                remote.desiredRunning ? 'success' : 'warning',
+                `📡 รับคำสั่งระยะไกลจาก ${remote.controlUpdatedBy}: ${remote.desiredRunning ? 'เปิดบอท (Start)' : 'หยุดบอท (Stop)'}`
+              );
+              enqueueSnackbar(
+                `รับคำสั่งจาก ${remote.controlUpdatedBy}: ${remote.desiredRunning ? 'เปิดบอทแล้ว' : 'หยุดบอทแล้ว'}`,
+                { variant: remote.desiredRunning ? 'success' : 'info' }
+              );
+            }
+            await pushBotStateToCloud({
+              desiredRunning: remote.desiredRunning,
+              runnerDeviceId: myDeviceIdRef.current,
+              runnerDeviceLabel: myDeviceLabelRef.current,
+              runnerOnlineAtMs: Date.now(),
+            });
+            return;
+          }
+
+          // ส่ง Heartbeat + ซิงค์ข้อมูลล่าสุดขึ้น GitHub ทุก ~30 วินาที (ไม่สร้าง Commit รัวทุก 15 วิ)
+          if (Date.now() - lastRemotePushMsRef.current >= 30_000) {
+            await pushBotStateToCloud({
+              runnerDeviceId: myDeviceIdRef.current,
+              runnerDeviceLabel: myDeviceLabelRef.current,
+              runnerOnlineAtMs: Date.now(),
+            });
+          }
+        } else {
+          // ยังไม่เคยมีไฟล์บอทบน Gist -> สร้างไฟล์เริ่มต้นทันที
+          isInitialRemotePullRef.current = false;
+          await pushBotStateToCloud({
+            runnerDeviceId: myDeviceIdRef.current,
+            runnerDeviceLabel: myDeviceLabelRef.current,
+            runnerOnlineAtMs: Date.now(),
+          });
+        }
+      } finally {
+        remoteSyncInFlightRef.current = false;
+      }
+    };
+
+    void pollRemoteSync();
+    const remoteTimer = window.setInterval(() => {
+      void pollRemoteSync();
+    }, 15_000);
+
+    return () => {
+      window.removeEventListener(GIST_CONFIG_CHANGED_EVENT, handleConfigChange);
+      window.clearInterval(remoteTimer);
+    };
+  }, [appendLog, enqueueSnackbar, pushBotStateToCloud]);
+
+  // ลูปทำงานหลักของบอทจำลองตามรอบที่ตั้งไว้ (รันเฉพาะเมื่อเปิดบอท และไม่ได้อยู่ในโหมดรีโมต -> เครื่องรองยิง Webull API 0 ครั้ง!)
+  useEffect(() => {
+    if (!isRunning || isRemoteMode) {
       if (fallbackTimerRef.current) {
         window.clearTimeout(fallbackTimerRef.current);
         fallbackTimerRef.current = null;
@@ -1015,12 +1275,19 @@ export const TradingBot: React.FC = () => {
         }
 
         if (stateChanged) {
-          setPaperAccount((prev) => ({
-            ...prev,
+          const updatedAccount: PaperAccountState = {
+            ...accountRef.current,
             availableCash: nextCash,
             positions: nextPositions,
             trades: newTrades.slice(0, 500),
-          }));
+          };
+          const tradeCountChanged = updatedAccount.trades.length !== accountRef.current.trades.length;
+          setPaperAccount(updatedAccount);
+          accountRef.current = updatedAccount;
+          // หากมีการซื้อหรือขายเกิดขึ้น ให้ Push ขึ้น GitHub ทันทีเพื่อให้มือถือเห็นแบบ Real-time
+          if (tradeCountChanged) {
+            void pushBotStateToCloud({ account: updatedAccount });
+          }
         }
       } catch {
         appendLog('error', 'เกิดข้อผิดพลาดระหว่างรันรอบสแกน Webull API');
@@ -1042,7 +1309,7 @@ export const TradingBot: React.FC = () => {
         fallbackTimerRef.current = null;
       }
     };
-  }, [isRunning, config, appendLog, enqueueSnackbar]);
+  }, [isRunning, isRemoteMode, config, appendLog, enqueueSnackbar, pushBotStateToCloud]);
 
   return (
     <Box sx={{ py: 3, px: { xs: 1.5, sm: 3 }, minHeight: '100vh' }}>
@@ -1060,7 +1327,7 @@ export const TradingBot: React.FC = () => {
             </strong>
           </Alert>
         )}
-        {/* 1. แถบควบคุมบอท + เลือกพอร์ต + เปิด/ปิดบอท */}
+        {/* 1. แถบควบคุมบอท + เลือกพอร์ต + เปิด/ปิดบอท + สถานะรีโมตข้ามเครื่อง */}
         <BotHeaderBar
           isRunning={isRunning}
           onToggleBot={handleToggleBot}
@@ -1069,6 +1336,11 @@ export const TradingBot: React.FC = () => {
           onSelectPortfolio={handleSelectPortfolio}
           onResetPaperAccount={handleResetPaperAccount}
           lastScanTime={lastScanTime}
+          isRemoteSyncConnected={isRemoteSyncConnected}
+          isRemoteMode={isRemoteMode}
+          remoteRunnerLabel={remoteRunnerLabel}
+          currentDeviceLabel={myDeviceLabelRef.current}
+          onClaimRunner={handleClaimRunner}
         />
 
         {/* 2. การ์ดสรุปพอร์ตจำลอง + แถบเป้าหมาย */}

@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797549317.6313002,
-    "seen": 1797549358.8123422,
-    "ast_hash": "80a7dd9340d5b47ce6c8c64e1e0ccddb",
+    "mtime": 1797550121.8100476,
+    "seen": 1797550224.9910512,
+    "ast_hash": "5a2279d4e69c7748acddf0fa1106f84c",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797549317.578435,
-    "seen": 1797549358.8123984,
-    "ast_hash": "c62863c1060e6949866baa5b6803b54b",
+    "mtime": 1797550189.1295767,
+    "seen": 1797550224.991108,
+    "ast_hash": "917e775b6abcd7a5cd721cecc1276014",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -816,14 +816,14 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotHeaderBar.tsx": {
-    "mtime": 1797505985.185709,
-    "seen": 1797505988.889483,
-    "ast_hash": "1f5d828270e97f8ca5dbfa1d0cb12d3e",
+    "mtime": 1797550121.7900703,
+    "seen": 1797550224.9911098,
+    "ast_hash": "5970d268836d6615fb2634f54d2c0f5d",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotPositionsAndLogSection.tsx": {
-    "mtime": 1797549317.6053133,
-    "seen": 1797549358.8124013,
+    "mtime": 1797549400.688199,
+    "seen": 1797550224.9911106,
     "ast_hash": "cce845482e2a8934886136020b33840b",
     "semantic_hash": ""
   },
@@ -846,8 +846,8 @@
     "semantic_hash": ""
   },
   "src/utils/tradingBotEngine.ts": {
-    "mtime": 1797549317.539552,
-    "seen": 1797549358.8124173,
+    "mtime": 1797549400.7569184,
+    "seen": 1797550224.9911265,
     "ast_hash": "e1242e890131188f82f4da7f079cd17d",
     "semantic_hash": ""
   },
@@ -861,6 +861,12 @@
     "mtime": 1797510124.3457057,
     "seen": 1797510338.448027,
     "ast_hash": "b81c752b7d9c26a17e68490d6ba240a2",
+    "semantic_hash": ""
+  },
+  "src/utils/botRemoteSync.ts": {
+    "mtime": 1797550075.6037304,
+    "seen": 1797550224.9911199,
+    "ast_hash": "12409c728f50885e8587b5bd12f8f459",
     "semantic_hash": ""
   }
 }

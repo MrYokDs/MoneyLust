@@ -1,0 +1,215 @@
+/**
+ * Utility: botRemoteSync.ts
+ * จัดการการซิงค์สถานะบอทเทรดจำลองข้ามอุปกรณ์ (คอมพิวเตอร์ <-> มือถือ) ผ่าน GitHub Gist เดิมของผู้ใช้
+ * - แยกเก็บในไฟล์เฉพาะ moneylust_bot_state.json บน Gist เดิม (ไม่ชนกับแผน/พอร์ตจริงใน moneylust_data.json)
+ * - รองรับ Single-Runner Lock + Heartbeat: มีเพียงเครื่องหลักเครื่องเดียวที่ยิง Webull API ส่วนเครื่องรองอ่านจาก GitHub เท่านั้น
+ * - รองรับ Remote Start/Stop: เครื่องรองส่งคำสั่งเปิด/หยุดไปให้เครื่องหลักทำตามภายใน ~15 วินาทีโดยไม่แย่งเป็นเครื่องหลัก
+ */
+
+import { getGistSyncConfig } from './githubGistSync';
+import { BotConfig, BotLogEntry, PaperAccountState, PendingBuyOrder } from '../pages/TradingBot/types';
+
+const BOT_REMOTE_FILENAME = 'moneylust_bot_state.json';
+const STORAGE_DEVICE_ID_KEY = 'moneylust_bot_device_id';
+
+/** ระยะเวลาที่ถือว่าเครื่องหลักยังออนไลน์อยู่ (90 วินาที — เครื่องหลักส่ง Heartbeat ทุก ~30 วิ) */
+export const RUNNER_ONLINE_TIMEOUT_MS = 90_000;
+
+export interface BotRemoteSyncState {
+  version: 1;
+  /** สวิตช์คำสั่งควบคุมบอท (true = ต้องการให้รัน, false = ต้องการให้หยุด) */
+  desiredRunning: boolean;
+  /** รหัสเครื่องที่เป็นเครื่องหลัก (Primary Runner) */
+  runnerDeviceId: string;
+  /** ชื่ออุปกรณ์เครื่องหลัก เช่น Desktop (Windows) */
+  runnerDeviceLabel: string;
+  /** เวลาล่าสุดที่เครื่องหลักออนไลน์เปิดหน้า /bot อยู่ (Unix ms) */
+  runnerOnlineAtMs: number;
+  /** เวลาล่าสุดที่มีการกดสั่งควบคุมเปิด/หยุดหรือสลับเครื่องหลัก (Unix ms) */
+  controlUpdatedAtMs: number;
+  /** ชื่ออุปกรณ์ที่กดสั่งควบคุมล่าสุด */
+  controlUpdatedBy: string;
+  /** เวลาสแกนล่าสุดของเครื่องหลัก */
+  lastScanTime: string | null;
+  /** ค่าตั้งค่าบอทล่าสุด */
+  config: BotConfig;
+  /** สถานะพอร์ตจำลอง หุ้นที่ถือ และประวัติเทรด */
+  account: PaperAccountState;
+  /** Activity Log ล่าสุด (จำกัด 150 บรรทัดเพื่อความรวดเร็วในการซิงค์) */
+  logs: BotLogEntry[];
+  /** คำสั่งตั้งรอ Buy Limit (ถ้ามี) */
+  pendingBuyOrder: PendingBuyOrder | null;
+  /** เวลาที่อัปโหลดข้อมูลล่าสุด (Unix ms) */
+  pushedAtMs: number;
+}
+
+/**
+ * สร้างหรือดึงรหัสประจำอุปกรณ์ (Device ID) ถาวรจาก LocalStorage
+ * 
+ * @returns string รหัสประจำอุปกรณ์นี้
+ */
+export const getOrCreateDeviceId = (): string => {
+  try {
+    const existing = localStorage.getItem(STORAGE_DEVICE_ID_KEY);
+    if (existing && existing.trim()) return existing.trim();
+    const newId = `dev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    localStorage.setItem(STORAGE_DEVICE_ID_KEY, newId);
+    return newId;
+  } catch {
+    return `dev-${Date.now().toString(36)}`;
+  }
+};
+
+/**
+ * ระบุชื่ออุปกรณ์อ่านง่ายสำหรับแสดงบนหน้าเว็บ (เช่น Desktop (Windows), Mobile (iPhone), Mobile (Android))
+ * 
+ * @returns string ชื่ออุปกรณ์
+ */
+export const getCurrentDeviceLabel = (): string => {
+  if (typeof navigator === 'undefined') return 'Desktop';
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'Mobile (iOS)';
+  if (/Android/i.test(ua)) return 'Mobile (Android)';
+  if (/Windows/i.test(ua)) return 'Desktop (Windows)';
+  if (/Macintosh|Mac OS/i.test(ua)) return 'Desktop (Mac)';
+  return 'Browser Device';
+};
+
+/**
+ * ตรวจสอบว่ามีการเชื่อมต่อ GitHub Gist Sync พร้อมใช้งานสำหรับซิงค์บอทข้ามเครื่องหรือไม่
+ * 
+ * @returns boolean true หากตั้งค่า Token และ Gist ID ครบถ้วนแล้ว
+ */
+export const isBotRemoteSyncConfigured = (): boolean => {
+  const { token, gistId } = getGistSyncConfig();
+  return Boolean(token && gistId);
+};
+
+/**
+ * ตรวจสอบว่ามีเครื่องอื่นกำลังออนไลน์ทำหน้าที่เป็น "เครื่องหลัก (Primary Runner)" อยู่หรือไม่
+ * 
+ * @param state - สถานะบอทล่าสุดที่ดึงจาก GitHub Gist
+ * @param myDeviceId - รหัสอุปกรณ์ปัจจุบัน
+ * @returns boolean true หากมีเครื่องอื่นออนไลน์เป็นเครื่องหลักอยู่ภายใน 90 วินาทีล่าสุด
+ */
+export const isAnotherRunnerOnline = (
+  state: BotRemoteSyncState | null,
+  myDeviceId: string
+): boolean => {
+  if (!state || !state.runnerDeviceId) return false;
+  if (state.runnerDeviceId === myDeviceId) return false;
+  return Date.now() - (state.runnerOnlineAtMs || 0) <= RUNNER_ONLINE_TIMEOUT_MS;
+};
+
+/**
+ * ดึงสถานะบอทล่าสุด (moneylust_bot_state.json) จาก GitHub Gist แบบไม่ติดแคช (cache: 'no-store' + ?_t=)
+ * 
+ * @returns Promise<{ success: boolean; state: BotRemoteSyncState | null; updatedAt: string | null }>
+ */
+export const fetchBotRemoteState = async (): Promise<{
+  success: boolean;
+  state: BotRemoteSyncState | null;
+  updatedAt: string | null;
+}> => {
+  const { token, gistId } = getGistSyncConfig();
+  if (!token || !gistId) {
+    return { success: false, state: null, updatedAt: null };
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/gists/${gistId}?_t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+      },
+    });
+
+    if (!res.ok) {
+      return { success: false, state: null, updatedAt: null };
+    }
+
+    const gistData = await res.json();
+    const fileObj = gistData?.files?.[BOT_REMOTE_FILENAME];
+    if (!fileObj) {
+      return { success: true, state: null, updatedAt: gistData?.updated_at || null };
+    }
+
+    let rawContent: string = typeof fileObj.content === 'string' ? fileObj.content : '';
+    if (fileObj.truncated && fileObj.raw_url) {
+      const rawRes = await fetch(`${fileObj.raw_url}${fileObj.raw_url.includes('?') ? '&' : '?'}_t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (rawRes.ok) {
+        rawContent = await rawRes.text();
+      }
+    }
+
+    if (!rawContent) {
+      return { success: true, state: null, updatedAt: gistData?.updated_at || null };
+    }
+
+    const parsed = JSON.parse(rawContent) as BotRemoteSyncState;
+    if (!parsed || typeof parsed !== 'object' || !parsed.account) {
+      return { success: true, state: null, updatedAt: gistData?.updated_at || null };
+    }
+
+    return {
+      success: true,
+      state: parsed,
+      updatedAt: gistData?.updated_at || null,
+    };
+  } catch {
+    return { success: false, state: null, updatedAt: null };
+  }
+};
+
+/**
+ * อัปโหลดสถานะบอทล่าสุด (moneylust_bot_state.json) ขึ้น GitHub Gist เดิม (ไม่กระทบไฟล์แผน/พอร์ตจริง)
+ * 
+ * @param state - วัตถุ BotRemoteSyncState ที่ต้องการอัปโหลด
+ * @returns Promise<{ success: boolean; updatedAt: string | null }>
+ */
+export const pushBotRemoteState = async (
+  state: BotRemoteSyncState
+): Promise<{ success: boolean; updatedAt: string | null }> => {
+  const { token, gistId } = getGistSyncConfig();
+  if (!token || !gistId) {
+    return { success: false, updatedAt: null };
+  }
+
+  try {
+    const compactState: BotRemoteSyncState = {
+      ...state,
+      logs: Array.isArray(state.logs) ? state.logs.slice(0, 150) : [],
+      pushedAtMs: Date.now(),
+    };
+
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+      method: 'PATCH',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        files: {
+          [BOT_REMOTE_FILENAME]: {
+            content: JSON.stringify(compactState),
+          },
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      return { success: false, updatedAt: null };
+    }
+
+    const updated = await res.json();
+    return { success: true, updatedAt: updated?.updated_at || null };
+  } catch {
+    return { success: false, updatedAt: null };
+  }
+};

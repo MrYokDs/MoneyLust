@@ -31,5 +31,8 @@
   "29": "WebullTokenModal.tsx",
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
   "31": "TradingBot/TradingBot.tsx",
-  "32": "SavedPlans/SavedPlans.tsx"
+  "32": "SavedPlans/SavedPlans.tsx",
+  "33": "Layout.tsx",
+  "34": "StockPlanner/StockPlanner.tsx",
+  "35": "InvestmentPlan/InvestmentPlan.tsx"
 }
