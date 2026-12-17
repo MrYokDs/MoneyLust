@@ -321,9 +321,8 @@ export const analyzePullbackFromBars = (
     };
   }
 
-  // 3. ตรวจสอบว่าย่อตัวลงมาจากจุดสูงสุดอย่างน้อยตามเกณฑ์ที่กำหนดแล้วหรือไม่
-  const maxPullbackObserved = Math.max(pullbackFromSessionHighPct, pullbackFromWindowHighPct);
-  if (maxPullbackObserved < minPullbackPct) {
+  // 3. ตรวจสอบว่าต้องย่อตัวลงมาอย่างน้อยตามเกณฑ์จาก "ทั้งยอดสูงสุดของวัน" และ "ยอดสูงสุดรอบ 30 นาทีล่าสุด" (ต้องผ่านทั้ง 2 เงื่อนไข)
+  if (pullbackFromSessionHighPct < minPullbackPct || pullbackFromWindowHighPct < minPullbackPct) {
     return {
       canBuy: false,
       sessionHigh,
@@ -331,7 +330,7 @@ export const analyzePullbackFromBars = (
       pullbackFromSessionHighPct,
       pullbackFromWindowHighPct,
       dropLast5mPct,
-      reason: `ย่อตัวเพียง -${maxPullbackObserved.toFixed(1)}% (ยังไม่ถึงเกณฑ์ย่อขั้นต่ำ -${minPullbackPct}%)`,
+      reason: `ยังไม่ผ่านทั้ง 2 จุด: ย่อจากยอดวัน -${pullbackFromSessionHighPct.toFixed(1)}% / ยอด ${windowMinutes} นาที -${pullbackFromWindowHighPct.toFixed(1)}% (ต้อง ≥ -${minPullbackPct}% ทั้งคู่)`,
     };
   }
 
@@ -343,7 +342,7 @@ export const analyzePullbackFromBars = (
     pullbackFromSessionHighPct,
     pullbackFromWindowHighPct,
     dropLast5mPct,
-    reason: `ผ่านเกณฑ์ย่อตัว: ย่อจากยอดวัน -${pullbackFromSessionHighPct.toFixed(1)}% (ยอด $${sessionHigh.toFixed(3)})${fiveMinNote}`,
+    reason: `ผ่านเกณฑ์ย่อตัวทั้ง 2 จุด: ย่อจากยอดวัน -${pullbackFromSessionHighPct.toFixed(1)}% และรอบ ${windowMinutes} นาที -${pullbackFromWindowHighPct.toFixed(1)}%${fiveMinNote}`,
   };
 };
 
