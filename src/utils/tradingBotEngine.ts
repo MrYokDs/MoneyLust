@@ -845,7 +845,7 @@ export const simulateBuyExecution = (
     maxTranches,
     takeProfitPrice,
     stopLossPrice,
-    openedAt: existingPosition ? existingPosition.openedAt : dayjs().format('HH:mm:ss'),
+    openedAt: existingPosition ? existingPosition.openedAt : dayjs().format('DD/MM HH:mm:ss'),
     openedAtMs: existingPosition ? existingPosition.openedAtMs : Date.now(),
     lastEvaluatedAtMs: Date.now(),
     pendingStopLossBreached: false,
@@ -862,8 +862,10 @@ export const simulateBuyExecution = (
     orderType: 'LIMIT',
     shares,
     price: fillPrice,
+    totalAmount: totalSpent,
     fee,
     slippageCost,
+    trancheLabel: `ไม้ ${nextTrancheNumber}/${maxTranches}`,
     reason,
     executedAt: dayjs().format('DD/MM HH:mm:ss'),
   };
@@ -898,6 +900,9 @@ export const simulateSellExecution = (
   const totalCost = position.avgCost * position.shares;
   const realizedPL = Number((netProceeds - totalCost).toFixed(2));
   const realizedPLPercent = totalCost > 0 ? Number(((realizedPL / totalCost) * 100).toFixed(2)) : 0;
+  const heldMinutes = position.openedAtMs
+    ? Math.max(0, Math.round((Date.now() - position.openedAtMs) / 60_000))
+    : undefined;
 
   const trade: PaperTradeRecord = {
     id: `sell-${position.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -906,8 +911,13 @@ export const simulateSellExecution = (
     orderType: 'LIMIT',
     shares: position.shares,
     price: fillPrice,
+    totalAmount: netProceeds,
     fee,
     slippageCost,
+    trancheLabel: `ปิด ${position.tranchesFilled}/${position.maxTranches} ไม้`,
+    boughtAt: position.openedAt,
+    avgCostAtSell: position.avgCost,
+    heldMinutes,
     realizedPL,
     realizedPLPercent,
     reason,

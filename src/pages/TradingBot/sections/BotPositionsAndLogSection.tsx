@@ -18,7 +18,7 @@ import {
   Chip,
   useTheme,
 } from '@mui/material';
-import { Briefcase, History, Terminal, Trash2 } from 'lucide-react';
+import { Briefcase, History, Terminal, Trash2, Download } from 'lucide-react';
 import GlassCard from '../../../components/GlassCard';
 import { formatCurrency } from '../../../utils/stockMath';
 import { BotLogEntry, PaperPosition, PaperTradeRecord } from '../types';
@@ -78,6 +78,57 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
     }
   };
 
+  /**
+   * ส่งออกประวัติคำสั่งซื้อขายทั้งหมดเป็นไฟล์ CSV สำหรับวิเคราะห์ข้อมูลย้อนหลัง
+   * 
+   * @returns void
+   */
+  const handleExportTradesCsv = (): void => {
+    if (trades.length === 0) return;
+    const headers = [
+      'เวลาทำรายการ',
+      'ฝั่ง',
+      'หุ้น',
+      'ไม้',
+      'จำนวนหุ้น',
+      'ราคา ($)',
+      'มูลค่ารวม ($)',
+      'ค่าธรรมเนียม ($)',
+      'เวลาเข้าซื้อ',
+      'ต้นทุนเฉลี่ย ($)',
+      'ระยะเวลาถือ (นาที)',
+      'กำไร/ขาดทุน ($)',
+      'กำไร/ขาดทุน (%)',
+      'เหตุผล',
+    ];
+    const rows = trades.map((t) => [
+      t.executedAt,
+      `${t.side} LIMIT`,
+      t.symbol,
+      t.trancheLabel || '-',
+      t.shares,
+      t.price.toFixed(4),
+      (t.totalAmount ?? t.shares * t.price).toFixed(2),
+      t.fee.toFixed(4),
+      t.boughtAt || '-',
+      t.avgCostAtSell !== undefined ? t.avgCostAtSell.toFixed(4) : '-',
+      t.heldMinutes !== undefined ? t.heldMinutes : '-',
+      t.realizedPL !== undefined ? t.realizedPL.toFixed(2) : '-',
+      t.realizedPLPercent !== undefined ? `${t.realizedPLPercent.toFixed(2)}%` : '-',
+      `"${(t.reason || '').replace(/"/g, '""')}"`,
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `moneylust_bot_trades_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <GlassCard sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: '16px', height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Segmented Tabs */}
@@ -130,6 +181,27 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
             );
           })}
         </Box>
+
+        {activeTab === 1 && trades.length > 0 && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="success"
+            startIcon={<Download size={13} />}
+            onClick={handleExportTradesCsv}
+            sx={{
+              fontFamily: 'Prompt',
+              fontSize: '0.74rem',
+              fontWeight: 600,
+              textTransform: 'none',
+              borderRadius: '8px',
+              alignSelf: { xs: 'flex-end', sm: 'center' },
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Export CSV
+          </Button>
+        )}
 
         {activeTab === 2 && logs.length > 0 && (
           <Button
@@ -294,56 +366,96 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>เวลา</TableCell>
-                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>ฝั่ง / หุ้น</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>จำนวน @ ราคา</TableCell>
-                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>เหตุผล</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>P/L สุทธิ</TableCell>
+                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>เวลาซื้อ / ขาย</TableCell>
+                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>ฝั่ง / หุ้น</TableCell>
+                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>จำนวน / ราคา / มูลค่า</TableCell>
+                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>กำไร/ขาดทุน (%)</TableCell>
+                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>เหตุผล</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {trades.map((trade) => (
-                    <TableRow key={trade.id}>
-                      <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>{trade.executedAt}</TableCell>
-                      <TableCell>
-                        <Stack direction="row" spacing={0.75} alignItems="center">
-                          <Chip
-                            size="small"
-                            label={`${trade.side} LIMIT`}
-                            color={trade.side === 'BUY' ? 'info' : 'success'}
-                            sx={{ height: 20, fontSize: '0.64rem', fontWeight: 700 }}
-                          />
-                          <Typography variant="body2" fontWeight={700} fontFamily="Prompt" fontSize="0.8rem">
-                            {trade.symbol}
+                  {trades.map((trade) => {
+                    const totalVal = trade.totalAmount ?? trade.shares * trade.price;
+                    return (
+                      <TableRow key={trade.id}>
+                        <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
+                          <Box>{trade.executedAt}</Box>
+                          {trade.side === 'SELL' && trade.boughtAt && (
+                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.66rem', display: 'block' }}>
+                              ซื้อ: {trade.boughtAt}
+                              {trade.heldMinutes !== undefined ? ` (${trade.heldMinutes} น.)` : ''}
+                            </Typography>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Stack direction="row" spacing={0.6} alignItems="center">
+                            <Chip
+                              size="small"
+                              label={`${trade.side} LIMIT`}
+                              color={trade.side === 'BUY' ? 'info' : 'success'}
+                              sx={{ height: 20, fontSize: '0.63rem', fontWeight: 700 }}
+                            />
+                            <Typography variant="body2" fontWeight={700} fontFamily="Prompt" fontSize="0.8rem">
+                              {trade.symbol}
+                            </Typography>
+                          </Stack>
+                          {trade.trancheLabel && (
+                            <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.66rem', display: 'block' }}>
+                              {trade.trancheLabel}
+                            </Typography>
+                          )}
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.74rem', whiteSpace: 'nowrap' }}>
+                          <Box>
+                            {trade.shares.toLocaleString()} @ {formatCurrency(trade.price, 'USD', false, 36.5, 3)}
+                          </Box>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.67rem', display: 'block' }}>
+                            รวม {formatCurrency(totalVal, 'USD', false)} (ค่าธรรมเนียม ${trade.fee.toFixed(2)})
                           </Typography>
-                        </Stack>
-                      </TableCell>
-                      <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
-                        {trade.shares} @ {formatCurrency(trade.price, 'USD', false, 36.5, 3)}
-                      </TableCell>
-                      <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.73rem', color: 'text.secondary' }}>
-                        {trade.reason}
-                      </TableCell>
-                      <TableCell
-                        align="right"
-                        sx={{
-                          fontFamily: 'Prompt',
-                          fontWeight: 700,
-                          fontSize: '0.78rem',
-                          color:
-                            trade.realizedPL === undefined
-                              ? 'text.secondary'
-                              : trade.realizedPL >= 0
-                              ? 'success.main'
-                              : 'error.main',
-                        }}
-                      >
-                        {trade.realizedPL !== undefined
-                          ? `${trade.realizedPL >= 0 ? '+' : ''}${formatCurrency(trade.realizedPL, 'USD', false)}`
-                          : '-'}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                          {trade.side === 'SELL' && trade.avgCostAtSell !== undefined && (
+                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.66rem', display: 'block' }}>
+                              ทุนเฉลี่ย {formatCurrency(trade.avgCostAtSell, 'USD', false, 36.5, 3)}
+                            </Typography>
+                          )}
+                        </TableCell>
+                        <TableCell
+                          align="right"
+                          sx={{
+                            fontFamily: 'Prompt',
+                            fontWeight: 700,
+                            fontSize: '0.78rem',
+                            whiteSpace: 'nowrap',
+                            color:
+                              trade.realizedPL === undefined
+                                ? 'text.secondary'
+                                : trade.realizedPL >= 0
+                                ? 'success.main'
+                                : 'error.main',
+                          }}
+                        >
+                          {trade.realizedPL !== undefined ? (
+                            <>
+                              <Box>
+                                {trade.realizedPL >= 0 ? '+' : ''}
+                                {formatCurrency(trade.realizedPL, 'USD', false)}
+                              </Box>
+                              {trade.realizedPLPercent !== undefined && (
+                                <Typography variant="caption" fontWeight={700} sx={{ fontSize: '0.7rem', color: 'inherit' }}>
+                                  ({trade.realizedPLPercent >= 0 ? '+' : ''}
+                                  {trade.realizedPLPercent.toFixed(2)}%)
+                                </Typography>
+                              )}
+                            </>
+                          ) : (
+                            '-'
+                          )}
+                        </TableCell>
+                        <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', color: 'text.secondary', minWidth: 160 }}>
+                          {trade.reason}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </TableContainer>

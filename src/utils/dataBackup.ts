@@ -28,6 +28,8 @@ const BACKUP_KEYS = [
   'moneylust_trading_note_pos_v4',
   'moneylust_trading_note_minimized',
   'moneylust_finnhub_api_token',
+  'moneylust_paper_bot_config',
+  'moneylust_paper_bot_account',
 ];
 
 /**

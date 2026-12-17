@@ -111,8 +111,18 @@ export interface PaperTradeRecord {
   orderType?: 'LIMIT';
   shares: number;
   price: number;
+  /** มูลค่ารวมของคำสั่งซื้อ/ขาย (USD) */
+  totalAmount?: number;
   fee: number;
   slippageCost: number;
+  /** ป้ายจำนวนไม้ เช่น ไม้ 1/3 */
+  trancheLabel?: string;
+  /** เวลาที่เข้าซื้อครั้งแรก (สำหรับแถว SELL เพื่อเทียบเวลาซื้อ-ขายได้ทันที) */
+  boughtAt?: string;
+  /** ต้นทุนเฉลี่ยต่อหุ้นตอนขาย (สำหรับแถว SELL) */
+  avgCostAtSell?: number;
+  /** ระยะเวลาถือครอง (นาที) */
+  heldMinutes?: number;
   realizedPL?: number;
   realizedPLPercent?: number;
   reason: string;
@@ -146,7 +156,7 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   scanPeriod: 'preMarket',
   scanIntervalMinutes: 5,
   topRankLimit: 10,
-  useTradingNoteWindow: true,
+  useTradingNoteWindow: false,
   holdUntilEndOfDay: true,
   minChangePercent: 10,
   minVolume: 1_000_000,

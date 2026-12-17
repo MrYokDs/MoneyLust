@@ -68,6 +68,12 @@ const loadSavedBotConfig = (): BotConfig => {
     if (typeof parsed.takeProfitPercent === 'number' && parsed.takeProfitPercent < 5) {
       parsed.takeProfitPercent = 5;
     }
+    // ปิดเวลาเข้าซื้อตามโน้ตเป็นค่าเริ่มต้นเพื่อเก็บข้อมูลการเทรดทุกช่วงเวลา (Migrate ครั้งเดียว)
+    const noteOffFlag = 'moneylust_bot_note_window_off_v1';
+    if (!localStorage.getItem(noteOffFlag)) {
+      parsed.useTradingNoteWindow = false;
+      localStorage.setItem(noteOffFlag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
@@ -639,7 +645,7 @@ export const TradingBot: React.FC = () => {
             ...prev,
             availableCash: nextCash,
             positions: nextPositions,
-            trades: newTrades.slice(0, 200),
+            trades: newTrades.slice(0, 500),
           }));
         }
       } catch {
