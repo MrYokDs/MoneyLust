@@ -12,6 +12,12 @@ export interface BotConfig {
   strategyMode: BotStrategyMode;
   /** ช่วงเวลาตลาดที่ให้บอทสแกนจาก Webull Screener */
   scanPeriod: BotScanPeriod;
+  /** โฟกัสเฉพาะหุ้นขึ้นสูงสุด Top N ตัวแรกของวัน (ค่าเริ่มต้น 10 ตัวแรก) */
+  topRankLimit: number;
+  /** อิงช่วงเวลาเข้าซื้อตามโน้ตเตือนสติ (Auto DST) เป็นค่าเริ่มต้น */
+  useTradingNoteWindow: boolean;
+  /** อนุญาตให้ถือรอข้ามช่วง After-Hours -> Pre-Market -> ตลาดเปิดจนจบวัน */
+  holdUntilEndOfDay: boolean;
   /** ราคาหุ้นขั้นต่ำที่ยอมให้บอทเข้าซื้อ (USD) */
   minPrice: number;
   /** ราคาหุ้นสูงสุดที่ยอมให้บอทเข้าซื้อ (USD) */
@@ -22,15 +28,21 @@ export interface BotConfig {
   minVolume: number;
   /** งบประมาณลงทุนต่อหุ้น 1 ตัว (USD) */
   budgetPerStock: number;
+  /** จำกัดงบซื้อหุ้นตัวนั้นไม่เกิน X% ของมูลค่าตลาดปัจจุบัน (Market Cap) (ค่าเริ่มต้น 1%) */
+  maxMarketCapPercent: number;
   /** จำนวนหุ้นสูงสุดที่ถือครองพร้อมกันได้ */
   maxOpenPositions: number;
-  /** จำนวนไม้แบ่งซื้อ (ใช้ในโหมด Grid / Hybrid) */
+  /** แบ่งไม้อัตโนมัติตาม % เปลี่ยนแปลงจากวันก่อนหน้า (>60%=2 ไม้, >90%=3 ไม้, >120%=4 ไม้, <=60%=1 ไม้) */
+  autoDynamicTranches: boolean;
+  /** จำนวนไม้แบ่งซื้อแบบกำหนดเอง (ใช้เมื่อปิด autoDynamicTranches) */
   gridTranches: number;
   /** ระยะย่อตัวต่อไม้ก่อนซื้อถัวเพิ่ม (%) */
   gridDropPercent: number;
-  /** เป้าหมายทำกำไร Take Profit (%) */
+  /** กำไรต่อไม้ที่คาดหวัง (Expected Profit / Take Profit %) */
   takeProfitPercent: number;
-  /** จุดตัดขาดทุน Stop Loss (%) */
+  /** คำนวณจุดตัดขาดทุน (Stop Loss) อัตโนมัติจากกำไรที่คาดหวัง เพื่อรักษากำไรครึ่งหนึ่งของไม้ก่อนหน้า */
+  autoStopLossFromProfit: boolean;
+  /** จุดตัดขาดทุน Stop Loss แบบกำหนดเอง (%) ใช้เมื่อปิด autoStopLossFromProfit */
   stopLossPercent: number;
   /** เปิดใช้งาน Trailing Stop เพื่อล็อกกำไรเมื่อราคาวิ่งขึ้นต่อ */
   useTrailingStop: boolean;
@@ -53,6 +65,14 @@ export interface PaperPosition {
   shares: number;
   avgCost: number;
   currentPrice: number;
+  /** ราคาสูงสุดนับตั้งแต่เข้าถือ (ใช้คำนวณ Trailing Stop) */
+  highestPrice: number;
+  /** ราคาที่เข้าซื้อไม้ล่าสุด (ใช้คำนวณระยะย่อตัวสำหรับไม้ถัดไป) */
+  lastEntryPrice: number;
+  /** งบประมาณรวมที่จัดสรรไว้สำหรับหุ้นตัวนี้ (หลังคุมเพดาน 1% Market Cap แล้ว) */
+  allocatedBudget: number;
+  /** % เปลี่ยนแปลงจากวันก่อนหน้า ณ จังหวะเข้าซื้อไม้แรก */
+  entryChangePercent: number;
   tranchesFilled: number;
   maxTranches: number;
   takeProfitPrice: number;
@@ -99,16 +119,22 @@ export interface PaperAccountState {
 export const DEFAULT_BOT_CONFIG: BotConfig = {
   strategyMode: 'hybrid',
   scanPeriod: 'preMarket',
-  minPrice: 0.5,
+  topRankLimit: 10,
+  useTradingNoteWindow: true,
+  holdUntilEndOfDay: true,
+  minPrice: 0.2,
   maxPrice: 20,
-  minChangePercent: 5,
+  minChangePercent: 10,
   minVolume: 500000,
   budgetPerStock: 400,
+  maxMarketCapPercent: 1,
   maxOpenPositions: 3,
+  autoDynamicTranches: true,
   gridTranches: 3,
   gridDropPercent: 4,
   takeProfitPercent: 15,
-  stopLossPercent: 6.9,
+  autoStopLossFromProfit: true,
+  stopLossPercent: 6.52,
   useTrailingStop: true,
   trailingStopPercent: 3,
   simulateSlippage: true,
@@ -116,4 +142,3 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   feePercent: 0.1,
   enforceLiquidityCheck: true,
 };
-

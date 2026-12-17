@@ -1,6 +1,6 @@
 /**
  * Route: /bot
- * Section: BotPositionsAndLogSection (แท็บแสดงหุ้นที่ถืออยู่ ประวัติคำสั่งซื้อขาย และบันทึกการทำงานสดของบอท)
+ * Section: BotPositionsAndLogSection (แท็บแสดงหุ้นที่ถืออยู่พร้อมปุ่มขายมือ ประวัติคำสั่งซื้อขาย และบันทึกการทำงานสดของบอท)
  */
 
 import React, { useState } from 'react';
@@ -34,12 +34,14 @@ interface BotPositionsAndLogSectionProps {
   logs: BotLogEntry[];
   /** ฟังก์ชันล้างบันทึก Log */
   onClearLogs: () => void;
+  /** ฟังก์ชันกดขายปิดสถานะหุ้นจำลองด้วยมือ */
+  onManualClosePosition: (positionId: string) => void;
 }
 
 /**
  * แสดงข้อมูลสถานะพอร์ตจำลองแบบแท็บ (หุ้นที่ถือ / ประวัติเทรด / Live Activity Log)
  * 
- * @param props - รายการหุ้น ประวัติซื้อขาย และบันทึกการทำงานของบอท
+ * @param props - รายการหุ้น ประวัติซื้อขาย บันทึกการทำงาน และ Callback ขายมือ
  * @returns JSX Element แผงแสดงผลแบบ 3 แท็บ
  */
 export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps> = ({
@@ -48,6 +50,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
   trades,
   logs,
   onClearLogs,
+  onManualClosePosition,
 }) => {
   const theme = useTheme();
   const isLight = theme.palette.mode === 'light';
@@ -169,7 +172,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
                 {isRunning
-                  ? 'บอทกำลังสแกนตลาดด้วย Webull API (พร้อมรอเชื่อมต่อ Logic ส่งออเดอร์ในขั้นตอนถัดไป)'
+                  ? 'บอทกำลังสแกน Top Gainers และรอจังหวะเข้าซื้อตามเงื่อนไขที่ตั้งไว้'
                   : 'บอทยังปิดอยู่ — ตั้งค่ากลยุทธ์ด้านซ้ายแล้วกด "เปิดบอท (Start)" ด้านบน'}
               </Typography>
             </Box>
@@ -178,12 +181,12 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>หุ้น</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>จำนวน</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>ต้นทุน</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>ราคาล่าสุด</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>TP / SL</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>P/L</TableCell>
+                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>หุ้น / ไม้</TableCell>
+                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>จำนวน</TableCell>
+                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>ต้นทุน / ล่าสุด</TableCell>
+                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>TP / SL</TableCell>
+                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>กำไร/ขาดทุน</TableCell>
+                    <TableCell align="center" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>จัดการ</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -192,16 +195,64 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                     const plPct = pos.avgCost > 0 ? ((pos.currentPrice - pos.avgCost) / pos.avgCost) * 100 : 0;
                     return (
                       <TableRow key={pos.id}>
-                        <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700 }}>{pos.symbol}</TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt' }}>{pos.shares}</TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt' }}>{formatCurrency(pos.avgCost, 'USD', false, 36.5, 3)}</TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt' }}>{formatCurrency(pos.currentPrice, 'USD', false, 36.5, 3)}</TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.75rem' }}>
-                          {formatCurrency(pos.takeProfitPrice, 'USD', false, 36.5, 3)} / {formatCurrency(pos.stopLossPrice, 'USD', false, 36.5, 3)}
+                        <TableCell>
+                          <Stack direction="row" alignItems="center" spacing={0.75}>
+                            <Typography variant="body2" fontWeight={700} fontFamily="Prompt">
+                              {pos.symbol}
+                            </Typography>
+                            <Chip
+                              size="small"
+                              label={`ไม้ ${pos.tranchesFilled}/${pos.maxTranches}`}
+                              sx={{ height: 19, fontSize: '0.66rem', fontFamily: 'Prompt', fontWeight: 600 }}
+                            />
+                          </Stack>
+                          <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.68rem' }}>
+                            เข้าตอน +{pos.entryChangePercent.toFixed(1)}%
+                          </Typography>
                         </TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, color: pl >= 0 ? 'success.main' : 'error.main' }}>
-                          {pl >= 0 ? '+' : ''}
-                          {formatCurrency(pl, 'USD', false)} ({plPct.toFixed(2)}%)
+                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
+                          {pos.shares.toLocaleString()}
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.78rem' }}>
+                          <Box>{formatCurrency(pos.avgCost, 'USD', false, 36.5, 3)}</Box>
+                          <Box sx={{ color: 'info.main', fontWeight: 600 }}>
+                            {formatCurrency(pos.currentPrice, 'USD', false, 36.5, 3)}
+                          </Box>
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.74rem' }}>
+                          <Box sx={{ color: 'success.main' }}>{formatCurrency(pos.takeProfitPrice, 'USD', false, 36.5, 3)}</Box>
+                          <Box sx={{ color: 'error.main' }}>{formatCurrency(pos.stopLossPrice, 'USD', false, 36.5, 3)}</Box>
+                        </TableCell>
+                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.78rem', color: pl >= 0 ? 'success.main' : 'error.main' }}>
+                          <Box>
+                            {pl >= 0 ? '+' : ''}
+                            {formatCurrency(pl, 'USD', false)}
+                          </Box>
+                          <Box sx={{ fontSize: '0.7rem' }}>
+                            ({plPct >= 0 ? '+' : ''}
+                            {plPct.toFixed(2)}%)
+                          </Box>
+                        </TableCell>
+                        <TableCell align="center">
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="error"
+                            onClick={() => onManualClosePosition(pos.id)}
+                            sx={{
+                              borderRadius: '8px',
+                              fontFamily: 'Prompt',
+                              fontSize: '0.72rem',
+                              fontWeight: 600,
+                              textTransform: 'none',
+                              py: 0.25,
+                              px: 1,
+                              minWidth: 0,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            ขายทันที
+                          </Button>
                         </TableCell>
                       </TableRow>
                     );
@@ -232,7 +283,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                 ยังไม่มีประวัติคำสั่งซื้อขายจำลอง
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                เมื่อเชื่อมต่อ Logic การส่งออเดอร์แล้ว ประวัติการซื้อ-ขาย ค่าธรรมเนียม และ Slippage จะแสดงที่นี่
+                เมื่อบอทส่งคำสั่งซื้อหรือขาย รายการพร้อมค่าธรรมเนียมและ Slippage จะแสดงที่นี่
               </Typography>
             </Box>
           ) : (
@@ -240,29 +291,53 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>เวลา</TableCell>
-                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>ฝั่ง</TableCell>
-                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>หุ้น</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>ราคา</TableCell>
-                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.76rem' }}>กำไร/ขาดทุน</TableCell>
+                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>เวลา</TableCell>
+                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>ฝั่ง / หุ้น</TableCell>
+                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>จำนวน @ ราคา</TableCell>
+                    <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>เหตุผล</TableCell>
+                    <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>P/L สุทธิ</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {trades.map((trade) => (
                     <TableRow key={trade.id}>
-                      <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.75rem' }}>{trade.executedAt}</TableCell>
+                      <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>{trade.executedAt}</TableCell>
                       <TableCell>
-                        <Chip
-                          size="small"
-                          label={trade.side}
-                          color={trade.side === 'BUY' ? 'info' : 'success'}
-                          sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700 }}
-                        />
+                        <Stack direction="row" spacing={0.75} alignItems="center">
+                          <Chip
+                            size="small"
+                            label={trade.side}
+                            color={trade.side === 'BUY' ? 'info' : 'success'}
+                            sx={{ height: 20, fontSize: '0.66rem', fontWeight: 700 }}
+                          />
+                          <Typography variant="body2" fontWeight={700} fontFamily="Prompt" fontSize="0.8rem">
+                            {trade.symbol}
+                          </Typography>
+                        </Stack>
                       </TableCell>
-                      <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700 }}>{trade.symbol}</TableCell>
-                      <TableCell align="right" sx={{ fontFamily: 'Prompt' }}>{formatCurrency(trade.price, 'USD', false, 36.5, 3)}</TableCell>
-                      <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700 }}>
-                        {trade.realizedPL !== undefined ? formatCurrency(trade.realizedPL, 'USD', false) : '-'}
+                      <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.75rem', whiteSpace: 'nowrap' }}>
+                        {trade.shares} @ {formatCurrency(trade.price, 'USD', false, 36.5, 3)}
+                      </TableCell>
+                      <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.73rem', color: 'text.secondary' }}>
+                        {trade.reason}
+                      </TableCell>
+                      <TableCell
+                        align="right"
+                        sx={{
+                          fontFamily: 'Prompt',
+                          fontWeight: 700,
+                          fontSize: '0.78rem',
+                          color:
+                            trade.realizedPL === undefined
+                              ? 'text.secondary'
+                              : trade.realizedPL >= 0
+                              ? 'success.main'
+                              : 'error.main',
+                        }}
+                      >
+                        {trade.realizedPL !== undefined
+                          ? `${trade.realizedPL >= 0 ? '+' : ''}${formatCurrency(trade.realizedPL, 'USD', false)}`
+                          : '-'}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -278,8 +353,8 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
         <Box
           sx={{
             flex: 1,
-            minHeight: 260,
-            maxHeight: 420,
+            minHeight: 280,
+            maxHeight: 520,
             overflowY: 'auto',
             p: 1.75,
             borderRadius: '12px',
@@ -290,7 +365,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
         >
           {logs.length === 0 ? (
             <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-              ยังไม่มีบันทึกการทำงาน — กดปุ่ม &quot;เปิดบอท (Start)&quot; ด้านบนเพื่อเริ่มดูผลสแกนตลาดแบบสด
+              ยังไม่มีบันทึกการทำงาน — กดปุ่ม &quot;เปิดบอท (Start)&quot; ด้านบนเพื่อเริ่มสแกนและจำลองการเทรด
             </Typography>
           ) : (
             <Stack spacing={0.85}>
@@ -319,4 +394,3 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
 };
 
 export default BotPositionsAndLogSection;
-

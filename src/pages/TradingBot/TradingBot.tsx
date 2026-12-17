@@ -2,6 +2,7 @@
 /**
  * Page Component: TradingBot.tsx
  * หน้าควบคุมบอทเทรดจำลอง (Paper Trading Bot) และพอร์ตจำลองอิงราคาจริงจาก Webull OpenAPI
+ * เชื่อมต่อเครื่องยนต์เทรดจำลองเต็มรูปแบบ (Top 10 Gainers, เวลาตามโน้ต, แบ่งไม้ Dynamic 60/90/120%, เพดาน 1% Market Cap, Auto SL)
  * ค่าเริ่มต้นของบอทจะเป็น "ปิดอยู่ (false)" เสมอ ผู้ใช้ต้องกดเปิดเองเท่านั้น
  */
 
@@ -12,12 +13,21 @@ import dayjs from 'dayjs';
 import { useAppSelector } from '../../store';
 import { getCachedExchangeRate } from '../../utils/exchangeRate';
 import { calculatePortfolioSummary } from '../../utils/stockMath';
-import { fetchWebullScreener } from '../../utils/webullService';
+import { checkActiveTradingWindow, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
+import { fetchWebullScreener, fetchWebullStockQuote, ScreenerStockItem } from '../../utils/webullService';
+import {
+  calculateAllowedBudget,
+  calculateDynamicTranches,
+  evaluatePositionAction,
+  simulateBuyExecution,
+  simulateSellExecution,
+} from '../../utils/tradingBotEngine';
 import {
   BotConfig,
   BotLogEntry,
   DEFAULT_BOT_CONFIG,
   PaperAccountState,
+  PaperPosition,
 } from './types';
 import BotHeaderBar from './sections/BotHeaderBar';
 import PaperPortfolioCards from './sections/PaperPortfolioCards';
@@ -46,7 +56,7 @@ const loadSavedBotConfig = (): BotConfig => {
 };
 
 /**
- * โหลดสถานะพอร์ตจำลองจาก LocalStorage (หากไม่มีจะสร้างพอร์ตเริ่มต้น $2,000)
+ * โหลดสถานะพอร์ตจำลองจาก LocalStorage (หากไม่มีจะสร้างพอร์ตเริ่มต้น $2,000 เป้าหมาย $5,000)
  * 
  * @returns PaperAccountState สถานะพอร์ตจำลอง
  */
@@ -99,13 +109,24 @@ export const TradingBot: React.FC = () => {
       id: 'init-log',
       timestamp: dayjs().format('HH:mm:ss'),
       level: 'info',
-      message: 'ระบบพร้อมใช้งาน (สถานะบอท: ปิดอยู่) — ตั้งค่ากลยุทธ์แล้วกด "เปิดบอท (Start)" เพื่อเริ่มสแกนตลาด',
+      message: 'ระบบพร้อมใช้งาน (สถานะบอท: ปิดอยู่) — ตั้งค่ากลยุทธ์แล้วกด "เปิดบอท (Start)" เพื่อเริ่มทำงาน',
     },
   ]);
   const [lastScanTime, setLastScanTime] = useState<string | null>(null);
-  const scanInFlightRef = useRef<boolean>(false);
 
-  // บันทึกค่าตั้งค่าบอทลง LocalStorage ทุกครั้งที่เปลี่ยน
+  const scanInFlightRef = useRef<boolean>(false);
+  const accountRef = useRef<PaperAccountState>(paperAccount);
+  const lastWindowNoticeRef = useRef<number>(0);
+
+  useEffect(() => {
+    accountRef.current = paperAccount;
+    try {
+      localStorage.setItem(STORAGE_PAPER_ACCOUNT_KEY, JSON.stringify(paperAccount));
+    } catch {
+      // ignore
+    }
+  }, [paperAccount]);
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_BOT_CONFIG_KEY, JSON.stringify(config));
@@ -114,17 +135,8 @@ export const TradingBot: React.FC = () => {
     }
   }, [config]);
 
-  // บันทึกสถานะพอร์ตจำลองลง LocalStorage ทุกครั้งที่เปลี่ยน
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_PAPER_ACCOUNT_KEY, JSON.stringify(paperAccount));
-    } catch {
-      // ignore
-    }
-  }, [paperAccount]);
-
   /**
-   * เพิ่มบันทึกข้อความใหม่ลงใน Activity Log (จำกัด 100 รายการล่าสุด)
+   * เพิ่มบันทึกข้อความใหม่ลงใน Activity Log (จำกัด 120 รายการล่าสุด)
    * 
    * @param level - ระดับของ Log ('info' | 'success' | 'warning' | 'error')
    * @param message - ข้อความรายละเอียด
@@ -138,7 +150,7 @@ export const TradingBot: React.FC = () => {
         level,
         message,
       },
-      ...prev.slice(0, 99),
+      ...prev.slice(0, 119),
     ]);
   }, []);
 
@@ -247,6 +259,28 @@ export const TradingBot: React.FC = () => {
   };
 
   /**
+   * ขายปิดสถานะหุ้นจำลองด้วยมือ ณ ราคาตลาดล่าสุด
+   * 
+   * @param positionId - รหัสของ Position ที่ต้องการขาย
+   * @returns void
+   */
+  const handleManualClosePosition = (positionId: string): void => {
+    const pos = accountRef.current.positions.find((p) => p.id === positionId);
+    if (!pos) return;
+
+    const { trade, netProceeds } = simulateSellExecution(pos, pos.currentPrice, 'ขายปิดสถานะด้วยมือ (Manual Close)', config);
+    setPaperAccount((prev) => ({
+      ...prev,
+      availableCash: Number((prev.availableCash + netProceeds).toFixed(2)),
+      positions: prev.positions.filter((p) => p.id !== positionId),
+      trades: [trade, ...prev.trades],
+    }));
+    const plText = `${(trade.realizedPL ?? 0) >= 0 ? '+' : ''}$${(trade.realizedPL ?? 0).toFixed(2)}`;
+    appendLog((trade.realizedPL ?? 0) >= 0 ? 'success' : 'warning', `ขาย ${pos.symbol} ด้วยมือ ${pos.shares} หุ้น @ $${trade.price.toFixed(3)} (${plText})`);
+    enqueueSnackbar(`ขาย ${pos.symbol} สำเร็จ (${plText})`, { variant: (trade.realizedPL ?? 0) >= 0 ? 'success' : 'warning' });
+  };
+
+  /**
    * สลับสถานะเปิด/ปิดการทำงานของบอท
    * 
    * @returns void
@@ -255,8 +289,9 @@ export const TradingBot: React.FC = () => {
     setIsRunning((prev) => {
       const next = !prev;
       if (next) {
-        appendLog('success', `เปิดการทำงานบอทแล้ว (โหมด: ${config.strategyMode.toUpperCase()} | ช่วงสแกน: ${config.scanPeriod})`);
-        enqueueSnackbar('เปิดบอทจำลองแล้ว — เริ่มสแกนตลาดด้วย Webull API', { variant: 'success' });
+        lastWindowNoticeRef.current = 0;
+        appendLog('success', `เปิดบอทแล้ว (Top ${config.topRankLimit} Gainers | โหมด ${config.strategyMode.toUpperCase()} | เป้ากำไร +${config.takeProfitPercent}%)`);
+        enqueueSnackbar('เปิดบอทเทรดจำลองแล้ว — เริ่มทำงานทันที', { variant: 'success' });
       } else {
         appendLog('warning', 'หยุดการทำงานบอทชั่วคราวแล้ว');
         enqueueSnackbar('ปิดการทำงานบอทแล้ว', { variant: 'info' });
@@ -265,46 +300,165 @@ export const TradingBot: React.FC = () => {
     });
   };
 
-  // เมื่อผู้ใช้กดเปิดบอท ให้เริ่มสแกนตลาดจาก Webull API ทุกๆ 5 วินาที (แสดงผลใน Log เตรียมพร้อมเชื่อม Logic ซื้อ-ขาย)
+  // ลูปทำงานหลักของบอทจำลองทุก 5 วินาทีเมื่อเปิดบอท (อิงราคาจริงจาก Webull API)
   useEffect(() => {
     if (!isRunning) return;
 
-    const runMarketScan = async (): Promise<void> => {
+    const runBotCycle = async (): Promise<void> => {
       if (scanInFlightRef.current) return;
       scanInFlightRef.current = true;
       try {
         const res = await fetchWebullScreener('gainers', config.scanPeriod);
         setLastScanTime(dayjs().format('HH:mm:ss'));
 
-        if (res.success && Array.isArray(res.data)) {
-          const matched = res.data.filter(
-            (item) =>
+        if (!res.success || !Array.isArray(res.data)) {
+          appendLog('warning', `ไม่สามารถดึงข้อมูล Webull Screener ได้: ${res.message || 'API ไม่ตอบสนอง'}`);
+          return;
+        }
+
+        const screenerMap = new Map<string, ScreenerStockItem>();
+        res.data.forEach((item) => screenerMap.set(item.symbol, item));
+
+        let nextCash = accountRef.current.availableCash;
+        let nextPositions: PaperPosition[] = [...accountRef.current.positions];
+        const newTrades = [...accountRef.current.trades];
+        let stateChanged = false;
+
+        // 1. อัปเดตราคาจริงของหุ้นที่ถืออยู่ และประเมินการขาย (TP / Trailing / Auto SL) หรือซื้อไม้ถัว
+        const remainingPositions: PaperPosition[] = [];
+        for (const pos of nextPositions) {
+          let livePrice = pos.currentPrice;
+          let liveVolume = config.minVolume;
+          const fromScreener = screenerMap.get(pos.symbol);
+
+          if (fromScreener && fromScreener.price > 0) {
+            livePrice = fromScreener.price;
+            liveVolume = fromScreener.volume;
+          } else {
+            const quoteRes = await fetchWebullStockQuote(pos.symbol);
+            if (quoteRes.success && quoteRes.data && quoteRes.data.currentPrice > 0) {
+              livePrice = quoteRes.data.currentPrice;
+              liveVolume = quoteRes.data.volume || liveVolume;
+            }
+          }
+
+          const updatedPos: PaperPosition = {
+            ...pos,
+            currentPrice: livePrice,
+            highestPrice: Math.max(pos.highestPrice || pos.avgCost, livePrice),
+          };
+          if (livePrice !== pos.currentPrice) stateChanged = true;
+
+          const decision = evaluatePositionAction(updatedPos, config);
+
+          if (decision.action === 'SELL') {
+            if (config.enforceLiquidityCheck && liveVolume < Math.max(1000, updatedPos.shares * 5)) {
+              appendLog('warning', `${updatedPos.symbol}: ถึงจุดขายแต่ Volume ตลาดต่ำ (${liveVolume.toLocaleString()}) รอสภาพคล่อง`);
+              remainingPositions.push(updatedPos);
+            } else {
+              const { trade, netProceeds } = simulateSellExecution(updatedPos, livePrice, decision.reason, config);
+              nextCash = Number((nextCash + netProceeds).toFixed(2));
+              newTrades.unshift(trade);
+              stateChanged = true;
+              const plVal = trade.realizedPL ?? 0;
+              appendLog(
+                plVal >= 0 ? 'success' : 'error',
+                `ขาย ${updatedPos.symbol} (${updatedPos.shares} หุ้น @ $${trade.price.toFixed(3)}) | ${decision.reason} | P/L: ${plVal >= 0 ? '+' : ''}$${plVal.toFixed(2)}`
+              );
+            }
+          } else if (decision.action === 'BUY_NEXT_TRANCHE') {
+            const trancheBudget = Math.min(updatedPos.allocatedBudget / updatedPos.maxTranches, nextCash);
+            const stockObj: ScreenerStockItem = fromScreener || {
+              symbol: updatedPos.symbol,
+              name: updatedPos.name,
+              price: livePrice,
+              change: 0,
+              changePercent: updatedPos.entryChangePercent,
+              volume: liveVolume,
+              marketCap: 0,
+              sparkline: [],
+            };
+            const buyRes = simulateBuyExecution(stockObj, trancheBudget, updatedPos.allocatedBudget, updatedPos.maxTranches, config, updatedPos);
+            if (buyRes) {
+              nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
+              remainingPositions.push(buyRes.position);
+              newTrades.unshift(buyRes.trade);
+              stateChanged = true;
+              appendLog('info', `ซื้อถัว ${buyRes.position.symbol} ไม้ ${buyRes.position.tranchesFilled}/${buyRes.position.maxTranches} @ $${buyRes.trade.price.toFixed(3)} (ต้นทุนใหม่ $${buyRes.position.avgCost.toFixed(3)})`);
+            } else {
+              remainingPositions.push(updatedPos);
+            }
+          } else {
+            remainingPositions.push(updatedPos);
+          }
+        }
+        nextPositions = remainingPositions;
+
+        // 2. ตรวจสอบช่วงเวลาเข้าซื้อตามโน้ตเตือนสติ (หากเปิดสวิตช์ไว้)
+        const now = new Date();
+        const seasonInfo = getUsMarketSeasonInfo(now);
+        const activeWindow = checkActiveTradingWindow(now, seasonInfo);
+        const canEnterNewPosition = !config.useTradingNoteWindow || Boolean(activeWindow);
+
+        if (!canEnterNewPosition) {
+          if (Date.now() - lastWindowNoticeRef.current > 60_000) {
+            lastWindowNoticeRef.current = Date.now();
+            const winText = seasonInfo.windows.map((w) => w.timeRange).join(' / ');
+            appendLog('info', `อยู่นอกช่วงเวลาเข้าซื้อตามโน้ต (${winText} น.) — บอทเฝ้าดูแลเฉพาะหุ้นที่ถืออยู่ ${nextPositions.length} ตัว`);
+          }
+        } else if (nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
+          // 3. สแกนเฉพาะ Top N ตัวแรก (ค่าเริ่มต้น 10 ตัวแรก) ที่ขึ้นสูงสุดในวันนั้นๆ
+          const topCandidates = res.data.slice(0, config.topRankLimit).filter((item) => {
+            const alreadyHeld = nextPositions.some((p) => p.symbol === item.symbol);
+            return (
+              !alreadyHeld &&
               item.price >= config.minPrice &&
               item.price <= config.maxPrice &&
               item.changePercent >= config.minChangePercent &&
               item.volume >= config.minVolume
-          );
-          const topSymbols = matched.slice(0, 5).map((s) => `${s.symbol} ($${s.price})`).join(', ');
-          appendLog(
-            matched.length > 0 ? 'success' : 'info',
-            matched.length > 0
-              ? `สแกนพบ ${matched.length} ตัวผ่านเกณฑ์: ${topSymbols}${matched.length > 5 ? ' ...' : ''} (รอเชื่อมต่อ Logic ส่งออเดอร์)`
-              : `สแกนตลาดแล้ว (${res.data.length} ตัว) — ยังไม่พบหุ้นที่ตรงเกณฑ์ราคา/Volume ที่ตั้งไว้`
-          );
-        } else {
-          appendLog('warning', `ไม่สามารถดึงข้อมูลตลาดได้: ${res.message || 'Webull API ไม่ตอบสนอง'}`);
+            );
+          });
+
+          for (const candidate of topCandidates) {
+            if (nextPositions.length >= config.maxOpenPositions || nextCash < 10) break;
+
+            const { allowedBudget, cappedByMarketCap } = calculateAllowedBudget(config, candidate.marketCap, nextCash);
+            const maxTranches = calculateDynamicTranches(candidate.changePercent, config);
+            const firstTrancheBudget = allowedBudget / maxTranches;
+
+            const buyRes = simulateBuyExecution(candidate, firstTrancheBudget, allowedBudget, maxTranches, config);
+            if (buyRes) {
+              nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
+              nextPositions.push(buyRes.position);
+              newTrades.unshift(buyRes.trade);
+              stateChanged = true;
+              appendLog(
+                'success',
+                `เข้าซื้อ ${candidate.symbol} (Top Gainer +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${maxTranches} ไม้${cappedByMarketCap ? ' | คุมเพดาน 1% MCap' : ''}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
+              );
+            }
+          }
+        }
+
+        if (stateChanged) {
+          setPaperAccount((prev) => ({
+            ...prev,
+            availableCash: nextCash,
+            positions: nextPositions,
+            trades: newTrades.slice(0, 200),
+          }));
         }
       } catch {
-        appendLog('error', 'เกิดข้อผิดพลาดระหว่างเชื่อมต่อ Webull API');
+        appendLog('error', 'เกิดข้อผิดพลาดระหว่างรันรอบสแกน Webull API');
       } finally {
         scanInFlightRef.current = false;
       }
     };
 
-    void runMarketScan();
+    void runBotCycle();
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        void runMarketScan();
+        void runBotCycle();
       }
     }, 5000);
 
@@ -352,6 +506,7 @@ export const TradingBot: React.FC = () => {
               trades={paperAccount.trades}
               logs={logs}
               onClearLogs={() => setLogs([])}
+              onManualClosePosition={handleManualClosePosition}
             />
           </Grid>
         </Grid>
@@ -371,4 +526,3 @@ export const TradingBot: React.FC = () => {
 };
 
 export default TradingBot;
-

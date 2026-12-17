@@ -311,3 +311,4 @@ export const PaperAccountSettingsModal: React.FC<PaperAccountSettingsModalProps>
 };
 
 export default PaperAccountSettingsModal;
+

@@ -28,8 +28,7 @@
   "26": "stock-search.js",
   "27": "ref_child_process",
   "28": "_webullCore.d.ts",
-  "29": "Layout.tsx",
+  "29": "WebullTokenModal.tsx",
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
-  "31": "TradingBot/TradingBot.tsx",
-  "32": "store/index.ts"
+  "31": "TradingBot/TradingBot.tsx"
 }

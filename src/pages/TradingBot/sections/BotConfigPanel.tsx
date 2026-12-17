@@ -1,9 +1,9 @@
 /**
  * Route: /bot
- * Section: BotConfigPanel (แผงตั้งค่ากลยุทธ์บอทแบบปรับแต่งได้ทั้งหมด: Momentum / Grid / Hybrid, งบ, TP/SL, Slippage)
+ * Section: BotConfigPanel (แผงตั้งค่ากลยุทธ์บอท: Top 10 Gainers, เวลาตามโน้ต, กำไรต่อไม้ + Auto SL, เพดาน 1% Market Cap, แบ่งไม้ Dynamic)
  */
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Box,
   Grid,
@@ -18,10 +18,13 @@ import {
   FormControlLabel,
   Divider,
   Button,
+  Chip,
   useTheme,
 } from '@mui/material';
-import { SlidersHorizontal, Zap, Layers, ShieldCheck, RotateCcw } from 'lucide-react';
+import { SlidersHorizontal, Zap, Layers, ShieldCheck, RotateCcw, Clock } from 'lucide-react';
 import GlassCard from '../../../components/GlassCard';
+import { calculateStopLossLevels } from '../../../utils/stockMath';
+import { getUsMarketSeasonInfo } from '../../../utils/usMarketTime';
 import { BotConfig, BotScanPeriod, BotStrategyMode, DEFAULT_BOT_CONFIG } from '../types';
 
 interface BotConfigPanelProps {
@@ -52,7 +55,11 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
   const borderColor = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.08)';
   const subtleBg = isLight ? 'rgba(15, 23, 42, 0.03)' : 'rgba(255, 255, 255, 0.03)';
 
-  const showGridParams = config.strategyMode === 'grid' || config.strategyMode === 'hybrid';
+  const seasonInfo = useMemo(() => getUsMarketSeasonInfo(), []);
+  const autoStopLoss = useMemo(
+    () => calculateStopLossLevels(config.takeProfitPercent, 100),
+    [config.takeProfitPercent]
+  );
 
   /**
    * แปลงค่าจากช่องกรอกตัวเลขอย่างปลอดภัย
@@ -67,10 +74,12 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
   };
 
   const strategyOptions: { value: BotStrategyMode; label: string; desc: string }[] = [
-    { value: 'momentum', label: 'โมเมนตัม (Momentum)', desc: 'เข้าตามหุ้นวิ่งแรง Volume สูง' },
-    { value: 'grid', label: 'แบ่งไม้ถัว (Grid)', desc: 'ทยอยซื้อเมื่อราคาย่อเป็นโซน' },
-    { value: 'hybrid', label: 'ผสมผสาน (Hybrid)', desc: 'สแกนหุ้นวิ่ง + แบ่งไม้คุมเสี่ยง' },
+    { value: 'momentum', label: 'โมเมนตัม', desc: 'เข้าตามหุ้นพุ่ง Volume สูง' },
+    { value: 'grid', label: 'แบ่งไม้ถัว', desc: 'ทยอยซื้อเมื่อราคาย่อเป็นโซน' },
+    { value: 'hybrid', label: 'ผสมผสาน', desc: 'Top 10 + แบ่งไม้ Dynamic' },
   ];
+
+  const noteWindowsSummary = seasonInfo.windows.map((w) => w.timeRange).join(' / ');
 
   return (
     <GlassCard sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: '16px', height: '100%' }}>
@@ -101,8 +110,8 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
         </Button>
       </Stack>
 
-      <Stack spacing={2.5}>
-        {/* 1. เลือกโหมดกลยุทธ์ */}
+      <Stack spacing={2.25}>
+        {/* 1. โหมดกลยุทธ์หลัก */}
         <Box>
           <Typography variant="caption" fontWeight={700} color="text.secondary" fontFamily="Prompt" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
             <Zap size={14} color="#10b981" /> 1. โหมดกลยุทธ์หลัก (Strategy Mode)
@@ -115,13 +124,12 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                   <Box
                     onClick={() => !isRunning && onChangeConfig('strategyMode', opt.value)}
                     sx={{
-                      p: 1.25,
+                      p: 1.15,
                       borderRadius: '10px',
                       border: `1px solid ${selected ? '#10b981' : borderColor}`,
                       backgroundColor: selected ? 'rgba(16, 185, 129, 0.1)' : subtleBg,
                       cursor: isRunning ? 'not-allowed' : 'pointer',
                       opacity: isRunning && !selected ? 0.55 : 1,
-                      transition: 'border-color 0.15s ease, background-color 0.15s ease',
                     }}
                   >
                     <Typography
@@ -132,7 +140,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                     >
                       {opt.label}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.7rem', display: 'block' }}>
+                    <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.69rem', display: 'block' }}>
                       {opt.desc}
                     </Typography>
                   </Box>
@@ -144,11 +152,12 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
 
         <Divider sx={{ borderColor }} />
 
-        {/* 2. เงื่อนไขสแกนและเข้าซื้อ */}
+        {/* 2. คัดกรอง Top 10 Gainers & ช่วงเวลาเข้าซื้อตามโน้ต */}
         <Box>
-          <Typography variant="caption" fontWeight={700} color="text.secondary" fontFamily="Prompt" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.5 }}>
-            <Layers size={14} color="#38bdf8" /> 2. เงื่อนไขคัดกรองและเข้าซื้อ (Entry &amp; Scanner)
+          <Typography variant="caption" fontWeight={700} color="text.secondary" fontFamily="Prompt" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.25 }}>
+            <Layers size={14} color="#38bdf8" /> 2. คัดกรองหุ้น Top Gainers &amp; การแบ่งไม้
           </Typography>
+
           <Grid container spacing={1.5}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small" disabled={isRunning}>
@@ -172,6 +181,34 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 fullWidth
                 size="small"
                 type="number"
+                label="โฟกัส Top (ตัว)"
+                disabled={isRunning}
+                value={config.topRankLimit}
+                onChange={(e) => onChangeConfig('topRankLimit', Math.max(1, Math.min(50, Math.round(parsePositiveNumber(e.target.value, 10)))))}
+                inputProps={{ step: 1, min: 1, max: 50 }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 6, sm: 3 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="% บวกขั้นต่ำ"
+                disabled={isRunning}
+                value={config.minChangePercent}
+                onChange={(e) => onChangeConfig('minChangePercent', parsePositiveNumber(e.target.value, 0))}
+                inputProps={{ step: 1, min: 0 }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 6, sm: 4 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
                 label="ราคาต่ำสุด ($)"
                 disabled={isRunning}
                 value={config.minPrice}
@@ -181,7 +218,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               />
             </Grid>
 
-            <Grid size={{ xs: 6, sm: 3 }}>
+            <Grid size={{ xs: 6, sm: 4 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -195,26 +232,12 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               />
             </Grid>
 
-            <Grid size={{ xs: 6, sm: 6 }}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
                 fullWidth
                 size="small"
                 type="number"
-                label="% บวกขั้นต่ำ (%)"
-                disabled={isRunning}
-                value={config.minChangePercent}
-                onChange={(e) => onChangeConfig('minChangePercent', parsePositiveNumber(e.target.value, 0))}
-                inputProps={{ step: 1, min: 0 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 6, sm: 6 }}>
-              <TextField
-                fullWidth
-                size="small"
-                type="number"
-                label="Volume ขั้นต่ำ (หุ้น)"
+                label="Volume ขั้นต่ำ"
                 disabled={isRunning}
                 value={config.minVolume}
                 onChange={(e) => onChangeConfig('minVolume', parsePositiveNumber(e.target.value, 0))}
@@ -222,49 +245,148 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
-
-            {showGridParams && (
-              <>
-                <Grid size={{ xs: 6, sm: 6 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="number"
-                    label="จำนวนไม้แบ่งซื้อ (Grid)"
-                    disabled={isRunning}
-                    value={config.gridTranches}
-                    onChange={(e) => onChangeConfig('gridTranches', Math.max(1, Math.round(parsePositiveNumber(e.target.value, 1))))}
-                    inputProps={{ step: 1, min: 1, max: 10 }}
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-                  />
-                </Grid>
-                <Grid size={{ xs: 6, sm: 6 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="number"
-                    label="ย่อตัวต่อไม้ (%)"
-                    disabled={isRunning}
-                    value={config.gridDropPercent}
-                    onChange={(e) => onChangeConfig('gridDropPercent', parsePositiveNumber(e.target.value, 3))}
-                    inputProps={{ step: 0.5, min: 0.5 }}
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-                  />
-                </Grid>
-              </>
-            )}
           </Grid>
+
+          {/* กล่องกฎแบ่งไม้แบบ Dynamic */}
+          <Box
+            sx={{
+              mt: 1.5,
+              p: 1.25,
+              borderRadius: '10px',
+              backgroundColor: subtleBg,
+              border: `1px solid ${borderColor}`,
+            }}
+          >
+            <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.5}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    size="small"
+                    color="success"
+                    disabled={isRunning}
+                    checked={config.autoDynamicTranches}
+                    onChange={(e) => onChangeConfig('autoDynamicTranches', e.target.checked)}
+                  />
+                }
+                label={
+                  <Typography variant="caption" fontWeight={700} fontFamily="Prompt">
+                    แบ่งไม้อัตโนมัติตาม % เปลี่ยนแปลงจากวันก่อนหน้า
+                  </Typography>
+                }
+                sx={{ m: 0 }}
+              />
+            </Stack>
+
+            {config.autoDynamicTranches ? (
+              <Stack direction="row" flexWrap="wrap" useFlexGap gap={0.6} mt={0.75}>
+                <Chip size="small" label="≤ 60%: 1 ไม้" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="> 60%: 2 ไม้" color="info" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="> 90%: 3 ไม้" color="warning" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="> 120%: 4 ไม้" color="error" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+              </Stack>
+            ) : (
+              <Box mt={1}>
+                <TextField
+                  size="small"
+                  type="number"
+                  label="จำนวนไม้กำหนดเอง"
+                  disabled={isRunning}
+                  value={config.gridTranches}
+                  onChange={(e) => onChangeConfig('gridTranches', Math.max(1, Math.round(parsePositiveNumber(e.target.value, 1))))}
+                  inputProps={{ step: 1, min: 1, max: 10 }}
+                  sx={{ width: 160, '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                />
+              </Box>
+            )}
+
+            <Box mt={1.25}>
+              <TextField
+                size="small"
+                type="number"
+                label="ระยะย่อตัวต่อไม้ก่อนซื้อถัว (%)"
+                disabled={isRunning}
+                value={config.gridDropPercent}
+                onChange={(e) => onChangeConfig('gridDropPercent', parsePositiveNumber(e.target.value, 4))}
+                inputProps={{ step: 0.5, min: 0.5 }}
+                fullWidth
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+              />
+            </Box>
+          </Box>
+
+          {/* กล่องอิงเวลาเข้าซื้อตามโน้ตเตือนสติ */}
+          <Box
+            sx={{
+              mt: 1.25,
+              p: 1.25,
+              borderRadius: '10px',
+              backgroundColor: subtleBg,
+              border: `1px solid ${borderColor}`,
+            }}
+          >
+            <Stack spacing={0.5}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    size="small"
+                    color="success"
+                    disabled={isRunning}
+                    checked={config.useTradingNoteWindow}
+                    onChange={(e) => onChangeConfig('useTradingNoteWindow', e.target.checked)}
+                  />
+                }
+                label={
+                  <Typography variant="caption" fontWeight={700} fontFamily="Prompt" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                    <Clock size={13} color="#10b981" /> เข้าซื้อตามเวลาโน้ตเตือนสติ ({seasonInfo.tzName}: {noteWindowsSummary} น.)
+                  </Typography>
+                }
+                sx={{ m: 0 }}
+              />
+              <FormControlLabel
+                control={
+                  <Switch
+                    size="small"
+                    color="success"
+                    disabled={isRunning}
+                    checked={config.holdUntilEndOfDay}
+                    onChange={(e) => onChangeConfig('holdUntilEndOfDay', e.target.checked)}
+                  />
+                }
+                label={
+                  <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
+                    ถือรอข้าม After-Hours ➔ Pre-Market ➔ ตลาดเปิดได้จนจบวัน
+                  </Typography>
+                }
+                sx={{ m: 0 }}
+              />
+            </Stack>
+          </Box>
         </Box>
 
         <Divider sx={{ borderColor }} />
 
-        {/* 3. งบประมาณ TP / SL และความสมจริง */}
+        {/* 3. กำไรต่อไม้ที่คาดหวัง + Auto Stop Loss + เพดาน 1% Market Cap + Slippage */}
         <Box>
-          <Typography variant="caption" fontWeight={700} color="text.secondary" fontFamily="Prompt" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.5 }}>
-            <ShieldCheck size={14} color="#f59e0b" /> 3. งบประมาณ, TP/SL และโหมดจำลอง Slippage
+          <Typography variant="caption" fontWeight={700} color="text.secondary" fontFamily="Prompt" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.25 }}>
+            <ShieldCheck size={14} color="#f59e0b" /> 3. กำไรต่อไม้, Auto Stop Loss, เพดาน 1% Market Cap &amp; Slippage
           </Typography>
+
           <Grid container spacing={1.5}>
-            <Grid size={{ xs: 6, sm: 3 }}>
+            <Grid size={{ xs: 6, sm: 4 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="กำไรต่อไม้ที่คาดหวัง (%)"
+                disabled={isRunning}
+                value={config.takeProfitPercent}
+                onChange={(e) => onChangeConfig('takeProfitPercent', parsePositiveNumber(e.target.value, 15))}
+                inputProps={{ step: 1, min: 1 }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 6, sm: 4 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -278,44 +400,16 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               />
             </Grid>
 
-            <Grid size={{ xs: 6, sm: 3 }}>
+            <Grid size={{ xs: 6, sm: 4 }}>
               <TextField
                 fullWidth
                 size="small"
                 type="number"
-                label="ถือสูงสุด (ตัว)"
+                label="ไม่เกิน % Market Cap"
                 disabled={isRunning}
-                value={config.maxOpenPositions}
-                onChange={(e) => onChangeConfig('maxOpenPositions', Math.max(1, Math.round(parsePositiveNumber(e.target.value, 1))))}
-                inputProps={{ step: 1, min: 1, max: 20 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 6, sm: 3 }}>
-              <TextField
-                fullWidth
-                size="small"
-                type="number"
-                label="Take Profit (%)"
-                disabled={isRunning}
-                value={config.takeProfitPercent}
-                onChange={(e) => onChangeConfig('takeProfitPercent', parsePositiveNumber(e.target.value, 10))}
-                inputProps={{ step: 1, min: 0.5 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 6, sm: 3 }}>
-              <TextField
-                fullWidth
-                size="small"
-                type="number"
-                label="Stop Loss (%)"
-                disabled={isRunning}
-                value={config.stopLossPercent}
-                onChange={(e) => onChangeConfig('stopLossPercent', parsePositiveNumber(e.target.value, 5))}
-                inputProps={{ step: 0.5, min: 0.5 }}
+                value={config.maxMarketCapPercent}
+                onChange={(e) => onChangeConfig('maxMarketCapPercent', parsePositiveNumber(e.target.value, 1))}
+                inputProps={{ step: 0.1, min: 0.1, max: 10 }}
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
@@ -325,11 +419,11 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 fullWidth
                 size="small"
                 type="number"
-                label="Trailing Stop (%)"
-                disabled={isRunning || !config.useTrailingStop}
-                value={config.trailingStopPercent}
-                onChange={(e) => onChangeConfig('trailingStopPercent', parsePositiveNumber(e.target.value, 2))}
-                inputProps={{ step: 0.5, min: 0.5 }}
+                label="ถือสูงสุด (ตัว)"
+                disabled={isRunning}
+                value={config.maxOpenPositions}
+                onChange={(e) => onChangeConfig('maxOpenPositions', Math.max(1, Math.round(parsePositiveNumber(e.target.value, 1))))}
+                inputProps={{ step: 1, min: 1, max: 20 }}
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
@@ -348,7 +442,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid size={{ xs: 6, sm: 4 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -363,8 +457,63 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
             </Grid>
           </Grid>
 
-          {/* Switches คุมโหมดจำลอง */}
-          <Stack direction={{ xs: 'column', sm: 'row' }} flexWrap="wrap" useFlexGap gap={1.5} mt={1.5}>
+          {/* กล่องคำนวณ Auto Stop Loss (รักษากำไรครึ่งหนึ่งของไม้ก่อนหน้า) */}
+          <Box
+            sx={{
+              mt: 1.5,
+              p: 1.25,
+              borderRadius: '10px',
+              backgroundColor: 'rgba(245, 158, 11, 0.07)',
+              border: '1px solid rgba(245, 158, 11, 0.25)',
+            }}
+          >
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  color="warning"
+                  disabled={isRunning}
+                  checked={config.autoStopLossFromProfit}
+                  onChange={(e) => onChangeConfig('autoStopLossFromProfit', e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant="caption" fontWeight={700} fontFamily="Prompt">
+                  คำนวณ Stop Loss อัตโนมัติ (รักษากำไร 50% ของไม้ก่อนหน้า)
+                </Typography>
+              }
+              sx={{ m: 0 }}
+            />
+            {config.autoStopLossFromProfit ? (
+              <Stack direction="row" flexWrap="wrap" useFlexGap gap={1} mt={0.75} alignItems="center">
+                <Chip
+                  size="small"
+                  color="warning"
+                  label={`Auto SL: -${autoStopLoss.conservativeLossPercent}% (R:R 1:${autoStopLoss.riskRewardRatio})`}
+                  sx={{ height: 22, fontSize: '0.7rem', fontWeight: 700, fontFamily: 'Prompt' }}
+                />
+                <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.7rem' }}>
+                  (Breakeven กันทุนเดิม: -{autoStopLoss.breakevenLossPercent}%)
+                </Typography>
+              </Stack>
+            ) : (
+              <Box mt={1}>
+                <TextField
+                  size="small"
+                  type="number"
+                  label="Stop Loss กำหนดเอง (%)"
+                  disabled={isRunning}
+                  value={config.stopLossPercent}
+                  onChange={(e) => onChangeConfig('stopLossPercent', parsePositiveNumber(e.target.value, 5))}
+                  inputProps={{ step: 0.5, min: 0.5 }}
+                  sx={{ width: 180, '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                />
+              </Box>
+            )}
+          </Box>
+
+          {/* Switches คุม Trailing / Slippage / Liquidity */}
+          <Stack direction={{ xs: 'column', sm: 'row' }} flexWrap="wrap" useFlexGap gap={1} mt={1.25} alignItems={{ xs: 'flex-start', sm: 'center' }}>
             <FormControlLabel
               control={
                 <Switch
@@ -375,7 +524,8 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                   onChange={(e) => onChangeConfig('useTrailingStop', e.target.checked)}
                 />
               }
-              label={<Typography variant="caption" fontFamily="Prompt">เปิด Trailing Stop</Typography>}
+              label={<Typography variant="caption" fontFamily="Prompt">Trailing Stop ({config.trailingStopPercent}%)</Typography>}
+              sx={{ m: 0 }}
             />
             <FormControlLabel
               control={
@@ -388,6 +538,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 />
               }
               label={<Typography variant="caption" fontFamily="Prompt">จำลอง Slippage</Typography>}
+              sx={{ m: 0 }}
             />
             <FormControlLabel
               control={
@@ -399,7 +550,8 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                   onChange={(e) => onChangeConfig('enforceLiquidityCheck', e.target.checked)}
                 />
               }
-              label={<Typography variant="caption" fontFamily="Prompt">ตรวจสภาพคล่องก่อนจับคู่ขาย</Typography>}
+              label={<Typography variant="caption" fontFamily="Prompt">ตรวจสภาพคล่องก่อนขาย</Typography>}
+              sx={{ m: 0 }}
             />
           </Stack>
         </Box>
@@ -409,4 +561,3 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
 };
 
 export default BotConfigPanel;
-
