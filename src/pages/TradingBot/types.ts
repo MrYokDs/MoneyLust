@@ -86,6 +86,8 @@ export interface PaperAccountState {
   selectedPortfolioId: string;
   /** เงินต้นตั้งต้นของพอร์ตจำลอง (USD) */
   initialCash: number;
+  /** เป้าหมายมูลค่าพอร์ตจำลองที่ต้องการไปให้ถึง (USD) */
+  targetEquity: number;
   /** เงินสดคงเหลือที่พร้อมเทรด (USD) */
   availableCash: number;
   /** รายการหุ้นที่บอทกำลังถืออยู่ */

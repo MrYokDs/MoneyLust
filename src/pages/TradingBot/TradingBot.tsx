@@ -23,10 +23,12 @@ import BotHeaderBar from './sections/BotHeaderBar';
 import PaperPortfolioCards from './sections/PaperPortfolioCards';
 import BotConfigPanel from './sections/BotConfigPanel';
 import BotPositionsAndLogSection from './sections/BotPositionsAndLogSection';
+import PaperAccountSettingsModal from './sections/PaperAccountSettingsModal';
 
 const STORAGE_BOT_CONFIG_KEY = 'moneylust_paper_bot_config';
 const STORAGE_PAPER_ACCOUNT_KEY = 'moneylust_paper_bot_account';
 const DEFAULT_PAPER_CASH = 2000;
+const DEFAULT_PAPER_TARGET = 5000;
 
 /**
  * โหลดค่าตั้งค่าบอทจาก LocalStorage (หากไม่มีจะใช้ DEFAULT_BOT_CONFIG)
@@ -52,7 +54,15 @@ const loadSavedPaperAccount = (): PaperAccountState => {
   try {
     const raw = localStorage.getItem(STORAGE_PAPER_ACCOUNT_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      return {
+        selectedPortfolioId: parsed.selectedPortfolioId || 'paper-default',
+        initialCash: Number(parsed.initialCash) > 0 ? Number(parsed.initialCash) : DEFAULT_PAPER_CASH,
+        targetEquity: Number(parsed.targetEquity) > 0 ? Number(parsed.targetEquity) : DEFAULT_PAPER_TARGET,
+        availableCash: Number(parsed.availableCash) >= 0 ? Number(parsed.availableCash) : DEFAULT_PAPER_CASH,
+        positions: Array.isArray(parsed.positions) ? parsed.positions : [],
+        trades: Array.isArray(parsed.trades) ? parsed.trades : [],
+      };
     }
   } catch {
     // ignore
@@ -60,6 +70,7 @@ const loadSavedPaperAccount = (): PaperAccountState => {
   return {
     selectedPortfolioId: 'paper-default',
     initialCash: DEFAULT_PAPER_CASH,
+    targetEquity: DEFAULT_PAPER_TARGET,
     availableCash: DEFAULT_PAPER_CASH,
     positions: [],
     trades: [],
@@ -80,6 +91,7 @@ export const TradingBot: React.FC = () => {
 
   // ค่าเริ่มต้นของบอทต้องเป็น false (ปิดอยู่เสมอจนกว่าผู้ใช้จะกดเปิดเอง)
   const [isRunning, setIsRunning] = useState<boolean>(false);
+  const [openAccountModal, setOpenAccountModal] = useState<boolean>(false);
   const [config, setConfig] = useState<BotConfig>(loadSavedBotConfig);
   const [paperAccount, setPaperAccount] = useState<PaperAccountState>(loadSavedPaperAccount);
   const [logs, setLogs] = useState<BotLogEntry[]>([
@@ -159,6 +171,7 @@ export const TradingBot: React.FC = () => {
    */
   const handleSelectPortfolio = (portfolioId: string): void => {
     let baseCash = DEFAULT_PAPER_CASH;
+    let targetEquity = DEFAULT_PAPER_TARGET;
     let label = 'พอร์ตจำลองมาตรฐาน';
 
     if (portfolioId !== 'paper-default') {
@@ -166,6 +179,10 @@ export const TradingBot: React.FC = () => {
       if (target) {
         const summary = calculatePortfolioSummary(target, savedPlans, exchangeRate);
         baseCash = summary.currentPortfolioValue > 0 ? Number(summary.currentPortfolioValue.toFixed(2)) : DEFAULT_PAPER_CASH;
+        targetEquity =
+          target.growthPlan?.targetAmount && target.growthPlan.targetAmount > 0
+            ? target.growthPlan.targetAmount
+            : Math.max(Math.round(baseCash * 2), DEFAULT_PAPER_TARGET);
         label = `อ้างอิงพอร์ต ${target.name}`;
       }
     }
@@ -173,12 +190,44 @@ export const TradingBot: React.FC = () => {
     setPaperAccount({
       selectedPortfolioId: portfolioId,
       initialCash: baseCash,
+      targetEquity,
       availableCash: baseCash,
       positions: [],
       trades: [],
     });
-    appendLog('info', `เปลี่ยนพอร์ตจำลองเป็น "${label}" (เงินตั้งต้น $${baseCash.toLocaleString()})`);
+    appendLog('info', `เปลี่ยนพอร์ตจำลองเป็น "${label}" (เงินตั้งต้น $${baseCash.toLocaleString()} | เป้าหมาย $${targetEquity.toLocaleString()})`);
     enqueueSnackbar(`สลับพอร์ตจำลองเป็น ${label} เรียบร้อย`, { variant: 'success' });
+  };
+
+  /**
+   * บันทึกการตั้งค่าเงินต้นตั้งต้นและเป้าหมายใหม่ของพอร์ตจำลอง
+   * 
+   * @param initialCash - เงินต้นตั้งต้นใหม่ (USD)
+   * @param targetEquity - เป้าหมายมูลค่าพอร์ตใหม่ (USD)
+   * @param resetPositionsAndTrades - true หากต้องการล้างหุ้นที่ถือและประวัติเทรดเดิมออกด้วย
+   * @returns void
+   */
+  const handleSaveAccountSettings = (
+    initialCash: number,
+    targetEquity: number,
+    resetPositionsAndTrades: boolean
+  ): void => {
+    setPaperAccount((prev) => {
+      const cashDelta = initialCash - prev.initialCash;
+      return {
+        ...prev,
+        initialCash,
+        targetEquity,
+        availableCash: resetPositionsAndTrades ? initialCash : Math.max(0, prev.availableCash + cashDelta),
+        positions: resetPositionsAndTrades ? [] : prev.positions,
+        trades: resetPositionsAndTrades ? [] : prev.trades,
+      };
+    });
+    appendLog(
+      'info',
+      `อัปเดตพอร์ตจำลอง: เงินต้น $${initialCash.toLocaleString()} | เป้าหมาย $${targetEquity.toLocaleString()}${resetPositionsAndTrades ? ' (รีเซ็ตประวัติใหม่)' : ''}`
+    );
+    enqueueSnackbar('บันทึกเงินต้นและเป้าหมายพอร์ตจำลองเรียบร้อยแล้ว', { variant: 'success' });
   };
 
   /**
@@ -276,11 +325,13 @@ export const TradingBot: React.FC = () => {
           lastScanTime={lastScanTime}
         />
 
-        {/* 2. การ์ดสรุปพอร์ตจำลอง */}
+        {/* 2. การ์ดสรุปพอร์ตจำลอง + แถบเป้าหมาย */}
         <PaperPortfolioCards
           account={paperAccount}
           exchangeRate={exchangeRate}
           maxOpenPositions={config.maxOpenPositions}
+          isRunning={isRunning}
+          onEditAccountSettings={() => setOpenAccountModal(true)}
         />
 
         {/* 3. แผงตั้งค่ากลยุทธ์ (ซ้าย) + หุ้นที่ถือ/ประวัติ/Activity Log (ขวา) */}
@@ -304,6 +355,16 @@ export const TradingBot: React.FC = () => {
             />
           </Grid>
         </Grid>
+
+        {/* 4. หน้าต่างตั้งค่าเงินต้นและเป้าหมายพอร์ตจำลอง */}
+        <PaperAccountSettingsModal
+          open={openAccountModal}
+          onClose={() => setOpenAccountModal(false)}
+          currentInitialCash={paperAccount.initialCash}
+          currentTargetEquity={paperAccount.targetEquity}
+          exchangeRate={exchangeRate}
+          onSave={handleSaveAccountSettings}
+        />
       </Container>
     </Box>
   );

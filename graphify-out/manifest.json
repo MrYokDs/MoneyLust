@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797505956.3963974,
-    "seen": 1797505988.8894007,
-    "ast_hash": "cb189e6eb59a22a322de7a8fc9d88bda",
+    "mtime": 1797506199.2178013,
+    "seen": 1797506221.1097987,
+    "ast_hash": "75cf80293552a51aaa80666d6d371e2b",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,8 +90,8 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797505956.37018,
-    "seen": 1797505988.8894231,
+    "mtime": 1797506023.6932058,
+    "seen": 1797506221.1098177,
     "ast_hash": "5eefc56d3bf25dfd4a523b6d8b71eedc",
     "semantic_hash": ""
   },
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797505984.9456315,
-    "seen": 1797505988.889481,
-    "ast_hash": "5acbfed7bb5821940cd8f9c2590d2084",
+    "mtime": 1797506199.1934686,
+    "seen": 1797506221.109867,
+    "ast_hash": "ddb952da29c6b0941e9da99db2864e1c",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -828,15 +828,21 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/PaperPortfolioCards.tsx": {
-    "mtime": 1797505985.3981676,
-    "seen": 1797505988.889485,
-    "ast_hash": "f2bea9959eb1e6501c816754662003f4",
+    "mtime": 1797506199.1634874,
+    "seen": 1797506221.1098728,
+    "ast_hash": "7358d7f40080d5d35bddb1bd1b252f9a",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/types.ts": {
-    "mtime": 1797505985.513883,
-    "seen": 1797505988.8894854,
-    "ast_hash": "e9a8f10aede7e25d85a9d66211f6b4c0",
+    "mtime": 1797506199.1135318,
+    "seen": 1797506221.109874,
+    "ast_hash": "97d098bbcd7a0f129296262e246ad79e",
+    "semantic_hash": ""
+  },
+  "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx": {
+    "mtime": 1797506199.138965,
+    "seen": 1797506221.1098719,
+    "ast_hash": "3ad54ececa6ec881ee53bbc1e62feec6",
     "semantic_hash": ""
   }
 }
