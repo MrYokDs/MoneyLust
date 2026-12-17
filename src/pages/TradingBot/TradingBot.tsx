@@ -39,6 +39,7 @@ import {
   DEFAULT_BOT_CONFIG,
   PaperAccountState,
   PaperPosition,
+  PendingBuyOrder,
 } from './types';
 import BotHeaderBar from './sections/BotHeaderBar';
 import PaperPortfolioCards from './sections/PaperPortfolioCards';
@@ -152,6 +153,7 @@ export const TradingBot: React.FC = () => {
   const rateLimitUntilRef = useRef<number | null>(null);
   const noPickSinceRef = useRef<number>(Date.now());
   const fallbackTimerRef = useRef<number | null>(null);
+  const pendingBuyOrderRef = useRef<PendingBuyOrder | null>(null);
 
   // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
   useEffect(() => {
@@ -204,7 +206,7 @@ export const TradingBot: React.FC = () => {
         level,
         message,
       },
-      ...prev.slice(0, 119),
+      ...prev.slice(0, 199),
     ]);
   }, []);
 
@@ -361,6 +363,7 @@ export const TradingBot: React.FC = () => {
         window.clearTimeout(fallbackTimerRef.current);
         fallbackTimerRef.current = null;
       }
+      pendingBuyOrderRef.current = null;
       return;
     }
 
@@ -510,6 +513,66 @@ export const TradingBot: React.FC = () => {
         }
         nextPositions = remainingPositions;
 
+        // 1.5 ตรวจสอบคำสั่งตั้งรอ Buy Limit จากรอบก่อน (หากราคาแท่งเทียน 1m ลงมาแตะราคาที่ตั้งรอ ถือว่าซื้อสำเร็จทันที!)
+        if (pendingBuyOrderRef.current && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
+          const pending = pendingBuyOrderRef.current;
+          pendingBuyOrderRef.current = null;
+
+          if (!nextPositions.some((p) => p.symbol === pending.symbol) && !soldSymbolsThisCycle.has(pending.symbol)) {
+            const pendBarsRes = await fetchWebullIntradayBars(pending.symbol, replayBarCount);
+            const liveScreener = screenerMap.get(pending.symbol);
+            const relevantPendBars = pendBarsRes.success
+              ? pendBarsRes.bars.filter((b) => !b.timestampMs || b.timestampMs >= pending.createdAtMs - 60_000)
+              : [];
+            const touchedLimitInBars = relevantPendBars.some((b) => b.low > 0 && b.low <= pending.limitPrice);
+            const touchedLimitLive = Boolean(liveScreener && liveScreener.price > 0 && liveScreener.price <= pending.limitPrice);
+
+            if (touchedLimitInBars || touchedLimitLive) {
+              const fillStockObj: ScreenerStockItem = {
+                symbol: pending.symbol,
+                name: pending.name,
+                price: pending.limitPrice,
+                change: liveScreener?.change ?? pending.stockSnapshot.change,
+                changePercent: liveScreener?.changePercent ?? pending.stockSnapshot.changePercent,
+                volume: liveScreener?.volume ?? pending.stockSnapshot.volume,
+                marketCap: liveScreener?.marketCap ?? pending.stockSnapshot.marketCap,
+                sparkline: liveScreener?.sparkline ?? pending.stockSnapshot.sparkline,
+              };
+              const equalTrancheBudgetInclusive = Number((pending.allowedBudget / pending.maxTranches).toFixed(2));
+              const firstTrancheBudget = Math.min(equalTrancheBudgetInclusive, nextCash);
+              const buyRes = simulateBuyExecution(
+                fillStockObj,
+                firstTrancheBudget,
+                pending.allowedBudget,
+                pending.maxTranches,
+                config,
+                undefined,
+                pending.entryRank
+              );
+              if (buyRes) {
+                nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
+                nextPositions.push(buyRes.position);
+                newTrades.unshift(buyRes.trade);
+                stateChanged = true;
+                noPickSinceRef.current = Date.now();
+                if (fallbackTimerRef.current) {
+                  window.clearTimeout(fallbackTimerRef.current);
+                  fallbackTimerRef.current = null;
+                }
+                appendLog(
+                  'success',
+                  `✅ คำสั่งตั้งรอ Buy Limit [#${pending.entryRank}] ${pending.symbol} จับคู่สำเร็จ @ $${buyRes.trade.price.toFixed(3)} (${buyRes.trade.shares} หุ้น | แบ่ง ${pending.maxTranches} ไม้ | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)})`
+                );
+              }
+            } else {
+              appendLog(
+                'info',
+                `⏳ ยกเลิกคำสั่งตั้งรอ Buy Limit [#${pending.entryRank}] ${pending.symbol} @ $${pending.limitPrice.toFixed(3)} (ราคายังไม่ลงมาแตะในรอบนี้) — สแกนหาตัวใหม่ต่อ`
+              );
+            }
+          }
+        }
+
         // 2. ตรวจสอบช่วงเวลาเข้าซื้อตามโน้ตเตือนสติ (หากเปิดสวิตช์ไว้)
         const now = new Date();
         const seasonInfo = getUsMarketSeasonInfo(now);
@@ -543,15 +606,16 @@ export const TradingBot: React.FC = () => {
           for (let rankIdx = 0; rankIdx < topList.length; rankIdx++) {
             const candidate = topList[rankIdx];
             const candidateRank = rankIdx + 1;
+            const rankPrefix = `[สแกน #${candidateRank}] ${candidate.symbol} (+${candidate.changePercent.toFixed(1)}% | $${candidate.price.toFixed(3)})`;
             // ห้ามซื้อซ้ำตัวที่ยังถืออยู่ หรือเพิ่งปิดขายในรอบเดียวกัน (หากจะเข้าใหม่รอบหน้าต้องเริ่มประเมินเงื่อนไขทั้งหมดใหม่)
             if (nextPositions.some((p) => p.symbol === candidate.symbol) || soldSymbolsThisCycle.has(candidate.symbol)) {
               continue;
             }
 
-            // ดึงแท่งเทียน 1m เพื่อตรวจสอบทั้งเงื่อนไขพิเศษ "หุ้นเพิ่งพุ่ง ≤ 25%" และ "กฎห้ามซื้อยอดดอย 30 นาที"
+            // ดึงแท่งเทียน 1m ย้อนหลัง 960 แท่ง (~16 ชม.) เพื่อครอบคลุมยอดสูงสุดตั้งแต่ After-Hours ก่อนหน้า -> Pre-Market -> ตลาดเปิด
             const barsRes =
               config.enablePullbackGuard || config.enableFreshNewsBreakout
-                ? await fetchWebullIntradayBars(candidate.symbol, 240)
+                ? await fetchWebullIntradayBars(candidate.symbol, 960)
                 : { success: false, bars: [] };
             const candidateBars = barsRes.success ? barsRes.bars : [];
             const isFreshBreakout = isFreshBreakoutCandidate(candidate, candidateBars, config);
@@ -572,7 +636,7 @@ export const TradingBot: React.FC = () => {
               const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
               // สลับพอร์ตเพื่อเข้าหุ้นเพิ่งพุ่ง: บล็อกทั้งข่าวร้ายวิกฤตและข่าวเพิ่มทุน/ลบ
               if (newsRes.isCriticalBadNews || newsRes.isOfferingOrSoftBadNews) {
-                appendLog('warning', `บล็อกสลับพอร์ต ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อ`);
+                appendLog('warning', `${rankPrefix} -> บล็อกสลับพอร์ต: พบ${newsRes.labelThai}`);
                 continue;
               }
               if (!newsRes.hasPositiveNews) continue;
@@ -593,6 +657,9 @@ export const TradingBot: React.FC = () => {
               currentTotalEquity
             );
             if (!check.eligible) {
+              if (hasFreeSlot && nextCash >= 10) {
+                appendLog('info', `${rankPrefix} -> ข้าม: ${check.reason}`);
+              }
               continue;
             }
 
@@ -610,7 +677,7 @@ export const TradingBot: React.FC = () => {
                 const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
                 // หุ้นเพิ่งพุ่ง 5 นาทีล่าสุด ≤ 25%: บล็อกข่าวร้ายวิกฤต/เพิ่มทุน และต้องมีข่าวดีหรือข่าวเก็งกำไรยืนยันจริง
                 if (newsRes.isCriticalBadNews || newsRes.isOfferingOrSoftBadNews) {
-                  appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อตอนเพิ่งพุ่ง`);
+                  appendLog('warning', `${rankPrefix} -> บล็อกตอนเพิ่งพุ่ง: พบ${newsRes.labelThai}`);
                   continue;
                 }
                 if (newsRes.hasPositiveNews) {
@@ -629,6 +696,10 @@ export const TradingBot: React.FC = () => {
               );
 
               if (!pullback.canBuy) {
+                appendLog(
+                  'info',
+                  `${rankPrefix} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / 30น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%) -> ข้าม: ${pullback.reason}`
+                );
                 // เก็บเข้ากลุ่มสำรอง (ผ่าน Volume/งบ/กฎ Penny แล้ว แค่ยังไม่ย่อครบ 100%)
                 if (hasFreeSlot && nextCash >= 10) {
                   fallbackPool.push({
@@ -646,7 +717,7 @@ export const TradingBot: React.FC = () => {
               // ช่วงย่อตัว: บล็อกเฉพาะข่าวร้ายวิกฤต (ล้มละลาย/SEC/Fraud/เพิกถอน) ส่วนข่าวเพิ่มทุนยอมให้เก็งกำไรได้พร้อมแจ้งเตือน
               const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
               if (newsRes.isCriticalBadNews) {
-                appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ยกเลิกการเข้าซื้อ`);
+                appendLog('warning', `${rankPrefix} -> บล็อกข่าวร้ายวิกฤต: พบ${newsRes.labelThai}`);
                 continue;
               }
               const newsTag = newsRes.isOfferingOrSoftBadNews
@@ -753,6 +824,41 @@ export const TradingBot: React.FC = () => {
                 );
               }
             } else if (!fallbackTimerRef.current) {
+              // ตั้งคำสั่งรอ Buy Limit ให้หุ้นอันดับต้นๆ ที่ใกล้ผ่านเกณฑ์ย่อตัว (เพื่อตรวจจับคู่ในรอบถัดไป)
+              if (fallbackPool.length > 0 && !pendingBuyOrderRef.current) {
+                const topNear = fallbackPool[0];
+                const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 10);
+                const refHigh = Math.min(topNear.pullback.sessionHigh, topNear.pullback.windowHigh);
+                const targetLimit = Number(Math.max(0.001, refHigh * (1 - minPullbackPct / 100)).toFixed(4));
+                if (targetLimit < topNear.stock.price) {
+                  pendingBuyOrderRef.current = {
+                    id: `pend-${topNear.stock.symbol}-${Date.now()}`,
+                    symbol: topNear.stock.symbol,
+                    name: topNear.stock.name,
+                    entryRank: topNear.entryRank,
+                    limitPrice: targetLimit,
+                    allowedBudget: topNear.allowedBudget,
+                    cappedByMarketCap: topNear.cappedByMarketCap,
+                    maxTranches: topNear.maxTranches,
+                    stockSnapshot: {
+                      price: topNear.stock.price,
+                      change: topNear.stock.change,
+                      changePercent: topNear.stock.changePercent,
+                      volume: topNear.stock.volume,
+                      marketCap: topNear.stock.marketCap,
+                      sparkline: topNear.stock.sparkline,
+                    },
+                    reason: `ตั้งรอ Buy Limit ย่อครบ -${minPullbackPct}%`,
+                    createdAt: dayjs().format('HH:mm:ss'),
+                    createdAtMs: Date.now(),
+                  };
+                  appendLog(
+                    'info',
+                    `📌 ตั้งคำสั่งรอ Buy Limit [#${topNear.entryRank}] ${topNear.stock.symbol} @ $${targetLimit.toFixed(3)} (รอราคาย่อครบ -${minPullbackPct}% — เช็กจับคู่ในรอบถัดไป)`
+                  );
+                }
+              }
+
               const waitMs = Math.max(5_000, FALLBACK_WAIT_MS - elapsedNoPickMs);
               appendLog(
                 'info',

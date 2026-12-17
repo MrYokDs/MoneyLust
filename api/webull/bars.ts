@@ -36,13 +36,13 @@ function parseBarTimestampMs(rawTime: any): number {
 }
 
 /**
- * ดึงข้อมูลแท่งเทียน 1 นาที ย้อนหลังจาก Webull OpenAPI (รวม Extended Hours)
+ * ดึงข้อมูลแท่งเทียน 1 นาที ย้อนหลังจาก Webull OpenAPI (รวม Extended Hours ครอบคลุม AF + PM + ตลาดเปิด)
  * 
  * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
- * @param count - จำนวนแท่งเทียน 1 นาทีที่ต้องการดึง (ค่าเริ่มต้น 240 แท่ง = 4 ชม.)
+ * @param count - จำนวนแท่งเทียน 1 นาทีที่ต้องการดึง (ค่าเริ่มต้น 960 แท่ง = 16 ชม. ครอบคลุม AF ก่อนหน้า + PM + ตลาดเปิด)
  * @returns Promise<WebullBarItem[]> รายการแท่งเทียนเรียงจากเก่าไปใหม่
  */
-async function fetchBarsDirect(symbol: string, count = 240): Promise<WebullBarItem[]> {
+async function fetchBarsDirect(symbol: string, count = 960): Promise<WebullBarItem[]> {
   const raw = await executeWebullRequest<any>({
     method: 'GET',
     uri: '/market-data/stocks/bars',
@@ -79,9 +79,11 @@ async function fetchBarsDirect(symbol: string, count = 240): Promise<WebullBarIt
     }
   }
 
-  // เรียงแท่งเทียนจากเก่าไปใหม่เสมอเพื่อให้การไล่เช็กตามลำดับเวลาแม่นยำ
+  // เรียงแท่งเทียนจากเก่าไปใหม่เสมอ และกรองเฉพาะช่วง 24 ชม. ล่าสุด (ครอบคลุม AF ก่อนหน้า -> PM -> ตลาดเปิดวันนี้)
   bars.sort((a, b) => a.timestampMs - b.timestampMs);
-  return bars;
+  const cutoff24hMs = Date.now() - 24 * 3600_000;
+  const recentBars = bars.filter((b) => !b.timestampMs || b.timestampMs >= cutoff24hMs);
+  return recentBars.length > 0 ? recentBars : bars;
 }
 
 /**
@@ -100,7 +102,7 @@ export default async function handler(req: any, res: any) {
   }
 
   const symbol = (req.query?.symbol || '').toString().trim().toUpperCase();
-  const count = Math.min(480, Math.max(30, parseInt((req.query?.count || '240').toString(), 10) || 240));
+  const count = Math.min(1200, Math.max(30, parseInt((req.query?.count || '960').toString(), 10) || 960));
 
   if (!symbol) {
     return res.status(400).json({ success: false, bars: [], message: 'Missing symbol parameter' });

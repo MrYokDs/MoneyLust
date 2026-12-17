@@ -154,6 +154,29 @@ export interface BotLogEntry {
   message: string;
 }
 
+/** คำสั่งตั้งรอซื้อ (Pending Buy Limit) สำหรับหุ้นอันดับต้นๆ ที่ใกล้ผ่านเกณฑ์ย่อตัว รอเช็กจับคู่ในรอบถัดไป */
+export interface PendingBuyOrder {
+  id: string;
+  symbol: string;
+  name: string;
+  entryRank: number;
+  limitPrice: number;
+  allowedBudget: number;
+  cappedByMarketCap: boolean;
+  maxTranches: number;
+  stockSnapshot: {
+    price: number;
+    change: number;
+    changePercent: number;
+    volume: number;
+    marketCap: number;
+    sparkline: number[];
+  };
+  reason: string;
+  createdAt: string;
+  createdAtMs: number;
+}
+
 export interface PaperAccountState {
   /** รหัสพอร์ตจำลองที่เลือก ('paper-default' หรือผูกค่าเริ่มต้นจากพอร์ตในระบบ) */
   selectedPortfolioId: string;
