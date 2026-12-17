@@ -4,6 +4,8 @@
  * ตรวจจับ Daylight Saving Time (DST) และคำนวณช่วงเวลาเข้าซื้อที่ปรับตามฤดูกาล
  */
 
+import { getMarketHolidayForUsDate } from './finnhubMarketHolidays';
+
 export interface TradingWindowItem {
   id: number;
   timeRange: string;
@@ -96,10 +98,10 @@ export const isUsMarketOpen = (date: Date = new Date()): boolean => {
 };
 
 export interface UsMarket23hSessionStatus {
-  /** true หากตลาดอยู่ในช่วงเปิดซื้อขาย (รวม 23/5 Overnight) */
+  /** true หากตลาดอยู่ในช่วงเปิดซื้อขาย (Pre-Market / ตลาดปกติ / After-Hours) */
   isTradingActive: boolean;
   /** ชื่อรอบตลาดปัจจุบัน */
-  session: 'PRE_MARKET' | 'REGULAR' | 'AFTER_HOURS' | 'OVERNIGHT' | 'DAILY_PAUSE' | 'WEEKEND';
+  session: 'PRE_MARKET' | 'REGULAR' | 'AFTER_HOURS' | 'OVERNIGHT' | 'DAILY_PAUSE' | 'WEEKEND' | 'HOLIDAY';
   /** ป้ายภาษาไทยสำหรับแสดงใน Log */
   labelThai: string;
   /** ช่วงเวลา Screener ที่เหมาะสมที่สุดสำหรับรอบนั้น */
@@ -107,11 +109,31 @@ export interface UsMarket23hSessionStatus {
 }
 
 /**
- * ตรวจสอบสถานะรอบตลาดหุ้นสหรัฐฯ โดยเปิดทำงานเฉพาะ 3 ช่วงหลักที่มีสภาพคล่องจริง (จันทร์–ศุกร์ 04:00–19:59 ET):
- * - Pre-Market: 04:00 – 09:29 ET -> 'preMarket'
- * - Regular (ตลาดปกติ): 09:30 – 15:59 ET -> '1d'
- * - After-Hours: 16:00 – 19:59 ET -> 'afterHours'
- * - ช่วง Overnight (20:00 – 03:59 ET) และวันเสาร์–อาทิตย์ -> พักการยิง API อัตโนมัติเพื่อกันราคาค้าง
+ * แปลงวันที่เป็นสตริง YYYY-MM-DD ตามเวลา New York (America/New_York)
+ * 
+ * @param date - วันที่และเวลาที่ต้องการแปลง
+ * @returns สตริง YYYY-MM-DD ฝั่งสหรัฐฯ
+ */
+export const getUsNyDateIso = (date: Date = new Date()): string => {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value])
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
+/**
+ * ตรวจสอบสถานะรอบตลาดหุ้นสหรัฐฯ โดยเปิดทำงานเฉพาะ 3 ช่วงหลักที่มีสภาพคล่องจริง (จันทร์–ศุกร์)
+ * เชื่อมต่อปฏิทินวันหยุดและวันเปิดครึ่งวันจากแหล่งเดียวกับ "โน้ตเตือนสติ -> วันหยุดตลาด" (Finnhub + มาตรฐาน US):
+ * - วันหยุดเต็มวัน (Holiday) และ เสาร์–อาทิตย์ -> พักการยิง API อัตโนมัติ
+ * - วันเปิดครึ่งวัน (Early Close ปิด 13:00 ET เช่น 24 ธ.ค.) -> PM 04:00–09:29, ตลาดปกติ 09:30–12:59, AF 13:00–16:59 ET
+ * - วันทำการปกติ -> PM 04:00–09:29, ตลาดปกติ 09:30–15:59, AF 16:00–19:59 ET
  * 
  * @param date - เวลาปัจจุบัน
  * @returns UsMarket23hSessionStatus สถานะรอบตลาดและโหมด Screener ที่ตรงรอบจริง
@@ -132,41 +154,67 @@ export const getUsMarket23hSessionStatus = (date: Date = new Date()): UsMarket23
     };
   }
 
-  // 2. ช่วง Overnight / พักตลาดนอกรอบ PM-1d-AF (20:00 – 03:59 ET) -> พักอัตโนมัติ
-  if (currentNyMinutes >= 20 * 60 || currentNyMinutes < 4 * 60) {
+  // 2. ตรวจสอบวันหยุดนักขัตฤกษ์ / วันเปิดครึ่งวัน (ตรงกับโน้ตเตือนสติ 100%)
+  const nyDateIso = getUsNyDateIso(date);
+  const holiday = getMarketHolidayForUsDate(nyDateIso);
+
+  if (holiday && holiday.isClosedAllDay && !holiday.isBankHolidayOnly) {
     return {
       isTradingActive: false,
-      session: 'DAILY_PAUSE',
-      labelThai: 'นอกช่วง PM / ตลาดปกติ / AF (20:00–04:00 ET) — พักบอทรอเปิด Pre-Market 04:00 ET',
-      scanPeriod: 'afterHours',
-    };
-  }
-
-  // 3. Pre-Market (04:00 – 09:29 ET)
-  if (currentNyMinutes >= 4 * 60 && currentNyMinutes < 9 * 60 + 30) {
-    return {
-      isTradingActive: true,
-      session: 'PRE_MARKET',
-      labelThai: 'Pre-Market (04:00–09:30 ET)',
+      session: 'HOLIDAY',
+      labelThai: `วันหยุดตลาดหุ้นสหรัฐฯ: ${holiday.eventNameTh} (ปิดเต็มวัน — พักบอทอัตโนมัติ)`,
       scanPeriod: 'preMarket',
     };
   }
 
-  // 4. Regular Market (09:30 – 15:59 ET)
-  if (currentNyMinutes >= 9 * 60 + 30 && currentNyMinutes < 16 * 60) {
+  // กำหนดเวลาปิดตลาดปกติและปิด After-Hours (กรณีวันเปิดครึ่งวัน ปิดปกติ 13:00 ET และปิด AF 17:00 ET)
+  const isEarlyClose = Boolean(holiday && holiday.isEarlyClose && !holiday.isBankHolidayOnly);
+  const regularCloseMinutes = isEarlyClose ? 13 * 60 : 16 * 60;
+  const afterHoursCloseMinutes = isEarlyClose ? 17 * 60 : 20 * 60;
+
+  // 3. ช่วง Overnight / พักตลาดนอกรอบ PM-1d-AF -> พักอัตโนมัติ
+  if (currentNyMinutes >= afterHoursCloseMinutes || currentNyMinutes < 4 * 60) {
+    return {
+      isTradingActive: false,
+      session: 'DAILY_PAUSE',
+      labelThai: isEarlyClose
+        ? `จบช่วงวันเปิดครึ่งวัน (${holiday?.eventNameTh} ปิด AF 17:00 ET) — พักบอทรอ Pre-Market 04:00 ET`
+        : 'นอกช่วง PM / ตลาดปกติ / AF (20:00–04:00 ET) — พักบอทรอเปิด Pre-Market 04:00 ET',
+      scanPeriod: 'afterHours',
+    };
+  }
+
+  // 4. Pre-Market (04:00 – 09:29 ET)
+  if (currentNyMinutes >= 4 * 60 && currentNyMinutes < 9 * 60 + 30) {
+    return {
+      isTradingActive: true,
+      session: 'PRE_MARKET',
+      labelThai: isEarlyClose
+        ? `Pre-Market วันครึ่งวัน (${holiday?.eventNameTh})`
+        : 'Pre-Market (04:00–09:30 ET)',
+      scanPeriod: 'preMarket',
+    };
+  }
+
+  // 5. Regular Market (09:30 – 15:59 ET หรือ 12:59 ET วันครึ่งวัน)
+  if (currentNyMinutes >= 9 * 60 + 30 && currentNyMinutes < regularCloseMinutes) {
     return {
       isTradingActive: true,
       session: 'REGULAR',
-      labelThai: 'ตลาดปกติ (09:30–16:00 ET)',
+      labelThai: isEarlyClose
+        ? `ตลาดปกติเปิดครึ่งวัน 09:30–13:00 ET (${holiday?.eventNameTh})`
+        : 'ตลาดปกติ (09:30–16:00 ET)',
       scanPeriod: '1d',
     };
   }
 
-  // 5. After-Hours (16:00 – 19:59 ET)
+  // 6. After-Hours (16:00 – 19:59 ET หรือ 13:00 – 16:59 ET วันครึ่งวัน)
   return {
     isTradingActive: true,
     session: 'AFTER_HOURS',
-    labelThai: 'After-Hours (16:00–20:00 ET)',
+    labelThai: isEarlyClose
+      ? `After-Hours วันครึ่งวัน 13:00–17:00 ET (${holiday?.eventNameTh})`
+      : 'After-Hours (16:00–20:00 ET)',
     scanPeriod: 'afterHours',
   };
 };
@@ -217,12 +265,18 @@ export const calculateActiveTradingMs = (startMs: number, endMs: number = Date.n
 
     const isWeekday = weekday !== 'Sat' && weekday !== 'Sun';
     if (isWeekday) {
-      const dayActiveStartMs = nyMidnightMs + 4 * 3600_000; // 04:00 ET (Pre-Market)
-      const dayActiveEndMs = nyMidnightMs + 20 * 3600_000; // 20:00 ET (End of After-Hours)
-      const overlapStart = Math.max(startMs, dayActiveStartMs);
-      const overlapEnd = Math.min(endMs, dayActiveEndMs);
-      if (overlapEnd > overlapStart) {
-        totalActiveMs += overlapEnd - overlapStart;
+      const nyDateIso = getUsNyDateIso(new Date(probeMs));
+      const holiday = getMarketHolidayForUsDate(nyDateIso);
+      const isClosedHoliday = Boolean(holiday && holiday.isClosedAllDay && !holiday.isBankHolidayOnly);
+      if (!isClosedHoliday) {
+        const isEarlyClose = Boolean(holiday && holiday.isEarlyClose && !holiday.isBankHolidayOnly);
+        const dayActiveStartMs = nyMidnightMs + 4 * 3600_000; // 04:00 ET (Pre-Market)
+        const dayActiveEndMs = nyMidnightMs + (isEarlyClose ? 17 : 20) * 3600_000; // 17:00 ET วันครึ่งวัน หรือ 20:00 ET วันปกติ
+        const overlapStart = Math.max(startMs, dayActiveStartMs);
+        const overlapEnd = Math.min(endMs, dayActiveEndMs);
+        if (overlapEnd > overlapStart) {
+          totalActiveMs += overlapEnd - overlapStart;
+        }
       }
     }
 

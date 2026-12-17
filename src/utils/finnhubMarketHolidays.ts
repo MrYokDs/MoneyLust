@@ -32,6 +32,36 @@ const STORAGE_API_KEY = 'moneylust_finnhub_api_token';
 const CACHE_DURATION_MS = 24 * 60 * 60 * 1000; // 24 ชั่วโมง
 
 /**
+ * ค้นหาข้อมูลวันหยุดหรือวันเปิดครึ่งวันของตลาดหุ้นสหรัฐฯ สำหรับวันที่ที่ระบุ (YYYY-MM-DD ตามเวลา New York)
+ * อ่านจากแคช Finnhub ที่อัปเดตทุกวันใน localStorage เป็นหลัก และผสานกับปฏิทินมาตรฐาน US เพื่อความตรงกัน 100% กับโน้ตเตือนสติ
+ * 
+ * @param usDateStr - วันที่ฝั่งสหรัฐฯ รูปแบบ YYYY-MM-DD (เช่น "2026-12-24")
+ * @returns MarketHolidayItem หากตรงกับวันหยุด/วันครึ่งวัน หรือ null หากเป็นวันทำการปกติ
+ */
+export const getMarketHolidayForUsDate = (usDateStr: string): MarketHolidayItem | null => {
+  if (!usDateStr || usDateStr.length < 10) return null;
+  const targetYear = parseInt(usDateStr.slice(0, 4), 10) || new Date().getFullYear();
+
+  // 1. ตรวจสอบจากแคช Finnhub ล่าสุดใน localStorage ก่อน (รวมวันหยุดพิเศษที่อาจประกาศเพิ่ม)
+  try {
+    const cached = localStorage.getItem(STORAGE_HOLIDAYS_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed?.data)) {
+        const hit = (parsed.data as MarketHolidayItem[]).find((h) => h.atDate === usDateStr);
+        if (hit) return hit;
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  // 2. สำรองจากปฏิทินมาตรฐาน US (NYSE/NASDAQ) ของปีนั้น
+  const fallbackList = getFallbackHolidays(targetYear);
+  return fallbackList.find((h) => h.atDate === usDateStr) || null;
+};
+
+/**
  * คำนวณวันศุกร์ประเสริฐ (Good Friday) ตามขั้นตอนวิธีคำนวณวันอีสเตอร์ (Anonymous Gregorian Algorithm)
  * 
  * @param year - ปี ค.ศ.

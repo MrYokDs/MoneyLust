@@ -14,6 +14,7 @@ import { useAppSelector } from '../../store';
 import { getCachedExchangeRate } from '../../utils/exchangeRate';
 import { calculatePortfolioSummary } from '../../utils/stockMath';
 import { checkActiveTradingWindow, getUsMarket23hSessionStatus, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
+import { fetchFinnhubHolidays } from '../../utils/finnhubMarketHolidays';
 import {
   BotRemoteSyncState,
   fetchBotRemoteState,
@@ -319,6 +320,15 @@ export const TradingBot: React.FC = () => {
   useEffect(() => {
     isRemoteModeRef.current = isRemoteMode;
   }, [isRemoteMode]);
+
+  // อัปเดตปฏิทินวันหยุดและวันเปิดครึ่งวันตลาดสหรัฐฯ อัตโนมัติตอนเปิดหน้าเว็บและทุกๆ 24 ชม. (ตรงกับโน้ตเตือนสติ)
+  useEffect(() => {
+    void fetchFinnhubHolidays();
+    const dailyHolidayRefresh = window.setInterval(() => {
+      void fetchFinnhubHolidays();
+    }, 24 * 60 * 60 * 1000);
+    return () => window.clearInterval(dailyHolidayRefresh);
+  }, []);
 
   /**
    * เพิ่มบันทึกข้อความใหม่ลงใน Activity Log (จำกัด 300 รายการล่าสุดและเซฟลง LocalStorage)
