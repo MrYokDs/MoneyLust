@@ -347,7 +347,7 @@ export const analyzePullbackFromBars = (
     pullbackFromSessionHighPct,
     pullbackFromWindowHighPct,
     dropLast5mPct,
-    reason: `ผ่านเกณฑ์ย่อตัวทั้ง 2 จุด: ย่อจากยอดวัน -${pullbackFromSessionHighPct.toFixed(1)}% และรอบ ${windowMinutes} นาที -${pullbackFromWindowHighPct.toFixed(1)}%${fiveMinNote}`,
+    reason: `ผ่านเกณฑ์ย่อตัวทั้ง 2 จุด: ยอดวัน $${sessionHigh.toFixed(3)} (-${pullbackFromSessionHighPct.toFixed(1)}%) และยอด ${windowMinutes} นาที $${windowHigh.toFixed(3)} (-${pullbackFromWindowHighPct.toFixed(1)}%)${fiveMinNote}`,
   };
 };
 
@@ -888,13 +888,14 @@ export const selectSafestFallbackCandidate = (
           ? ` | ⚠️ ${news.labelThai}`
           : '';
 
+    const windowMinutes = Math.max(5, config.peakAvoidWindowMinutes || 30);
     return {
       stock,
       allowedBudget: item.allowedBudget,
       cappedByMarketCap: item.cappedByMarketCap,
       maxTranches: item.maxTranches,
       safetyScore: Number(score.toFixed(1)),
-      summaryReason: `โหมดสำรองครบ 6 นาที (คะแนนปลอดภัย ${score.toFixed(0)} | ย่อจากยอดวัน -${pullback.pullbackFromSessionHighPct.toFixed(1)}% / 30น. -${pullback.pullbackFromWindowHighPct.toFixed(1)}%${newsNote})`,
+      summaryReason: `โหมดสำรองครบ 6 นาที (คะแนนปลอดภัย ${score.toFixed(0)} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / ยอด ${windowMinutes}น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%)${newsNote})`,
     };
   });
 

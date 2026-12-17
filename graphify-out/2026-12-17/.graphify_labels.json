@@ -10,7 +10,7 @@
   "8": "compilerOptions",
   "9": "githubGistSync.ts",
   "10": "devDependencies",
-  "11": "StockPlanner/StockPlanner.tsx",
+  "11": "stockApi.ts",
   "12": "compilerOptions",
   "13": "webull_quote.py",
   "14": "eslint.config.js",
@@ -30,5 +30,6 @@
   "28": "_webullCore.d.ts",
   "29": "WebullTokenModal.tsx",
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
-  "31": "TradingBot/TradingBot.tsx"
+  "31": "TradingBot/TradingBot.tsx",
+  "32": "SavedPlans/SavedPlans.tsx"
 }
