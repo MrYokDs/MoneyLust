@@ -50,10 +50,76 @@ import PaperAccountSettingsModal from './sections/PaperAccountSettingsModal';
 
 const STORAGE_BOT_CONFIG_KEY = 'moneylust_paper_bot_config';
 const STORAGE_PAPER_ACCOUNT_KEY = 'moneylust_paper_bot_account';
+const STORAGE_BOT_LOGS_KEY = 'moneylust_paper_bot_logs';
+const STORAGE_BOT_PENDING_ORDER_KEY = 'moneylust_paper_bot_pending_order';
 const DEFAULT_PAPER_CASH = 2000;
 const DEFAULT_PAPER_TARGET = 5000;
 /** ระยะเวลารอสูงสุด (6 นาที) หากยังหาตัวตรงกฎ 100% ไม่ได้ บอทจะเลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ */
 const FALLBACK_WAIT_MS = 6 * 60_000;
+
+/**
+ * โหลด Activity Log ที่บันทึกไว้จาก LocalStorage เพื่อไม่ให้ข้อมูลหายเมื่อรีเฟรชหน้าเว็บ
+ * 
+ * @returns BotLogEntry[] รายการ Activity Log ล่าสุด
+ */
+const loadSavedBotLogs = (): BotLogEntry[] => {
+  try {
+    const raw = localStorage.getItem(STORAGE_BOT_LOGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.slice(0, 300);
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return [
+    {
+      id: 'init-log',
+      timestamp: dayjs().format('HH:mm:ss'),
+      level: 'info',
+      message: 'ระบบพร้อมใช้งาน (สถานะบอท: ปิดอยู่) — ตั้งค่ากลยุทธ์แล้วกด "เปิดบอท (Start)" เพื่อเริ่มทำงาน',
+    },
+  ];
+};
+
+/**
+ * โหลดคำสั่งตั้งรอ Buy Limit ที่ค้างไว้ก่อนหน้าจาก LocalStorage เพื่อเช็กจับคู่ย้อนหลังเมื่อเปิดบอทต่อ
+ * 
+ * @returns PendingBuyOrder | null
+ */
+const loadSavedPendingBuyOrder = (): PendingBuyOrder | null => {
+  try {
+    const raw = localStorage.getItem(STORAGE_BOT_PENDING_ORDER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.symbol && parsed.limitPrice > 0) {
+      return parsed as PendingBuyOrder;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+};
+
+/**
+ * บันทึกหรือลบคำสั่งตั้งรอ Buy Limit ลง LocalStorage
+ * 
+ * @param order - คำสั่งตั้งรอที่ต้องการบันทึก หรือ null เพื่อลบออก
+ * @returns void
+ */
+const persistPendingBuyOrder = (order: PendingBuyOrder | null): void => {
+  try {
+    if (order) {
+      localStorage.setItem(STORAGE_BOT_PENDING_ORDER_KEY, JSON.stringify(order));
+    } else {
+      localStorage.removeItem(STORAGE_BOT_PENDING_ORDER_KEY);
+    }
+  } catch {
+    // ignore
+  }
+};
 
 /**
  * โหลดค่าตั้งค่าบอทจาก LocalStorage (หากไม่มีจะใช้ DEFAULT_BOT_CONFIG)
@@ -154,14 +220,7 @@ export const TradingBot: React.FC = () => {
   const [openAccountModal, setOpenAccountModal] = useState<boolean>(false);
   const [config, setConfig] = useState<BotConfig>(loadSavedBotConfig);
   const [paperAccount, setPaperAccount] = useState<PaperAccountState>(loadSavedPaperAccount);
-  const [logs, setLogs] = useState<BotLogEntry[]>([
-    {
-      id: 'init-log',
-      timestamp: dayjs().format('HH:mm:ss'),
-      level: 'info',
-      message: 'ระบบพร้อมใช้งาน (สถานะบอท: ปิดอยู่) — ตั้งค่ากลยุทธ์แล้วกด "เปิดบอท (Start)" เพื่อเริ่มทำงาน',
-    },
-  ]);
+  const [logs, setLogs] = useState<BotLogEntry[]>(loadSavedBotLogs);
   const [lastScanTime, setLastScanTime] = useState<string | null>(null);
   const [rateLimitUntilMs, setRateLimitUntilMs] = useState<number | null>(null);
   const [rateLimitRemainSec, setRateLimitRemainSec] = useState<number>(0);
@@ -172,7 +231,7 @@ export const TradingBot: React.FC = () => {
   const rateLimitUntilRef = useRef<number | null>(null);
   const noPickSinceRef = useRef<number>(Date.now());
   const fallbackTimerRef = useRef<number | null>(null);
-  const pendingBuyOrderRef = useRef<PendingBuyOrder | null>(null);
+  const pendingBuyOrderRef = useRef<PendingBuyOrder | null>(loadSavedPendingBuyOrder());
   const lastAuditLogAtRef = useRef<number>(0);
 
   // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
@@ -211,8 +270,17 @@ export const TradingBot: React.FC = () => {
     }
   }, [config]);
 
+  // บันทึก Activity Log ลง LocalStorage อัตโนมัติเพื่อให้คงอยู่แม้รีเฟรชหน้าเว็บ
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_BOT_LOGS_KEY, JSON.stringify(logs.slice(0, 300)));
+    } catch {
+      // ignore
+    }
+  }, [logs]);
+
   /**
-   * เพิ่มบันทึกข้อความใหม่ลงใน Activity Log (จำกัด 120 รายการล่าสุด)
+   * เพิ่มบันทึกข้อความใหม่ลงใน Activity Log (จำกัด 300 รายการล่าสุดและเซฟลง LocalStorage)
    * 
    * @param level - ระดับของ Log ('info' | 'success' | 'warning' | 'error')
    * @param message - ข้อความรายละเอียด
@@ -226,7 +294,7 @@ export const TradingBot: React.FC = () => {
         level,
         message,
       },
-      ...prev.slice(0, 199),
+      ...prev.slice(0, 299),
     ]);
   }, []);
 
@@ -324,6 +392,8 @@ export const TradingBot: React.FC = () => {
    * @returns void
    */
   const handleResetPaperAccount = (): void => {
+    pendingBuyOrderRef.current = null;
+    persistPendingBuyOrder(null);
     setPaperAccount((prev) => ({
       ...prev,
       availableCash: prev.initialCash,
@@ -383,7 +453,7 @@ export const TradingBot: React.FC = () => {
         window.clearTimeout(fallbackTimerRef.current);
         fallbackTimerRef.current = null;
       }
-      pendingBuyOrderRef.current = null;
+      // คง pendingBuyOrderRef ไว้ใน LocalStorage เพื่อเช็กจับคู่ย้อนหลังเมื่อกดเปิดบอทต่อ
       return;
     }
 
@@ -466,8 +536,13 @@ export const TradingBot: React.FC = () => {
             }
           }
 
-          // ดึงแท่งเทียน 1m ย้อนหลังเพื่อไล่ตรวจเหตุการณ์ตามลำดับเวลาจริงตั้งแต่หลังส่งคำสั่งซื้อ
-          const posBarsRes = await fetchWebullIntradayBars(pos.symbol, replayBarCount);
+          // คำนวณจำนวนแท่ง 1m ที่ต้องดึงย้อนหลังให้ครอบคลุมถึงจังหวะก่อนหยุดบอท (แม้หยุดไปหลายชั่วโมงก็ไล่ตรวจครบ!)
+          const lastCheckMs = pos.lastEvaluatedAtMs || pos.openedAtMs || Date.now();
+          const gapMinutes = Math.ceil(Math.max(0, Date.now() - lastCheckMs) / 60_000) + 10;
+          const posReplayBarCount = Math.min(1200, Math.max(replayBarCount, gapMinutes));
+
+          // ดึงแท่งเทียน 1m ย้อนหลังเพื่อไล่ตรวจเหตุการณ์ตามลำดับเวลาจริงตั้งแต่หลังส่งคำสั่งซื้อ/ก่อนหยุดบอท
+          const posBarsRes = await fetchWebullIntradayBars(pos.symbol, posReplayBarCount);
           if (posBarsRes.isRateLimited) {
             triggerRateLimitCooldown(posBarsRes.message);
             remainingPositions.push({ ...pos, currentPrice: livePrice });
@@ -535,13 +610,16 @@ export const TradingBot: React.FC = () => {
         }
         nextPositions = remainingPositions;
 
-        // 1.5 ตรวจสอบคำสั่งตั้งรอ Buy Limit จากรอบก่อน (หากราคาแท่งเทียน 1m ลงมาแตะราคาที่ตั้งรอ ถือว่าซื้อสำเร็จทันที!)
+        // 1.5 ตรวจสอบคำสั่งตั้งรอ Buy Limit จากรอบก่อน (รวมกรณีหยุดบอทแล้วเปิดต่อ — ดึงแท่งย้อนหลังกลับไปถึงเวลาที่ตั้งคำสั่งไว้!)
         if (pendingBuyOrderRef.current && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
           const pending = pendingBuyOrderRef.current;
           pendingBuyOrderRef.current = null;
+          persistPendingBuyOrder(null);
 
           if (!nextPositions.some((p) => p.symbol === pending.symbol) && !soldSymbolsThisCycle.has(pending.symbol)) {
-            const pendBarsRes = await fetchWebullIntradayBars(pending.symbol, replayBarCount);
+            const pendGapMinutes = Math.ceil(Math.max(0, Date.now() - pending.createdAtMs) / 60_000) + 10;
+            const pendReplayCount = Math.min(1200, Math.max(replayBarCount, pendGapMinutes));
+            const pendBarsRes = await fetchWebullIntradayBars(pending.symbol, pendReplayCount);
             const liveScreener = screenerMap.get(pending.symbol);
             const relevantPendBars = pendBarsRes.success
               ? pendBarsRes.bars.filter((b) => !b.timestampMs || b.timestampMs >= pending.createdAtMs - 60_000)
@@ -915,6 +993,7 @@ export const TradingBot: React.FC = () => {
                     createdAt: dayjs().format('HH:mm:ss'),
                     createdAtMs: Date.now(),
                   };
+                  persistPendingBuyOrder(pendingBuyOrderRef.current);
                   appendLog(
                     'info',
                     `📌 ตั้งคำสั่งรอ Buy Limit [#${topNear.entryRank}] ${topNear.stock.symbol} @ $${targetLimit.toFixed(3)} (รอราคาย่อครบ -${minPullbackPct}% — เช็กจับคู่ในรอบถัดไป)`

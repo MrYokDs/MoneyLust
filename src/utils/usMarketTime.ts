@@ -182,6 +182,58 @@ export const getLiveUsMarketScanPeriod = (date: Date = new Date()): 'preMarket' 
 };
 
 /**
+ * คำนวณระยะเวลาถือครองจริงเฉพาะช่วงที่ตลาดเปิดทำการ (จันทร์–ศุกร์ 04:00–20:00 ET: Pre-Market + Regular + After-Hours)
+ * โดยไม่นับรวมช่วง Overnight (20:00–04:00 ET) และวันหยุดเสาร์–อาทิตย์ ที่บอทพักการทำงาน
+ * 
+ * @param startMs - เวลาเริ่มต้น (Unix timestamp ms)
+ * @param endMs - เวลาสิ้นสุด (Unix timestamp ms, ค่าเริ่มต้นคือปัจจุบัน)
+ * @returns ระยะเวลาทำการจริงหน่วยมิลลิวินาที (ms)
+ */
+export const calculateActiveTradingMs = (startMs: number, endMs: number = Date.now()): number => {
+  if (!startMs || endMs <= startMs) return 0;
+
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  let totalActiveMs = 0;
+  let probeMs = startMs;
+  const maxDays = 60;
+
+  for (let i = 0; i < maxDays; i++) {
+    const parts = Object.fromEntries(fmt.formatToParts(new Date(probeMs)).map((p) => [p.type, p.value]));
+    const weekday = parts.weekday || 'Mon';
+    const hour = parseInt(parts.hour || '0', 10) % 24;
+    const minute = parseInt(parts.minute || '0', 10);
+    const second = parseInt(parts.second || '0', 10);
+
+    const nyMidnightMs = probeMs - (hour * 3600 + minute * 60 + second) * 1000;
+    if (nyMidnightMs > endMs) break;
+
+    const isWeekday = weekday !== 'Sat' && weekday !== 'Sun';
+    if (isWeekday) {
+      const dayActiveStartMs = nyMidnightMs + 4 * 3600_000; // 04:00 ET (Pre-Market)
+      const dayActiveEndMs = nyMidnightMs + 20 * 3600_000; // 20:00 ET (End of After-Hours)
+      const overlapStart = Math.max(startMs, dayActiveStartMs);
+      const overlapEnd = Math.min(endMs, dayActiveEndMs);
+      if (overlapEnd > overlapStart) {
+        totalActiveMs += overlapEnd - overlapStart;
+      }
+    }
+
+    // ขยับไปยังวันถัดไปของเวลา NY (บวก 26 ชม. จากเที่ยงคืนเพื่อข้ามรอยต่อ DST ได้ปลอดภัย)
+    probeMs = nyMidnightMs + 26 * 3600_000;
+  }
+
+  return totalActiveMs;
+};
+
+/**
  * ดึงข้อมูลฤดูกาลและช่วงเวลาทำการของตลาดสหรัฐฯ ตามเดือนปัจจุบัน
  * พร้อมคำนวณช่วงเวลาเข้าซื้อที่ปรับตามเวลาของแต่ละช่วงเดือน
  * 

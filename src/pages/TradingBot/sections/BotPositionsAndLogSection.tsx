@@ -129,6 +129,26 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
     URL.revokeObjectURL(url);
   };
 
+  /**
+   * ส่งออก Activity Log ทั้งหมดเป็นไฟล์ข้อความ (.txt) สำหรับตรวจสอบและเก็บประวัติย้อนหลัง
+   * 
+   * @returns void
+   */
+  const handleExportActivityLogs = (): void => {
+    if (logs.length === 0) return;
+    const lines = logs.map((l) => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`);
+    const content = '\uFEFF' + lines.join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `moneylust_bot_logs_${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <GlassCard sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: '16px', height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Segmented Tabs */}
@@ -204,23 +224,41 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
         )}
 
         {activeTab === 2 && logs.length > 0 && (
-          <Button
-            size="small"
-            color="inherit"
-            startIcon={<Trash2 size={13} />}
-            onClick={onClearLogs}
-            sx={{
-              fontFamily: 'Prompt',
-              fontSize: '0.74rem',
-              textTransform: 'none',
-              borderRadius: '8px',
-              opacity: 0.7,
-              alignSelf: { xs: 'flex-end', sm: 'center' },
-              '&:hover': { opacity: 1, transform: 'none' },
-            }}
-          >
-            ล้าง Log
-          </Button>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ alignSelf: { xs: 'flex-end', sm: 'center' } }}>
+            <Button
+              size="small"
+              variant="outlined"
+              color="info"
+              startIcon={<Download size={13} />}
+              onClick={handleExportActivityLogs}
+              sx={{
+                fontFamily: 'Prompt',
+                fontSize: '0.74rem',
+                fontWeight: 600,
+                textTransform: 'none',
+                borderRadius: '8px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Export Log
+            </Button>
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<Trash2 size={13} />}
+              onClick={onClearLogs}
+              sx={{
+                fontFamily: 'Prompt',
+                fontSize: '0.74rem',
+                textTransform: 'none',
+                borderRadius: '8px',
+                opacity: 0.7,
+                '&:hover': { opacity: 1, transform: 'none' },
+              }}
+            >
+              ล้าง Log
+            </Button>
+          </Stack>
         )}
       </Stack>
 

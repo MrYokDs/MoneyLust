@@ -11,6 +11,7 @@
 
 import dayjs from 'dayjs';
 import { calculateStopLossLevels } from './stockMath';
+import { calculateActiveTradingMs } from './usMarketTime';
 import { fetchWebullStockNews, ScreenerStockItem, WebullBarItem } from './webullService';
 import { BotConfig, PaperPosition, PaperTradeRecord } from '../pages/TradingBot/types';
 
@@ -403,12 +404,12 @@ export const replayPositionWithBars = (
   const recoveryTargetPrice = Number((position.avgCost * feeMultiplier * (1 + recoveryTpPct / 100)).toFixed(3));
   const profitHoldMs = Math.max(0.25, config.timeStopProfitHours || 1) * 3600_000;
 
-  // ตรวจว่าหากถือครบ 1 ชม. แล้วและราคายังขาดทุนอยู่ ให้เข้าสู่โหมดรอฟื้นจากขาดทุน (6 ชม.)
+  // ตรวจว่าหากถือครบ 1 ชม. ทำการ (ไม่นับ Overnight/วันหยุด) แล้วและราคายังขาดทุนอยู่ ให้เข้าสู่โหมดรอฟื้นจากขาดทุน (6 ชม. ทำการ)
   if (
     config.enableTimeStop &&
     !inLossRecoveryWait &&
     position.openedAtMs &&
-    Date.now() - position.openedAtMs >= profitHoldMs &&
+    calculateActiveTradingMs(position.openedAtMs, Date.now()) >= profitHoldMs &&
     livePrice <= position.avgCost * feeMultiplier
   ) {
     inLossRecoveryWait = true;
@@ -981,7 +982,7 @@ export const findStaleProfitablePositionToRotate = (
   const minProfitPct = Math.max(0.5, config.rotationMinProfitPercent);
 
   const candidates = positions.filter((pos) => {
-    const heldMs = nowMs - (pos.openedAtMs || nowMs);
+    const heldMs = pos.openedAtMs ? calculateActiveTradingMs(pos.openedAtMs, nowMs) : 0;
     const unrealizedPct = pos.avgCost > 0 ? ((pos.currentPrice - pos.avgCost) / pos.avgCost) * 100 : 0;
     return heldMs >= minHeldMs && unrealizedPct >= minProfitPct;
   });
@@ -1221,45 +1222,45 @@ export const evaluatePositionAction = (
     }
   }
 
-  // 4. กฎปล่อยหุ้นซึม (Time-Stop 3 กรณี):
-  //    - กรณีไม่ขาดทุน (กำไรสุทธิ > 0%) ใน 1 ชม. (ยังไม่เคยเข้าโหมดรอฟื้นจากขาดทุน) -> ขายทำกำไรออกเลย
-  //    - กรณีขาดทุนหลัง 1 ชม. (เข้าสู่โหมดรอฟื้น 6 ชม.) หากเด้งกลับมามีกำไรสุทธิถึง +2% -> ส่งคำสั่ง Sell Limit ขายที่กำไร +2% ทันที
-  //    - กรณีขาดทุนต่อเนื่องจนครบ 6 ชม. แล้วยังไม่ถึง SL -> ขายปล่อยปลดล็อกทุน
+  // 4. กฎปล่อยหุ้นซึม (Time-Stop 3 กรณี — นับเฉพาะชั่วโมงตลาดเปิดทำการ 04:00–20:00 ET จันทร์–ศุกร์ ไม่นับ Overnight/วันหยุด):
+  //    - กรณีไม่ขาดทุน (กำไรสุทธิ > 0%) ใน 1 ชม. ทำการ -> ขายทำกำไรออกเลย
+  //    - กรณีขาดทุนหลัง 1 ชม. ทำการ (เข้าสู่โหมดรอฟื้น 6 ชม. ทำการ) หากเด้งกลับมามีกำไรสุทธิถึง +2% -> ส่งคำสั่ง Sell Limit ขายที่กำไร +2% ทันที
+  //    - กรณีขาดทุนต่อเนื่องจนครบ 6 ชม. ทำการ แล้วยังไม่ถึง SL -> ขายปล่อยปลดล็อกทุน
   if (config.enableTimeStop && position.openedAtMs && position.avgCost > 0) {
     const profitHoldMs = Math.max(0.25, config.timeStopProfitHours || 1) * 3600_000;
     const lossHoldMs = Math.max(0.5, config.timeStopHours || 6) * 3600_000;
     const recoveryTpPct = Math.max(0.5, config.lossRecoveryTakeProfitPercent || 2);
-    const heldMs = Date.now() - position.openedAtMs;
+    const heldMs = calculateActiveTradingMs(position.openedAtMs, Date.now());
     const heldHrs = (heldMs / 3600_000).toFixed(1);
     const feeMultiplier = 1 + (config.feePercent || 0) / 100;
     const netProfitPct = ((currentPrice / feeMultiplier - position.avgCost) / position.avgCost) * 100;
 
-    // 4.1 อยู่ในโหมดรอฟื้น 6 ชม. (เคยขาดทุนหลัง 1 ชม.) -> หากเด้งกลับมามีกำไรถึง +2% ให้ขายทำกำไรที่ +2% เลย
+    // 4.1 อยู่ในโหมดรอฟื้น 6 ชม. ทำการ (เคยขาดทุนหลัง 1 ชม. ทำการ) -> หากเด้งกลับมามีกำไรถึง +2% ให้ขายทำกำไรที่ +2% เลย
     if (position.inLossRecoveryWait && netProfitPct >= recoveryTpPct) {
       const recoveryLimitPrice = Number((position.avgCost * feeMultiplier * (1 + recoveryTpPct / 100)).toFixed(3));
       return {
         action: 'SELL',
         limitPrice: Math.max(recoveryLimitPrice, currentPrice),
-        reason: `Sell Limit เด้งกลับมากำไร +${recoveryTpPct}% ระหว่างรอฟื้น 6 ชม. (ถือ ${heldHrs} ชม. สุทธิ +${netProfitPct.toFixed(2)}%)${partialNote}`,
+        reason: `Sell Limit เด้งกลับมากำไร +${recoveryTpPct}% ระหว่างรอฟื้น 6 ชม. (ถือ ${heldHrs} ชม.ทำการ สุทธิ +${netProfitPct.toFixed(2)}%)${partialNote}`,
       };
     }
 
-    // 4.2 ถือครบ 1 ชม. และไม่ได้ขาดทุน (ไม่เคยเข้าโหมดรอฟื้นจากขาดทุน) -> ขายทำกำไรออกเลย
+    // 4.2 ถือครบ 1 ชม. ทำการ และไม่ได้ขาดทุน (ไม่เคยเข้าโหมดรอฟื้นจากขาดทุน) -> ขายทำกำไรออกเลย
     if (heldMs >= profitHoldMs && !position.inLossRecoveryWait && netProfitPct > 0) {
       return {
         action: 'SELL',
         limitPrice: currentPrice,
-        reason: `ปล่อยหุ้นซึมมีกำไร (ถือครบ ${heldHrs} ชม. ไม่ขาดทุน ขายทำกำไรสุทธิ +${netProfitPct.toFixed(2)}%)${partialNote}`,
+        reason: `ปล่อยหุ้นซึมมีกำไร (ถือครบ ${heldHrs} ชม.ทำการ ไม่ขาดทุน ขายทำกำไรสุทธิ +${netProfitPct.toFixed(2)}%)${partialNote}`,
       };
     }
 
-    // 4.3 ขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> รอได้สูงสุด 6 ชม. ครบกำหนดแล้วขายปล่อยปลดล็อกทุน
+    // 4.3 ขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> รอได้สูงสุด 6 ชม. ทำการ ครบกำหนดแล้วขายปล่อยปลดล็อกทุน
     if (heldMs >= lossHoldMs) {
       const unrealizedPct = ((currentPrice - position.avgCost) / position.avgCost) * 100;
       return {
         action: 'SELL',
         limitPrice: currentPrice,
-        reason: `ปล่อยหุ้นซึมครบ ${heldHrs} ชม. (ยังไม่ถึง SL ขายปลดล็อกทุน ${unrealizedPct >= 0 ? '+' : ''}${unrealizedPct.toFixed(2)}%)${partialNote}`,
+        reason: `ปล่อยหุ้นซึมครบ ${heldHrs} ชม.ทำการ (ยังไม่ถึง SL ขายปลดล็อกทุน ${unrealizedPct >= 0 ? '+' : ''}${unrealizedPct.toFixed(2)}%)${partialNote}`,
       };
     }
   }
