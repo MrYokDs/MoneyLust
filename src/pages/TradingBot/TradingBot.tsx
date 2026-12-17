@@ -373,15 +373,18 @@ export const TradingBot: React.FC = () => {
             }
           } else if (decision.action === 'BUY_NEXT_TRANCHE') {
             const trancheBudget = Math.min(updatedPos.allocatedBudget / updatedPos.maxTranches, nextCash);
-            const stockObj: ScreenerStockItem = fromScreener || {
-              symbol: updatedPos.symbol,
-              name: updatedPos.name,
-              price: livePrice,
-              change: 0,
-              changePercent: updatedPos.entryChangePercent,
-              volume: liveVolume,
-              marketCap: 0,
-              sparkline: [],
+            const stockObj: ScreenerStockItem = {
+              ...(fromScreener || {
+                symbol: updatedPos.symbol,
+                name: updatedPos.name,
+                change: 0,
+                changePercent: updatedPos.entryChangePercent,
+                volume: liveVolume,
+                marketCap: 0,
+                sparkline: [],
+              }),
+              // ส่งซื้อไม้ถัวด้วยราคาลิมิตตามแผนขั้นบันไดเป๊ะๆ
+              price: decision.limitPrice,
             };
             const buyRes = simulateBuyExecution(stockObj, trancheBudget, updatedPos.allocatedBudget, updatedPos.maxTranches, config, updatedPos);
             if (buyRes) {

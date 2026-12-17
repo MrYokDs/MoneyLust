@@ -34,23 +34,72 @@ export const getPreviousClosePrice = (stock: ScreenerStockItem): number => {
 
 /**
  * คำนวณจำนวนไม้ที่ควรแบ่งซื้ออัตโนมัติจาก % เปลี่ยนแปลงเทียบราคาปิดวันก่อนหน้า ณ จังหวะเข้าซื้อ
- * - ขึ้นเกิน 120% -> แบ่ง 4 ไม้
- * - ขึ้นเกิน 90%  -> แบ่ง 3 ไม้
- * - ขึ้นเกิน 60%  -> แบ่ง 2 ไม้
- * - ยังขึ้นไม่เกิน 60% -> 1 ไม้ (ไม่ต้องแบ่ง)
+ * - ขึ้น < 30%        -> 1 ไม้ (ไม่ต้องแบ่ง)
+ * - ขึ้น 30% - 59.9%  -> 2 ไม้ (รับที่ราคาเข้า, 0%)
+ * - ขึ้น 60% - 89.9%  -> 2 ไม้ (รับที่ราคาเข้า, 30%)
+ * - ขึ้น 90% - 119.9% -> 3 ไม้ (รับที่ราคาเข้า, 60%, 30%)
+ * - ขึ้น 120% - 149.9% -> 4 ไม้ (รับที่ราคาเข้า, 90%, 60%, 30%)
+ * - ขึ้น >= 150%      -> 5 ไม้ (รับที่ราคาเข้า, 120%, 90%, 60%, 30%)
  * 
  * @param changePercent - เปอร์เซ็นต์การเปลี่ยนแปลงของราคาหุ้นเทียบวันก่อนหน้า (%)
  * @param config - ค่าตั้งค่าบอทปัจจุบัน
- * @returns จำนวนไม้ที่ควรแบ่ง (1 ถึง 4 ไม้ หรือค่าที่กำหนดเอง)
+ * @returns จำนวนไม้ที่ควรแบ่ง (1 ถึง 5 ไม้ หรือค่าที่กำหนดเอง)
  */
 export const calculateDynamicTranches = (changePercent: number, config: BotConfig): number => {
   if (!config.autoDynamicTranches) {
     return config.strategyMode === 'momentum' ? 1 : Math.max(1, config.gridTranches);
   }
-  if (changePercent > 120) return 4;
-  if (changePercent > 90) return 3;
-  if (changePercent > 60) return 2;
+  if (changePercent >= 150) return 5;
+  if (changePercent >= 120) return 4;
+  if (changePercent >= 90) return 3;
+  if (changePercent >= 30) return 2;
   return 1;
+};
+
+/**
+ * สร้างแผนราคา Buy Limit ของแต่ละไม้ตามขั้นบันได 30% จากราคาปิดวันก่อนหน้า (prevClose)
+ * เช่น หุ้น +150% -> แบ่ง 5 ไม้ที่ระดับ [+150%, +120%, +90%, +60%, +30%]
+ * 
+ * @param stock - ข้อมูลหุ้น ณ จังหวะเข้าซื้อไม้แรก
+ * @param config - ค่าตั้งค่าบอทปัจจุบัน
+ * @returns อาร์เรย์ราคา Buy Limit ของแต่ละไม้ (USD)
+ */
+export const buildDynamicTranchePrices = (
+  stock: ScreenerStockItem,
+  config: BotConfig
+): number[] => {
+  const maxTranches = calculateDynamicTranches(stock.changePercent, config);
+  if (maxTranches <= 1) {
+    return [Number(stock.price.toFixed(4))];
+  }
+
+  const prevClose = getPreviousClosePrice(stock);
+  if (!config.autoDynamicTranches || prevClose <= 0) {
+    // โหมดกำหนดเอง: ลดลงทีละ gridDropPercent จากราคาเข้าซื้อ
+    return Array.from({ length: maxTranches }, (_, idx) =>
+      Number(Math.max(0.001, stock.price * Math.pow(1 - config.gridDropPercent / 100, idx)).toFixed(4))
+    );
+  }
+
+  let levelPercents: number[];
+  if (stock.changePercent >= 150) {
+    levelPercents = [stock.changePercent, 120, 90, 60, 30];
+  } else if (stock.changePercent >= 120) {
+    levelPercents = [stock.changePercent, 90, 60, 30];
+  } else if (stock.changePercent >= 90) {
+    levelPercents = [stock.changePercent, 60, 30];
+  } else if (stock.changePercent >= 60) {
+    levelPercents = [stock.changePercent, 30];
+  } else {
+    // 30% - 59.9%: ไม้ 1 ที่ราคาเข้า, ไม้ 2 ที่ราคาปิดวันก่อนหน้า (0%)
+    levelPercents = [stock.changePercent, 0];
+  }
+
+  return levelPercents.map((pct, idx) =>
+    idx === 0
+      ? Number(stock.price.toFixed(4))
+      : Number(Math.max(0.001, prevClose * (1 + pct / 100)).toFixed(4))
+  );
 };
 
 /**
@@ -241,6 +290,10 @@ export const simulateBuyExecution = (
   const takeProfitPrice = Number((newAvgCost * (1 + config.takeProfitPercent / 100)).toFixed(3));
   const stopLossPrice = Number(Math.max(0.001, newAvgCost * (1 - effectiveSlPct / 100)).toFixed(3));
 
+  const trancheTargetPrices = existingPosition?.trancheTargetPrices
+    ? existingPosition.trancheTargetPrices
+    : buildDynamicTranchePrices(stock, config);
+
   const position: PaperPosition = {
     id: existingPosition ? existingPosition.id : `${stock.symbol}-${Date.now()}`,
     symbol: stock.symbol,
@@ -252,6 +305,7 @@ export const simulateBuyExecution = (
     lastEntryPrice: fillPrice,
     allocatedBudget: existingPosition ? existingPosition.allocatedBudget : totalAllocatedBudget,
     entryChangePercent: existingPosition ? existingPosition.entryChangePercent : stock.changePercent,
+    trancheTargetPrices,
     tranchesFilled: nextTrancheNumber,
     maxTranches,
     takeProfitPrice,
@@ -260,7 +314,7 @@ export const simulateBuyExecution = (
   };
 
   const reason = existingPosition
-    ? `Buy Limit ไม้ถัว ${nextTrancheNumber}/${maxTranches} (ย่อตัว ≥ ${config.gridDropPercent}%)`
+    ? `Buy Limit ไม้ถัว ${nextTrancheNumber}/${maxTranches} (รับที่ $${fillPrice.toFixed(3)})`
     : `Buy Limit ไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)`;
 
   const trade: PaperTradeRecord = {
@@ -327,7 +381,7 @@ export const simulateSellExecution = (
 
 export type PositionEvaluationDecision =
   | { action: 'HOLD' }
-  | { action: 'BUY_NEXT_TRANCHE' }
+  | { action: 'BUY_NEXT_TRANCHE'; limitPrice: number }
   | { action: 'SELL'; reason: string; limitPrice: number };
 
 /**
@@ -372,11 +426,18 @@ export const evaluatePositionAction = (
     };
   }
 
-  // 3. ตรวจสอบเงื่อนไขซื้อไม้ถัวเฉลี่ย (Grid Average Down) หากยังซื้อไม่ครบจำนวนไม้
-  if (tranchesFilled < maxTranches && lastEntryPrice > 0) {
-    const dropFromLastEntryPct = ((lastEntryPrice - currentPrice) / lastEntryPrice) * 100;
-    if (dropFromLastEntryPct >= config.gridDropPercent) {
-      return { action: 'BUY_NEXT_TRANCHE' };
+  // 3. ตรวจสอบเงื่อนไขซื้อไม้ถัวเฉลี่ย (Buy Limit Ladder ตามระดับ 150/120/90/60/30% หรือระยะย่อตัว)
+  if (tranchesFilled < maxTranches) {
+    const nextPlannedPrice = position.trancheTargetPrices?.[tranchesFilled];
+    if (nextPlannedPrice && nextPlannedPrice > 0) {
+      if (currentPrice <= nextPlannedPrice) {
+        return { action: 'BUY_NEXT_TRANCHE', limitPrice: nextPlannedPrice };
+      }
+    } else if (lastEntryPrice > 0) {
+      const dropFromLastEntryPct = ((lastEntryPrice - currentPrice) / lastEntryPrice) * 100;
+      if (dropFromLastEntryPct >= config.gridDropPercent) {
+        return { action: 'BUY_NEXT_TRANCHE', limitPrice: currentPrice };
+      }
     }
   }
 

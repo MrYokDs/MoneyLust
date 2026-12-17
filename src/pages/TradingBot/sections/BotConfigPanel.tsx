@@ -312,10 +312,12 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
 
             {config.autoDynamicTranches ? (
               <Stack direction="row" flexWrap="wrap" useFlexGap gap={0.6} mt={0.75}>
-                <Chip size="small" label="≤ 60%: 1 ไม้" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
-                <Chip size="small" label="> 60%: 2 ไม้" color="info" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
-                <Chip size="small" label="> 90%: 3 ไม้" color="warning" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
-                <Chip size="small" label="> 120%: 4 ไม้" color="error" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="< 30%: 1 ไม้" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="30–59%: 2 ไม้ (30→0%)" color="info" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="60–89%: 2 ไม้ (60→30%)" color="info" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="90–119%: 3 ไม้ (90→60→30%)" color="warning" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="120–149%: 4 ไม้ (120→30%)" color="warning" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
+                <Chip size="small" label="≥ 150%: 5 ไม้ (150→30%)" color="error" variant="outlined" sx={{ height: 21, fontSize: '0.68rem', fontFamily: 'Prompt' }} />
               </Stack>
             ) : (
               <Box mt={1}>

@@ -206,8 +206,11 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                               sx={{ height: 19, fontSize: '0.66rem', fontFamily: 'Prompt', fontWeight: 600 }}
                             />
                           </Stack>
-                          <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.68rem' }}>
+                          <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.68rem', display: 'block' }}>
                             เข้าตอน +{pos.entryChangePercent.toFixed(1)}%
+                            {pos.tranchesFilled < pos.maxTranches && pos.trancheTargetPrices?.[pos.tranchesFilled]
+                              ? ` · รับไม้ถัดไป $${pos.trancheTargetPrices[pos.tranchesFilled].toFixed(3)}`
+                              : ''}
                           </Typography>
                         </TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>

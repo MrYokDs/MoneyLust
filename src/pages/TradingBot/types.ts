@@ -71,6 +71,8 @@ export interface PaperPosition {
   allocatedBudget: number;
   /** % เปลี่ยนแปลงจากวันก่อนหน้า ณ จังหวะเข้าซื้อไม้แรก */
   entryChangePercent: number;
+  /** แผนราคา Buy Limit ของแต่ละไม้ (เช่น 150% -> 120% -> 90% -> 60% -> 30%) */
+  trancheTargetPrices?: number[];
   tranchesFilled: number;
   maxTranches: number;
   takeProfitPrice: number;
