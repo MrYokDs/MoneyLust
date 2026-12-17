@@ -22,7 +22,6 @@
   "21": "Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)",
   "22": "rules/graphify.md",
   "23": "workflows/graphify.md",
-  "24": "StockPlanner/StockPlanner.tsx",
   "25": "scripts",
   "26": "stock-search.js",
   "27": "ref_child_process",

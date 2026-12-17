@@ -1,17 +1,17 @@
 # Graph Report - MoneyLust  (2026-12-17)
 
 ## Corpus Check
-- 128 files · ~165,400 words
+- 128 files · ~165,872 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: .example 1, (none) 1, .ico 1)
 
 ## Summary
-- 712 nodes · 1780 edges · 32 communities (23 shown, 9 thin omitted)
+- 713 nodes · 1782 edges · 31 communities (22 shown, 9 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `17c52bb2`
+- Built from commit: `b3ffa595`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -38,7 +38,6 @@
 - Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)
 - rules/graphify.md
 - workflows/graphify.md
-- StockPlanner/StockPlanner.tsx
 - scripts
 - _webullCore.d.ts
 - WebullTokenModal.tsx
@@ -63,12 +62,12 @@
   .agents/skills/common-skills/SKILL.md → src/store/index.ts
 - `3. Naming Conventions (มาตรฐานการตั้งชื่อ)` --references--> `StockPlannerForm()`  [INFERRED]
   AGENTS.md → src/pages/StockPlanner/sections/StockPlannerForm.tsx
-- `5. มาตรฐานการตั้งชื่อ (Naming Conventions)` --references--> `StockPlannerForm()`  [INFERRED]
-  .agents/skills/common-skills/SKILL.md → src/pages/StockPlanner/sections/StockPlannerForm.tsx
 - `3. Naming Conventions (มาตรฐานการตั้งชื่อ)` --references--> `CalculationResult`  [INFERRED]
   AGENTS.md → src/types/stock.ts
-- `5. มาตรฐานการตั้งชื่อ (Naming Conventions)` --references--> `CalculationResult`  [INFERRED]
-  .agents/skills/common-skills/SKILL.md → src/types/stock.ts
+- `3. Naming Conventions (มาตรฐานการตั้งชื่อ)` --references--> `calculateStockTranches()`  [INFERRED]
+  AGENTS.md → src/utils/stockMath.ts
+- `5. มาตรฐานการตั้งชื่อ (Naming Conventions)` --references--> `calculateStockTranches()`  [INFERRED]
+  .agents/skills/common-skills/SKILL.md → src/utils/stockMath.ts
 
 ## Import Cycles
 - 2-file cycle: `src/components/trading-note/TradingNoteContent.tsx -> src/components/trading-note/index.ts -> src/components/trading-note/TradingNoteContent.tsx`
@@ -76,19 +75,19 @@
 - 4-file cycle: `src/pages/StockPlanner.tsx -> src/pages/StockPlanner/StockPlanner.tsx -> src/routes/index.ts -> src/routes/AppRoutes.tsx -> src/pages/StockPlanner.tsx`
 - 5-file cycle: `src/pages/Market.tsx -> src/pages/Market/Market.tsx -> src/pages/Market/sections/MarketTable.tsx -> src/routes/index.ts -> src/routes/AppRoutes.tsx -> src/pages/Market.tsx`
 
-## Communities (32 total, 9 thin omitted)
+## Communities (31 total, 9 thin omitted)
 
 ### Community 0 - "MoneyLust Project Guidelines & Standards"
 Cohesion: 0.12
 Nodes (16): 10. Thai Language Standard for Planning Artifacts (การเขียน Implementation Plan เป็นภาษาไทย), 11. Centralized Routing & Route Comment Standard (การจัดการโฟลเดอร์ Routes และการเขียน Comment ระบุ Route Path ด้านบนสุดของไฟล์ UI), 12. Autonomous Workspace Terminal Execution (สิทธิ์การรัน Terminal อัตโนมัติภายใน Workspace), 13. Codebase Knowledge Graph & Graphify Maintenance (การอัปเดต Knowledge Graph ทุกครั้งหลังแก้โค้ด), 14. Autonomous Git Commit & Push Standard (การทำ Auto Git Commit & Push ทุกครั้งหลังทำงานเสร็จ), 15. Semantic Versioning Before Push Standard (การปรับเลขเวอร์ชันของแอปก่อน Push ทุกครั้ง), 1. Check Before Create (ตรวจสอบก่อนสร้างใหม่เสมอ), 2. File Length Limit (จำกัดความยาวไฟล์ไม่เกิน 500-600 บรรทัด) (+8 more)
 
 ### Community 1 - "react"
-Cohesion: 0.09
-Nodes (50): lucide-react, @mui/material, react, CurrencyTextField(), CurrencyTextFieldProps, formatNumberWithCommas(), GlassCard(), GlassCardProps (+42 more)
+Cohesion: 0.06
+Nodes (68): 5. มาตรฐานการตั้งชื่อ (Naming Conventions), lucide-react, @mui/material, react, CurrencyTextField(), CurrencyTextFieldProps, formatNumberWithCommas(), GlassCard() (+60 more)
 
 ### Community 2 - "stockPlannerSlice.ts"
 Cohesion: 0.10
-Nodes (28): DailyGrowthTableProps, GrowthPlanFormProps, PortfolioBenchmarkCardProps, DAILY_RETURN_PRESETS, DailyReturnPreset, GrowthPlanFormData, PortfolioGrowthPlanCardProps, PortfolioSelectFieldProps (+20 more)
+Nodes (29): DailyGrowthTableProps, GrowthPlanFormProps, PortfolioBenchmarkCardProps, DAILY_RETURN_PRESETS, DailyReturnPreset, GrowthPlanFormData, PortfolioGrowthPlanCard(), PortfolioGrowthPlanCardProps (+21 more)
 
 ### Community 3 - "TradingNoteHeaderWidget.tsx"
 Cohesion: 0.14
@@ -103,8 +102,8 @@ Cohesion: 0.06
 Nodes (34): name, private, type, version, async-mutex, axios, @emotion/react, @emotion/styled (+26 more)
 
 ### Community 6 - "MarketTable.tsx"
-Cohesion: 0.12
-Nodes (25): Market(), MarketHeader(), MarketHeaderProps, MarketSparkline(), MarketSparklineProps, formatVolume(), MarketTable(), MarketTableProps (+17 more)
+Cohesion: 0.14
+Nodes (23): Market(), MarketHeader(), MarketHeaderProps, MarketSparkline(), MarketSparklineProps, formatVolume(), MarketTable(), MarketTableProps (+15 more)
 
 ### Community 7 - "React Page & Code Architecture Standards"
 Cohesion: 0.12
@@ -115,8 +114,8 @@ Cohesion: 0.08
 Nodes (23): compilerOptions, allowImportingTsExtensions, baseUrl, composite, isolatedModules, jsx, lib, module (+15 more)
 
 ### Community 9 - "githubGistSync.ts"
-Cohesion: 0.14
-Nodes (35): DataBackupModal(), GistSyncStartupModal(), useGistAutoSync(), BACKUP_KEYS, copyBackupToClipboard(), downloadBackupJson(), getExportPayload(), importBackupFromJson() (+27 more)
+Cohesion: 0.13
+Nodes (36): DataBackupModal(), GistSyncStartupModal(), useGistAutoSync(), useAppSelector, BACKUP_KEYS, copyBackupToClipboard(), downloadBackupJson(), getExportPayload() (+28 more)
 
 ### Community 10 - "devDependencies"
 Cohesion: 0.15
@@ -146,10 +145,6 @@ Nodes (6): 1. ที่มาและบริบท (Context & Origin), 2. เ
 Cohesion: 0.33
 Nodes (5): 1. บริบทและสิทธิ์ที่ได้รับอนุญาต (Context & Authorization), 2. คำสั่งที่ได้รับอนุญาตให้รันอัตโนมัติ (Pre-Authorized Command Patterns), 3. กฎเหล็กในการรันคำสั่ง (Mandatory Rules), 4. รายการตรวจสอบก่อนรันคำสั่ง (Checklist), Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)
 
-### Community 24 - "StockPlanner/StockPlanner.tsx"
-Cohesion: 0.10
-Nodes (31): 5. มาตรฐานการตั้งชื่อ (Naming Conventions), InfoTooltipLabel(), InfoTooltipLabelProps, CompanyInsightsCard(), CompanyInsightsCardProps, EmptyPlannerAlert(), FinancialMetricCard(), FinancialMetricCardProps (+23 more)
-
 ### Community 25 - "scripts"
 Cohesion: 0.40
 Nodes (5): scripts, build, dev, lint, preview
@@ -163,12 +158,12 @@ Cohesion: 0.25
 Nodes (7): 1. ที่มาและบริบท (Context & Origin), 2. เหตุผลและความสำคัญ (Rationale), 3. ระเบียบปฏิบัติมาตรฐาน (Standard Procedure), 4. รายการตรวจสอบ (Checklist), Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ), ลำดับขั้นตอนการทำงาน (Workflow Sequence):, โครงสร้างเลขเวอร์ชัน 3 ตำแหน่ง (MAJOR.MINOR.PATCH):
 
 ### Community 31 - "TradingBot/TradingBot.tsx"
-Cohesion: 0.09
-Nodes (47): dayjs, BotConfigPanel(), BotConfigPanelProps, BotHeaderBar(), BotPositionsAndLogSection(), BotPositionsAndLogSectionProps, PaperPortfolioCardsProps, loadSavedBotConfig() (+39 more)
+Cohesion: 0.07
+Nodes (59): dayjs, WebullRealTimeQuote, BotConfigPanel(), BotConfigPanelProps, BotHeaderBar(), BotPositionsAndLogSection(), BotPositionsAndLogSectionProps, PaperAccountSettingsModal() (+51 more)
 
 ### Community 35 - "SavedPlans/SavedPlans.tsx"
-Cohesion: 0.06
-Nodes (40): notistack, react-dom, react-redux, react-router-dom, @reduxjs/toolkit, @tanstack/react-query, App(), Layout() (+32 more)
+Cohesion: 0.05
+Nodes (42): notistack, react-dom, react-redux, react-router-dom, @reduxjs/toolkit, @tanstack/react-query, App(), Layout() (+34 more)
 
 ## Knowledge Gaps
 - **225 isolated node(s):** `WebullCredentials`, `WebullRequestOptions`, `RFC-3986`, `WebullBarItem`, `WebullNewsItem` (+220 more)
@@ -178,17 +173,17 @@ Nodes (40): notistack, react-dom, react-redux, react-router-dom, @reduxjs/toolki
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `stockPlannerSlice.ts`, `SavedPlans/SavedPlans.tsx`, `TradingNoteHeaderWidget.tsx`, `package.json`, `MarketTable.tsx`, `githubGistSync.ts`, `StockPlanner/StockPlanner.tsx`, `WebullTokenModal.tsx`, `TradingBot/TradingBot.tsx`?**
+- **Why does `react` connect `react` to `stockPlannerSlice.ts`, `TradingNoteHeaderWidget.tsx`, `SavedPlans/SavedPlans.tsx`, `package.json`, `MarketTable.tsx`, `githubGistSync.ts`, `WebullTokenModal.tsx`, `TradingBot/TradingBot.tsx`?**
   _High betweenness centrality (0.148) - this node is a cross-community bridge._
-- **Why does `@mui/material` connect `react` to `stockPlannerSlice.ts`, `SavedPlans/SavedPlans.tsx`, `TradingNoteHeaderWidget.tsx`, `package.json`, `MarketTable.tsx`, `githubGistSync.ts`, `StockPlanner/StockPlanner.tsx`, `WebullTokenModal.tsx`, `TradingBot/TradingBot.tsx`?**
+- **Why does `@mui/material` connect `react` to `stockPlannerSlice.ts`, `TradingNoteHeaderWidget.tsx`, `SavedPlans/SavedPlans.tsx`, `package.json`, `MarketTable.tsx`, `githubGistSync.ts`, `WebullTokenModal.tsx`, `TradingBot/TradingBot.tsx`?**
   _High betweenness centrality (0.130) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `package.json`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **What connects `WebullCredentials`, `WebullRequestOptions`, `RFC-3986` to the rest of the system?**
   _225 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MoneyLust Project Guidelines & Standards` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.08518518518518518 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06273338312173264 - nodes in this community are weakly interconnected._
 - **Should `stockPlannerSlice.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09797979797979799 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0963265306122449 - nodes in this community are weakly interconnected._

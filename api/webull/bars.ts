@@ -36,18 +36,57 @@ function parseBarTimestampMs(rawTime: any): number {
 }
 
 /**
- * ดึงข้อมูลแท่งเทียน 1 นาที ย้อนหลังจาก Webull OpenAPI (รวม Extended Hours ครอบคลุม AF + PM + ตลาดเปิด)
+ * คำนวณจุดเริ่มต้นของรอบตลาดปัจจุบัน (Unix ms) ตามเวลา New York:
+ * - ช่วงก่อน 16:00 ET (Pre-Market / ตลาดปกติ): เริ่มนับตั้งแต่ 16:00 ET ของวันทำการก่อนหน้า (รวม After-Hours ก่อนหน้า -> Pre-Market -> ตลาดเปิดวันนี้)
+ * - ช่วงตั้งแต่ 16:00 ET เป็นต้นไป (After-Hours): เริ่มนับตั้งแต่ 04:00 ET ของวันนี้ (รวม Pre-Market -> ตลาดปกติ -> After-Hours วันนี้)
  * 
- * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
- * @param count - จำนวนแท่งเทียน 1 นาทีที่ต้องการดึง (ค่าเริ่มต้น 960 แท่ง = 16 ชม. ครอบคลุม AF ก่อนหน้า + PM + ตลาดเปิด)
+ * @returns Unix timestamp (ms) จุดเริ่มต้นรอบการเทรดปัจจุบัน
+ */
+function getCurrentTradingCycleStartMs(): number {
+  const now = new Date();
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    weekday: 'short',
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
+  const nyHour = parseInt(parts.hour || '0', 10);
+  const nyMin = parseInt(parts.minute || '0', 10);
+  const nyWeekday = parts.weekday || 'Mon';
+
+  // คำนวณจำนวนชั่วโมงย้อนหลังจากเวลาปัจจุบันไปยังจุดเริ่มรอบ (16:00 ET วันทำการก่อนหน้า หรือ 04:00 ET วันนี้)
+  const hoursIntoNyDay = nyHour + nyMin / 60;
+  let lookbackHours: number;
+  if (nyHour >= 16) {
+    // ช่วง After-Hours ของวันนี้ -> ย้อนกลับไปถึง 04:00 ET ของวันนี้
+    lookbackHours = Math.max(1, hoursIntoNyDay - 4);
+  } else {
+    // ช่วง Overnight / Pre-Market / Regular -> ย้อนกลับไปถึง 16:00 ET ของวันทำการก่อนหน้า
+    const extraWeekendDays = nyWeekday === 'Mon' ? 2 : nyWeekday === 'Sun' ? 1 : 0;
+    lookbackHours = hoursIntoNyDay + 8 + extraWeekendDays * 24;
+  }
+
+  return now.getTime() - Math.ceil(lookbackHours * 3600_000);
+}
+
+/**
+ * ดึงข้อมูลแท่งเทียน 1 นาที ย้อนหลังจาก Webull OpenAPI (/market-data/stocks/bars/list)
+ * 
+ * @param symbol - รหัสย่อหุ้น เช่น LVWR, IMCC
+ * @param count - จำนวนแท่งเทียน 1 นาทีที่ต้องการดึง (สูงสุด 1200 แท่ง)
  * @returns Promise<WebullBarItem[]> รายการแท่งเทียนเรียงจากเก่าไปใหม่
  */
-async function fetchBarsDirect(symbol: string, count = 960): Promise<WebullBarItem[]> {
+async function fetchBarsFromWebull(symbol: string, count = 960): Promise<WebullBarItem[]> {
   const raw = await executeWebullRequest<any>({
     method: 'GET',
-    uri: '/market-data/stocks/bars',
+    uri: '/market-data/stocks/bars/list',
     queries: {
-      symbol,
+      symbols: symbol,
       category: 'US_STOCK',
       timespan: 'M1',
       count: String(count),
@@ -56,9 +95,21 @@ async function fetchBarsDirect(symbol: string, count = 960): Promise<WebullBarIt
     },
   });
 
-  const list: any[] = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : [];
-  const bars: WebullBarItem[] = [];
+  // Webull /bars/list อาจคืนค่าเป็น [{ symbol, data: [...] }] หรือ [{ symbol, bars: [...] }] หรือ array ของแท่งเทียนโดยตรง
+  let list: any[] = [];
+  if (Array.isArray(raw)) {
+    if (raw.length > 0 && (Array.isArray(raw[0]?.bars) || Array.isArray(raw[0]?.data))) {
+      list = raw[0].bars || raw[0].data || [];
+    } else {
+      list = raw;
+    }
+  } else if (Array.isArray(raw?.data)) {
+    list = raw.data;
+  } else if (Array.isArray(raw?.bars)) {
+    list = raw.bars;
+  }
 
+  const bars: WebullBarItem[] = [];
   for (const item of list) {
     const open = parseFloat(item.open ?? item.o ?? '0');
     const high = parseFloat(item.high ?? item.h ?? '0');
@@ -79,11 +130,99 @@ async function fetchBarsDirect(symbol: string, count = 960): Promise<WebullBarIt
     }
   }
 
-  // เรียงแท่งเทียนจากเก่าไปใหม่เสมอ และกรองเฉพาะช่วง 24 ชม. ล่าสุด (ครอบคลุม AF ก่อนหน้า -> PM -> ตลาดเปิดวันนี้)
   bars.sort((a, b) => a.timestampMs - b.timestampMs);
-  const cutoff24hMs = Date.now() - 24 * 3600_000;
-  const recentBars = bars.filter((b) => !b.timestampMs || b.timestampMs >= cutoff24hMs);
-  return recentBars.length > 0 ? recentBars : bars;
+  return bars;
+}
+
+/**
+ * แหล่งสำรอง: ดึงแท่งเทียน 1 นาที รวม Pre-Market & After-Hours จาก Yahoo Finance Chart API (ฟรี ไม่มีโควต้า Webull)
+ * 
+ * @param symbol - รหัสย่อหุ้น เช่น LVWR, IMCC
+ * @returns Promise<WebullBarItem[]> รายการแท่งเทียน 1 นาทีเรียงจากเก่าไปใหม่
+ */
+async function fetchBarsFromYahoo(symbol: string): Promise<WebullBarItem[]> {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
+    symbol
+  )}?interval=1m&range=2d&includePrePost=true`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    },
+  });
+  if (!res.ok) return [];
+
+  const json: any = await res.json();
+  const result = json?.chart?.result?.[0];
+  const timestamps: number[] = Array.isArray(result?.timestamp) ? result.timestamp : [];
+  const quote = result?.indicators?.quote?.[0];
+  if (!quote || timestamps.length === 0) return [];
+
+  const bars: WebullBarItem[] = [];
+  for (let i = 0; i < timestamps.length; i++) {
+    const tsSec = timestamps[i];
+    const open = Number(quote.open?.[i] ?? 0);
+    const high = Number(quote.high?.[i] ?? 0);
+    const low = Number(quote.low?.[i] ?? 0);
+    const close = Number(quote.close?.[i] ?? 0);
+    const volume = Number(quote.volume?.[i] ?? 0);
+    if (high > 0 && close > 0) {
+      const tsMs = tsSec * 1000;
+      bars.push({
+        time: new Date(tsMs).toISOString(),
+        timestampMs: tsMs,
+        open: open > 0 ? open : close,
+        high,
+        low: low > 0 ? low : close,
+        close,
+        volume: Number.isFinite(volume) ? volume : 0,
+      });
+    }
+  }
+
+  bars.sort((a, b) => a.timestampMs - b.timestampMs);
+  return bars;
+}
+
+/**
+ * ดึงข้อมูลแท่งเทียน 1 นาที แบบ 2 ชั้น (Webull OpenAPI หลัก -> Yahoo Finance Extended-Hours สำรอง)
+ * พร้อมกรองเฉพาะแท่งเทียนตั้งแต่จุดเริ่มต้นรอบตลาดปัจจุบัน (AF ก่อนหน้า -> PM -> ตลาดเปิด)
+ * 
+ * @param symbol - รหัสย่อหุ้น เช่น LVWR, IMCC
+ * @param count - จำนวนแท่งเทียน 1 นาทีที่ต้องการ
+ * @returns Promise<{ bars: WebullBarItem[]; source: 'Webull' | 'Yahoo' }>
+ */
+async function fetchBarsDirect(
+  symbol: string,
+  count = 960
+): Promise<{ bars: WebullBarItem[]; source: 'Webull' | 'Yahoo' }> {
+  const cycleStartMs = getCurrentTradingCycleStartMs();
+  let bars: WebullBarItem[] = [];
+  let source: 'Webull' | 'Yahoo' = 'Webull';
+
+  try {
+    bars = await fetchBarsFromWebull(symbol, count);
+  } catch (err: any) {
+    const msg = String(err?.message || '');
+    if (msg.includes('429') || msg.toLowerCase().includes('rate limit')) {
+      throw err;
+    }
+    bars = [];
+  }
+
+  // หาก Webull ไม่มีสิทธิ์ดึง bars หรือได้ข้อมูลน้อยผิดปกติ ให้สลับไปใช้ Yahoo Finance Extended-Hours ทันที
+  if (bars.length < 5) {
+    const yahooBars = await fetchBarsFromYahoo(symbol);
+    if (yahooBars.length > bars.length) {
+      bars = yahooBars;
+      source = 'Yahoo';
+    }
+  }
+
+  const cycleBars = bars.filter((b) => !b.timestampMs || b.timestampMs >= cycleStartMs);
+  return {
+    bars: cycleBars.length > 0 ? cycleBars : bars.slice(-count),
+    source,
+  };
 }
 
 /**
@@ -109,10 +248,11 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const bars = await fetchBarsDirect(symbol, count);
+    const { bars, source } = await fetchBarsDirect(symbol, count);
     return res.status(200).json({
       success: true,
       symbol,
+      source,
       count: bars.length,
       bars,
     });
