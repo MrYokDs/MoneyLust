@@ -455,7 +455,11 @@ export const TradingBot: React.FC = () => {
             livePrice,
             config
           );
-          if (livePrice !== pos.currentPrice || updatedPosition.pendingStopLossBreached !== pos.pendingStopLossBreached) {
+          if (
+            livePrice !== pos.currentPrice ||
+            updatedPosition.pendingStopLossBreached !== pos.pendingStopLossBreached ||
+            updatedPosition.inLossRecoveryWait !== pos.inLossRecoveryWait
+          ) {
             stateChanged = true;
           }
 
@@ -525,9 +529,10 @@ export const TradingBot: React.FC = () => {
           const topList = res.data.slice(0, config.topRankLimit);
           let boughtCountThisCycle = 0;
 
-          // เก็บรายชื่อผู้สมัครที่ผ่านเกณฑ์ความปลอดภัยพื้นฐานไว้สำหรับโหมดสำรอง (เมื่อครบ 2 นาทียังไม่พบตัวตรงกฎ 100%)
+          // เก็บรายชื่อผู้สมัครที่ผ่านเกณฑ์ความปลอดภัยพื้นฐานไว้สำหรับโหมดสำรอง (เมื่อครบ 6 นาทียังไม่พบตัวตรงกฎ 100%)
           const fallbackPool: Array<{
             stock: ScreenerStockItem;
+            entryRank: number;
             allowedBudget: number;
             cappedByMarketCap: boolean;
             maxTranches: number;
@@ -535,7 +540,9 @@ export const TradingBot: React.FC = () => {
             news?: NewsCatalystResult;
           }> = [];
 
-          for (const candidate of topList) {
+          for (let rankIdx = 0; rankIdx < topList.length; rankIdx++) {
+            const candidate = topList[rankIdx];
+            const candidateRank = rankIdx + 1;
             // ห้ามซื้อซ้ำตัวที่ยังถืออยู่ หรือเพิ่งปิดขายในรอบเดียวกัน (หากจะเข้าใหม่รอบหน้าต้องเริ่มประเมินเงื่อนไขทั้งหมดใหม่)
             if (nextPositions.some((p) => p.symbol === candidate.symbol) || soldSymbolsThisCycle.has(candidate.symbol)) {
               continue;
@@ -620,6 +627,7 @@ export const TradingBot: React.FC = () => {
                 if (hasFreeSlot && nextCash >= 10) {
                   fallbackPool.push({
                     stock: candidate,
+                    entryRank: candidateRank,
                     allowedBudget: check.allowedBudget,
                     cappedByMarketCap: check.cappedByMarketCap,
                     maxTranches: check.maxTranches,
@@ -669,7 +677,9 @@ export const TradingBot: React.FC = () => {
               firstTrancheBudget,
               check.allowedBudget,
               check.maxTranches,
-              config
+              config,
+              undefined,
+              candidateRank
             );
             if (buyRes) {
               nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
@@ -706,6 +716,7 @@ export const TradingBot: React.FC = () => {
 
               const safest = selectSafestFallbackCandidate(enrichedPool, config);
               if (safest) {
+                const matchedFallback = enrichedPool.find((e) => e.stock.symbol === safest.stock.symbol);
                 const equalTrancheBudgetInclusive = Number((safest.allowedBudget / safest.maxTranches).toFixed(2));
                 const firstTrancheBudget = Math.min(equalTrancheBudgetInclusive, nextCash);
                 const buyRes = simulateBuyExecution(
@@ -713,7 +724,9 @@ export const TradingBot: React.FC = () => {
                   firstTrancheBudget,
                   safest.allowedBudget,
                   safest.maxTranches,
-                  config
+                  config,
+                  undefined,
+                  matchedFallback?.entryRank
                 );
                 if (buyRes) {
                   nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));

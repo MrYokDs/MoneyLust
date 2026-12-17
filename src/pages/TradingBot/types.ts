@@ -44,6 +44,10 @@ export interface BotConfig {
   gridDropPercent: number;
   /** กำไรต่อไม้ที่คาดหวัง (Expected Profit / Take Profit %) */
   takeProfitPercent: number;
+  /** เกณฑ์มูลค่าตลาด (Market Cap) ที่จัดเป็นหุ้นขนาดใหญ่ (USD, ค่าเริ่มต้น $10B) */
+  largeCapMarketCapThreshold: number;
+  /** เป้ากำไรที่คาดหวัง (%) สำหรับหุ้นขนาดใหญ่ที่ไม่ได้ติด Top 3 ณ จังหวะเข้าซื้อ (ค่าเริ่มต้น 5%) */
+  largeCapNonTop3TakeProfitPercent: number;
   /** คำนวณจุดตัดขาดทุน (Stop Loss) อัตโนมัติจากกำไรที่คาดหวัง เพื่อรักษากำไรครึ่งหนึ่งของไม้ก่อนหน้า */
   autoStopLossFromProfit: boolean;
   /** จุดตัดขาดทุน Stop Loss แบบกำหนดเอง (%) ใช้เมื่อปิด autoStopLossFromProfit */
@@ -74,6 +78,8 @@ export interface BotConfig {
   timeStopProfitHours: number;
   /** ระยะเวลาสูงสุด (ชั่วโมง) กรณีขาดทุนแต่ยังไม่ถึง Stop Loss ให้รอได้ก่อนขายปล่อย (ค่าเริ่มต้น 6 ชม.) */
   timeStopHours: number;
+  /** เป้ากำไร (%) สำหรับขายออกทันทีหากหุ้นที่เข้าสู่โหมดรอฟื้นจากขาดทุน (ช่วง 1-6 ชม.) เด้งกลับมามีกำไร (ค่าเริ่มต้น 2%) */
+  lossRecoveryTakeProfitPercent: number;
   /** ค่าธรรมเนียมการเทรดจำลองต่อรายการ (%) */
   feePercent: number;
   /** ตรวจสอบสภาพคล่อง Volume ขั้นต่ำก่อนจับคู่ออเดอร์ขาย */
@@ -108,6 +114,12 @@ export interface PaperPosition {
   lastEvaluatedAtMs?: number;
   /** สถานะแจ้งว่าราคาเคยดิ่งหลุด Stop Loss แบบ Gap Down รอเช็กรอบถัดไปเพื่อตัดขาดทุน ณ ราคาล่าสุด */
   pendingStopLossBreached?: boolean;
+  /** อันดับ Top Gainer (1-based) ณ จังหวะที่เข้าซื้อไม้แรก */
+  entryRank?: number;
+  /** true หากเป็นหุ้นขนาดใหญ่ (Market Cap ≥ เกณฑ์) */
+  isLargeCap?: boolean;
+  /** true หากถือเกิน 1 ชม. แล้วยังขาดทุน ทำให้เข้าสู่โหมดรอฟื้น 6 ชม. (เด้งกลับมากำไร +2% ให้ขายออกทันที) */
+  inLossRecoveryWait?: boolean;
 }
 
 export interface PaperTradeRecord {
@@ -176,6 +188,8 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   gridTranches: 3,
   gridDropPercent: 4,
   takeProfitPercent: 10,
+  largeCapMarketCapThreshold: 10_000_000_000,
+  largeCapNonTop3TakeProfitPercent: 5,
   autoStopLossFromProfit: true,
   stopLossPercent: 4.55,
   useTrailingStop: true,
@@ -191,6 +205,7 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   enableTimeStop: true,
   timeStopProfitHours: 1,
   timeStopHours: 6,
+  lossRecoveryTakeProfitPercent: 2,
   feePercent: 0.1,
   enforceLiquidityCheck: true,
 };

@@ -100,13 +100,18 @@ export const buildDynamicTranchePrices = (
  * หากเปิด autoStopLossFromProfit จะคำนวณอัตโนมัติจากกำไรต่อไม้ที่คาดหวังเพื่อรักษากำไร 50% ของไม้ก่อนหน้า
  * 
  * @param config - ค่าตั้งค่าบอทปัจจุบัน
+ * @param overrideExpectedProfitPct - (ไม่บังคับ) % กำไรที่คาดหวังเฉพาะตัว เช่น 5% สำหรับหุ้นขนาดใหญ่ที่ไม่ติด Top 3
  * @returns เปอร์เซ็นต์ตัดขาดทุน (ตัวเลขบวก เช่น 6.52 หมายถึง -6.52%)
  */
-export const calculateEffectiveStopLossPercent = (config: BotConfig): number => {
+export const calculateEffectiveStopLossPercent = (
+  config: BotConfig,
+  overrideExpectedProfitPct?: number
+): number => {
   if (!config.autoStopLossFromProfit) {
     return Math.max(0.5, config.stopLossPercent);
   }
-  const safeExpectedProfit = Math.max(5, config.takeProfitPercent);
+  const baseProfit = typeof overrideExpectedProfitPct === 'number' ? overrideExpectedProfitPct : config.takeProfitPercent;
+  const safeExpectedProfit = Math.max(5, baseProfit);
   const levels = calculateStopLossLevels(safeExpectedProfit, 100);
   return levels.conservativeLossPercent > 0 ? levels.conservativeLossPercent : config.stopLossPercent;
 };
@@ -389,7 +394,25 @@ export const replayPositionWithBars = (
 
   let runningHighest = Math.max(position.highestPrice || position.avgCost, livePrice);
   let pendingBreach = Boolean(position.pendingStopLossBreached);
+  let inLossRecoveryWait = Boolean(position.inLossRecoveryWait);
   let latestBarMs = afterMs;
+
+  // คำนวณราคาลิมิตขาย +2% สำหรับกรณีหุ้นเข้าสู่โหมดรอฟื้นจากขาดทุน (ช่วง 1-6 ชม.)
+  const feeMultiplier = 1 + (config.feePercent || 0) / 100;
+  const recoveryTpPct = Math.max(0.5, config.lossRecoveryTakeProfitPercent || 2);
+  const recoveryTargetPrice = Number((position.avgCost * feeMultiplier * (1 + recoveryTpPct / 100)).toFixed(3));
+  const profitHoldMs = Math.max(0.25, config.timeStopProfitHours || 1) * 3600_000;
+
+  // ตรวจว่าหากถือครบ 1 ชม. แล้วและราคายังขาดทุนอยู่ ให้เข้าสู่โหมดรอฟื้นจากขาดทุน (6 ชม.)
+  if (
+    config.enableTimeStop &&
+    !inLossRecoveryWait &&
+    position.openedAtMs &&
+    Date.now() - position.openedAtMs >= profitHoldMs &&
+    livePrice <= position.avgCost * feeMultiplier
+  ) {
+    inLossRecoveryWait = true;
+  }
 
   for (const bar of relevantBars) {
     if (bar.timestampMs && bar.timestampMs > latestBarMs) {
@@ -398,6 +421,29 @@ export const replayPositionWithBars = (
 
     const barTimeLabel = bar.timestampMs ? dayjs(bar.timestampMs).format('HH:mm') : '';
     const timeSuffix = barTimeLabel ? ` @ ${barTimeLabel}` : '';
+
+    // 0. หากอยู่ในโหมดรอฟื้นจากขาดทุน (ช่วง 1-6 ชม.) และแท่งเทียนเด้งกลับมามีกำไรแตะเป้า +2% -> ส่งคำสั่ง Sell Limit ขายทำกำไร +2% ทันที
+    if (
+      config.enableTimeStop &&
+      inLossRecoveryWait &&
+      recoveryTargetPrice > 0 &&
+      (bar.high > recoveryTargetPrice || (bar.high >= recoveryTargetPrice && bar.volume > 0))
+    ) {
+      return {
+        decision: {
+          action: 'SELL',
+          limitPrice: recoveryTargetPrice,
+          reason: `Sell Limit เด้งกลับมากำไร +${recoveryTpPct}% ระหว่างรอฟื้น 6 ชม. (ที่ $${recoveryTargetPrice.toFixed(3)}${timeSuffix})${partialNote}`,
+        },
+        updatedPosition: {
+          ...position,
+          currentPrice: recoveryTargetPrice,
+          highestPrice: Math.max(runningHighest, bar.high),
+          lastEvaluatedAtMs: latestBarMs,
+          inLossRecoveryWait: true,
+        },
+      };
+    }
 
     // 1. ตรวจสอบกรณีราคาเปิดกระโดดหลุดต่ำกว่า Stop Loss (Gap Down) -> Stop-Limit อาจไม่แมตช์ในนาทีนั้น
     if (bar.open < position.stopLossPrice) {
@@ -503,6 +549,7 @@ export const replayPositionWithBars = (
     highestPrice: runningHighest,
     lastEvaluatedAtMs: Math.max(latestBarMs, Date.now()),
     pendingStopLossBreached: pendingBreach && livePrice <= position.stopLossPrice,
+    inLossRecoveryWait,
   };
   const fallbackDecision = evaluatePositionAction(updatedPosition, config);
   return { decision: fallbackDecision, updatedPosition };
@@ -929,7 +976,8 @@ export const simulateBuyExecution = (
   totalAllocatedBudget: number,
   maxTranches: number,
   config: BotConfig,
-  existingPosition?: PaperPosition
+  existingPosition?: PaperPosition,
+  entryRank?: number
 ): { position: PaperPosition; trade: PaperTradeRecord; totalSpent: number } | null => {
   if (stock.price <= 0 || trancheBudget <= 0) return null;
 
@@ -950,8 +998,20 @@ export const simulateBuyExecution = (
     ? Number(((existingPosition.avgCost * existingPosition.shares + grossAmount + fee) / totalShares).toFixed(4))
     : Number(((grossAmount + fee) / shares).toFixed(4));
 
-  const effectiveTpPct = Math.max(5, config.takeProfitPercent);
-  const effectiveSlPct = calculateEffectiveStopLossPercent(config);
+  // กฎหุ้นขนาดใหญ่ (Market Cap ≥ $10B) หากไม่ได้ติด Top 3 ณ จังหวะเข้าซื้อ ให้ตั้งกำไรที่คาดหวังไว้แค่ 5% พอ
+  const largeCapThreshold = config.largeCapMarketCapThreshold || 10_000_000_000;
+  const isLargeCap =
+    existingPosition?.isLargeCap !== undefined
+      ? existingPosition.isLargeCap
+      : stock.marketCap >= largeCapThreshold;
+  const resolvedRank = existingPosition?.entryRank ?? entryRank;
+  const isLargeCapNonTop3 = isLargeCap && resolvedRank !== undefined && resolvedRank > 3;
+
+  const baseTpPct = Math.max(5, config.takeProfitPercent);
+  const effectiveTpPct = isLargeCapNonTop3
+    ? Math.min(baseTpPct, Math.max(5, config.largeCapNonTop3TakeProfitPercent || 5))
+    : baseTpPct;
+  const effectiveSlPct = calculateEffectiveStopLossPercent(config, effectiveTpPct);
   const takeProfitPrice = Number((newAvgCost * (1 + effectiveTpPct / 100)).toFixed(3));
   const stopLossPrice = Number(Math.max(0.001, newAvgCost * (1 - effectiveSlPct / 100)).toFixed(3));
 
@@ -979,11 +1039,15 @@ export const simulateBuyExecution = (
     openedAtMs: existingPosition ? existingPosition.openedAtMs : Date.now(),
     lastEvaluatedAtMs: Date.now(),
     pendingStopLossBreached: false,
+    entryRank: resolvedRank,
+    isLargeCap,
+    inLossRecoveryWait: existingPosition?.inLossRecoveryWait ?? false,
   };
 
+  const largeCapNote = isLargeCapNonTop3 ? ` | หุ้นใหญ่อันดับ #${resolvedRank} เป้า ${effectiveTpPct}%` : '';
   const reason = existingPosition
-    ? `Buy Limit ไม้ถัว ${nextTrancheNumber}/${maxTranches} (รับที่ $${fillPrice.toFixed(3)})`
-    : `Buy Limit ไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)`;
+    ? `Buy Limit ไม้ถัว ${nextTrancheNumber}/${maxTranches} (รับที่ $${fillPrice.toFixed(3)})${largeCapNote}`
+    : `Buy Limit ไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)${largeCapNote}`;
 
   const trade: PaperTradeRecord = {
     id: `buy-${stock.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1122,19 +1186,31 @@ export const evaluatePositionAction = (
     }
   }
 
-  // 4. กฎปล่อยหุ้นซึม (Time-Stop 2 ระดับ):
-  //    - กรณีไม่ขาดทุน (ขายแล้วได้กำไรสุทธิหลังหักค่าธรรมเนียม) ใน 1 ชม. -> ส่งคำสั่ง Sell Limit ขายทำกำไรออกเลย
-  //    - กรณีขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> ให้รอได้สูงสุด 6 ชม. หากครบแล้วยังไม่ฟื้นให้ขายปล่อยหมุนเงินต่อ
+  // 4. กฎปล่อยหุ้นซึม (Time-Stop 3 กรณี):
+  //    - กรณีไม่ขาดทุน (กำไรสุทธิ > 0%) ใน 1 ชม. (ยังไม่เคยเข้าโหมดรอฟื้นจากขาดทุน) -> ขายทำกำไรออกเลย
+  //    - กรณีขาดทุนหลัง 1 ชม. (เข้าสู่โหมดรอฟื้น 6 ชม.) หากเด้งกลับมามีกำไรสุทธิถึง +2% -> ส่งคำสั่ง Sell Limit ขายที่กำไร +2% ทันที
+  //    - กรณีขาดทุนต่อเนื่องจนครบ 6 ชม. แล้วยังไม่ถึง SL -> ขายปล่อยปลดล็อกทุน
   if (config.enableTimeStop && position.openedAtMs && position.avgCost > 0) {
     const profitHoldMs = Math.max(0.25, config.timeStopProfitHours || 1) * 3600_000;
     const lossHoldMs = Math.max(0.5, config.timeStopHours || 6) * 3600_000;
+    const recoveryTpPct = Math.max(0.5, config.lossRecoveryTakeProfitPercent || 2);
     const heldMs = Date.now() - position.openedAtMs;
     const heldHrs = (heldMs / 3600_000).toFixed(1);
     const feeMultiplier = 1 + (config.feePercent || 0) / 100;
     const netProfitPct = ((currentPrice / feeMultiplier - position.avgCost) / position.avgCost) * 100;
 
-    // 4.1 ถือครบ 1 ชม. และไม่ขาดทุน (มีกำไรสุทธิหลังหักค่าธรรมเนียม) -> ขายทำกำไรออกเลย
-    if (heldMs >= profitHoldMs && netProfitPct > 0) {
+    // 4.1 อยู่ในโหมดรอฟื้น 6 ชม. (เคยขาดทุนหลัง 1 ชม.) -> หากเด้งกลับมามีกำไรถึง +2% ให้ขายทำกำไรที่ +2% เลย
+    if (position.inLossRecoveryWait && netProfitPct >= recoveryTpPct) {
+      const recoveryLimitPrice = Number((position.avgCost * feeMultiplier * (1 + recoveryTpPct / 100)).toFixed(3));
+      return {
+        action: 'SELL',
+        limitPrice: Math.max(recoveryLimitPrice, currentPrice),
+        reason: `Sell Limit เด้งกลับมากำไร +${recoveryTpPct}% ระหว่างรอฟื้น 6 ชม. (ถือ ${heldHrs} ชม. สุทธิ +${netProfitPct.toFixed(2)}%)${partialNote}`,
+      };
+    }
+
+    // 4.2 ถือครบ 1 ชม. และไม่ได้ขาดทุน (ไม่เคยเข้าโหมดรอฟื้นจากขาดทุน) -> ขายทำกำไรออกเลย
+    if (heldMs >= profitHoldMs && !position.inLossRecoveryWait && netProfitPct > 0) {
       return {
         action: 'SELL',
         limitPrice: currentPrice,
@@ -1142,7 +1218,7 @@ export const evaluatePositionAction = (
       };
     }
 
-    // 4.2 ขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> รอได้สูงสุด 6 ชม. ครบกำหนดแล้วขายปล่อยปลดล็อกทุน
+    // 4.3 ขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> รอได้สูงสุด 6 ชม. ครบกำหนดแล้วขายปล่อยปลดล็อกทุน
     if (heldMs >= lossHoldMs) {
       const unrealizedPct = ((currentPrice - position.avgCost) / position.avgCost) * 100;
       return {
