@@ -95,28 +95,130 @@ export const isUsMarketOpen = (date: Date = new Date()): boolean => {
   return currentNyMinutes >= marketOpenMinutes && currentNyMinutes < marketCloseMinutes;
 };
 
+export interface UsMarket23hSessionStatus {
+  /** true หากตลาดอยู่ในช่วงเปิดซื้อขาย (รวม 23/5 Overnight) */
+  isTradingActive: boolean;
+  /** ชื่อรอบตลาดปัจจุบัน */
+  session: 'PRE_MARKET' | 'REGULAR' | 'AFTER_HOURS' | 'OVERNIGHT' | 'DAILY_PAUSE' | 'WEEKEND';
+  /** ป้ายภาษาไทยสำหรับแสดงใน Log */
+  labelThai: string;
+  /** ช่วงเวลา Screener ที่เหมาะสมที่สุดสำหรับรอบนั้น */
+  scanPeriod: 'preMarket' | '1d' | 'afterHours';
+}
+
+/**
+ * ตรวจสอบสถานะรอบตลาดหุ้นสหรัฐฯ แบบ 23 ชั่วโมง (23/5 Schedule ตามเวลา New York):
+ * - วันหยุดสุดสัปดาห์: ศุกร์ 20:00 ET -> อาทิตย์ 20:59 ET (พักการยิง API)
+ * - ช่วงพักเคลียร์ระบบประจำวัน (1 ชม.): จันทร์–พฤหัสฯ 20:00 – 20:59 ET (พักการยิง API)
+ * - Overnight (23h): อาทิตย์–พฤหัสฯ 21:00 – 03:59 ET
+ * - Pre-Market: จันทร์–ศุกร์ 04:00 – 09:29 ET
+ * - Regular (ตลาดปกติ): จันทร์–ศุกร์ 09:30 – 15:59 ET
+ * - After-Hours: จันทร์–ศุกร์ 16:00 – 19:59 ET
+ * 
+ * @param date - เวลาปัจจุบัน
+ * @returns UsMarket23hSessionStatus สถานะตลาด 23 ชม. และโหมด Screener ที่ตรงรอบจริง
+ */
+export const getUsMarket23hSessionStatus = (date: Date = new Date()): UsMarket23hSessionStatus => {
+  const nyDateStr = date.toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const nyDate = new Date(nyDateStr);
+  const nyDay = nyDate.getDay(); // 0 = Sun, 1 = Mon, ..., 5 = Fri, 6 = Sat
+  const currentNyMinutes = nyDate.getHours() * 60 + nyDate.getMinutes();
+
+  // 1. วันเสาร์ทั้งวัน -> ปิดตลาดสุดสัปดาห์
+  if (nyDay === 6) {
+    return {
+      isTradingActive: false,
+      session: 'WEEKEND',
+      labelThai: 'วันหยุดสุดสัปดาห์ (ตลาดปิดถึงวันอาทิตย์ 21:00 ET)',
+      scanPeriod: 'afterHours',
+    };
+  }
+
+  // 2. วันอาทิตย์: ปิดจนถึง 20:59 ET, เปิด Overnight ตั้งแต่ 21:00 ET เป็นต้นไป
+  if (nyDay === 0) {
+    if (currentNyMinutes < 21 * 60) {
+      return {
+        isTradingActive: false,
+        session: 'WEEKEND',
+        labelThai: 'วันหยุดสุดสัปดาห์ (ตลาด Overnight เปิดวันอาทิตย์ 21:00 ET)',
+        scanPeriod: 'afterHours',
+      };
+    }
+    return {
+      isTradingActive: true,
+      session: 'OVERNIGHT',
+      labelThai: 'Overnight 23 ชม. (อาทิตย์ 21:00 ET+)',
+      scanPeriod: 'afterHours',
+    };
+  }
+
+  // 3. วันศุกร์ตั้งแต่ 20:00 ET เป็นต้นไป -> ปิดตลาดสุดสัปดาห์
+  if (nyDay === 5 && currentNyMinutes >= 20 * 60) {
+    return {
+      isTradingActive: false,
+      session: 'WEEKEND',
+      labelThai: 'ปิดตลาดสุดสัปดาห์ (ศุกร์หลัง 20:00 ET)',
+      scanPeriod: 'afterHours',
+    };
+  }
+
+  // 4. จันทร์ - พฤหัสฯ ช่วง 20:00 - 20:59 ET -> ช่วงพักเคลียร์ระบบประจำวัน 1 ชม. (ตลาด 23 ชม.)
+  if (currentNyMinutes >= 20 * 60 && currentNyMinutes < 21 * 60) {
+    return {
+      isTradingActive: false,
+      session: 'DAILY_PAUSE',
+      labelThai: 'ช่วงพักเคลียร์ระบบประจำวัน 1 ชม. (20:00–21:00 ET)',
+      scanPeriod: 'afterHours',
+    };
+  }
+
+  // 5. ช่วง Overnight (21:00 - 03:59 ET)
+  if (currentNyMinutes >= 21 * 60 || currentNyMinutes < 4 * 60) {
+    return {
+      isTradingActive: true,
+      session: 'OVERNIGHT',
+      labelThai: 'Overnight 23 ชม. (21:00–04:00 ET)',
+      scanPeriod: 'afterHours',
+    };
+  }
+
+  // 6. Pre-Market (04:00 - 09:29 ET)
+  if (currentNyMinutes >= 4 * 60 && currentNyMinutes < 9 * 60 + 30) {
+    return {
+      isTradingActive: true,
+      session: 'PRE_MARKET',
+      labelThai: 'Pre-Market (04:00–09:30 ET)',
+      scanPeriod: 'preMarket',
+    };
+  }
+
+  // 7. Regular Market (09:30 - 15:59 ET)
+  if (currentNyMinutes >= 9 * 60 + 30 && currentNyMinutes < 16 * 60) {
+    return {
+      isTradingActive: true,
+      session: 'REGULAR',
+      labelThai: 'ตลาดปกติ (09:30–16:00 ET)',
+      scanPeriod: '1d',
+    };
+  }
+
+  // 8. After-Hours (16:00 - 19:59 ET)
+  return {
+    isTradingActive: true,
+    session: 'AFTER_HOURS',
+    labelThai: 'After-Hours (16:00–20:00 ET)',
+    scanPeriod: 'afterHours',
+  };
+};
+
 /**
  * ระบุช่วงเวลาสแกน Webull Screener ที่ตรงกับรอบตลาดหุ้นสหรัฐฯ ปัจจุบันโดยอัตโนมัติ (ตามเวลา New York)
- * ป้องกันปัญหาดึงราคาค้างจากช่วง Pre-Market เมื่อตลาดปกติเปิดทำการแล้ว
- * - 04:00 - 09:29 ET -> 'preMarket'
- * - 09:30 - 15:59 ET -> '1d' (ตลาดปกติ)
- * - 16:00 - 03:59 ET -> 'afterHours'
  * 
  * @param date - เวลาปัจจุบัน
  * @returns ช่วงเวลาสแกนที่ตรงกับตลาดจริง ณ ขณะนั้น
  */
 export const getLiveUsMarketScanPeriod = (date: Date = new Date()): 'preMarket' | '1d' | 'afterHours' => {
-  const nyDateStr = date.toLocaleString('en-US', { timeZone: 'America/New_York' });
-  const nyDate = new Date(nyDateStr);
-  const currentNyMinutes = nyDate.getHours() * 60 + nyDate.getMinutes();
-
-  if (currentNyMinutes >= 4 * 60 && currentNyMinutes < 9 * 60 + 30) {
-    return 'preMarket';
-  }
-  if (currentNyMinutes >= 9 * 60 + 30 && currentNyMinutes < 16 * 60) {
-    return '1d';
-  }
-  return 'afterHours';
+  return getUsMarket23hSessionStatus(date).scanPeriod;
 };
 
 /**

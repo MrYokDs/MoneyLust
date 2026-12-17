@@ -13,7 +13,7 @@ import dayjs from 'dayjs';
 import { useAppSelector } from '../../store';
 import { getCachedExchangeRate } from '../../utils/exchangeRate';
 import { calculatePortfolioSummary } from '../../utils/stockMath';
-import { checkActiveTradingWindow, getLiveUsMarketScanPeriod, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
+import { checkActiveTradingWindow, getUsMarket23hSessionStatus, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
 import {
   fetchWebullIntradayBars,
   fetchWebullScreener,
@@ -386,21 +386,20 @@ export const TradingBot: React.FC = () => {
       if (scanInFlightRef.current) return;
       if (rateLimitUntilRef.current && Date.now() < rateLimitUntilRef.current) return;
 
-      // พักการยิง API อัตโนมัติในวันเสาร์-อาทิตย์ (ตามเวลาตลาดสหรัฐฯ) เพื่อประหยัด Quota เมื่อเปิดรัน 24 ชม.
-      const nyDay = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })).getDay();
-      if (nyDay === 0 || nyDay === 6) {
-        if (Date.now() - lastWindowNoticeRef.current > 30 * 60_000) {
+      // ตรวจสอบตารางตลาดหุ้นสหรัฐฯ แบบ 23 ชม. (23/5): พักอัตโนมัติช่วงสุดสัปดาห์ (ศุกร์ 20:00 - อาทิตย์ 21:00 ET) และช่วงพักเคลียร์ระบบ 1 ชม. (20:00 - 21:00 ET)
+      const market23h = getUsMarket23hSessionStatus();
+      if (!market23h.isTradingActive) {
+        if (Date.now() - lastWindowNoticeRef.current > 20 * 60_000) {
           lastWindowNoticeRef.current = Date.now();
-          appendLog('info', 'ตลาดหุ้นสหรัฐฯ ปิดทำการวันเสาร์-อาทิตย์ — พักการยิง API อัตโนมัติ');
+          appendLog('info', `⏸️ ${market23h.labelThai} — พักการยิง API อัตโนมัติเพื่อกันราคาค้างและประหยัดโควต้า`);
         }
         return;
       }
 
       scanInFlightRef.current = true;
       try {
-        // สลับช่วงเวลา Screener อัตโนมัติตามรอบตลาดสหรัฐฯ จริง (Pre-Market -> ตลาดปกติ 1d -> After-Hours)
-        // ป้องกันการดึงราคาค้างจาก Pre-Market เมื่อตลาดปกติเปิดทำการแล้ว (ยกเว้นกรณีผู้ใช้เลือกโหมด 5m เอง)
-        const liveScanPeriod = config.scanPeriod === '5m' ? '5m' : getLiveUsMarketScanPeriod();
+        // สลับช่วงเวลา Screener อัตโนมัติตามรอบตลาดสหรัฐฯ จริง 23 ชม. (Pre-Market -> ตลาดปกติ 1d -> After-Hours -> Overnight)
+        const liveScanPeriod = config.scanPeriod === '5m' ? '5m' : market23h.scanPeriod;
         const res = await fetchWebullScreener('gainers', liveScanPeriod);
         setLastScanTime(dayjs().format('HH:mm:ss'));
 
@@ -625,13 +624,23 @@ export const TradingBot: React.FC = () => {
 
             // ซิงก์ราคาล่าสุดจากแท่งเทียน 1m ที่สดใหม่ (ภายใน 15 นาที) เพื่อให้ราคาเข้าซื้อและ % ย่อตัวตรงกับตลาดจริง ณ วินาทีนั้นเสมอ
             const latestBar = candidateBars.length > 0 ? candidateBars[candidateBars.length - 1] : null;
-            const prevCloseForSync = getPreviousClosePrice(candidate);
-            let liveCandidate = candidate;
-            if (
+            const isLatestBarFresh = Boolean(
               latestBar &&
               latestBar.close > 0 &&
               (!latestBar.timestampMs || Date.now() - latestBar.timestampMs <= 15 * 60_000)
-            ) {
+            );
+
+            // ช่วง Overnight 23 ชม. (21:00–04:00 ET): หุ้นบางตัวไม่ได้เปิดเทรด 24H หากไม่มีแท่งราคาสดใน 15 นาทีล่าสุดให้ข้ามทันที (กันซื้อราคาค้าง)
+            if (market23h.session === 'OVERNIGHT' && !isLatestBarFresh) {
+              if (nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
+                appendLog('info', `${rankPrefix} -> ข้าม: ไม่มีราคาซื้อขายสดในช่วง Overnight (ราคาล่าสุดค้างเกิน 15 นาที)`);
+              }
+              continue;
+            }
+
+            const prevCloseForSync = getPreviousClosePrice(candidate);
+            let liveCandidate = candidate;
+            if (isLatestBarFresh && latestBar) {
               const syncedPrice = Number(latestBar.close.toFixed(4));
               const syncedChange = prevCloseForSync > 0 ? Number((syncedPrice - prevCloseForSync).toFixed(4)) : candidate.change;
               const syncedChangePct =

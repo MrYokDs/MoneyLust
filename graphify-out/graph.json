@@ -160,6 +160,45 @@
       "source_location": "L21"
     },
     {
+      "id": "src_pages_savedplans_sections_savedplansmodals_savedplansmodalsprops",
+      "label": "SavedPlansModalsProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "savedplansmodalsprops",
+      "source_file": "src/pages/SavedPlans/sections/SavedPlansModals.tsx",
+      "source_location": "L22"
+    },
+    {
+      "id": "src_pages_savedplans_sections_timelinefilter_timelinefilterprops",
+      "label": "TimelineFilterProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "timelinefilterprops",
+      "source_file": "src/pages/SavedPlans/sections/TimelineFilter.tsx",
+      "source_location": "L15"
+    },
+    {
+      "id": "src_pages_savedplans_types_plantodelete",
+      "label": "PlanToDelete",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "plantodelete",
+      "source_file": "src/pages/SavedPlans/types.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "src_pages_savedplans_types_timelineitem",
       "label": "TimelineItem",
       "_callable": true,
@@ -171,19 +210,6 @@
       "norm_label": "timelineitem",
       "source_file": "src/pages/SavedPlans/types.ts",
       "source_location": "L3"
-    },
-    {
-      "id": "src_pages_stockplanner_sections_currencyexchangefield_currencyexchangefieldprops",
-      "label": "CurrencyExchangeFieldProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "currencyexchangefieldprops",
-      "source_file": "src/pages/StockPlanner/sections/CurrencyExchangeField.tsx",
-      "source_location": "L19"
     },
     {
       "id": "src_pages_stockplanner_sections_exitstrategysection_exitstrategysectionprops",
@@ -212,19 +238,6 @@
       "source_location": "L29"
     },
     {
-      "id": "src_pages_stockplanner_sections_tradingfeesection_tradingfeesectionprops",
-      "label": "TradingFeeSectionProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "tradingfeesectionprops",
-      "source_file": "src/pages/StockPlanner/sections/TradingFeeSection.tsx",
-      "source_location": "L22"
-    },
-    {
       "id": "src_pages_stockplanner_sections_tranchedetailstable_tranchedetailstableprops",
       "label": "TrancheDetailsTableProps",
       "_callable": true,
@@ -249,6 +262,19 @@
       "norm_label": "paperaccountsettingsmodalprops",
       "source_file": "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx",
       "source_location": "L27"
+    },
+    {
+      "id": "src_types_portfolio_capitaladjustment",
+      "label": "CapitalAdjustment",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "capitaladjustment",
+      "source_file": "src/types/portfolio.ts",
+      "source_location": "L3"
     },
     {
       "id": "src_types_portfolio_portfoliosummary",
@@ -277,17 +303,17 @@
       "source_location": "L24"
     },
     {
-      "id": "src_types_stock_feemode",
-      "label": "FeeMode",
+      "id": "src_types_stock_tranchedetail",
+      "label": "TrancheDetail",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "react",
       "file_type": "code",
-      "norm_label": "feemode",
+      "norm_label": "tranchedetail",
       "source_file": "src/types/stock.ts",
-      "source_location": "L4"
+      "source_location": "L6"
     },
     {
       "id": "src_utils_stockmath_stoplosslevels",
@@ -329,6 +355,19 @@
       "source_location": "L31"
     },
     {
+      "id": "src_pages_stockplanner_sections_currencyexchangefield_currencyexchangefieldprops",
+      "label": "CurrencyExchangeFieldProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "currencyexchangefieldprops",
+      "source_file": "src/pages/StockPlanner/sections/CurrencyExchangeField.tsx",
+      "source_location": "L19"
+    },
+    {
       "id": "src_pages_stockplanner_sections_financialmetriccard_financialmetriccardprops",
       "label": "FinancialMetricCardProps",
       "_callable": true,
@@ -340,6 +379,19 @@
       "norm_label": "financialmetriccardprops",
       "source_file": "src/pages/StockPlanner/sections/FinancialMetricCard.tsx",
       "source_location": "L11"
+    },
+    {
+      "id": "src_pages_stockplanner_sections_portfolioselectfield_portfolioselectfieldprops",
+      "label": "PortfolioSelectFieldProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "portfolioselectfieldprops",
+      "source_file": "src/pages/StockPlanner/sections/PortfolioSelectField.tsx",
+      "source_location": "L10"
     },
     {
       "id": "src_pages_stockplanner_sections_stockplannerform_stockplannerformprops",
@@ -431,6 +483,19 @@
       "norm_label": "stockoption",
       "source_file": "src/pages/StockPlanner/types.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "src_types_portfolio_portfolio",
+      "label": "Portfolio",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "portfolio",
+      "source_file": "src/types/portfolio.ts",
+      "source_location": "L10"
     },
     {
       "id": "api_webull_bars_webullbaritem",
@@ -556,7 +621,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "dailygrowthtableprops",
       "source_file": "src/pages/InvestmentPlan/sections/DailyGrowthTable.tsx",
@@ -569,7 +634,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "growthplanformprops",
       "source_file": "src/pages/InvestmentPlan/sections/GrowthPlanForm.tsx",
@@ -582,7 +647,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "portfoliobenchmarkcardprops",
       "source_file": "src/pages/InvestmentPlan/sections/PortfolioBenchmarkCard.tsx",
@@ -595,7 +660,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "dailyreturnpreset",
       "source_file": "src/pages/InvestmentPlan/types.ts",
@@ -608,7 +673,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "growthplanformdata",
       "source_file": "src/pages/InvestmentPlan/types.ts",
@@ -621,63 +686,24 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "portfoliogrowthplancardprops",
       "source_file": "src/pages/SavedPlans/sections/PortfolioGrowthPlanCard.tsx",
       "source_location": "L42"
     },
     {
-      "id": "src_pages_savedplans_sections_savedplansmodals_savedplansmodalsprops",
-      "label": "SavedPlansModalsProps",
+      "id": "src_pages_stockplanner_sections_tradingfeesection_tradingfeesectionprops",
+      "label": "TradingFeeSectionProps",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
-      "norm_label": "savedplansmodalsprops",
-      "source_file": "src/pages/SavedPlans/sections/SavedPlansModals.tsx",
+      "norm_label": "tradingfeesectionprops",
+      "source_file": "src/pages/StockPlanner/sections/TradingFeeSection.tsx",
       "source_location": "L22"
-    },
-    {
-      "id": "src_pages_savedplans_sections_timelinefilter_timelinefilterprops",
-      "label": "TimelineFilterProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "timelinefilterprops",
-      "source_file": "src/pages/SavedPlans/sections/TimelineFilter.tsx",
-      "source_location": "L15"
-    },
-    {
-      "id": "src_pages_savedplans_types_plantodelete",
-      "label": "PlanToDelete",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "plantodelete",
-      "source_file": "src/pages/SavedPlans/types.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "src_pages_stockplanner_sections_portfolioselectfield_portfolioselectfieldprops",
-      "label": "PortfolioSelectFieldProps",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "portfolioselectfieldprops",
-      "source_file": "src/pages/StockPlanner/sections/PortfolioSelectField.tsx",
-      "source_location": "L10"
     },
     {
       "id": "src_pages_tradingbot_sections_botheaderbar_botheaderbarprops",
@@ -686,7 +712,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "botheaderbarprops",
       "source_file": "src/pages/TradingBot/sections/BotHeaderBar.tsx",
@@ -699,7 +725,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "stockplannerstate",
       "source_file": "src/store/stockPlannerSlice.ts",
@@ -712,7 +738,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "dailygrowthitem",
       "source_file": "src/types/growthPlan.ts",
@@ -725,7 +751,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "growthplanconfig",
       "source_file": "src/types/growthPlan.ts",
@@ -738,7 +764,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "growthplanresult",
       "source_file": "src/types/growthPlan.ts",
@@ -751,37 +777,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "portfoliobenchmark",
       "source_file": "src/types/growthPlan.ts",
       "source_location": "L56"
-    },
-    {
-      "id": "src_types_portfolio_capitaladjustment",
-      "label": "CapitalAdjustment",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "capitaladjustment",
-      "source_file": "src/types/portfolio.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "src_types_portfolio_portfolio",
-      "label": "Portfolio",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "portfolio",
-      "source_file": "src/types/portfolio.ts",
-      "source_location": "L10"
     },
     {
       "id": "src_types_stock_currencymode",
@@ -790,7 +790,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "currencymode",
       "source_file": "src/types/stock.ts",
@@ -803,11 +803,24 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "dropmode",
       "source_file": "src/types/stock.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "src_types_stock_feemode",
+      "label": "FeeMode",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "stockPlannerSlice.ts",
+      "file_type": "code",
+      "norm_label": "feemode",
+      "source_file": "src/types/stock.ts",
+      "source_location": "L4"
     },
     {
       "id": "src_types_stock_roundingmode",
@@ -816,24 +829,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "roundingmode",
       "source_file": "src/types/stock.ts",
       "source_location": "L2"
-    },
-    {
-      "id": "src_types_stock_tranchedetail",
-      "label": "TrancheDetail",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "tranchedetail",
-      "source_file": "src/types/stock.ts",
-      "source_location": "L6"
     },
     {
       "id": "src_store_index_appdispatch",
@@ -1044,6 +1044,19 @@
       "source_location": "L7"
     },
     {
+      "id": "src_utils_usmarkettime_usmarket23hsessionstatus",
+      "label": "UsMarket23hSessionStatus",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "TradingNoteHeaderWidget.tsx",
+      "file_type": "code",
+      "norm_label": "usmarket23hsessionstatus",
+      "source_file": "src/utils/usMarketTime.ts",
+      "source_location": "L98"
+    },
+    {
       "id": "src_utils_usmarkettime_usmarketseasoninfo",
       "label": "UsMarketSeasonInfo",
       "_callable": true,
@@ -1211,19 +1224,6 @@
       "norm_label": "pendingbuyorder",
       "source_file": "src/pages/TradingBot/types.ts",
       "source_location": "L158"
-    },
-    {
-      "id": "src_utils_tradingbotengine_fallbackcandidateevaluation",
-      "label": "FallbackCandidateEvaluation",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "TradingBot/TradingBot.tsx",
-      "file_type": "code",
-      "norm_label": "fallbackcandidateevaluation",
-      "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L812"
     },
     {
       "id": "src_utils_tradingbotengine_newscatalystresult",
@@ -1434,6 +1434,19 @@
       "source_location": "L20"
     },
     {
+      "id": "src_utils_tradingbotengine_fallbackcandidateevaluation",
+      "label": "FallbackCandidateEvaluation",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MarketTable.tsx",
+      "file_type": "code",
+      "norm_label": "fallbackcandidateevaluation",
+      "source_file": "src/utils/tradingBotEngine.ts",
+      "source_location": "L812"
+    },
+    {
       "id": "src_utils_webullservice_screenerstockitem",
       "label": "ScreenerStockItem",
       "_callable": true,
@@ -1634,6 +1647,30 @@
       "source_location": "L27"
     },
     {
+      "id": "src_pages_investmentplan_sections_portfoliobenchmarkcard_portfoliobenchmarkcard",
+      "label": "PortfolioBenchmarkCard()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "portfoliobenchmarkcard()",
+      "source_file": "src/pages/InvestmentPlan/sections/PortfolioBenchmarkCard.tsx",
+      "source_location": "L43"
+    },
+    {
+      "id": "src_pages_savedplans_savedplans_savedplans",
+      "label": "SavedPlans()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "savedplans()",
+      "source_file": "src/pages/SavedPlans/SavedPlans.tsx",
+      "source_location": "L40"
+    },
+    {
       "id": "src_pages_savedplans_sections_capitalmanagementmodal_capitalmanagementmodal",
       "label": "CapitalManagementModal()",
       "_callable": true,
@@ -1644,6 +1681,18 @@
       "norm_label": "capitalmanagementmodal()",
       "source_file": "src/pages/SavedPlans/sections/CapitalManagementModal.tsx",
       "source_location": "L67"
+    },
+    {
+      "id": "src_pages_savedplans_sections_emptyplansalert_emptyplansalert",
+      "label": "EmptyPlansAlert()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "emptyplansalert()",
+      "source_file": "src/pages/SavedPlans/sections/EmptyPlansAlert.tsx",
+      "source_location": "L9"
     },
     {
       "id": "src_pages_savedplans_sections_plangridview_plangridview",
@@ -1670,6 +1719,18 @@
       "source_location": "L40"
     },
     {
+      "id": "src_pages_savedplans_sections_portfolioheader_portfolioheader",
+      "label": "PortfolioHeader()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "portfolioheader()",
+      "source_file": "src/pages/SavedPlans/sections/PortfolioHeader.tsx",
+      "source_location": "L38"
+    },
+    {
       "id": "src_pages_savedplans_sections_portfoliosummarycards_portfoliosummarycards",
       "label": "PortfolioSummaryCards()",
       "_callable": true,
@@ -1682,16 +1743,28 @@
       "source_location": "L29"
     },
     {
-      "id": "src_pages_stockplanner_sections_currencyexchangefield_currencyexchangefield",
-      "label": "CurrencyExchangeField()",
+      "id": "src_pages_savedplans_sections_savedplansmodals_savedplansmodals",
+      "label": "SavedPlansModals()",
       "_callable": true,
       "_origin": "ast",
       "community": 1,
       "community_name": "react",
       "file_type": "code",
-      "norm_label": "currencyexchangefield()",
-      "source_file": "src/pages/StockPlanner/sections/CurrencyExchangeField.tsx",
-      "source_location": "L34"
+      "norm_label": "savedplansmodals()",
+      "source_file": "src/pages/SavedPlans/sections/SavedPlansModals.tsx",
+      "source_location": "L40"
+    },
+    {
+      "id": "src_pages_savedplans_sections_timelinefilter_timelinefilter",
+      "label": "TimelineFilter()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "timelinefilter()",
+      "source_file": "src/pages/SavedPlans/sections/TimelineFilter.tsx",
+      "source_location": "L21"
     },
     {
       "id": "src_pages_stockplanner_sections_exitstrategysection_exitstrategysection",
@@ -1718,42 +1791,6 @@
       "source_location": "L56"
     },
     {
-      "id": "src_pages_stockplanner_sections_portfolioselectfield_portfolioselectfield",
-      "label": "PortfolioSelectField()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "portfolioselectfield()",
-      "source_file": "src/pages/StockPlanner/sections/PortfolioSelectField.tsx",
-      "source_location": "L18"
-    },
-    {
-      "id": "src_pages_stockplanner_sections_stockplannerform_stockplannerform",
-      "label": "StockPlannerForm()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "stockplannerform()",
-      "source_file": "src/pages/StockPlanner/sections/StockPlannerForm.tsx",
-      "source_location": "L77"
-    },
-    {
-      "id": "src_pages_stockplanner_sections_tradingfeesection_tradingfeesection",
-      "label": "TradingFeeSection()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "tradingfeesection()",
-      "source_file": "src/pages/StockPlanner/sections/TradingFeeSection.tsx",
-      "source_location": "L46"
-    },
-    {
       "id": "src_pages_stockplanner_sections_tranchedetailstable_tranchedetailstable",
       "label": "TrancheDetailsTable()",
       "_callable": true,
@@ -1766,18 +1803,6 @@
       "source_location": "L27"
     },
     {
-      "id": "src_pages_tradingbot_sections_paperaccountsettingsmodal_paperaccountsettingsmodal",
-      "label": "PaperAccountSettingsModal()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "paperaccountsettingsmodal()",
-      "source_file": "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx",
-      "source_location": "L50"
-    },
-    {
       "id": "src_pages_tradingbot_sections_paperportfoliocards_paperportfoliocards",
       "label": "PaperPortfolioCards()",
       "_callable": true,
@@ -1788,18 +1813,6 @@
       "norm_label": "paperportfoliocards()",
       "source_file": "src/pages/TradingBot/sections/PaperPortfolioCards.tsx",
       "source_location": "L43"
-    },
-    {
-      "id": "src_utils_stockmath_calculatestocktranches",
-      "label": "calculateStockTranches()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "calculatestocktranches()",
-      "source_file": "src/utils/stockMath.ts",
-      "source_location": "L46"
     },
     {
       "id": "src_utils_stockmath_formatcurrency",
@@ -1874,6 +1887,18 @@
       "source_location": "L42"
     },
     {
+      "id": "src_pages_stockplanner_sections_currencyexchangefield_currencyexchangefield",
+      "label": "CurrencyExchangeField()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "currencyexchangefield()",
+      "source_file": "src/pages/StockPlanner/sections/CurrencyExchangeField.tsx",
+      "source_location": "L34"
+    },
+    {
       "id": "src_pages_stockplanner_sections_emptyplanneralert_emptyplanneralert",
       "label": "EmptyPlannerAlert()",
       "_callable": true,
@@ -1898,6 +1923,30 @@
       "source_location": "L27"
     },
     {
+      "id": "src_pages_stockplanner_sections_portfolioselectfield_portfolioselectfield",
+      "label": "PortfolioSelectField()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "portfolioselectfield()",
+      "source_file": "src/pages/StockPlanner/sections/PortfolioSelectField.tsx",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_pages_stockplanner_sections_stockplannerform_stockplannerform",
+      "label": "StockPlannerForm()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "stockplannerform()",
+      "source_file": "src/pages/StockPlanner/sections/StockPlannerForm.tsx",
+      "source_location": "L77"
+    },
+    {
       "id": "src_pages_stockplanner_sections_stocksearchsection_stocksearchsection",
       "label": "StockSearchSection()",
       "_callable": true,
@@ -1908,6 +1957,18 @@
       "norm_label": "stocksearchsection()",
       "source_file": "src/pages/StockPlanner/sections/StockSearchSection.tsx",
       "source_location": "L35"
+    },
+    {
+      "id": "src_pages_stockplanner_sections_tradingfeesection_tradingfeesection",
+      "label": "TradingFeeSection()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "tradingfeesection()",
+      "source_file": "src/pages/StockPlanner/sections/TradingFeeSection.tsx",
+      "source_location": "L46"
     },
     {
       "id": "src_pages_stockplanner_stockplanner_stockplanner",
@@ -1994,6 +2055,18 @@
       "source_location": "L77"
     },
     {
+      "id": "src_utils_stockapi_formatmarketcap",
+      "label": "formatMarketCap()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "formatmarketcap()",
+      "source_file": "src/utils/stockApi.ts",
+      "source_location": "L11"
+    },
+    {
       "id": "src_utils_stockapi_parsemarketcaptonumber",
       "label": "parseMarketCapToNumber()",
       "_callable": true,
@@ -2054,6 +2127,30 @@
       "source_location": "L14"
     },
     {
+      "id": "src_utils_stockmath_calculateportfoliosummary",
+      "label": "calculatePortfolioSummary()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "calculateportfoliosummary()",
+      "source_file": "src/utils/stockMath.ts",
+      "source_location": "L437"
+    },
+    {
+      "id": "src_utils_stockmath_calculatestocktranches",
+      "label": "calculateStockTranches()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "calculatestocktranches()",
+      "source_file": "src/utils/stockMath.ts",
+      "source_location": "L46"
+    },
+    {
       "id": "src_utils_stockmath_convertcurrencyamount",
       "label": "convertCurrencyAmount()",
       "_callable": true,
@@ -2064,18 +2161,6 @@
       "norm_label": "convertcurrencyamount()",
       "source_file": "src/utils/stockMath.ts",
       "source_location": "L412"
-    },
-    {
-      "id": "src_utils_webullservice_fetchwebullstockquote",
-      "label": "fetchWebullStockQuote()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 11,
-      "community_name": "StockPlanner/StockPlanner.tsx",
-      "file_type": "code",
-      "norm_label": "fetchwebullstockquote()",
-      "source_file": "src/utils/webullService.ts",
-      "source_location": "L23"
     },
     {
       "id": "scripts_webull_quote_format_market_cap",
@@ -2467,7 +2552,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "investmentplan()",
       "source_file": "src/pages/InvestmentPlan/InvestmentPlan.tsx",
@@ -2479,7 +2564,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "loadsavedconfig()",
       "source_file": "src/pages/InvestmentPlan/InvestmentPlan.tsx",
@@ -2491,7 +2576,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "dailygrowthtable()",
       "source_file": "src/pages/InvestmentPlan/sections/DailyGrowthTable.tsx",
@@ -2503,47 +2588,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "growthplanform()",
       "source_file": "src/pages/InvestmentPlan/sections/GrowthPlanForm.tsx",
       "source_location": "L57"
-    },
-    {
-      "id": "src_pages_investmentplan_sections_portfoliobenchmarkcard_portfoliobenchmarkcard",
-      "label": "PortfolioBenchmarkCard()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "portfoliobenchmarkcard()",
-      "source_file": "src/pages/InvestmentPlan/sections/PortfolioBenchmarkCard.tsx",
-      "source_location": "L43"
-    },
-    {
-      "id": "src_pages_savedplans_savedplans_savedplans",
-      "label": "SavedPlans()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "savedplans()",
-      "source_file": "src/pages/SavedPlans/SavedPlans.tsx",
-      "source_location": "L40"
-    },
-    {
-      "id": "src_pages_savedplans_sections_emptyplansalert_emptyplansalert",
-      "label": "EmptyPlansAlert()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "emptyplansalert()",
-      "source_file": "src/pages/SavedPlans/sections/EmptyPlansAlert.tsx",
-      "source_location": "L9"
     },
     {
       "id": "src_pages_savedplans_sections_portfoliogrowthplancard_portfoliogrowthplancard",
@@ -2551,47 +2600,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "portfoliogrowthplancard()",
       "source_file": "src/pages/SavedPlans/sections/PortfolioGrowthPlanCard.tsx",
       "source_location": "L59"
-    },
-    {
-      "id": "src_pages_savedplans_sections_portfolioheader_portfolioheader",
-      "label": "PortfolioHeader()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "portfolioheader()",
-      "source_file": "src/pages/SavedPlans/sections/PortfolioHeader.tsx",
-      "source_location": "L38"
-    },
-    {
-      "id": "src_pages_savedplans_sections_savedplansmodals_savedplansmodals",
-      "label": "SavedPlansModals()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "savedplansmodals()",
-      "source_file": "src/pages/SavedPlans/sections/SavedPlansModals.tsx",
-      "source_location": "L40"
-    },
-    {
-      "id": "src_pages_savedplans_sections_timelinefilter_timelinefilter",
-      "label": "TimelineFilter()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "timelinefilter()",
-      "source_file": "src/pages/SavedPlans/sections/TimelineFilter.tsx",
-      "source_location": "L21"
     },
     {
       "id": "src_store_stockplannerslice_loadplansfromlocalstorage",
@@ -2599,7 +2612,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "loadplansfromlocalstorage()",
       "source_file": "src/store/stockPlannerSlice.ts",
@@ -2611,7 +2624,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "loadportfoliosfromlocalstorage()",
       "source_file": "src/store/stockPlannerSlice.ts",
@@ -2623,7 +2636,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "saveplanstolocalstorage()",
       "source_file": "src/store/stockPlannerSlice.ts",
@@ -2635,7 +2648,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "saveportfoliostolocalstorage()",
       "source_file": "src/store/stockPlannerSlice.ts",
@@ -2647,7 +2660,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "fetchliveexchangerate()",
       "source_file": "src/utils/exchangeRate.ts",
@@ -2659,7 +2672,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "getcachedexchangerate()",
       "source_file": "src/utils/exchangeRate.ts",
@@ -2671,7 +2684,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "savecachedexchangerate()",
       "source_file": "src/utils/exchangeRate.ts",
@@ -2683,7 +2696,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "calculatedailygrowthplan()",
       "source_file": "src/utils/growthPlanMath.ts",
@@ -2695,7 +2708,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "calculateelapsedtradingdays()",
       "source_file": "src/utils/growthPlanMath.ts",
@@ -2707,7 +2720,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "findportfoliobenchmarkposition()",
       "source_file": "src/utils/growthPlanMath.ts",
@@ -2719,23 +2732,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "getportfoliofirsttradedate()",
       "source_file": "src/utils/growthPlanMath.ts",
       "source_location": "L137"
-    },
-    {
-      "id": "src_utils_stockmath_calculateportfoliosummary",
-      "label": "calculatePortfolioSummary()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "calculateportfoliosummary()",
-      "source_file": "src/utils/stockMath.ts",
-      "source_location": "L437"
     },
     {
       "id": "api_stock_search_handler",
@@ -2999,7 +3000,31 @@
       "file_type": "code",
       "norm_label": "checkactivetradingwindow()",
       "source_file": "src/utils/usMarketTime.ts",
-      "source_location": "L193"
+      "source_location": "L295"
+    },
+    {
+      "id": "src_utils_usmarkettime_getliveusmarketscanperiod",
+      "label": "getLiveUsMarketScanPeriod()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "TradingNoteHeaderWidget.tsx",
+      "file_type": "code",
+      "norm_label": "getliveusmarketscanperiod()",
+      "source_file": "src/utils/usMarketTime.ts",
+      "source_location": "L220"
+    },
+    {
+      "id": "src_utils_usmarkettime_getusmarket23hsessionstatus",
+      "label": "getUsMarket23hSessionStatus()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "TradingNoteHeaderWidget.tsx",
+      "file_type": "code",
+      "norm_label": "getusmarket23hsessionstatus()",
+      "source_file": "src/utils/usMarketTime.ts",
+      "source_location": "L121"
     },
     {
       "id": "src_utils_usmarkettime_getusmarketseasoninfo",
@@ -3011,7 +3036,7 @@
       "file_type": "code",
       "norm_label": "getusmarketseasoninfo()",
       "source_file": "src/utils/usMarketTime.ts",
-      "source_location": "L129"
+      "source_location": "L231"
     },
     {
       "id": "src_utils_usmarkettime_isusdaylightsavingtime",
@@ -3072,6 +3097,18 @@
       "norm_label": "botpositionsandlogsection()",
       "source_file": "src/pages/TradingBot/sections/BotPositionsAndLogSection.tsx",
       "source_location": "L47"
+    },
+    {
+      "id": "src_pages_tradingbot_sections_paperaccountsettingsmodal_paperaccountsettingsmodal",
+      "label": "PaperAccountSettingsModal()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 31,
+      "community_name": "TradingBot/TradingBot.tsx",
+      "file_type": "code",
+      "norm_label": "paperaccountsettingsmodal()",
+      "source_file": "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx",
+      "source_location": "L50"
     },
     {
       "id": "src_pages_tradingbot_tradingbot_loadsavedbotconfig",
@@ -3326,18 +3363,6 @@
       "source_location": "L1114"
     },
     {
-      "id": "src_utils_usmarkettime_getliveusmarketscanperiod",
-      "label": "getLiveUsMarketScanPeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "TradingBot/TradingBot.tsx",
-      "file_type": "code",
-      "norm_label": "getliveusmarketscanperiod()",
-      "source_file": "src/utils/usMarketTime.ts",
-      "source_location": "L108"
-    },
-    {
       "id": "src_utils_webullservice_fetchwebullintradaybars",
       "label": "fetchWebullIntradayBars()",
       "_callable": true,
@@ -3372,6 +3397,18 @@
       "norm_label": "fetchwebullstocknews()",
       "source_file": "src/utils/webullService.ts",
       "source_location": "L250"
+    },
+    {
+      "id": "src_utils_webullservice_fetchwebullstockquote",
+      "label": "fetchWebullStockQuote()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 31,
+      "community_name": "TradingBot/TradingBot.tsx",
+      "file_type": "code",
+      "norm_label": "fetchwebullstockquote()",
+      "source_file": "src/utils/webullService.ts",
+      "source_location": "L23"
     },
     {
       "id": "src_utils_webulltokenservice_emittokenexpiredevent",
@@ -3468,18 +3505,6 @@
       "norm_label": "approutes()",
       "source_file": "src/routes/AppRoutes.tsx",
       "source_location": "L16"
-    },
-    {
-      "id": "src_utils_stockapi_formatmarketcap",
-      "label": "formatMarketCap()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "MarketTable.tsx",
-      "file_type": "code",
-      "norm_label": "formatmarketcap()",
-      "source_file": "src/utils/stockApi.ts",
-      "source_location": "L11"
     },
     {
       "id": "src_app_app",
@@ -3938,6 +3963,18 @@
       "source_location": "L8"
     },
     {
+      "id": "agents_3_naming_conventions_\u0e21\u0e32\u0e15\u0e23\u0e10\u0e32\u0e19\u0e01\u0e32\u0e23\u0e15_\u0e07\u0e0a_\u0e2d",
+      "label": "3. Naming Conventions (\u0e21\u0e32\u0e15\u0e23\u0e10\u0e32\u0e19\u0e01\u0e32\u0e23\u0e15\u0e31\u0e49\u0e07\u0e0a\u0e37\u0e48\u0e2d)",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "MoneyLust Project Guidelines & Standards",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "3. naming conventions (\u0e21\u0e32\u0e15\u0e23\u0e10\u0e32\u0e19\u0e01\u0e32\u0e23\u0e15\u0e31\u0e07\u0e0a\u0e37\u0e2d)",
+      "source_file": "AGENTS.md",
+      "source_location": "L15"
+    },
+    {
       "id": "agents_4_base64_handling_\u0e2b_\u0e32\u0e21\u0e43\u0e0a_btoa_atob_\u0e42\u0e14\u0e22\u0e40\u0e14_\u0e14\u0e02\u0e32\u0e14",
       "label": "4. Base64 Handling (\u0e2b\u0e49\u0e32\u0e21\u0e43\u0e0a\u0e49 btoa / atob \u0e42\u0e14\u0e22\u0e40\u0e14\u0e47\u0e14\u0e02\u0e32\u0e14)",
       "_origin": "ast",
@@ -4121,6 +4158,50 @@
       "source_location": "L1"
     },
     {
+      "id": "src_pages_investmentplan_sections_portfoliobenchmarkcard",
+      "label": "PortfolioBenchmarkCard.tsx",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "portfoliobenchmarkcard.tsx",
+      "source_file": "src/pages/InvestmentPlan/sections/PortfolioBenchmarkCard.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_savedplans",
+      "label": "pages/SavedPlans.tsx",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "pages/savedplans.tsx",
+      "source_file": "src/pages/SavedPlans.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_savedplans_index",
+      "label": "SavedPlans/index.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "savedplans/index.ts",
+      "source_file": "src/pages/SavedPlans/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_savedplans_savedplans",
+      "label": "SavedPlans/SavedPlans.tsx",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "savedplans/savedplans.tsx",
+      "source_file": "src/pages/SavedPlans/SavedPlans.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "src_pages_savedplans_sections_capitalmanagementmodal",
       "label": "CapitalManagementModal.tsx",
       "_origin": "ast",
@@ -4129,6 +4210,17 @@
       "file_type": "code",
       "norm_label": "capitalmanagementmodal.tsx",
       "source_file": "src/pages/SavedPlans/sections/CapitalManagementModal.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_savedplans_sections_emptyplansalert",
+      "label": "EmptyPlansAlert.tsx",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "emptyplansalert.tsx",
+      "source_file": "src/pages/SavedPlans/sections/EmptyPlansAlert.tsx",
       "source_location": "L1"
     },
     {
@@ -4176,14 +4268,36 @@
       "source_location": "L1"
     },
     {
-      "id": "src_pages_stockplanner_sections_currencyexchangefield",
-      "label": "CurrencyExchangeField.tsx",
+      "id": "src_pages_savedplans_sections_savedplansmodals",
+      "label": "SavedPlansModals.tsx",
       "_origin": "ast",
       "community": 1,
       "community_name": "react",
       "file_type": "code",
-      "norm_label": "currencyexchangefield.tsx",
-      "source_file": "src/pages/StockPlanner/sections/CurrencyExchangeField.tsx",
+      "norm_label": "savedplansmodals.tsx",
+      "source_file": "src/pages/SavedPlans/sections/SavedPlansModals.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_savedplans_sections_timelinefilter",
+      "label": "TimelineFilter.tsx",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "timelinefilter.tsx",
+      "source_file": "src/pages/SavedPlans/sections/TimelineFilter.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_savedplans_types",
+      "label": "SavedPlans/types.ts",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "react",
+      "file_type": "code",
+      "norm_label": "savedplans/types.ts",
+      "source_file": "src/pages/SavedPlans/types.ts",
       "source_location": "L1"
     },
     {
@@ -4206,28 +4320,6 @@
       "file_type": "code",
       "norm_label": "investmentparamssection.tsx",
       "source_file": "src/pages/StockPlanner/sections/InvestmentParamsSection.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_stockplanner_sections_stockplannerform",
-      "label": "StockPlannerForm.tsx",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "stockplannerform.tsx",
-      "source_file": "src/pages/StockPlanner/sections/StockPlannerForm.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_stockplanner_sections_tradingfeesection",
-      "label": "TradingFeeSection.tsx",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "code",
-      "norm_label": "tradingfeesection.tsx",
-      "source_file": "src/pages/StockPlanner/sections/TradingFeeSection.tsx",
       "source_location": "L1"
     },
     {
@@ -4317,18 +4409,6 @@
       "norm_label": "react",
       "source_file": "package.json",
       "source_location": "L38"
-    },
-    {
-      "id": "agents_3_naming_conventions_\u0e21\u0e32\u0e15\u0e23\u0e10\u0e32\u0e19\u0e01\u0e32\u0e23\u0e15_\u0e07\u0e0a_\u0e2d",
-      "label": "3. Naming Conventions (\u0e21\u0e32\u0e15\u0e23\u0e10\u0e32\u0e19\u0e01\u0e32\u0e23\u0e15\u0e31\u0e49\u0e07\u0e0a\u0e37\u0e48\u0e2d)",
-      "_origin": "ast",
-      "community": 1,
-      "community_name": "react",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "3. naming conventions (\u0e21\u0e32\u0e15\u0e23\u0e10\u0e32\u0e19\u0e01\u0e32\u0e23\u0e15\u0e31\u0e07\u0e0a\u0e37\u0e2d)",
-      "source_file": "AGENTS.md",
-      "source_location": "L15"
     },
     {
       "id": "agents_skills_common_skills_skill_5_\u0e21\u0e32\u0e15\u0e23\u0e10\u0e32\u0e19\u0e01\u0e32\u0e23\u0e15_\u0e07\u0e0a_\u0e2d_naming_conventions",
@@ -4530,6 +4610,17 @@
       "source_location": "L1"
     },
     {
+      "id": "src_pages_stockplanner_sections_currencyexchangefield",
+      "label": "CurrencyExchangeField.tsx",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "currencyexchangefield.tsx",
+      "source_file": "src/pages/StockPlanner/sections/CurrencyExchangeField.tsx",
+      "source_location": "L1"
+    },
+    {
       "id": "src_pages_stockplanner_sections_emptyplanneralert",
       "label": "EmptyPlannerAlert.tsx",
       "_origin": "ast",
@@ -4549,6 +4640,28 @@
       "file_type": "code",
       "norm_label": "financialmetriccard.tsx",
       "source_file": "src/pages/StockPlanner/sections/FinancialMetricCard.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_stockplanner_sections_portfolioselectfield",
+      "label": "PortfolioSelectField.tsx",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "portfolioselectfield.tsx",
+      "source_file": "src/pages/StockPlanner/sections/PortfolioSelectField.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_stockplanner_sections_stockplannerform",
+      "label": "StockPlannerForm.tsx",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "stockplannerform.tsx",
+      "source_file": "src/pages/StockPlanner/sections/StockPlannerForm.tsx",
       "source_location": "L1"
     },
     {
@@ -4583,6 +4696,17 @@
       "norm_label": "stockplanner/types.ts",
       "source_file": "src/pages/StockPlanner/types.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "src_store_index_useappselector",
+      "label": "useAppSelector",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "file_type": "code",
+      "norm_label": "useappselector",
+      "source_file": "src/store/index.ts",
+      "source_location": "L15"
     },
     {
       "id": "src_utils_stockapi",
@@ -5219,7 +5343,7 @@
       "label": "InvestmentPlan/index.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "investmentplan/index.ts",
       "source_file": "src/pages/InvestmentPlan/index.ts",
@@ -5230,7 +5354,7 @@
       "label": "InvestmentPlan/InvestmentPlan.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "investmentplan/investmentplan.tsx",
       "source_file": "src/pages/InvestmentPlan/InvestmentPlan.tsx",
@@ -5241,7 +5365,7 @@
       "label": "DailyGrowthTable.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "dailygrowthtable.tsx",
       "source_file": "src/pages/InvestmentPlan/sections/DailyGrowthTable.tsx",
@@ -5252,21 +5376,10 @@
       "label": "GrowthPlanForm.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "growthplanform.tsx",
       "source_file": "src/pages/InvestmentPlan/sections/GrowthPlanForm.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_investmentplan_sections_portfoliobenchmarkcard",
-      "label": "PortfolioBenchmarkCard.tsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "portfoliobenchmarkcard.tsx",
-      "source_file": "src/pages/InvestmentPlan/sections/PortfolioBenchmarkCard.tsx",
       "source_location": "L1"
     },
     {
@@ -5274,7 +5387,7 @@
       "label": "InvestmentPlan/types.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "investmentplan/types.ts",
       "source_file": "src/pages/InvestmentPlan/types.ts",
@@ -5285,109 +5398,32 @@
       "label": "DAILY_RETURN_PRESETS",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "daily_return_presets",
       "source_file": "src/pages/InvestmentPlan/types.ts",
       "source_location": "L29"
     },
     {
-      "id": "src_pages_savedplans",
-      "label": "pages/SavedPlans.tsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "pages/savedplans.tsx",
-      "source_file": "src/pages/SavedPlans.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_savedplans_index",
-      "label": "SavedPlans/index.ts",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "savedplans/index.ts",
-      "source_file": "src/pages/SavedPlans/index.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_savedplans_savedplans",
-      "label": "SavedPlans/SavedPlans.tsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "savedplans/savedplans.tsx",
-      "source_file": "src/pages/SavedPlans/SavedPlans.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_savedplans_sections_emptyplansalert",
-      "label": "EmptyPlansAlert.tsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "emptyplansalert.tsx",
-      "source_file": "src/pages/SavedPlans/sections/EmptyPlansAlert.tsx",
-      "source_location": "L1"
-    },
-    {
       "id": "src_pages_savedplans_sections_portfoliogrowthplancard",
       "label": "PortfolioGrowthPlanCard.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "portfoliogrowthplancard.tsx",
       "source_file": "src/pages/SavedPlans/sections/PortfolioGrowthPlanCard.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_pages_savedplans_sections_savedplansmodals",
-      "label": "SavedPlansModals.tsx",
+      "id": "src_pages_stockplanner_sections_tradingfeesection",
+      "label": "TradingFeeSection.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
-      "norm_label": "savedplansmodals.tsx",
-      "source_file": "src/pages/SavedPlans/sections/SavedPlansModals.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_savedplans_sections_timelinefilter",
-      "label": "TimelineFilter.tsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "timelinefilter.tsx",
-      "source_file": "src/pages/SavedPlans/sections/TimelineFilter.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_savedplans_types",
-      "label": "SavedPlans/types.ts",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "savedplans/types.ts",
-      "source_file": "src/pages/SavedPlans/types.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_stockplanner_sections_portfolioselectfield",
-      "label": "PortfolioSelectField.tsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "portfolioselectfield.tsx",
-      "source_file": "src/pages/StockPlanner/sections/PortfolioSelectField.tsx",
+      "norm_label": "tradingfeesection.tsx",
+      "source_file": "src/pages/StockPlanner/sections/TradingFeeSection.tsx",
       "source_location": "L1"
     },
     {
@@ -5395,29 +5431,18 @@
       "label": "BotHeaderBar.tsx",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "botheaderbar.tsx",
       "source_file": "src/pages/TradingBot/sections/BotHeaderBar.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_store_index_useappselector",
-      "label": "useAppSelector",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "file_type": "code",
-      "norm_label": "useappselector",
-      "source_file": "src/store/index.ts",
-      "source_location": "L15"
-    },
-    {
       "id": "src_store_stockplannerslice",
       "label": "stockPlannerSlice.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "stockplannerslice.ts",
       "source_file": "src/store/stockPlannerSlice.ts",
@@ -5428,7 +5453,7 @@
       "label": "initialState",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "initialstate",
       "source_file": "src/store/stockPlannerSlice.ts",
@@ -5439,7 +5464,7 @@
       "label": "stockPlannerSlice",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "stockplannerslice",
       "source_file": "src/store/stockPlannerSlice.ts",
@@ -5450,7 +5475,7 @@
       "label": "growthPlan.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "growthplan.ts",
       "source_file": "src/types/growthPlan.ts",
@@ -5461,7 +5486,7 @@
       "label": "types/index.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "types/index.ts",
       "source_file": "src/types/index.ts",
@@ -5472,7 +5497,7 @@
       "label": "portfolio.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "portfolio.ts",
       "source_file": "src/types/portfolio.ts",
@@ -5483,7 +5508,7 @@
       "label": "stock.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "stock.ts",
       "source_file": "src/types/stock.ts",
@@ -5494,7 +5519,7 @@
       "label": "exchangeRate.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "exchangerate.ts",
       "source_file": "src/utils/exchangeRate.ts",
@@ -5505,7 +5530,7 @@
       "label": "growthPlanMath.ts",
       "_origin": "ast",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "file_type": "code",
       "norm_label": "growthplanmath.ts",
       "source_file": "src/utils/growthPlanMath.ts",
@@ -7865,14 +7890,158 @@
       "source_location": "L44"
     },
     {
-      "id": "src_types_index_feemode",
-      "label": "src_types_index_feemode",
+      "id": "src_store_stockplannerslice_adjustbasecapital",
+      "label": "src_store_stockplannerslice_adjustbasecapital",
       "_origin": "semantic",
       "community": 1,
       "community_name": "react",
       "external": true,
       "file_type": "concept",
-      "norm_label": "src_types_index_feemode",
+      "norm_label": "src_store_stockplannerslice_adjustbasecapital",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_clearportfolioadjustments",
+      "label": "src_store_stockplannerslice_clearportfolioadjustments",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_clearportfolioadjustments",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_deleteplan",
+      "label": "src_store_stockplannerslice_deleteplan",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_deleteplan",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_deleteportfolio",
+      "label": "src_store_stockplannerslice_deleteportfolio",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_deleteportfolio",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_deleteportfolioadjustment",
+      "label": "src_store_stockplannerslice_deleteportfolioadjustment",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_deleteportfolioadjustment",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_deleteportfoliogrowthplan",
+      "label": "src_store_stockplannerslice_deleteportfoliogrowthplan",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_deleteportfoliogrowthplan",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_depositportfoliocapital",
+      "label": "src_store_stockplannerslice_depositportfoliocapital",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_depositportfoliocapital",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_setactiveplanid",
+      "label": "src_store_stockplannerslice_setactiveplanid",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_setactiveplanid",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_updateportfoliocapital",
+      "label": "src_store_stockplannerslice_updateportfoliocapital",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_updateportfoliocapital",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_updateportfoliofirsttradedate",
+      "label": "src_store_stockplannerslice_updateportfoliofirsttradedate",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_updateportfoliofirsttradedate",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_withdrawportfoliocapital",
+      "label": "src_store_stockplannerslice_withdrawportfoliocapital",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_withdrawportfoliocapital",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_types_index_calculationresult",
+      "label": "src_types_index_calculationresult",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_types_index_calculationresult",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_types_index_capitaladjustment",
+      "label": "src_types_index_capitaladjustment",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_types_index_capitaladjustment",
       "source_file": "",
       "type": "external"
     },
@@ -7885,6 +8054,18 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "src_types_index_portfoliosummary",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_types_index_roundingmode",
+      "label": "src_types_index_roundingmode",
+      "_origin": "semantic",
+      "community": 1,
+      "community_name": "react",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_types_index_roundingmode",
       "source_file": "",
       "type": "external"
     },
@@ -7933,6 +8114,18 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "src_store_stockplannerslice_addportfolio",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_store_stockplannerslice_portfolio",
+      "label": "src_store_stockplannerslice_portfolio",
+      "_origin": "semantic",
+      "community": 11,
+      "community_name": "StockPlanner/StockPlanner.tsx",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_store_stockplannerslice_portfolio",
       "source_file": "",
       "type": "external"
     },
@@ -8093,107 +8286,11 @@
       "type": "external"
     },
     {
-      "id": "src_store_stockplannerslice_adjustbasecapital",
-      "label": "src_store_stockplannerslice_adjustbasecapital",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_adjustbasecapital",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_clearportfolioadjustments",
-      "label": "src_store_stockplannerslice_clearportfolioadjustments",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_clearportfolioadjustments",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_deleteplan",
-      "label": "src_store_stockplannerslice_deleteplan",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_deleteplan",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_deleteportfolio",
-      "label": "src_store_stockplannerslice_deleteportfolio",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_deleteportfolio",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_deleteportfolioadjustment",
-      "label": "src_store_stockplannerslice_deleteportfolioadjustment",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_deleteportfolioadjustment",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_deleteportfoliogrowthplan",
-      "label": "src_store_stockplannerslice_deleteportfoliogrowthplan",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_deleteportfoliogrowthplan",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_depositportfoliocapital",
-      "label": "src_store_stockplannerslice_depositportfoliocapital",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_depositportfoliocapital",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_portfolio",
-      "label": "src_store_stockplannerslice_portfolio",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_portfolio",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "src_store_stockplannerslice_resetportfoliogrowthplanrecovery",
       "label": "src_store_stockplannerslice_resetportfoliogrowthplanrecovery",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_store_stockplannerslice_resetportfoliogrowthplanrecovery",
@@ -8205,46 +8302,10 @@
       "label": "src_store_stockplannerslice_saveportfoliogrowthplan",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_store_stockplannerslice_saveportfoliogrowthplan",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_setactiveplanid",
-      "label": "src_store_stockplannerslice_setactiveplanid",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_setactiveplanid",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_updateportfoliocapital",
-      "label": "src_store_stockplannerslice_updateportfoliocapital",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_updateportfoliocapital",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_updateportfoliofirsttradedate",
-      "label": "src_store_stockplannerslice_updateportfoliofirsttradedate",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_updateportfoliofirsttradedate",
       "source_file": "",
       "type": "external"
     },
@@ -8253,46 +8314,10 @@
       "label": "src_store_stockplannerslice_updateportfoliogrowthplanrecovery",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_store_stockplannerslice_updateportfoliogrowthplanrecovery",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_store_stockplannerslice_withdrawportfoliocapital",
-      "label": "src_store_stockplannerslice_withdrawportfoliocapital",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_store_stockplannerslice_withdrawportfoliocapital",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_types_index_calculationresult",
-      "label": "src_types_index_calculationresult",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_types_index_calculationresult",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_types_index_capitaladjustment",
-      "label": "src_types_index_capitaladjustment",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_types_index_capitaladjustment",
       "source_file": "",
       "type": "external"
     },
@@ -8301,7 +8326,7 @@
       "label": "src_types_index_currencymode",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_types_index_currencymode",
@@ -8313,7 +8338,7 @@
       "label": "src_types_index_dailygrowthitem",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_types_index_dailygrowthitem",
@@ -8325,10 +8350,22 @@
       "label": "src_types_index_dropmode",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_types_index_dropmode",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "src_types_index_feemode",
+      "label": "src_types_index_feemode",
+      "_origin": "semantic",
+      "community": 2,
+      "community_name": "stockPlannerSlice.ts",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "src_types_index_feemode",
       "source_file": "",
       "type": "external"
     },
@@ -8337,7 +8374,7 @@
       "label": "src_types_index_growthplanconfig",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_types_index_growthplanconfig",
@@ -8349,7 +8386,7 @@
       "label": "src_types_index_portfolio",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_types_index_portfolio",
@@ -8361,22 +8398,10 @@
       "label": "src_types_index_portfoliobenchmark",
       "_origin": "semantic",
       "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
+      "community_name": "stockPlannerSlice.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "src_types_index_portfoliobenchmark",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_types_index_roundingmode",
-      "label": "src_types_index_roundingmode",
-      "_origin": "semantic",
-      "community": 2,
-      "community_name": "SavedPlans/SavedPlans.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_types_index_roundingmode",
       "source_file": "",
       "type": "external"
     },
@@ -10664,6 +10689,18 @@
     },
     {
       "source": "src_pages_tradingbot_tradingbot_tradingbot",
+      "target": "src_pages_tradingbot_sections_paperaccountsettingsmodal_paperaccountsettingsmodal",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/pages/TradingBot/TradingBot.tsx",
+      "source_location": "L1006",
+      "weight": 1.0
+    },
+    {
+      "source": "src_pages_tradingbot_tradingbot_tradingbot",
       "target": "src_store_index_useappselector",
       "relation": "calls",
       "_origin": "ast",
@@ -10712,14 +10749,14 @@
     },
     {
       "source": "src_pages_tradingbot_tradingbot_tradingbot",
-      "target": "src_utils_usmarkettime_getliveusmarketscanperiod",
+      "target": "src_utils_usmarkettime_getusmarket23hsessionstatus",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L403",
+      "source_location": "L390",
       "weight": 1.0
     },
     {
@@ -10731,7 +10768,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L404",
+      "source_location": "L403",
       "weight": 1.0
     },
     {
@@ -10743,7 +10780,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L439",
+      "source_location": "L438",
       "weight": 1.0
     },
     {
@@ -10755,7 +10792,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L452",
+      "source_location": "L451",
       "weight": 1.0
     },
     {
@@ -10767,7 +10804,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L459",
+      "source_location": "L458",
       "weight": 1.0
     },
     {
@@ -10779,7 +10816,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L504",
+      "source_location": "L503",
       "weight": 1.0
     },
     {
@@ -10791,7 +10828,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L582",
+      "source_location": "L581",
       "weight": 1.0
     },
     {
@@ -10803,7 +10840,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L583",
+      "source_location": "L582",
       "weight": 1.0
     },
     {
@@ -10815,7 +10852,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L628",
+      "source_location": "L641",
       "weight": 1.0
     },
     {
@@ -10827,7 +10864,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L649",
+      "source_location": "L658",
       "weight": 1.0
     },
     {
@@ -10839,7 +10876,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L661",
+      "source_location": "L670",
       "weight": 1.0
     },
     {
@@ -10851,7 +10888,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L664",
+      "source_location": "L673",
       "weight": 1.0
     },
     {
@@ -10863,7 +10900,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L681",
+      "source_location": "L690",
       "weight": 1.0
     },
     {
@@ -10875,7 +10912,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L719",
+      "source_location": "L728",
       "weight": 1.0
     },
     {
@@ -10887,7 +10924,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L822",
+      "source_location": "L831",
       "weight": 1.0
     },
     {
@@ -10899,7 +10936,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L950",
+      "source_location": "L959",
       "weight": 1.0
     },
     {
@@ -10911,7 +10948,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L961",
+      "source_location": "L970",
       "weight": 1.0
     },
     {
@@ -10923,7 +10960,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L972",
+      "source_location": "L981",
       "weight": 1.0
     },
     {
@@ -10935,19 +10972,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L985",
-      "weight": 1.0
-    },
-    {
-      "source": "src_pages_tradingbot_tradingbot_tradingbot",
-      "target": "src_pages_tradingbot_sections_paperaccountsettingsmodal_paperaccountsettingsmodal",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/pages/TradingBot/TradingBot.tsx",
-      "source_location": "L997",
+      "source_location": "L994",
       "weight": 1.0
     },
     {
@@ -11863,6 +11888,18 @@
       "weight": 1.0
     },
     {
+      "source": "src_utils_usmarkettime_getliveusmarketscanperiod",
+      "target": "src_utils_usmarkettime_getusmarket23hsessionstatus",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/utils/usMarketTime.ts",
+      "source_location": "L221",
+      "weight": 1.0
+    },
+    {
       "source": "src_utils_usmarkettime_getusmarketseasoninfo",
       "target": "src_utils_usmarkettime_isusdaylightsavingtime",
       "relation": "calls",
@@ -11871,7 +11908,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/utils/usMarketTime.ts",
-      "source_location": "L130",
+      "source_location": "L232",
       "weight": 1.0
     },
     {
@@ -11883,7 +11920,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/utils/usMarketTime.ts",
-      "source_location": "L131",
+      "source_location": "L233",
       "weight": 1.0
     },
     {
@@ -17641,7 +17678,7 @@
     },
     {
       "source": "src_pages_tradingbot_tradingbot",
-      "target": "src_utils_usmarkettime_getliveusmarketscanperiod",
+      "target": "src_utils_usmarkettime_getusmarket23hsessionstatus",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -28510,35 +28547,13 @@
     },
     {
       "source": "src_utils_usmarkettime",
-      "target": "src_utils_usmarkettime_getliveusmarketscanperiod",
+      "target": "src_utils_usmarkettime_getusmarket23hsessionstatus",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/usMarketTime.ts",
-      "source_location": "L108",
-      "weight": 1.0
-    },
-    {
-      "source": "src_utils_usmarkettime",
-      "target": "src_utils_usmarkettime_getusmarketseasoninfo",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/utils/usMarketTime.ts",
-      "source_location": "L129",
-      "weight": 1.0
-    },
-    {
-      "source": "src_utils_usmarkettime",
-      "target": "src_utils_usmarkettime_checkactivetradingwindow",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/utils/usMarketTime.ts",
-      "source_location": "L193",
+      "source_location": "L121",
       "weight": 1.0
     },
     {
@@ -28550,6 +28565,39 @@
       "confidence_score": 1.0,
       "source_file": "src/utils/usMarketTime.ts",
       "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "src_utils_usmarkettime",
+      "target": "src_utils_usmarkettime_getliveusmarketscanperiod",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/utils/usMarketTime.ts",
+      "source_location": "L220",
+      "weight": 1.0
+    },
+    {
+      "source": "src_utils_usmarkettime",
+      "target": "src_utils_usmarkettime_getusmarketseasoninfo",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/utils/usMarketTime.ts",
+      "source_location": "L231",
+      "weight": 1.0
+    },
+    {
+      "source": "src_utils_usmarkettime",
+      "target": "src_utils_usmarkettime_checkactivetradingwindow",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/utils/usMarketTime.ts",
+      "source_location": "L295",
       "weight": 1.0
     },
     {
@@ -28594,6 +28642,17 @@
       "confidence_score": 1.0,
       "source_file": "src/utils/usMarketTime.ts",
       "source_location": "L76",
+      "weight": 1.0
+    },
+    {
+      "source": "src_utils_usmarkettime",
+      "target": "src_utils_usmarkettime_usmarket23hsessionstatus",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/utils/usMarketTime.ts",
+      "source_location": "L98",
       "weight": 1.0
     },
     {
@@ -29477,5 +29536,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "80ea4fee68b6d8a0b8bc5926c7b1f8f43c31f07d"
+  "built_at_commit": "39879f02322cc5c3ec6688b925aed26557e8b85e"
 }
