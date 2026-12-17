@@ -45,7 +45,8 @@ import {
   BarChart3,
   Activity,
   Database,
-  Pin
+  Pin,
+  Bot
 } from 'lucide-react';
 
 const drawerWidth = 260;
@@ -440,6 +441,63 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
             </ListItemButton>
           </ListItem>
 
+          {/* Trading Bot Simulator Menu (บอทเทรดจำลอง) */}
+          <ListItem disablePadding sx={{ display: 'block', mb: 0.5 }}>
+            <ListItemButton
+              onClick={() => {
+                navigate(PATHS.BOT);
+                if (isMobile) setMobileOpen(false);
+              }}
+              sx={{
+                minHeight: 48,
+                justifyContent: sidebarCollapsed ? 'center' : 'initial',
+                px: 2.5,
+                borderRadius: 3,
+                transition: 'all 0.2s',
+                ...(location.pathname === PATHS.BOT ? {
+                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                  color: theme.palette.mode === 'light' ? 'primary.dark' : 'primary.light',
+                  borderLeft: '4px solid',
+                  borderColor: 'primary.main',
+                  '& .MuiListItemIcon-root': {
+                    color: theme.palette.mode === 'light' ? 'primary.dark' : 'primary.light',
+                  },
+                } : {
+                  color: 'text.secondary',
+                  '&:hover': {
+                    backgroundColor: theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.03)',
+                    color: 'text.primary',
+                    '& .MuiListItemIcon-root': {
+                      color: 'text.primary',
+                    }
+                  }
+                })
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: 0,
+                  mr: sidebarCollapsed ? 0 : 2,
+                  justifyContent: 'center',
+                  color: 'inherit',
+                  transition: 'color 0.2s',
+                }}
+              >
+                <Bot size={20} />
+              </ListItemIcon>
+              {!sidebarCollapsed && (
+                <ListItemText
+                  primary="บอทเทรดจำลอง"
+                  primaryTypographyProps={{
+                    fontSize: '0.92rem',
+                    fontWeight: location.pathname === PATHS.BOT ? 600 : 500,
+                    fontFamily: 'Prompt'
+                  }}
+                />
+              )}
+            </ListItemButton>
+          </ListItem>
+
           {/* Portfolios Menu Dropdown */}
           <ListItem disablePadding sx={{ display: 'block', mb: 0.5 }}>
             <ListItemButton
@@ -687,6 +745,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                 ? 'เครื่องมือคำนวณแบ่งไม้ถัวหุ้น'
                 : location.pathname === PATHS.INVESTMENT_PLAN
                 ? 'สร้างแผนการลงทุนทบต้น'
+                : location.pathname === PATHS.BOT
+                ? 'บอทเทรดจำลอง (Paper Bot)'
                 : 'การจัดการพอร์ต'}
             </Typography>
           </Stack>

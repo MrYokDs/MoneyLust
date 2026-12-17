@@ -15,6 +15,9 @@ export const PATHS = {
   /** หน้าสร้างแผนการลงทุนและคำนวณการเติบโตทบต้น (Investment Growth Plan) */
   INVESTMENT_PLAN: '/investment-plan',
 
+  /** หน้าบอทเทรดจำลองและพอร์ตจำลองอิงราคาตลาดจริง (Paper Trading Bot) */
+  BOT: '/bot',
+
   /**
    * สร้าง Path สำหรับหน้ารายละเอียดพอร์ตการลงทุน
    * 
