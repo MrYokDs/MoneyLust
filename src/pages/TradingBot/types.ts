@@ -68,14 +68,12 @@ export interface BotConfig {
   rotationStaleMinutes: number;
   /** กำไรขั้นต่ำ (%) ของหุ้นตัวเดิมก่อนขายทำกำไรสลับพอร์ต (ค่าเริ่มต้น 3%) */
   rotationMinProfitPercent: number;
-  /** เปิดใช้งานกฎปล่อยหุ้นซึม (Time-Stop / Momentum Decay) หากถือค้างนานและราคาไม่ไปไหน */
+  /** เปิดใช้งานกฎปล่อยหุ้นซึม (Time-Stop): ไม่ขาดทุนใน 1 ชม. ขายทำกำไรออกเลย | ขาดทุนแต่ยังไม่ถึง SL รอได้ 6 ชม. */
   enableTimeStop: boolean;
-  /** ระยะเวลาถือค้างสูงสุด (ชั่วโมง) ก่อนขายปล่อยหุ้นซึมเพื่อหมุนเงินไปหาตัวใหม่ (ค่าเริ่มต้น 6 ชม.) */
+  /** ระยะเวลา (ชั่วโมง) กรณีถือแล้วไม่ขาดทุนให้ขายทำกำไรออกเลยเพื่อหมุนเงิน (ค่าเริ่มต้น 1 ชม.) */
+  timeStopProfitHours: number;
+  /** ระยะเวลาสูงสุด (ชั่วโมง) กรณีขาดทุนแต่ยังไม่ถึง Stop Loss ให้รอได้ก่อนขายปล่อย (ค่าเริ่มต้น 6 ชม.) */
   timeStopHours: number;
-  /** กรอบ % กำไรขาดทุนต่ำสุดที่ถือว่าราคาซึมวนแถวทุน (ค่าเริ่มต้น -2%) */
-  timeStopMinChangePercent: number;
-  /** กรอบ % กำไรขาดทุนสูงสุดที่ถือว่าราคาซึมวนแถวทุน (ค่าเริ่มต้น +3%) */
-  timeStopMaxChangePercent: number;
   /** ค่าธรรมเนียมการเทรดจำลองต่อรายการ (%) */
   feePercent: number;
   /** ตรวจสอบสภาพคล่อง Volume ขั้นต่ำก่อนจับคู่ออเดอร์ขาย */
@@ -191,9 +189,8 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   rotationStaleMinutes: 20,
   rotationMinProfitPercent: 3,
   enableTimeStop: true,
+  timeStopProfitHours: 1,
   timeStopHours: 6,
-  timeStopMinChangePercent: -2,
-  timeStopMaxChangePercent: 3,
   feePercent: 0.1,
   enforceLiquidityCheck: true,
 };

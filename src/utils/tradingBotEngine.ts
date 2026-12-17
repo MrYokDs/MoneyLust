@@ -1122,20 +1122,33 @@ export const evaluatePositionAction = (
     }
   }
 
-  // 4. กฎปล่อยหุ้นซึม (Time-Stop / Momentum Decay): ถือเกินเวลาที่กำหนด (ค่าเริ่มต้น 6 ชม.) และราคาวนอยู่แถวทุน (-2% ถึง +3%) -> ขายหมุนเงินไปหาตัวใหม่
+  // 4. กฎปล่อยหุ้นซึม (Time-Stop 2 ระดับ):
+  //    - กรณีไม่ขาดทุน (ขายแล้วได้กำไรสุทธิหลังหักค่าธรรมเนียม) ใน 1 ชม. -> ส่งคำสั่ง Sell Limit ขายทำกำไรออกเลย
+  //    - กรณีขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> ให้รอได้สูงสุด 6 ชม. หากครบแล้วยังไม่ฟื้นให้ขายปล่อยหมุนเงินต่อ
   if (config.enableTimeStop && position.openedAtMs && position.avgCost > 0) {
-    const maxHoldMs = Math.max(0.5, config.timeStopHours || 6) * 3600_000;
+    const profitHoldMs = Math.max(0.25, config.timeStopProfitHours || 1) * 3600_000;
+    const lossHoldMs = Math.max(0.5, config.timeStopHours || 6) * 3600_000;
     const heldMs = Date.now() - position.openedAtMs;
-    const unrealizedPct = ((currentPrice - position.avgCost) / position.avgCost) * 100;
-    const minBand = typeof config.timeStopMinChangePercent === 'number' ? config.timeStopMinChangePercent : -2;
-    const maxBand = typeof config.timeStopMaxChangePercent === 'number' ? config.timeStopMaxChangePercent : 3;
+    const heldHrs = (heldMs / 3600_000).toFixed(1);
+    const feeMultiplier = 1 + (config.feePercent || 0) / 100;
+    const netProfitPct = ((currentPrice / feeMultiplier - position.avgCost) / position.avgCost) * 100;
 
-    if (heldMs >= maxHoldMs && unrealizedPct >= minBand && unrealizedPct <= maxBand) {
-      const heldHrs = (heldMs / 3600_000).toFixed(1);
+    // 4.1 ถือครบ 1 ชม. และไม่ขาดทุน (มีกำไรสุทธิหลังหักค่าธรรมเนียม) -> ขายทำกำไรออกเลย
+    if (heldMs >= profitHoldMs && netProfitPct > 0) {
       return {
         action: 'SELL',
         limitPrice: currentPrice,
-        reason: `ปล่อยหุ้นซึม (Time-Stop ถือครบ ${heldHrs} ชม. ราคาวนแถวทุน ${unrealizedPct >= 0 ? '+' : ''}${unrealizedPct.toFixed(1)}%)${partialNote}`,
+        reason: `ปล่อยหุ้นซึมมีกำไร (ถือครบ ${heldHrs} ชม. ไม่ขาดทุน ขายทำกำไรสุทธิ +${netProfitPct.toFixed(2)}%)${partialNote}`,
+      };
+    }
+
+    // 4.2 ขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> รอได้สูงสุด 6 ชม. ครบกำหนดแล้วขายปล่อยปลดล็อกทุน
+    if (heldMs >= lossHoldMs) {
+      const unrealizedPct = ((currentPrice - position.avgCost) / position.avgCost) * 100;
+      return {
+        action: 'SELL',
+        limitPrice: currentPrice,
+        reason: `ปล่อยหุ้นซึมครบ ${heldHrs} ชม. (ยังไม่ถึง SL ขายปลดล็อกทุน ${unrealizedPct >= 0 ? '+' : ''}${unrealizedPct.toFixed(2)}%)${partialNote}`,
       };
     }
   }
