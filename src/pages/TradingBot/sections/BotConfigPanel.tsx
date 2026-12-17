@@ -25,7 +25,7 @@ import { SlidersHorizontal, Zap, Layers, ShieldCheck, RotateCcw, Clock } from 'l
 import GlassCard from '../../../components/GlassCard';
 import { calculateStopLossLevels } from '../../../utils/stockMath';
 import { getUsMarketSeasonInfo } from '../../../utils/usMarketTime';
-import { BotConfig, BotScanPeriod, BotStrategyMode, DEFAULT_BOT_CONFIG } from '../types';
+import { BotConfig, BotScanPeriod, BotStrategyMode } from '../types';
 
 interface BotConfigPanelProps {
   /** ค่าตั้งค่าบอทปัจจุบัน */
@@ -204,48 +204,78 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               />
             </Grid>
 
-            <Grid size={{ xs: 6, sm: 4 }}>
-              <TextField
-                fullWidth
-                size="small"
-                type="number"
-                label="ราคาต่ำสุด ($)"
-                disabled={isRunning}
-                value={config.minPrice}
-                onChange={(e) => onChangeConfig('minPrice', parsePositiveNumber(e.target.value, DEFAULT_BOT_CONFIG.minPrice))}
-                inputProps={{ step: 0.1, min: 0.01 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 6, sm: 4 }}>
-              <TextField
-                fullWidth
-                size="small"
-                type="number"
-                label="ราคาสูงสุด ($)"
-                disabled={isRunning}
-                value={config.maxPrice}
-                onChange={(e) => onChangeConfig('maxPrice', parsePositiveNumber(e.target.value, DEFAULT_BOT_CONFIG.maxPrice))}
-                inputProps={{ step: 1, min: 0.1 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-              />
-            </Grid>
-
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
                 fullWidth
                 size="small"
                 type="number"
-                label="Volume ขั้นต่ำ"
+                label="Volume ขั้นต่ำ (เริ่มต้น 1M)"
                 disabled={isRunning}
                 value={config.minVolume}
-                onChange={(e) => onChangeConfig('minVolume', parsePositiveNumber(e.target.value, 0))}
-                inputProps={{ step: 50000, min: 0 }}
+                onChange={(e) => onChangeConfig('minVolume', parsePositiveNumber(e.target.value, 1_000_000))}
+                inputProps={{ step: 100000, min: 0 }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 6, sm: 4 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="ห้ามซื้อ Penny วันก่อน < ($)"
+                disabled={isRunning}
+                value={config.pennyPrevCloseThreshold}
+                onChange={(e) => onChangeConfig('pennyPrevCloseThreshold', parsePositiveNumber(e.target.value, 0.5))}
+                inputProps={{ step: 0.1, min: 0 }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 6, sm: 4 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="number"
+                label="ที่พุ่งเกิน (%)"
+                disabled={isRunning}
+                value={config.pennyMaxSpikePercent}
+                onChange={(e) => onChangeConfig('pennyMaxSpikePercent', parsePositiveNumber(e.target.value, 150))}
+                inputProps={{ step: 10, min: 10 }}
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
           </Grid>
+
+          {/* กฎตลาดจริงของ Webull (ซื้อครบ 100 หุ้นเมื่อ < $1 และเช็กงบจริงก่อนซื้อ) */}
+          <Box
+            sx={{
+              mt: 1.5,
+              px: 1.25,
+              py: 1,
+              borderRadius: '10px',
+              backgroundColor: 'rgba(56, 189, 248, 0.07)',
+              border: '1px solid rgba(56, 189, 248, 0.22)',
+            }}
+          >
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  color="info"
+                  disabled={isRunning}
+                  checked={config.enforceSubDollarLot100}
+                  onChange={(e) => onChangeConfig('enforceSubDollarLot100', e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant="caption" fontWeight={700} fontFamily="Prompt">
+                  กฎ Webull: หุ้น &lt; $1.00 ซื้อครบทีละ 100 หุ้น (เช็กเงินพอรวมค่าธรรมเนียม ถ้าไม่พอข้ามไปตัวอื่น)
+                </Typography>
+              }
+              sx={{ m: 0 }}
+            />
+          </Box>
 
           {/* กล่องกฎแบ่งไม้แบบ Dynamic */}
           <Box

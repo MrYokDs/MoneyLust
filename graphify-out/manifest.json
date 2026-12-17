@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797507060.6965566,
-    "seen": 1797507079.7279565,
-    "ast_hash": "4f0c11811af3a058dc813ed469dec034",
+    "mtime": 1797507785.679374,
+    "seen": 1797507808.9794319,
+    "ast_hash": "696ec4fcf7e114ef95b9f9a1e6e3fba0",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797507060.667935,
-    "seen": 1797507079.7280107,
-    "ast_hash": "feeaa1476d5cbed4575ea019fde3f685",
+    "mtime": 1797507785.650242,
+    "seen": 1797507808.979491,
+    "ast_hash": "5c5d664af145633f330dc622c97722a0",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotConfigPanel.tsx": {
-    "mtime": 1797507060.6099367,
-    "seen": 1797507079.7280123,
-    "ast_hash": "1a9a757838d6f358eb8ee936b22103d9",
+    "mtime": 1797507785.623118,
+    "seen": 1797507808.9794927,
+    "ast_hash": "e1a572e57f960ba35323fb724257db0b",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotHeaderBar.tsx": {
@@ -822,8 +822,8 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotPositionsAndLogSection.tsx": {
-    "mtime": 1797507060.6394773,
-    "seen": 1797507079.7280135,
+    "mtime": 1797507290.683115,
+    "seen": 1797507808.9794939,
     "ast_hash": "6a3d26f794853f8415de1ac3e3e10beb",
     "semantic_hash": ""
   },
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/types.ts": {
-    "mtime": 1797506959.7446675,
-    "seen": 1797507079.7280157,
-    "ast_hash": "dbab2c3f39feeae9e32b1936b3abce86",
+    "mtime": 1797507785.556187,
+    "seen": 1797507808.979496,
+    "ast_hash": "1ab0645eb7168812fc9ed5f13b5d7efe",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "src/utils/tradingBotEngine.ts": {
-    "mtime": 1797506959.7697253,
-    "seen": 1797507079.7280297,
-    "ast_hash": "0348f3a30c68beac18f906c75c343c3c",
+    "mtime": 1797507785.5876899,
+    "seen": 1797507808.9795089,
+    "ast_hash": "ecb416eccf4fb72ab093f9f422958ac4",
     "semantic_hash": ""
   }
 }

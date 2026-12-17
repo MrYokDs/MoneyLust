@@ -16,8 +16,7 @@ import { calculatePortfolioSummary } from '../../utils/stockMath';
 import { checkActiveTradingWindow, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
 import { fetchWebullScreener, fetchWebullStockQuote, ScreenerStockItem } from '../../utils/webullService';
 import {
-  calculateAllowedBudget,
-  calculateDynamicTranches,
+  evaluateCandidateEligibility,
   evaluatePositionAction,
   simulateBuyExecution,
   simulateSellExecution,
@@ -49,7 +48,12 @@ const loadSavedBotConfig = (): BotConfig => {
   try {
     const raw = localStorage.getItem(STORAGE_BOT_CONFIG_KEY);
     if (!raw) return DEFAULT_BOT_CONFIG;
-    return { ...DEFAULT_BOT_CONFIG, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    // อัปเกรดค่าเริ่มต้น Volume จาก 500k เดิมเป็น 1M อัตโนมัติสำหรับผู้ใช้ที่ยังไม่เคยปรับเอง
+    if (parsed.minVolume === 500000) {
+      parsed.minVolume = DEFAULT_BOT_CONFIG.minVolume;
+    }
+    return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
   }
@@ -406,27 +410,27 @@ export const TradingBot: React.FC = () => {
             const winText = seasonInfo.windows.map((w) => w.timeRange).join(' / ');
             appendLog('info', `อยู่นอกช่วงเวลาเข้าซื้อตามโน้ต (${winText} น.) — บอทเฝ้าดูแลเฉพาะหุ้นที่ถืออยู่ ${nextPositions.length} ตัว`);
           }
-        } else if (nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
-          // 3. สแกนเฉพาะ Top N ตัวแรก (ค่าเริ่มต้น 10 ตัวแรก) ที่ขึ้นสูงสุดในวันนั้นๆ
-          const topCandidates = res.data.slice(0, config.topRankLimit).filter((item) => {
-            const alreadyHeld = nextPositions.some((p) => p.symbol === item.symbol);
-            return (
-              !alreadyHeld &&
-              item.price >= config.minPrice &&
-              item.price <= config.maxPrice &&
-              item.changePercent >= config.minChangePercent &&
-              item.volume >= config.minVolume
+        } else if (nextPositions.length < config.maxOpenPositions && nextCash > 0) {
+          // 3. สแกนเฉพาะ Top N ตัวแรก (ค่าเริ่มต้น 10 ตัวแรก) โดยไม่จำกัดช่วงราคา แต่ตรวจความสามารถในการซื้อจริงและกฎความเสี่ยง
+          const topList = res.data.slice(0, config.topRankLimit);
+
+          for (const candidate of topList) {
+            if (nextPositions.length >= config.maxOpenPositions || nextCash <= 0) break;
+            if (nextPositions.some((p) => p.symbol === candidate.symbol)) continue;
+
+            const check = evaluateCandidateEligibility(candidate, config, nextCash);
+            if (!check.eligible) {
+              continue;
+            }
+
+            const firstTrancheBudget = Math.min(check.allowedBudget / check.maxTranches, nextCash);
+            const buyRes = simulateBuyExecution(
+              candidate,
+              firstTrancheBudget,
+              check.allowedBudget,
+              check.maxTranches,
+              config
             );
-          });
-
-          for (const candidate of topCandidates) {
-            if (nextPositions.length >= config.maxOpenPositions || nextCash < 10) break;
-
-            const { allowedBudget, cappedByMarketCap } = calculateAllowedBudget(config, candidate.marketCap, nextCash);
-            const maxTranches = calculateDynamicTranches(candidate.changePercent, config);
-            const firstTrancheBudget = allowedBudget / maxTranches;
-
-            const buyRes = simulateBuyExecution(candidate, firstTrancheBudget, allowedBudget, maxTranches, config);
             if (buyRes) {
               nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
               nextPositions.push(buyRes.position);
@@ -434,7 +438,7 @@ export const TradingBot: React.FC = () => {
               stateChanged = true;
               appendLog(
                 'success',
-                `เข้าซื้อ ${candidate.symbol} (Top Gainer +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${maxTranches} ไม้${cappedByMarketCap ? ' | คุมเพดาน 1% MCap' : ''}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
+                `เข้าซื้อ ${candidate.symbol} (Top Gainer +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้${check.cappedByMarketCap ? ' | คุมเพดาน 1% MCap' : ''}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
               );
             }
           }

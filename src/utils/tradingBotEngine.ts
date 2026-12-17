@@ -1,17 +1,36 @@
 /**
  * Utility: tradingBotEngine.ts
  * เครื่องยนต์คำนวณและจำลองการส่งออเดอร์ของบอทเทรดจำลอง (Paper Trading Bot Engine)
- * รองรับ:
- * 1. กฎแบ่งไม้อัตโนมัติตาม % เปลี่ยนแปลงจากวันก่อนหน้า (>60%=2 ไม้, >90%=3 ไม้, >120%=4 ไม้, <=60%=1 ไม้)
- * 2. กฎจำกัดงบลงทุนไม่เกิน 1% ของ Market Cap ปัจจุบันของหุ้นตัวนั้น
- * 3. คำนวณจุดตัดขาดทุน (Stop Loss) อัตโนมัติจากกำไรต่อไม้ที่คาดหวัง (รักษากำไรครึ่งหนึ่งของไม้ก่อนหน้า)
- * 4. จำลอง Slippage, ค่าธรรมเนียม, Trailing Stop และการตรวจสอบสภาพคล่องก่อนขาย
+ * รองรับกฎตลาดจริงของ Webull:
+ * 1. หุ้นราคาต่ำกว่า $1.00 ต้องซื้อครบทีละ 100 หุ้น (Board Lot 100) และเงินคงเหลือหลังรวมค่าธรรมเนียมต้องพอซื้อจริง
+ * 2. ห้ามเข้าซื้อเด็ดขาดหากราคาปิดวันก่อนหน้า < $0.50 และราคาพุ่งเกิน +150%
+ * 3. Volume ขั้นต่ำ 1,000,000 หุ้น (1M) และจำกัดงบลงทุนไม่เกิน 1% ของ Market Cap หุ้นตัวนั้น
+ * 4. แบ่งไม้อัตโนมัติตาม % เปลี่ยนแปลงจากวันก่อนหน้า (>60%=2 ไม้, >90%=3 ไม้, >120%=4 ไม้, <=60%=1 ไม้)
+ * 5. คำนวณจุดตัดขาดทุน (Stop Loss) อัตโนมัติจากกำไรต่อไม้ที่คาดหวัง (รักษากำไรครึ่งหนึ่งของไม้ก่อนหน้า)
  */
 
 import dayjs from 'dayjs';
 import { calculateStopLossLevels } from './stockMath';
 import { ScreenerStockItem } from './webullService';
 import { BotConfig, PaperPosition, PaperTradeRecord } from '../pages/TradingBot/types';
+
+/**
+ * คำนวณราคาปิดวันก่อนหน้า (Previous Close) จากข้อมูล Screener ของหุ้น
+ * 
+ * @param stock - ข้อมูลหุ้นจาก Webull Screener
+ * @returns ราคาปิดวันก่อนหน้า (USD)
+ */
+export const getPreviousClosePrice = (stock: ScreenerStockItem): number => {
+  if (Array.isArray(stock.sparkline) && stock.sparkline.length > 0 && stock.sparkline[0] > 0) {
+    return stock.sparkline[0];
+  }
+  const fromDiff = stock.price - stock.change;
+  if (fromDiff > 0) return fromDiff;
+  if (stock.changePercent > -100 && stock.price > 0) {
+    return stock.price / (1 + stock.changePercent / 100);
+  }
+  return 0;
+};
 
 /**
  * คำนวณจำนวนไม้ที่ควรแบ่งซื้ออัตโนมัติจาก % เปลี่ยนแปลงเทียบราคาปิดวันก่อนหน้า ณ จังหวะเข้าซื้อ
@@ -55,7 +74,7 @@ export const calculateEffectiveStopLossPercent = (config: BotConfig): number => 
  * @param config - ค่าตั้งค่าบอท
  * @param marketCap - มูลค่าตลาดปัจจุบันของหุ้นตัวนั้น (USD)
  * @param availableCash - เงินสดคงเหลือในพอร์ตจำลอง (USD)
- * @returns วัตถุงบที่อนุญาตและข้อความแจ้งเตือนหากถูกจำกัดเพดาน Market Cap
+ * @returns วัตถุงบที่อนุญาตและสถานะการคุมเพดาน Market Cap
  */
 export const calculateAllowedBudget = (
   config: BotConfig,
@@ -76,7 +95,101 @@ export const calculateAllowedBudget = (
 };
 
 /**
- * จำลองการเข้าซื้อหุ้น (ไม้แรกหรือไม้ถัวเฉลี่ย) พร้อมคำนวณ Slippage, ค่าธรรมเนียม, TP และ Auto Stop Loss
+ * คำนวณจำนวนหุ้นที่ซื้อได้จริงตามกฎ Webull (หุ้น < $1.00 ต้องซื้อครบทีละ 100 หุ้น) หลังรวมค่าธรรมเนียมและ Slippage
+ * 
+ * @param marketPrice - ราคาตลาดปัจจุบัน (USD)
+ * @param trancheBudget - งบประมาณของไม้ที่ต้องการซื้อ (USD)
+ * @param config - ค่าตั้งค่าบอท
+ * @returns จำนวนหุ้นที่ซื้อได้ (0 หากงบไม่พอซื้อตามขั้นต่ำ) และราคาจับคู่จริง
+ */
+export const calculateAffordableShares = (
+  marketPrice: number,
+  trancheBudget: number,
+  config: BotConfig
+): { shares: number; fillPrice: number; minRequiredShares: number; minOrderCost: number } => {
+  const slipRate = config.simulateSlippage ? config.slippagePercent / 100 : 0;
+  const feeRate = config.feePercent / 100;
+  const fillPrice = Number((marketPrice * (1 + slipRate)).toFixed(4));
+  const minRequiredShares = config.enforceSubDollarLot100 && marketPrice < 1 ? 100 : 1;
+  const minOrderCost = Number((minRequiredShares * fillPrice * (1 + feeRate)).toFixed(2));
+
+  if (fillPrice <= 0 || trancheBudget < minOrderCost) {
+    return { shares: 0, fillPrice, minRequiredShares, minOrderCost };
+  }
+
+  const rawShares = Math.floor(trancheBudget / (fillPrice * (1 + feeRate)));
+  const shares =
+    minRequiredShares === 100 ? Math.floor(rawShares / 100) * 100 : rawShares;
+
+  return {
+    shares: shares >= minRequiredShares ? shares : 0,
+    fillPrice,
+    minRequiredShares,
+    minOrderCost,
+  };
+};
+
+/**
+ * ตรวจสอบคุณสมบัติและความสามารถในการซื้อหุ้นเป้าหมาย (คัดกรอง Volume, กฎห้ามซื้อ Penny พุ่งเกิน 150%, และกำลังซื้อจริงรวมค่าธรรมเนียม)
+ * 
+ * @param stock - ข้อมูลหุ้นจาก Webull Screener
+ * @param config - ค่าตั้งค่าบอท
+ * @param availableCash - เงินสดคงเหลือในพอร์ตจำลอง (USD)
+ * @returns ผลการตรวจสอบ พร้อมงบที่อนุญาต จำนวนไม้ หรือเหตุผลที่ข้ามไปเลือกตัวอื่น
+ */
+export const evaluateCandidateEligibility = (
+  stock: ScreenerStockItem,
+  config: BotConfig,
+  availableCash: number
+):
+  | { eligible: true; allowedBudget: number; cappedByMarketCap: boolean; maxTranches: number }
+  | { eligible: false; reason: string } => {
+  if (stock.price <= 0) {
+    return { eligible: false, reason: 'ราคาไม่ถูกต้อง' };
+  }
+  if (stock.volume < config.minVolume) {
+    return { eligible: false, reason: `Volume ต่ำกว่าเกณฑ์ (${stock.volume.toLocaleString()})` };
+  }
+  if (stock.changePercent < config.minChangePercent) {
+    return { eligible: false, reason: `ขึ้นน้อยกว่า ${config.minChangePercent}%` };
+  }
+
+  // กฎห้ามเข้าซื้อเด็ดขาด: วันก่อนหน้าราคา < $0.50 และพุ่งเกิน 150%
+  const prevClose = getPreviousClosePrice(stock);
+  if (
+    prevClose > 0 &&
+    prevClose < config.pennyPrevCloseThreshold &&
+    stock.changePercent > config.pennyMaxSpikePercent
+  ) {
+    return {
+      eligible: false,
+      reason: `ห้ามเข้าซื้อ: วันก่อนราคา $${prevClose.toFixed(3)} (< $${config.pennyPrevCloseThreshold}) และพุ่ง +${stock.changePercent.toFixed(1)}% (> ${config.pennyMaxSpikePercent}%)`,
+    };
+  }
+
+  const { allowedBudget, cappedByMarketCap } = calculateAllowedBudget(config, stock.marketCap, availableCash);
+  const maxTranches = calculateDynamicTranches(stock.changePercent, config);
+  const firstTrancheBudget = Math.min(allowedBudget / maxTranches, availableCash);
+
+  const { shares, minRequiredShares, minOrderCost } = calculateAffordableShares(
+    stock.price,
+    firstTrancheBudget,
+    config
+  );
+
+  if (shares < minRequiredShares) {
+    return {
+      eligible: false,
+      reason: `งบไม้แรก ($${firstTrancheBudget.toFixed(2)}) ไม่พอซื้อขั้นต่ำ ${minRequiredShares} หุ้น (ต้องใช้ ~$${minOrderCost.toFixed(2)} รวมค่าธรรมเนียม)`,
+    };
+  }
+
+  return { eligible: true, allowedBudget, cappedByMarketCap, maxTranches };
+};
+
+/**
+ * จำลองการเข้าซื้อหุ้น (ไม้แรกหรือไม้ถัวเฉลี่ย) ตามกฎ Webull จริง (หุ้น < $1 ซื้อครบทีละ 100 หุ้น)
+ * พร้อมคำนวณ Slippage, ค่าธรรมเนียม, TP และ Auto Stop Loss
  * 
  * @param stock - ข้อมูลหุ้นจาก Webull Screener
  * @param trancheBudget - งบประมาณสำหรับไม้ที่กำลังจะซื้อ (USD)
@@ -84,7 +197,7 @@ export const calculateAllowedBudget = (
  * @param maxTranches - จำนวนไม้ทั้งหมดของหุ้นตัวนี้
  * @param config - ค่าตั้งค่าบอท
  * @param existingPosition - สถานะหุ้นเดิม (กรณีเป็นการซื้อไม้ถัวเฉลี่ยเพิ่ม)
- * @returns ผลลัพธ์ Position ใหม่, ประวัติ Trade และยอดเงินสดที่ถูกหัก หรือ null หากงบไม่พอซื้อ 1 หุ้น
+ * @returns ผลลัพธ์ Position ใหม่, ประวัติ Trade และยอดเงินสดที่ถูกหัก หรือ null หากงบไม่พอซื้อตามขั้นต่ำ
  */
 export const simulateBuyExecution = (
   stock: ScreenerStockItem,
@@ -96,18 +209,16 @@ export const simulateBuyExecution = (
 ): { position: PaperPosition; trade: PaperTradeRecord; totalSpent: number } | null => {
   if (stock.price <= 0 || trancheBudget <= 0) return null;
 
-  const slipRate = config.simulateSlippage ? config.slippagePercent / 100 : 0;
-  const feeRate = config.feePercent / 100;
-  const fillPrice = Number((stock.price * (1 + slipRate)).toFixed(4));
-
-  // คำนวณจำนวนหุ้นเต็มที่ซื้อได้หลังหักค่าธรรมเนียม
-  const shares = Math.floor(trancheBudget / (fillPrice * (1 + feeRate)));
+  const { shares, fillPrice } = calculateAffordableShares(stock.price, trancheBudget, config);
   if (shares < 1) return null;
 
+  const feeRate = config.feePercent / 100;
   const grossAmount = shares * fillPrice;
   const fee = Number((grossAmount * feeRate).toFixed(4));
   const slippageCost = Number((shares * (fillPrice - stock.price)).toFixed(4));
   const totalSpent = Number((grossAmount + fee).toFixed(2));
+
+  if (totalSpent > trancheBudget + 0.01) return null;
 
   const nextTrancheNumber = existingPosition ? existingPosition.tranchesFilled + 1 : 1;
   const totalShares = existingPosition ? existingPosition.shares + shares : shares;
@@ -229,7 +340,6 @@ export const evaluatePositionAction = (
 
   // 2. ตรวจสอบ Take Profit / Trailing Stop
   if (config.useTrailingStop) {
-    // เปิด Trailing Stop: เมื่อเคยขึ้นแตะหรือเกินเป้า TP แล้ว ปล่อยรันจนกว่าจะย่อจากจุดสูงสุด >= trailingStopPercent
     if (highestPrice >= takeProfitPrice) {
       const trailingTriggerPrice = highestPrice * (1 - config.trailingStopPercent / 100);
       if (currentPrice <= trailingTriggerPrice) {

@@ -18,14 +18,16 @@ export interface BotConfig {
   useTradingNoteWindow: boolean;
   /** อนุญาตให้ถือรอข้ามช่วง After-Hours -> Pre-Market -> ตลาดเปิดจนจบวัน */
   holdUntilEndOfDay: boolean;
-  /** ราคาหุ้นขั้นต่ำที่ยอมให้บอทเข้าซื้อ (USD) */
-  minPrice: number;
-  /** ราคาหุ้นสูงสุดที่ยอมให้บอทเข้าซื้อ (USD) */
-  maxPrice: number;
   /** เปอร์เซ็นต์บวกขั้นต่ำจากราคาปิดก่อนหน้า (%) */
   minChangePercent: number;
-  /** ปริมาณการซื้อขายขั้นต่ำ (Volume) เพื่อคัดหุ้นที่มีสภาพคล่องพอขายออก */
+  /** ปริมาณการซื้อขายขั้นต่ำ (Volume) เริ่มต้น 1,000,000 หุ้น (1M) */
   minVolume: number;
+  /** เกณฑ์ราคาปิดวันก่อนหน้าที่จัดเป็นหุ้น Penny เสี่ยงสูง (USD, ค่าเริ่มต้น $0.50) */
+  pennyPrevCloseThreshold: number;
+  /** ห้ามเข้าซื้อเด็ดขาดหากหุ้นที่วันก่อน < $0.50 พุ่งเกิน % นี้ (ค่าเริ่มต้น 150%) */
+  pennyMaxSpikePercent: number;
+  /** บังคับกฎ Webull จริง: หุ้นราคาต่ำกว่า $1.00 ต้องซื้อครบทีละ 100 หุ้น */
+  enforceSubDollarLot100: boolean;
   /** งบประมาณลงทุนต่อหุ้น 1 ตัว (USD) */
   budgetPerStock: number;
   /** จำกัดงบซื้อหุ้นตัวนั้นไม่เกิน X% ของมูลค่าตลาดปัจจุบัน (Market Cap) (ค่าเริ่มต้น 1%) */
@@ -122,10 +124,11 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   topRankLimit: 10,
   useTradingNoteWindow: true,
   holdUntilEndOfDay: true,
-  minPrice: 0.2,
-  maxPrice: 20,
   minChangePercent: 10,
-  minVolume: 500000,
+  minVolume: 1_000_000,
+  pennyPrevCloseThreshold: 0.5,
+  pennyMaxSpikePercent: 150,
+  enforceSubDollarLot100: true,
   budgetPerStock: 400,
   maxMarketCapPercent: 1,
   maxOpenPositions: 3,
