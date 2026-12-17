@@ -346,6 +346,131 @@ export const analyzePullbackFromBars = (
   };
 };
 
+export interface NewsCatalystResult {
+  hasPositiveNews: boolean;
+  headline: string | null;
+  matchedKeyword: string | null;
+}
+
+const POSITIVE_NEWS_KEYWORDS = [
+  'fda', 'approval', 'approved', 'clearance', 'contract', 'partnership', 'partner',
+  'acquisition', 'acquire', 'merger', 'deal', 'agreement', 'award', 'beats', 'beat',
+  'earnings', 'revenue', 'growth', 'surge', 'soar', 'rally', 'jump', 'breakthrough',
+  'positive', 'trial', 'phase', 'launch', 'launches', 'upgrade', 'upgraded', 'buyback',
+  'guidance', 'record', 'expansion', 'collaboration', 'patent', 'granted', 'wins',
+];
+
+const NEGATIVE_NEWS_KEYWORDS = [
+  'offering', 'dilution', 'dilutive', 'bankruptcy', 'chapter 11', 'delist', 'delisting',
+  'reverse split', 'lawsuit', 'investigation', 'sec probe', 'misses', 'downgrade', 'halts',
+];
+
+/**
+ * ตรวจสอบข่าวล่าสุดภายใน 24 ชม. ของหุ้นผ่าน Yahoo Finance Search API (/api/stock-search)
+ * เพื่อยืนยันว่าการพุ่งขึ้นแรงของหุ้นเกิดจากข่าวดีจริง (Positive Catalyst) และไม่ใช่ข่าวเพิ่มทุน/ข่าวร้าย
+ * 
+ * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
+ * @returns Promise<NewsCatalystResult> ผลลัพธ์การตรวจจับข่าวดีและพาดหัวข่าวล่าสุด
+ */
+export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCatalystResult> => {
+  try {
+    const res = await fetch(
+      `/api/stock-search?q=${encodeURIComponent(symbol)}&quotesCount=0&newsCount=5`
+    );
+    if (!res.ok) {
+      return { hasPositiveNews: false, headline: null, matchedKeyword: null };
+    }
+    const json = await res.json();
+    const newsList: any[] = Array.isArray(json?.news) ? json.news : [];
+    const cutoffSec = Math.floor(Date.now() / 1000) - 24 * 3600;
+
+    for (const item of newsList) {
+      const title = String(item?.title || '').trim();
+      const publishTime = Number(item?.providerPublishTime || 0);
+      if (!title || (publishTime > 0 && publishTime < cutoffSec)) continue;
+
+      const lower = title.toLowerCase();
+      const isNegative = NEGATIVE_NEWS_KEYWORDS.some((kw) => lower.includes(kw));
+      if (isNegative) continue;
+
+      const matched = POSITIVE_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
+      if (matched) {
+        return {
+          hasPositiveNews: true,
+          headline: title,
+          matchedKeyword: matched.toUpperCase(),
+        };
+      }
+    }
+
+    return { hasPositiveNews: false, headline: null, matchedKeyword: null };
+  } catch {
+    return { hasPositiveNews: false, headline: null, matchedKeyword: null };
+  }
+};
+
+/**
+ * ตรวจสอบเงื่อนไขพิเศษ: หุ้นตัวนี้ตลอดช่วงเวลาที่ผ่านมาของทั้ง AF + PM + Regular
+ * มีการเปลี่ยนแปลงเพิ่มขึ้นไม่เกินเพดานที่กำหนด (ค่าเริ่มต้น 25%) ใช่หรือไม่ (หุ้นเพิ่งเริ่มพุ่ง)
+ * 
+ * @param stock - ข้อมูลหุ้นจาก Screener
+ * @param bars - แท่งเทียน 1 นาทีของทั้งวัน (รวม Extended Hours)
+ * @param config - ค่าตั้งค่าบอท
+ * @returns true หากเป็นหุ้นเพิ่งเริ่มพุ่งไม่เกิน 25% ตลอดทั้งวัน
+ */
+export const isFreshBreakoutCandidate = (
+  stock: ScreenerStockItem,
+  bars: WebullBarItem[],
+  config: BotConfig
+): boolean => {
+  if (!config.enableFreshNewsBreakout) return false;
+  if (stock.changePercent <= 0 || stock.changePercent > config.freshBreakoutMaxPercent) {
+    return false;
+  }
+
+  const prevClose = getPreviousClosePrice(stock);
+  if (prevClose <= 0) return stock.changePercent <= config.freshBreakoutMaxPercent;
+
+  const screenerHigh =
+    Array.isArray(stock.sparkline) && stock.sparkline.length > 0 ? Math.max(...stock.sparkline) : stock.price;
+  const barHighs = bars.map((b) => b.high).filter((h) => h > 0);
+  const sessionHigh = Math.max(screenerHigh, ...barHighs, stock.price);
+  const maxSessionGainPct = ((sessionHigh - prevClose) / prevClose) * 100;
+
+  return maxSessionGainPct <= config.freshBreakoutMaxPercent;
+};
+
+/**
+ * ค้นหาหุ้นที่ถืออยู่แล้วมีกำไรเป็นบวกแต่ค้างอยู่นานเกินเกณฑ์ เพื่อขายทำกำไรสลับพอร์ตไปเข้าหุ้นข่าวดีที่เพิ่งพุ่ง
+ * 
+ * @param positions - รายการหุ้นที่ถืออยู่ในพอร์ตจำลอง
+ * @param config - ค่าตั้งค่าบอท
+ * @param nowMs - เวลาปัจจุบัน (Unix ms)
+ * @returns PaperPosition ที่เหมาะสมที่สุดในการขายทำกำไรสลับพอร์ต หรือ null หากไม่มี
+ */
+export const findStaleProfitablePositionToRotate = (
+  positions: PaperPosition[],
+  config: BotConfig,
+  nowMs: number = Date.now()
+): PaperPosition | null => {
+  if (!config.enableProfitRotationOnNews || positions.length === 0) return null;
+
+  const minHeldMs = Math.max(1, config.rotationStaleMinutes) * 60_000;
+  const minProfitPct = Math.max(0.5, config.rotationMinProfitPercent);
+
+  const candidates = positions.filter((pos) => {
+    const heldMs = nowMs - (pos.openedAtMs || nowMs);
+    const unrealizedPct = pos.avgCost > 0 ? ((pos.currentPrice - pos.avgCost) / pos.avgCost) * 100 : 0;
+    return heldMs >= minHeldMs && unrealizedPct >= minProfitPct;
+  });
+
+  if (candidates.length === 0) return null;
+
+  // เลือกตัวที่ถือค้างนานที่สุดก่อน
+  candidates.sort((a, b) => (a.openedAtMs || 0) - (b.openedAtMs || 0));
+  return candidates[0];
+};
+
 /**
  * จำลองการเข้าซื้อหุ้น (ไม้แรกหรือไม้ถัวเฉลี่ย) ตามกฎ Webull จริง (หุ้น < $1 ซื้อครบทีละ 100 หุ้น)
  * พร้อมคำนวณ Slippage, ค่าธรรมเนียม, TP และ Auto Stop Loss
@@ -410,6 +535,7 @@ export const simulateBuyExecution = (
     takeProfitPrice,
     stopLossPrice,
     openedAt: existingPosition ? existingPosition.openedAt : dayjs().format('HH:mm:ss'),
+    openedAtMs: existingPosition ? existingPosition.openedAtMs : Date.now(),
   };
 
   const reason = existingPosition

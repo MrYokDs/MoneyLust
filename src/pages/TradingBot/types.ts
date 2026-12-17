@@ -56,6 +56,16 @@ export interface BotConfig {
   peakAvoidWindowMinutes: number;
   /** ต้องย่อตัวลงมาจากจุดสูงสุดของวัน/ช่วงที่ผ่านมาอย่างน้อยกี่ % ถึงจะเข้าซื้อ (ค่าเริ่มต้น 10%) */
   minPullbackFromHighPercent: number;
+  /** เปิดใช้งานเงื่อนไขพิเศษ: หุ้นที่ตลอด AF+PM+Regular ขึ้นไม่เกิน 25% เข้าซื้อได้ทันที (ไม่ต้องรอย่อ) */
+  enableFreshNewsBreakout: boolean;
+  /** เพดาน % การขึ้นสูงสุดตลอดช่วง AF+PM+Regular ที่ถือว่าเพิ่งเริ่มขึ้น (ค่าเริ่มต้น 25%) */
+  freshBreakoutMaxPercent: number;
+  /** เปิดระบบสลับพอร์ต: หากหุ้นเพิ่งพุ่งเพราะข่าวดี ให้ขายทำกำไรตัวเก่าที่บวกแล้วแต่ค้างนานเพื่อมาเข้าแทน */
+  enableProfitRotationOnNews: boolean;
+  /** ระยะเวลาถือค้างขั้นต่ำ (นาที) ก่อนพิจารณาขายทำกำไรสลับไปเข้าหุ้นข่าวดี (ค่าเริ่มต้น 20 นาที) */
+  rotationStaleMinutes: number;
+  /** กำไรขั้นต่ำ (%) ของหุ้นตัวเดิมก่อนขายทำกำไรสลับพอร์ต (ค่าเริ่มต้น 3%) */
+  rotationMinProfitPercent: number;
   /** ค่าธรรมเนียมการเทรดจำลองต่อรายการ (%) */
   feePercent: number;
   /** ตรวจสอบสภาพคล่อง Volume ขั้นต่ำก่อนจับคู่ออเดอร์ขาย */
@@ -84,6 +94,8 @@ export interface PaperPosition {
   takeProfitPrice: number;
   stopLossPrice: number;
   openedAt: string;
+  /** เวลาที่เปิด Position (Unix timestamp ms) ใช้คำนวณระยะเวลาถือค้างสำหรับสลับพอร์ต */
+  openedAtMs?: number;
 }
 
 export interface PaperTradeRecord {
@@ -148,6 +160,11 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   enablePullbackGuard: true,
   peakAvoidWindowMinutes: 30,
   minPullbackFromHighPercent: 10,
+  enableFreshNewsBreakout: true,
+  freshBreakoutMaxPercent: 25,
+  enableProfitRotationOnNews: true,
+  rotationStaleMinutes: 20,
+  rotationMinProfitPercent: 3,
   feePercent: 0.1,
   enforceLiquidityCheck: true,
 };

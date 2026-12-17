@@ -24,6 +24,9 @@ import {
   analyzePullbackFromBars,
   evaluateCandidateEligibility,
   evaluatePositionAction,
+  fetchPositiveNewsCatalyst,
+  findStaleProfitablePositionToRotate,
+  isFreshBreakoutCandidate,
   simulateBuyExecution,
   simulateSellExecution,
 } from '../../utils/tradingBotEngine';
@@ -420,32 +423,74 @@ export const TradingBot: React.FC = () => {
             const winText = seasonInfo.windows.map((w) => w.timeRange).join(' / ');
             appendLog('info', `อยู่นอกช่วงเวลาเข้าซื้อตามโน้ต (${winText} น.) — บอทเฝ้าดูแลเฉพาะหุ้นที่ถืออยู่ ${nextPositions.length} ตัว`);
           }
-        } else if (nextPositions.length < config.maxOpenPositions && nextCash > 0) {
-          // 3. สแกนเฉพาะ Top N ตัวแรก (ค่าเริ่มต้น 10 ตัวแรก) โดยหารงบต่อตัวอัตโนมัติเท่าๆ กันจากมูลค่าพอร์ตรวม
+        } else {
+          // 3. สแกนเฉพาะ Top N ตัวแรก (ค่าเริ่มต้น 10 ตัวแรก) พร้อมเงื่อนไขพิเศษหุ้นเพิ่งพุ่ง (≤ 25%) + สลับพอร์ตเมื่อมีข่าวดี
           const currentTotalEquity =
             nextCash + nextPositions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0);
           const topList = res.data.slice(0, config.topRankLimit);
 
           for (const candidate of topList) {
-            if (nextPositions.length >= config.maxOpenPositions || nextCash <= 0) break;
             if (nextPositions.some((p) => p.symbol === candidate.symbol)) continue;
 
-            const check = evaluateCandidateEligibility(candidate, config, nextCash, currentTotalEquity);
+            // ดึงแท่งเทียน 1m เพื่อตรวจสอบทั้งเงื่อนไขพิเศษ "หุ้นเพิ่งพุ่ง ≤ 25%" และ "กฎห้ามซื้อยอดดอย 30 นาที"
+            const barsRes =
+              config.enablePullbackGuard || config.enableFreshNewsBreakout
+                ? await fetchWebullIntradayBars(candidate.symbol, 240)
+                : { success: false, bars: [] };
+            const candidateBars = barsRes.success ? barsRes.bars : [];
+            const isFreshBreakout = isFreshBreakoutCandidate(candidate, candidateBars, config);
+
+            // ตรวจว่ายังมีโควต้า/เงินสดพอ หรือต้องใช้โหมดสลับพอร์ต (Profit Rotation) สำหรับหุ้นข่าวดีที่เพิ่งพุ่ง
+            const hasFreeSlot = nextPositions.length < config.maxOpenPositions;
+            let entryTag = '';
+            let rotatedOutPos: PaperPosition | null = null;
+
+            if (!hasFreeSlot || nextCash < 10) {
+              // กรณีเต็มโควต้าหรือเงินสดไม่พอ: อนุญาตให้สลับพอร์ตเฉพาะเมื่อเป็นหุ้นเพิ่งพุ่ง (≤ 25%) ที่มีข่าวดีจริง!
+              if (!isFreshBreakout || !config.enableProfitRotationOnNews) {
+                continue;
+              }
+              const stalePos = findStaleProfitablePositionToRotate(nextPositions, config);
+              if (!stalePos) continue;
+
+              const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
+              if (!newsRes.hasPositiveNews) continue;
+
+              rotatedOutPos = stalePos;
+              entryTag = ` | ข่าวดี (${newsRes.matchedKeyword}): สลับจาก ${stalePos.symbol}`;
+            }
+
+            // คำนวณเงินสดที่พร้อมใช้ (รวมเงินที่จะได้จากการขายสลับพอร์ตถ้ามี)
+            const simulatedCashAfterRotate = rotatedOutPos
+              ? Number((nextCash + rotatedOutPos.shares * rotatedOutPos.currentPrice * (1 - config.feePercent / 100)).toFixed(2))
+              : nextCash;
+
+            const check = evaluateCandidateEligibility(
+              candidate,
+              config,
+              simulatedCashAfterRotate,
+              currentTotalEquity
+            );
             if (!check.eligible) {
               continue;
             }
 
-            // วิเคราะห์กราฟ 1 นาทีย้อนหลัง (AF/PM/ตลาดเปิด) เพื่อไม่ไล่ซื้อยอดดอย 30 นาที และเข้าซื้อเฉพาะช่วงย่อตัว
-            let pullbackNote = '';
-            if (config.enablePullbackGuard) {
-              const barsRes = await fetchWebullIntradayBars(candidate.symbol, 240);
+            // หากไม่ใช่หุ้นเพิ่งพุ่ง (≤ 25%) ต้องผ่านเกณฑ์วิเคราะห์กราฟย้อนหลัง (ไม่ซื้อยอดดอย 30 นาที + ช่วงย่อตัว)
+            if (isFreshBreakout) {
+              if (!entryTag) {
+                const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
+                entryTag = newsRes.hasPositiveNews
+                  ? ` | หุ้นเพิ่งพุ่ง ≤${config.freshBreakoutMaxPercent}% + ข่าวดี (${newsRes.matchedKeyword})`
+                  : ` | หุ้นเพิ่งพุ่งตลอดวัน ≤${config.freshBreakoutMaxPercent}% (เข้าทันที)`;
+              }
+            } else if (config.enablePullbackGuard) {
               const screenerHigh =
                 Array.isArray(candidate.sparkline) && candidate.sparkline.length > 0
                   ? Math.max(...candidate.sparkline)
                   : candidate.price;
               const pullback = analyzePullbackFromBars(
                 candidate.price,
-                barsRes.success ? barsRes.bars : [],
+                candidateBars,
                 screenerHigh,
                 config
               );
@@ -453,7 +498,25 @@ export const TradingBot: React.FC = () => {
               if (!pullback.canBuy) {
                 continue;
               }
-              pullbackNote = ` | ${pullback.reason}`;
+              entryTag = ` | ${pullback.reason}`;
+            }
+
+            // หากต้องสลับพอร์ต ให้ดำเนินการขายทำกำไรตัวเก่าที่ค้างอยู่นานก่อน
+            if (rotatedOutPos) {
+              const { trade: sellTrade, netProceeds } = simulateSellExecution(
+                rotatedOutPos,
+                rotatedOutPos.currentPrice,
+                `Sell Limit สลับพอร์ตทำกำไร (เข้าหุ้นข่าวดี ${candidate.symbol})`,
+                config
+              );
+              nextCash = Number((nextCash + netProceeds).toFixed(2));
+              nextPositions = nextPositions.filter((p) => p.id !== rotatedOutPos!.id);
+              newTrades.unshift(sellTrade);
+              stateChanged = true;
+              appendLog(
+                'success',
+                `สลับพอร์ต: ขายทำกำไร ${rotatedOutPos.symbol} @ $${sellTrade.price.toFixed(3)} (+$${(sellTrade.realizedPL ?? 0).toFixed(2)}) เพื่อเข้าหุ้นข่าวดี ${candidate.symbol}`
+              );
             }
 
             // แบ่งงบไม้เท่าๆ กันโดยคิดค่าธรรมเนียมรวมไว้ในงบแต่ละไม้เรียบร้อยแล้ว
@@ -473,7 +536,7 @@ export const TradingBot: React.FC = () => {
               stateChanged = true;
               appendLog(
                 'success',
-                `เข้าซื้อ ${candidate.symbol} (ปัจจุบัน +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${pullbackNote}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
+                `เข้าซื้อ ${candidate.symbol} (ปัจจุบัน +${candidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${entryTag}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
               );
             }
           }

@@ -411,6 +411,105 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
             )}
           </Box>
 
+          {/* กล่องเงื่อนไขพิเศษ: หุ้นเพิ่งพุ่งไม่เกิน 25% & ขายทำกำไรตัวค้างเพื่อสลับเข้าหุ้นข่าวดี */}
+          <Box
+            sx={{
+              mt: 1.25,
+              p: 1.25,
+              borderRadius: '10px',
+              backgroundColor: 'rgba(139, 92, 246, 0.07)',
+              border: '1px solid rgba(139, 92, 246, 0.25)',
+            }}
+          >
+            <Stack spacing={0.5}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    size="small"
+                    color="secondary"
+                    disabled={isRunning}
+                    checked={config.enableFreshNewsBreakout}
+                    onChange={(e) => onChangeConfig('enableFreshNewsBreakout', e.target.checked)}
+                  />
+                }
+                label={
+                  <Typography variant="caption" fontWeight={700} fontFamily="Prompt">
+                    เงื่อนไขพิเศษ: หุ้นตลอด AF+PM+ตลาดเปิดขึ้นไม่เกิน {config.freshBreakoutMaxPercent}% ซื้อทันที (หุ้นเพิ่งพุ่ง)
+                  </Typography>
+                }
+                sx={{ m: 0 }}
+              />
+              {config.enableFreshNewsBreakout && (
+                <>
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        size="small"
+                        color="secondary"
+                        disabled={isRunning}
+                        checked={config.enableProfitRotationOnNews}
+                        onChange={(e) => onChangeConfig('enableProfitRotationOnNews', e.target.checked)}
+                      />
+                    }
+                    label={
+                      <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
+                        หากเช็กพบข่าวดี: ขายทำกำไรตัวอื่นที่ค้างนานมาเข้าตัวนี้แทนได้
+                      </Typography>
+                    }
+                    sx={{ m: 0 }}
+                  />
+                  <Grid container spacing={1.25} pt={0.5}>
+                    <Grid size={{ xs: 4 }}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        type="number"
+                        label="เพดานเพิ่งขึ้น (%)"
+                        disabled={isRunning}
+                        value={config.freshBreakoutMaxPercent}
+                        onChange={(e) =>
+                          onChangeConfig('freshBreakoutMaxPercent', parsePositiveNumber(e.target.value, 25))
+                        }
+                        inputProps={{ step: 5, min: 5, max: 60 }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 4 }}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        type="number"
+                        label="ค้างนาน (นาที)"
+                        disabled={isRunning || !config.enableProfitRotationOnNews}
+                        value={config.rotationStaleMinutes}
+                        onChange={(e) =>
+                          onChangeConfig('rotationStaleMinutes', Math.max(1, Math.round(parsePositiveNumber(e.target.value, 20))))
+                        }
+                        inputProps={{ step: 5, min: 1 }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 4 }}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        type="number"
+                        label="กำไรขั้นต่ำ (%)"
+                        disabled={isRunning || !config.enableProfitRotationOnNews}
+                        value={config.rotationMinProfitPercent}
+                        onChange={(e) =>
+                          onChangeConfig('rotationMinProfitPercent', parsePositiveNumber(e.target.value, 3))
+                        }
+                        inputProps={{ step: 1, min: 0.5 }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                      />
+                    </Grid>
+                  </Grid>
+                </>
+              )}
+            </Stack>
+          </Box>
+
           {/* กล่องอิงเวลาเข้าซื้อตามโน้ตเตือนสติ */}
           <Box
             sx={{
