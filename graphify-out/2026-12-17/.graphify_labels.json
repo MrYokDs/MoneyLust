@@ -1,7 +1,7 @@
 {
   "0": "MoneyLust Project Guidelines & Standards",
   "1": "react",
-  "2": "SavedPlans/SavedPlans.tsx",
+  "2": "stockPlannerSlice.ts",
   "3": "TradingNoteHeaderWidget.tsx",
   "4": "dependencies",
   "5": "package.json",

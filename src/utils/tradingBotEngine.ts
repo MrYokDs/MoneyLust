@@ -111,7 +111,7 @@ export const calculateEffectiveStopLossPercent = (
     return Math.max(0.5, config.stopLossPercent);
   }
   const baseProfit = typeof overrideExpectedProfitPct === 'number' ? overrideExpectedProfitPct : config.takeProfitPercent;
-  const safeExpectedProfit = Math.max(5, baseProfit);
+  const safeExpectedProfit = Math.max(0.5, baseProfit);
   const levels = calculateStopLossLevels(safeExpectedProfit, 100);
   return levels.conservativeLossPercent > 0 ? levels.conservativeLossPercent : config.stopLossPercent;
 };
@@ -1041,9 +1041,9 @@ export const simulateBuyExecution = (
   const resolvedRank = existingPosition?.entryRank ?? entryRank;
   const isLargeCapNonTop3 = isLargeCap && resolvedRank !== undefined && resolvedRank > 3;
 
-  const baseTpPct = Math.max(5, config.takeProfitPercent);
+  const baseTpPct = Math.max(0.5, config.takeProfitPercent);
   const effectiveTpPct = isLargeCapNonTop3
-    ? Math.min(baseTpPct, Math.max(5, config.largeCapNonTop3TakeProfitPercent || 5))
+    ? Math.min(baseTpPct, Math.max(0.5, config.largeCapNonTop3TakeProfitPercent || 5))
     : baseTpPct;
   const effectiveSlPct = calculateEffectiveStopLossPercent(config, effectiveTpPct);
   const takeProfitPrice = Number((newAvgCost * (1 + effectiveTpPct / 100)).toFixed(3));

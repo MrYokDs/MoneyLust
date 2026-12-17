@@ -65,21 +65,23 @@ const loadSavedBotConfig = (): BotConfig => {
     const raw = localStorage.getItem(STORAGE_BOT_CONFIG_KEY);
     if (!raw) return DEFAULT_BOT_CONFIG;
     const parsed = JSON.parse(raw);
-    // อัปเกรดค่าเริ่มต้น Volume จาก 500k เดิมเป็น 1M และกำไรต่อไม้จาก 15% เป็น 10% (ขั้นต่ำ 5%)
+    // อัปเกรดค่าเริ่มต้น Volume จาก 500k เดิมเป็น 1M
     if (parsed.minVolume === 500000) {
       parsed.minVolume = DEFAULT_BOT_CONFIG.minVolume;
-    }
-    if (parsed.takeProfitPercent === 15) {
-      parsed.takeProfitPercent = DEFAULT_BOT_CONFIG.takeProfitPercent;
-    }
-    if (typeof parsed.takeProfitPercent === 'number' && parsed.takeProfitPercent < 5) {
-      parsed.takeProfitPercent = 5;
     }
     // ปิดเวลาเข้าซื้อตามโน้ตเป็นค่าเริ่มต้นเพื่อเก็บข้อมูลการเทรดทุกช่วงเวลา (Migrate ครั้งเดียว)
     const noteOffFlag = 'moneylust_bot_note_window_off_v1';
     if (!localStorage.getItem(noteOffFlag)) {
       parsed.useTradingNoteWindow = false;
       localStorage.setItem(noteOffFlag, '1');
+    }
+    // อัปเดตค่าเริ่มต้นใหม่: เป้ากำไร 2.5%, ปิด Auto Stop Loss, ยอมรับขาดทุนสูงสุด 10% (Migrate ครั้งเดียว)
+    const tpSlMigrateFlag = 'moneylust_bot_tp25_sl10_v1';
+    if (!localStorage.getItem(tpSlMigrateFlag)) {
+      parsed.takeProfitPercent = 2.5;
+      parsed.autoStopLossFromProfit = false;
+      parsed.stopLossPercent = 10;
+      localStorage.setItem(tpSlMigrateFlag, '1');
     }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
