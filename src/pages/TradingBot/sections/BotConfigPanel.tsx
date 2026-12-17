@@ -398,11 +398,20 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
 
         <Divider sx={{ borderColor }} />
 
-        {/* 3. กำไรต่อไม้ที่คาดหวัง + Auto Stop Loss + เพดาน 1% Market Cap + Slippage */}
+        {/* 3. กำไรต่อไม้ที่คาดหวัง + Auto Stop Loss + เพดาน 1% Market Cap + Limit Order */}
         <Box>
-          <Typography variant="caption" fontWeight={700} color="text.secondary" fontFamily="Prompt" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.25 }}>
-            <ShieldCheck size={14} color="#f59e0b" /> 3. กำไรต่อไม้, Auto Stop Loss, เพดาน 1% Market Cap &amp; Slippage
-          </Typography>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={0.75} mb={1.25}>
+            <Typography variant="caption" fontWeight={700} color="text.secondary" fontFamily="Prompt" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+              <ShieldCheck size={14} color="#f59e0b" /> 3. กำไรต่อไม้, Auto Stop Loss &amp; คำสั่ง Limit Order
+            </Typography>
+            <Chip
+              size="small"
+              color="success"
+              variant="outlined"
+              label="Limit Order Only (ล็อกราคาเป๊ะ)"
+              sx={{ height: 21, fontSize: '0.67rem', fontWeight: 700, fontFamily: 'Prompt' }}
+            />
+          </Stack>
 
           <Grid container spacing={1.5}>
             <Grid size={{ xs: 6, sm: 4 }}>
@@ -471,11 +480,11 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 fullWidth
                 size="small"
                 type="number"
-                label="Slippage จำลอง (%)"
-                disabled={isRunning || !config.simulateSlippage}
-                value={config.slippagePercent}
-                onChange={(e) => onChangeConfig('slippagePercent', parsePositiveNumber(e.target.value, 0.2))}
-                inputProps={{ step: 0.1, min: 0 }}
+                label="Trailing Limit (%)"
+                disabled={isRunning || !config.useTrailingStop}
+                value={config.trailingStopPercent}
+                onChange={(e) => onChangeConfig('trailingStopPercent', parsePositiveNumber(e.target.value, 3))}
+                inputProps={{ step: 0.5, min: 0.5 }}
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
@@ -550,8 +559,8 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
             )}
           </Box>
 
-          {/* Switches คุม Trailing / Slippage / Liquidity */}
-          <Stack direction={{ xs: 'column', sm: 'row' }} flexWrap="wrap" useFlexGap gap={1} mt={1.25} alignItems={{ xs: 'flex-start', sm: 'center' }}>
+          {/* Switches คุม Trailing / Liquidity */}
+          <Stack direction={{ xs: 'column', sm: 'row' }} flexWrap="wrap" useFlexGap gap={1.5} mt={1.25} alignItems={{ xs: 'flex-start', sm: 'center' }}>
             <FormControlLabel
               control={
                 <Switch
@@ -562,20 +571,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                   onChange={(e) => onChangeConfig('useTrailingStop', e.target.checked)}
                 />
               }
-              label={<Typography variant="caption" fontFamily="Prompt">Trailing Stop ({config.trailingStopPercent}%)</Typography>}
-              sx={{ m: 0 }}
-            />
-            <FormControlLabel
-              control={
-                <Switch
-                  size="small"
-                  color="success"
-                  disabled={isRunning}
-                  checked={config.simulateSlippage}
-                  onChange={(e) => onChangeConfig('simulateSlippage', e.target.checked)}
-                />
-              }
-              label={<Typography variant="caption" fontFamily="Prompt">จำลอง Slippage</Typography>}
+              label={<Typography variant="caption" fontFamily="Prompt">Trailing Sell Limit ({config.trailingStopPercent}%)</Typography>}
               sx={{ m: 0 }}
             />
             <FormControlLabel
@@ -588,7 +584,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                   onChange={(e) => onChangeConfig('enforceLiquidityCheck', e.target.checked)}
                 />
               }
-              label={<Typography variant="caption" fontFamily="Prompt">ตรวจสภาพคล่องก่อนขาย</Typography>}
+              label={<Typography variant="caption" fontFamily="Prompt">ตรวจสภาพคล่องก่อนจับคู่ขาย</Typography>}
               sx={{ m: 0 }}
             />
           </Stack>

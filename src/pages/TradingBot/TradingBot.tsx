@@ -360,7 +360,8 @@ export const TradingBot: React.FC = () => {
               appendLog('warning', `${updatedPos.symbol}: ถึงจุดขายแต่ Volume ตลาดต่ำ (${liveVolume.toLocaleString()}) รอสภาพคล่อง`);
               remainingPositions.push(updatedPos);
             } else {
-              const { trade, netProceeds } = simulateSellExecution(updatedPos, livePrice, decision.reason, config);
+              // ขายด้วยราคาลิมิตที่ล็อกไว้ (Take Profit Limit / Stop Loss Limit / Trailing Limit)
+              const { trade, netProceeds } = simulateSellExecution(updatedPos, decision.limitPrice, decision.reason, config);
               nextCash = Number((nextCash + netProceeds).toFixed(2));
               newTrades.unshift(trade);
               stateChanged = true;

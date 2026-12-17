@@ -306,9 +306,9 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                         <Stack direction="row" spacing={0.75} alignItems="center">
                           <Chip
                             size="small"
-                            label={trade.side}
+                            label={`${trade.side} LIMIT`}
                             color={trade.side === 'BUY' ? 'info' : 'success'}
-                            sx={{ height: 20, fontSize: '0.66rem', fontWeight: 700 }}
+                            sx={{ height: 20, fontSize: '0.64rem', fontWeight: 700 }}
                           />
                           <Typography variant="body2" fontWeight={700} fontFamily="Prompt" fontSize="0.8rem">
                             {trade.symbol}

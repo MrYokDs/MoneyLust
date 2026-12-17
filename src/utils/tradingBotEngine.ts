@@ -101,22 +101,21 @@ export const calculateAllowedBudget = (
 };
 
 /**
- * คำนวณจำนวนหุ้นที่ซื้อได้จริงตามกฎ Webull (หุ้น < $1.00 ต้องซื้อครบทีละ 100 หุ้น) หลังรวมค่าธรรมเนียมและ Slippage
+ * คำนวณจำนวนหุ้นที่ซื้อได้จริงด้วย Limit Order ตามกฎ Webull (หุ้น < $1.00 ต้องซื้อครบทีละ 100 หุ้น) หลังรวมค่าธรรมเนียม
  * 
- * @param marketPrice - ราคาตลาดปัจจุบัน (USD)
+ * @param limitPrice - ราคา Limit ที่ตั้งซื้อ (USD)
  * @param trancheBudget - งบประมาณของไม้ที่ต้องการซื้อ (USD)
  * @param config - ค่าตั้งค่าบอท
- * @returns จำนวนหุ้นที่ซื้อได้ (0 หากงบไม่พอซื้อตามขั้นต่ำ) และราคาจับคู่จริง
+ * @returns จำนวนหุ้นที่ซื้อได้ (0 หากงบไม่พอซื้อตามขั้นต่ำ) และราคา Limit ที่จับคู่
  */
 export const calculateAffordableShares = (
-  marketPrice: number,
+  limitPrice: number,
   trancheBudget: number,
   config: BotConfig
 ): { shares: number; fillPrice: number; minRequiredShares: number; minOrderCost: number } => {
-  const slipRate = config.simulateSlippage ? config.slippagePercent / 100 : 0;
   const feeRate = config.feePercent / 100;
-  const fillPrice = Number((marketPrice * (1 + slipRate)).toFixed(4));
-  const minRequiredShares = config.enforceSubDollarLot100 && marketPrice < 1 ? 100 : 1;
+  const fillPrice = Number(limitPrice.toFixed(4));
+  const minRequiredShares = config.enforceSubDollarLot100 && fillPrice < 1 ? 100 : 1;
   const minOrderCost = Number((minRequiredShares * fillPrice * (1 + feeRate)).toFixed(2));
 
   if (fillPrice <= 0 || trancheBudget < minOrderCost) {
@@ -227,7 +226,7 @@ export const simulateBuyExecution = (
   const feeRate = config.feePercent / 100;
   const grossAmount = shares * fillPrice;
   const fee = Number((grossAmount * feeRate).toFixed(4));
-  const slippageCost = Number((shares * (fillPrice - stock.price)).toFixed(4));
+  const slippageCost = 0; // Limit Order จับคู่ที่ราคา Limit เป๊ะ ไม่มี Slippage
   const totalSpent = Number((grossAmount + fee).toFixed(2));
 
   if (totalSpent > trancheBudget + 0.01) return null;
@@ -261,13 +260,14 @@ export const simulateBuyExecution = (
   };
 
   const reason = existingPosition
-    ? `ซื้อไม้ถัว ${nextTrancheNumber}/${maxTranches} (ย่อตัว ≥ ${config.gridDropPercent}%)`
-    : `เข้าซื้อไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)`;
+    ? `Buy Limit ไม้ถัว ${nextTrancheNumber}/${maxTranches} (ย่อตัว ≥ ${config.gridDropPercent}%)`
+    : `Buy Limit ไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)`;
 
   const trade: PaperTradeRecord = {
     id: `buy-${stock.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     symbol: stock.symbol,
     side: 'BUY',
+    orderType: 'LIMIT',
     shares,
     price: fillPrice,
     fee,
@@ -280,27 +280,27 @@ export const simulateBuyExecution = (
 };
 
 /**
- * จำลองการขายปิดสถานะหุ้นทั้งหมด พร้อมหัก Slippage, ค่าธรรมเนียม และคำนวณกำไรขาดทุนสุทธิ
+ * จำลองการขายปิดสถานะหุ้นทั้งหมดด้วยคำสั่ง Sell Limit Order ที่ราคาลิมิตที่คำนวณไว้ (TP / SL)
+ * เพื่อล็อกกำไรหรือขาดทุนอย่างชัดเจน ไม่มี Slippage
  * 
  * @param position - สถานะหุ้นที่กำลังถืออยู่
- * @param marketPrice - ราคาตลาดปัจจุบัน (USD)
- * @param reason - เหตุผลการขาย (Take Profit, Trailing Stop, Stop Loss, Manual Close)
+ * @param limitPrice - ราคาลิมิตที่จับคู่ขาย (Take Profit Limit, Stop Loss Limit หรือราคาตลาดกรณีขายมือ)
+ * @param reason - เหตุผลการขาย
  * @param config - ค่าตั้งค่าบอท
  * @returns วัตถุประวัติ Trade และยอดเงินสดสุทธิที่ได้รับกลับเข้าพอร์ต
  */
 export const simulateSellExecution = (
   position: PaperPosition,
-  marketPrice: number,
+  limitPrice: number,
   reason: string,
   config: BotConfig
 ): { trade: PaperTradeRecord; netProceeds: number } => {
-  const slipRate = config.simulateSlippage ? config.slippagePercent / 100 : 0;
   const feeRate = config.feePercent / 100;
-  const fillPrice = Number(Math.max(0.001, marketPrice * (1 - slipRate)).toFixed(4));
+  const fillPrice = Number(Math.max(0.001, limitPrice).toFixed(4));
 
   const grossProceeds = position.shares * fillPrice;
   const fee = Number((grossProceeds * feeRate).toFixed(4));
-  const slippageCost = Number((position.shares * (marketPrice - fillPrice)).toFixed(4));
+  const slippageCost = 0; // Sell Limit Order ล็อกราคาขายเป๊ะ ไม่มี Slippage
   const netProceeds = Number(Math.max(0, grossProceeds - fee).toFixed(2));
 
   const totalCost = position.avgCost * position.shares;
@@ -311,6 +311,7 @@ export const simulateSellExecution = (
     id: `sell-${position.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     symbol: position.symbol,
     side: 'SELL',
+    orderType: 'LIMIT',
     shares: position.shares,
     price: fillPrice,
     fee,
@@ -327,14 +328,14 @@ export const simulateSellExecution = (
 export type PositionEvaluationDecision =
   | { action: 'HOLD' }
   | { action: 'BUY_NEXT_TRANCHE' }
-  | { action: 'SELL'; reason: string };
+  | { action: 'SELL'; reason: string; limitPrice: number };
 
 /**
- * ประเมินสถานะหุ้นที่ถืออยู่เทียบกับราคาตลาดปัจจุบัน เพื่อตัดสินใจว่าจะถือรอ, ซื้อไม้ถัว, หรือขายออก
+ * ประเมินสถานะหุ้นที่ถืออยู่เทียบกับราคาตลาดปัจจุบัน เพื่อตัดสินใจว่าจะถือรอ, ซื้อไม้ถัว, หรือขายด้วย Limit Order
  * 
  * @param position - สถานะหุ้นที่ถืออยู่ (อัปเดต currentPrice & highestPrice แล้ว)
  * @param config - ค่าตั้งค่าบอท
- * @returns คำตัดสินใจของบอท (HOLD | BUY_NEXT_TRANCHE | SELL)
+ * @returns คำตัดสินใจของบอท (HOLD | BUY_NEXT_TRANCHE | SELL พร้อมราคาลิมิตที่ล็อกไว้)
  */
 export const evaluatePositionAction = (
   position: PaperPosition,
@@ -342,29 +343,32 @@ export const evaluatePositionAction = (
 ): PositionEvaluationDecision => {
   const { currentPrice, highestPrice, lastEntryPrice, takeProfitPrice, stopLossPrice, tranchesFilled, maxTranches } = position;
 
-  // 1. ตรวจสอบ Stop Loss (รักษากำไรครึ่งหนึ่งของไม้ก่อนหน้า)
+  // 1. ตรวจสอบ Stop-Limit (ล็อกขาดทุนตาม % ตัดขาดทุนที่คำนวณจากทุนซื้อ)
   if (currentPrice <= stopLossPrice) {
     return {
       action: 'SELL',
-      reason: `ตัดขาดทุนอัตโนมัติ (Stop Loss ≤ $${stopLossPrice.toFixed(3)})`,
+      limitPrice: stopLossPrice,
+      reason: `Sell Limit ตัดขาดทุน (ล็อกราคา $${stopLossPrice.toFixed(3)})`,
     };
   }
 
-  // 2. ตรวจสอบ Take Profit / Trailing Stop
+  // 2. ตรวจสอบ Take Profit Limit / Trailing Stop Limit
   if (config.useTrailingStop) {
     if (highestPrice >= takeProfitPrice) {
-      const trailingTriggerPrice = highestPrice * (1 - config.trailingStopPercent / 100);
-      if (currentPrice <= trailingTriggerPrice) {
+      const trailingLimitPrice = Number((highestPrice * (1 - config.trailingStopPercent / 100)).toFixed(3));
+      if (currentPrice <= trailingLimitPrice) {
         return {
           action: 'SELL',
-          reason: `Trailing Stop ล็อกกำไร (ย่อ ${config.trailingStopPercent}% จากยอด $${highestPrice.toFixed(3)})`,
+          limitPrice: trailingLimitPrice,
+          reason: `Trailing Sell Limit ล็อกกำไร (ที่ $${trailingLimitPrice.toFixed(3)})`,
         };
       }
     }
   } else if (currentPrice >= takeProfitPrice) {
     return {
       action: 'SELL',
-      reason: `ถึงเป้าทำกำไร (Take Profit ≥ $${takeProfitPrice.toFixed(3)})`,
+      limitPrice: takeProfitPrice,
+      reason: `Sell Limit ถึงเป้ากำไร (ล็อกราคา $${takeProfitPrice.toFixed(3)})`,
     };
   }
 

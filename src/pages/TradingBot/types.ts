@@ -46,14 +46,10 @@ export interface BotConfig {
   autoStopLossFromProfit: boolean;
   /** จุดตัดขาดทุน Stop Loss แบบกำหนดเอง (%) ใช้เมื่อปิด autoStopLossFromProfit */
   stopLossPercent: number;
-  /** เปิดใช้งาน Trailing Stop เพื่อล็อกกำไรเมื่อราคาวิ่งขึ้นต่อ */
+  /** เปิดใช้งาน Trailing Stop (Limit) เพื่อล็อกกำไรเมื่อราคาวิ่งขึ้นต่อ */
   useTrailingStop: boolean;
   /** ระยะห่าง Trailing Stop จากจุดสูงสุด (%) */
   trailingStopPercent: number;
-  /** เปิดโหมดจำลอง Slippage เพื่อความสมจริงใกล้เคียงตลาดจริง */
-  simulateSlippage: boolean;
-  /** เปอร์เซ็นต์ Slippage จำลองต่อฝั่งซื้อ/ขาย (%) */
-  slippagePercent: number;
   /** ค่าธรรมเนียมการเทรดจำลองต่อรายการ (%) */
   feePercent: number;
   /** ตรวจสอบสภาพคล่อง Volume ขั้นต่ำก่อนจับคู่ออเดอร์ขาย */
@@ -86,6 +82,7 @@ export interface PaperTradeRecord {
   id: string;
   symbol: string;
   side: 'BUY' | 'SELL';
+  orderType?: 'LIMIT';
   shares: number;
   price: number;
   fee: number;
@@ -140,8 +137,6 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   stopLossPercent: 6.52,
   useTrailingStop: true,
   trailingStopPercent: 3,
-  simulateSlippage: true,
-  slippagePercent: 0.3,
   feePercent: 0.1,
   enforceLiquidityCheck: true,
 };
