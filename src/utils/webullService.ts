@@ -188,3 +188,49 @@ export const fetchWebullIntradayBars = async (
   }
 };
 
+export interface WebullNewsItem {
+  id: string;
+  title: string;
+  summary: string;
+  source: string;
+  publishedAt: string;
+  publishedTimestamp: number;
+  sentiment: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL';
+}
+
+export interface WebullNewsResponse {
+  success: boolean;
+  source: string;
+  symbol: string;
+  count: number;
+  items: WebullNewsItem[];
+  message?: string;
+}
+
+/**
+ * ดึงข่าวล่าสุดของหุ้นรายตัวจาก Webull OpenAPI ผ่าน Serverless Proxy (/api/webull/news)
+ * 
+ * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
+ * @returns Promise<WebullNewsResponse> รายการข่าวล่าสุดพร้อมค่า Sentiment
+ */
+export const fetchWebullStockNews = async (symbol: string): Promise<WebullNewsResponse> => {
+  const cleanSymbol = symbol.trim().toUpperCase();
+  if (!cleanSymbol) {
+    return { success: false, source: 'Webull', symbol: '', count: 0, items: [], message: 'ไม่ได้ระบุรหัสหุ้น' };
+  }
+
+  try {
+    const res = await fetch(`/api/webull/news?symbol=${encodeURIComponent(cleanSymbol)}`);
+    if (res.status === 401) {
+      emitTokenExpiredEvent();
+      return { success: false, source: 'Webull', symbol: cleanSymbol, count: 0, items: [], message: 'Webull Token หมดอายุ' };
+    }
+    if (!res.ok) {
+      return { success: false, source: 'Webull', symbol: cleanSymbol, count: 0, items: [], message: `HTTP Error ${res.status}` };
+    }
+    return (await res.json()) as WebullNewsResponse;
+  } catch (err: any) {
+    return { success: false, source: 'Webull', symbol: cleanSymbol, count: 0, items: [], message: err.message || 'Network error' };
+  }
+};
+

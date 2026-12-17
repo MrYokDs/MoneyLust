@@ -454,10 +454,14 @@ export const TradingBot: React.FC = () => {
               if (!stalePos) continue;
 
               const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
+              if (newsRes.isBadNews) {
+                appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อ`);
+                continue;
+              }
               if (!newsRes.hasPositiveNews) continue;
 
               rotatedOutPos = stalePos;
-              entryTag = ` | ข่าวดี (${newsRes.matchedKeyword}): สลับจาก ${stalePos.symbol}`;
+              entryTag = ` | ${newsRes.labelThai}: สลับจาก ${stalePos.symbol}`;
             }
 
             // คำนวณเงินสดที่พร้อมใช้ (รวมเงินที่จะได้จากการขายสลับพอร์ตถ้ามี)
@@ -479,8 +483,12 @@ export const TradingBot: React.FC = () => {
             if (isFreshBreakout) {
               if (!entryTag) {
                 const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
+                if (newsRes.isBadNews) {
+                  appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อแม้เพิ่งขึ้น`);
+                  continue;
+                }
                 entryTag = newsRes.hasPositiveNews
-                  ? ` | หุ้นเพิ่งพุ่ง ≤${config.freshBreakoutMaxPercent}% + ข่าวดี (${newsRes.matchedKeyword})`
+                  ? ` | หุ้นเพิ่งพุ่ง ≤${config.freshBreakoutMaxPercent}% + ${newsRes.labelThai}`
                   : ` | หุ้นเพิ่งพุ่งตลอดวัน ≤${config.freshBreakoutMaxPercent}% (เข้าทันที)`;
               }
             } else if (config.enablePullbackGuard) {
@@ -498,7 +506,14 @@ export const TradingBot: React.FC = () => {
               if (!pullback.canBuy) {
                 continue;
               }
-              entryTag = ` | ${pullback.reason}`;
+
+              // ตรวจข่าวกันข่าวร้าย (เช่น เพิ่มทุน/Reverse Split) ก่อนเข้าซื้อช่วงย่อตัวด้วย
+              const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
+              if (newsRes.isBadNews) {
+                appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ยกเลิกการเข้าซื้อ`);
+                continue;
+              }
+              entryTag = ` | ${pullback.reason}${newsRes.hasPositiveNews ? ` | ${newsRes.labelThai}` : ''}`;
             }
 
             // หากต้องสลับพอร์ต ให้ดำเนินการขายทำกำไรตัวเก่าที่ค้างอยู่นานก่อน

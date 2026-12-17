@@ -11,7 +11,7 @@
 
 import dayjs from 'dayjs';
 import { calculateStopLossLevels } from './stockMath';
-import { ScreenerStockItem, WebullBarItem } from './webullService';
+import { fetchWebullStockNews, ScreenerStockItem, WebullBarItem } from './webullService';
 import { BotConfig, PaperPosition, PaperTradeRecord } from '../pages/TradingBot/types';
 
 /**
@@ -346,67 +346,202 @@ export const analyzePullbackFromBars = (
   };
 };
 
+export type NewsVerdictCategory = 'GOOD' | 'SPECULATIVE' | 'BAD' | 'NEUTRAL';
+
 export interface NewsCatalystResult {
+  /** ผลการคัดกรองข่าว: GOOD (ข่าวดี), SPECULATIVE (ข่าวเก็งกำไร), BAD (ข่าวร้ายห้ามเข้า), NEUTRAL (ทั่วไป/ไม่มีข่าว) */
+  category: NewsVerdictCategory;
+  /** true หากเป็นข่าวดีหรือข่าวเก็งกำไรที่เข้าซื้อได้ */
   hasPositiveNews: boolean;
+  /** true หากพบข่าวร้าย/เพิ่มทุนที่ต้องบล็อกการเข้าซื้อทันที */
+  isBadNews: boolean;
+  /** แหล่งที่มาของข่าว ('Webull' หรือ 'Yahoo') */
+  source: 'Webull' | 'Yahoo' | null;
   headline: string | null;
   matchedKeyword: string | null;
+  labelThai: string;
 }
 
-const POSITIVE_NEWS_KEYWORDS = [
-  'fda', 'approval', 'approved', 'clearance', 'contract', 'partnership', 'partner',
-  'acquisition', 'acquire', 'merger', 'deal', 'agreement', 'award', 'beats', 'beat',
-  'earnings', 'revenue', 'growth', 'surge', 'soar', 'rally', 'jump', 'breakthrough',
-  'positive', 'trial', 'phase', 'launch', 'launches', 'upgrade', 'upgraded', 'buyback',
-  'guidance', 'record', 'expansion', 'collaboration', 'patent', 'granted', 'wins',
+const GOOD_NEWS_KEYWORDS = [
+  'fda', 'approval', 'approved', 'clearance', '510(k)', 'fast track', 'breakthrough',
+  'contract', 'partnership', 'partner', 'acquisition', 'acquire', 'merger', 'buyout',
+  'deal', 'agreement', 'award', 'beats', 'beat', 'earnings', 'record revenue',
+  'guidance raised', 'raises outlook', 'buyback', 'repurchase', 'upgrade', 'upgraded',
+  'positive', 'phase 2', 'phase 3', 'clinical trial', 'patent', 'granted',
+  'collaboration', 'expansion', 'wins', 'order', 'milestone',
 ];
 
-const NEGATIVE_NEWS_KEYWORDS = [
-  'offering', 'dilution', 'dilutive', 'bankruptcy', 'chapter 11', 'delist', 'delisting',
-  'reverse split', 'lawsuit', 'investigation', 'sec probe', 'misses', 'downgrade', 'halts',
+const SPECULATIVE_NEWS_KEYWORDS = [
+  'short squeeze', 'squeeze', 'meme', 'retail', 'soars', 'surges', 'skyrockets',
+  'jumps', 'rallies', 'rally', 'moving higher', 'why is', 'trending', 'buzz',
+  'unusual volume', 'momentum', 'speculation', 'rumor', 'ai ', 'artificial intelligence',
+  'quantum', 'crypto', 'bitcoin', 'blockchain', 'drone', 'robot', 'space', 'ev ',
+  'defense', 'insider buying', 'activist', 'stake', '13d', '13g', 'launches', 'unveils',
+  'announces', 'top gainer',
+];
+
+const BAD_NEWS_KEYWORDS = [
+  'offering', 'public offering', 'direct offering', 'private placement', 'dilution',
+  'dilutive', 'at-the-market', 'bankruptcy', 'chapter 11', 'delist', 'delisting',
+  'nasdaq deficiency', 'reverse split', 'lawsuit', 'class action', 'sec investigation',
+  'sec probe', 'fraud', 'misses', 'missed', 'guidance cut', 'downgrade', 'layoffs',
+  'recall', 'clinical hold', 'failed trial', 'halts',
 ];
 
 /**
- * ตรวจสอบข่าวล่าสุดภายใน 24 ชม. ของหุ้นผ่าน Yahoo Finance Search API (/api/stock-search)
- * เพื่อยืนยันว่าการพุ่งขึ้นแรงของหุ้นเกิดจากข่าวดีจริง (Positive Catalyst) และไม่ใช่ข่าวเพิ่มทุน/ข่าวร้าย
+ * จำแนกข้อความพาดหัวข่าวและ Sentiment เป็นหมวดหมู่ข่าวดี, ข่าวเก็งกำไร, ข่าวร้าย หรือข่าวทั่วไป
+ * 
+ * @param text - พาดหัวข่าวและเนื้อหาย่อ
+ * @param sentiment - ค่า Sentiment จาก Webull API (ถ้ามี)
+ * @returns หมวดหมู่ข่าวและคำสำคัญที่ตรวจพบ
+ */
+export const classifyNewsHeadline = (
+  text: string,
+  sentiment?: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL'
+): { category: NewsVerdictCategory; keyword: string | null } => {
+  const lower = text.toLowerCase();
+
+  // 1. ตรวจจับข่าวร้าย/เพิ่มทุนก่อนเสมอ (ความปลอดภัยสูงสุด)
+  const badKw = BAD_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
+  if (badKw || sentiment === 'NEGATIVE') {
+    return { category: 'BAD', keyword: (badKw || 'NEGATIVE SENTIMENT').toUpperCase() };
+  }
+
+  // 2. ตรวจจับข่าวดีพื้นฐาน / Catalyst แรง
+  const goodKw = GOOD_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
+  if (goodKw || sentiment === 'POSITIVE') {
+    return { category: 'GOOD', keyword: (goodKw || 'POSITIVE SENTIMENT').toUpperCase() };
+  }
+
+  // 3. ตรวจจับข่าวเก็งกำไร / กระแสโมเมนตัม
+  const specKw = SPECULATIVE_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
+  if (specKw) {
+    return { category: 'SPECULATIVE', keyword: specKw.trim().toUpperCase() };
+  }
+
+  return { category: 'NEUTRAL', keyword: null };
+};
+
+/**
+ * ตรวจสอบข่าวล่าสุดภายใน 24 ชม. แบบ 2 ชั้น (Webull News API หลัก -> Yahoo Finance สำรอง)
+ * แยกประเภทข่าวเป็น: ข่าวดี (GOOD), ข่าวเก็งกำไร (SPECULATIVE), ข่าวร้าย (BAD) หรือข่าวทั่วไป (NEUTRAL)
  * 
  * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
- * @returns Promise<NewsCatalystResult> ผลลัพธ์การตรวจจับข่าวดีและพาดหัวข่าวล่าสุด
+ * @returns Promise<NewsCatalystResult> ผลลัพธ์การวิเคราะห์ข่าวพร้อมแหล่งที่มา
  */
 export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCatalystResult> => {
-  try {
-    const res = await fetch(
-      `/api/stock-search?q=${encodeURIComponent(symbol)}&quotesCount=0&newsCount=5`
-    );
-    if (!res.ok) {
-      return { hasPositiveNews: false, headline: null, matchedKeyword: null };
+  const cutoffSec = Math.floor(Date.now() / 1000) - 24 * 3600;
+  type NormalizedArticle = {
+    title: string;
+    combinedText: string;
+    publishTime: number;
+    sentiment: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL';
+    source: 'Webull' | 'Yahoo';
+  };
+
+  const articles: NormalizedArticle[] = [];
+
+  // ชั้นที่ 1: ดึงข่าวจาก Webull News API ก่อน
+  const webullRes = await fetchWebullStockNews(symbol);
+  if (webullRes.success && webullRes.items.length > 0) {
+    for (const item of webullRes.items) {
+      if (item.publishedTimestamp > 0 && item.publishedTimestamp < cutoffSec) continue;
+      articles.push({
+        title: item.title,
+        combinedText: `${item.title} ${item.summary}`,
+        publishTime: item.publishedTimestamp,
+        sentiment: item.sentiment,
+        source: 'Webull',
+      });
     }
-    const json = await res.json();
-    const newsList: any[] = Array.isArray(json?.news) ? json.news : [];
-    const cutoffSec = Math.floor(Date.now() / 1000) - 24 * 3600;
-
-    for (const item of newsList) {
-      const title = String(item?.title || '').trim();
-      const publishTime = Number(item?.providerPublishTime || 0);
-      if (!title || (publishTime > 0 && publishTime < cutoffSec)) continue;
-
-      const lower = title.toLowerCase();
-      const isNegative = NEGATIVE_NEWS_KEYWORDS.some((kw) => lower.includes(kw));
-      if (isNegative) continue;
-
-      const matched = POSITIVE_NEWS_KEYWORDS.find((kw) => lower.includes(kw));
-      if (matched) {
-        return {
-          hasPositiveNews: true,
-          headline: title,
-          matchedKeyword: matched.toUpperCase(),
-        };
-      }
-    }
-
-    return { hasPositiveNews: false, headline: null, matchedKeyword: null };
-  } catch {
-    return { hasPositiveNews: false, headline: null, matchedKeyword: null };
   }
+
+  // ชั้นที่ 2: หาก Webull ไม่มีข่าวล่าสุด ให้ใช้ Yahoo Finance (/api/stock-search) เป็นแหล่งสำรอง
+  if (articles.length === 0) {
+    try {
+      const res = await fetch(
+        `/api/stock-search?q=${encodeURIComponent(symbol)}&quotesCount=0&newsCount=6`
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const newsList: any[] = Array.isArray(json?.news) ? json.news : [];
+        for (const item of newsList) {
+          const title = String(item?.title || '').trim();
+          const publishTime = Number(item?.providerPublishTime || 0);
+          if (!title || (publishTime > 0 && publishTime < cutoffSec)) continue;
+          articles.push({
+            title,
+            combinedText: title,
+            publishTime,
+            sentiment: 'NEUTRAL',
+            source: 'Yahoo',
+          });
+        }
+      }
+    } catch {
+      // ignore fallback error
+    }
+  }
+
+  let bestGood: (NormalizedArticle & { keyword: string | null }) | null = null;
+  let bestSpeculative: (NormalizedArticle & { keyword: string | null }) | null = null;
+
+  for (const art of articles) {
+    const verdict = classifyNewsHeadline(art.combinedText, art.sentiment);
+
+    // หากพบข่าวร้าย (เช่น เพิ่มทุน/Dilution/Reverse Split) ให้บล็อกทันที!
+    if (verdict.category === 'BAD') {
+      return {
+        category: 'BAD',
+        hasPositiveNews: false,
+        isBadNews: true,
+        source: art.source,
+        headline: art.title,
+        matchedKeyword: verdict.keyword,
+        labelThai: `ข่าวร้าย [${art.source}] (${verdict.keyword})`,
+      };
+    }
+
+    if (verdict.category === 'GOOD' && !bestGood) {
+      bestGood = { ...art, keyword: verdict.keyword };
+    } else if (verdict.category === 'SPECULATIVE' && !bestSpeculative) {
+      bestSpeculative = { ...art, keyword: verdict.keyword };
+    }
+  }
+
+  if (bestGood) {
+    return {
+      category: 'GOOD',
+      hasPositiveNews: true,
+      isBadNews: false,
+      source: bestGood.source,
+      headline: bestGood.title,
+      matchedKeyword: bestGood.keyword,
+      labelThai: `ข่าวดี [${bestGood.source}] (${bestGood.keyword})`,
+    };
+  }
+
+  if (bestSpeculative) {
+    return {
+      category: 'SPECULATIVE',
+      hasPositiveNews: true,
+      isBadNews: false,
+      source: bestSpeculative.source,
+      headline: bestSpeculative.title,
+      matchedKeyword: bestSpeculative.keyword,
+      labelThai: `ข่าวเก็งกำไร [${bestSpeculative.source}] (${bestSpeculative.keyword})`,
+    };
+  }
+
+  return {
+    category: 'NEUTRAL',
+    hasPositiveNews: false,
+    isBadNews: false,
+    source: articles[0]?.source || null,
+    headline: articles[0]?.title || null,
+    matchedKeyword: null,
+    labelThai: 'ไม่มีข่าวเด่นใน 24 ชม.',
+  };
 };
 
 /**
