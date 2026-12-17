@@ -586,11 +586,11 @@ const GOOD_NEWS_KEYWORDS = [
 
 const SPECULATIVE_NEWS_KEYWORDS = [
   'short squeeze', 'squeeze', 'meme', 'retail', 'soars', 'surges', 'skyrockets',
-  'jumps', 'rallies', 'rally', 'moving higher', 'why is', 'trending', 'buzz',
+  'jumps', 'rallies', 'rally', 'moving higher', 'trending', 'buzz',
   'unusual volume', 'momentum', 'speculation', 'rumor', 'ai ', 'artificial intelligence',
   'quantum', 'crypto', 'bitcoin', 'blockchain', 'drone', 'robot', 'space', 'ev ',
-  'defense', 'insider buying', 'activist', 'stake', '13d', '13g', 'launches', 'unveils',
-  'announces', 'top gainer', 'reverse split',
+  'defense', 'insider buying', 'activist', 'stake', '13d', '13g',
+  'top gainer', 'reverse split',
 ];
 
 /** ข่าวร้ายวิกฤตระดับทำลายพื้นฐาน — บล็อกการเข้าซื้อทุกกรณี */
@@ -830,6 +830,7 @@ export interface FallbackCandidateEvaluation {
 export const selectSafestFallbackCandidate = (
   evaluatedItems: Array<{
     stock: ScreenerStockItem;
+    entryRank?: number;
     allowedBudget: number;
     cappedByMarketCap: boolean;
     maxTranches: number;
@@ -844,8 +845,13 @@ export const selectSafestFallbackCandidate = (
   const targetPullback = Math.max(1, config.minPullbackFromHighPercent || 10);
 
   const scored: FallbackCandidateEvaluation[] = safePool.map((item) => {
-    const { stock, pullback, news } = item;
+    const { stock, pullback, news, entryRank } = item;
     let score = 50;
+
+    // 0. โบนัสอันดับ Top Gainer (ยิ่งอยู่อันดับบน #1 -> #10 ยิ่งมีโอกาสวิ่งต่อในวันนั้นสูงกว่า)
+    if (typeof entryRank === 'number' && entryRank >= 1) {
+      score += Math.max(0, (11 - entryRank) * 2);
+    }
 
     // 1. คะแนนความใกล้เคียงเกณฑ์ย่อตัว (ยิ่งย่อจากยอดวัน & ยอด 30 นาทีใกล้เป้า ยิ่งปลอดภัย)
     const minPullbackAchieved = Math.min(pullback.pullbackFromSessionHighPct, pullback.pullbackFromWindowHighPct);
@@ -897,13 +903,16 @@ export const selectSafestFallbackCandidate = (
 };
 
 /**
- * ตรวจสอบเงื่อนไขพิเศษ: หุ้นตัวนี้ตลอดช่วงเวลาที่ผ่านมาของทั้ง AF + PM + Regular
- * มีการเปลี่ยนแปลงเพิ่มขึ้นไม่เกินเพดานที่กำหนด (ค่าเริ่มต้น 25%) ใช่หรือไม่ (หุ้นเพิ่งเริ่มพุ่ง)
+ * ตรวจสอบเงื่อนไขพิเศษ "หุ้นเพิ่งพุ่งจริงใน 5 นาทีล่าสุด" (Fresh 5m Breakout):
+ * 1. ต้องมีข้อมูลแท่งเทียน 1 นาทีจริงอย่างน้อย 10 แท่ง (ห้ามเดาถ้าไม่มีแท่งเทียน)
+ * 2. ตลอดช่วงเวลาที่ผ่านมาของทั้ง AF + PM + Regular ไม่เคยขึ้นเกินเพดาน (ค่าเริ่มต้น 25%) — กันหุ้นที่เคยพุ่งแรงแล้วเพิ่งร่วงลงมา
+ * 3. ราคาต้อง "เพิ่งพุ่งขึ้นจริง" ในช่วง 5 นาทีล่าสุดอย่างน้อย +5% เทียบกับราคาเมื่อ 5 นาทีก่อน
+ * 4. ราคาปัจจุบันต้องไม่ต่ำกว่ายอด 20 นาทีล่าสุดเกิน 6% (ยืนยันว่ากำลังพุ่งขึ้นจริง ไม่ใช่กำลังร่วงลง)
  * 
  * @param stock - ข้อมูลหุ้นจาก Screener
- * @param bars - แท่งเทียน 1 นาทีของทั้งวัน (รวม Extended Hours)
+ * @param bars - แท่งเทียน 1 นาทีของทั้งวัน (รวม Extended Hours เรียงจากเก่าไปใหม่)
  * @param config - ค่าตั้งค่าบอท
- * @returns true หากเป็นหุ้นเพิ่งเริ่มพุ่งไม่เกิน 25% ตลอดทั้งวัน
+ * @returns true หากเป็นหุ้นที่เพิ่งพุ่งขึ้นจริงใน 5 นาทีล่าสุดและตลอดวันก่อนหน้าไม่เคยเกิน 25%
  */
 export const isFreshBreakoutCandidate = (
   stock: ScreenerStockItem,
@@ -915,8 +924,13 @@ export const isFreshBreakoutCandidate = (
     return false;
   }
 
+  // ต้องมีแท่งเทียน 1 นาทีอย่างน้อย 10 แท่งเพื่อยืนยันทิศทางจริง (ป้องกันกรณีไม่มีแท่งเทียนแล้วเข้าใจผิดว่าเพิ่งพุ่ง)
+  if (!Array.isArray(bars) || bars.length < 10) {
+    return false;
+  }
+
   const prevClose = getPreviousClosePrice(stock);
-  if (prevClose <= 0) return stock.changePercent <= config.freshBreakoutMaxPercent;
+  if (prevClose <= 0) return false;
 
   const screenerHigh =
     Array.isArray(stock.sparkline) && stock.sparkline.length > 0 ? Math.max(...stock.sparkline) : stock.price;
@@ -924,7 +938,27 @@ export const isFreshBreakoutCandidate = (
   const sessionHigh = Math.max(screenerHigh, ...barHighs, stock.price);
   const maxSessionGainPct = ((sessionHigh - prevClose) / prevClose) * 100;
 
-  return maxSessionGainPct <= config.freshBreakoutMaxPercent;
+  // 1. ตลอดทั้งวัน (AF + PM + Regular) ต้องไม่เคยพุ่งเกินเพดาน 25% มาก่อน
+  if (maxSessionGainPct > config.freshBreakoutMaxPercent) {
+    return false;
+  }
+
+  // 2. ต้อง "เพิ่งพุ่งขึ้นจริง" ในช่วง 5 นาทีล่าสุดอย่างน้อย +5% เทียบราคาเมื่อ 5 นาทีก่อน
+  const bar5mAgo = bars[bars.length - 6];
+  if (!bar5mAgo || bar5mAgo.close <= 0) return false;
+  const gainLast5mPct = ((stock.price - bar5mAgo.close) / bar5mAgo.close) * 100;
+  if (gainLast5mPct < 5) {
+    return false;
+  }
+
+  // 3. ยืนยันว่าไม่ใช่หุ้นที่เพิ่งร่วงลงมาจากยอด 20 นาทีล่าสุด (ราคาปัจจุบันต้องอยู่ใกล้ยอด 20 นาทีภายใน 6%)
+  const recent20mBars = bars.slice(-20);
+  const high20m = Math.max(...recent20mBars.map((b) => b.high), stock.price);
+  if (high20m > 0 && stock.price < high20m * 0.94) {
+    return false;
+  }
+
+  return true;
 };
 
 /**

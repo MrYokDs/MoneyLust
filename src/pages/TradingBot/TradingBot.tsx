@@ -601,20 +601,26 @@ export const TradingBot: React.FC = () => {
                 ? Math.max(...candidate.sparkline)
                 : candidate.price;
 
-            // หากไม่ใช่หุ้นเพิ่งพุ่ง (≤ 25%) ต้องผ่านเกณฑ์วิเคราะห์กราฟย้อนหลัง (ไม่ซื้อยอดดอย 30 นาที + ช่วงย่อตัวทั้ง 2 จุด)
+            // หากไม่ใช่หุ้นเพิ่งพุ่งจริงใน 5 นาทีล่าสุด (≤ 25% + ข่าวดี/เก็งกำไร) ต้องผ่านเกณฑ์วิเคราะห์กราฟย้อนหลัง (ไม่ซื้อยอดดอย 30 นาที + ช่วงย่อตัวทั้ง 2 จุด)
+            let passedAsFreshBreakout = false;
             if (isFreshBreakout) {
-              if (!entryTag) {
+              if (entryTag) {
+                passedAsFreshBreakout = true;
+              } else {
                 const newsRes = await fetchPositiveNewsCatalyst(candidate.symbol);
-                // หุ้นเพิ่งพุ่ง ≤ 25%: บล็อกทั้งข่าวร้ายวิกฤตและข่าวเพิ่มทุน/ลบ
+                // หุ้นเพิ่งพุ่ง 5 นาทีล่าสุด ≤ 25%: บล็อกข่าวร้ายวิกฤต/เพิ่มทุน และต้องมีข่าวดีหรือข่าวเก็งกำไรยืนยันจริง
                 if (newsRes.isCriticalBadNews || newsRes.isOfferingOrSoftBadNews) {
                   appendLog('warning', `บล็อก ${candidate.symbol}: พบ${newsRes.labelThai} — ไม่เข้าซื้อตอนเพิ่งพุ่ง`);
                   continue;
                 }
-                entryTag = newsRes.hasPositiveNews
-                  ? ` | หุ้นเพิ่งพุ่ง ≤${config.freshBreakoutMaxPercent}% + ${newsRes.labelThai}`
-                  : ` | หุ้นเพิ่งพุ่งตลอดวัน ≤${config.freshBreakoutMaxPercent}% (เข้าทันที)`;
+                if (newsRes.hasPositiveNews) {
+                  passedAsFreshBreakout = true;
+                  entryTag = ` | หุ้นเพิ่งพุ่ง 5น. (ทั้งวัน ≤${config.freshBreakoutMaxPercent}%) + ${newsRes.labelThai}`;
+                }
               }
-            } else if (config.enablePullbackGuard) {
+            }
+
+            if (!passedAsFreshBreakout && config.enablePullbackGuard) {
               const pullback = analyzePullbackFromBars(
                 candidate.price,
                 candidateBars,
