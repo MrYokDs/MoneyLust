@@ -411,14 +411,16 @@ export const TradingBot: React.FC = () => {
             appendLog('info', `อยู่นอกช่วงเวลาเข้าซื้อตามโน้ต (${winText} น.) — บอทเฝ้าดูแลเฉพาะหุ้นที่ถืออยู่ ${nextPositions.length} ตัว`);
           }
         } else if (nextPositions.length < config.maxOpenPositions && nextCash > 0) {
-          // 3. สแกนเฉพาะ Top N ตัวแรก (ค่าเริ่มต้น 10 ตัวแรก) โดยไม่จำกัดช่วงราคา แต่ตรวจความสามารถในการซื้อจริงและกฎความเสี่ยง
+          // 3. สแกนเฉพาะ Top N ตัวแรก (ค่าเริ่มต้น 10 ตัวแรก) โดยหารงบต่อตัวอัตโนมัติเท่าๆ กันจากมูลค่าพอร์ตรวม
+          const currentTotalEquity =
+            nextCash + nextPositions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0);
           const topList = res.data.slice(0, config.topRankLimit);
 
           for (const candidate of topList) {
             if (nextPositions.length >= config.maxOpenPositions || nextCash <= 0) break;
             if (nextPositions.some((p) => p.symbol === candidate.symbol)) continue;
 
-            const check = evaluateCandidateEligibility(candidate, config, nextCash);
+            const check = evaluateCandidateEligibility(candidate, config, nextCash, currentTotalEquity);
             if (!check.eligible) {
               continue;
             }
@@ -497,6 +499,10 @@ export const TradingBot: React.FC = () => {
           <Grid size={{ xs: 12, lg: 5 }}>
             <BotConfigPanel
               config={config}
+              totalEquity={
+                paperAccount.availableCash +
+                paperAccount.positions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0)
+              }
               onChangeConfig={handleChangeConfig}
               onResetConfig={handleResetConfig}
               isRunning={isRunning}

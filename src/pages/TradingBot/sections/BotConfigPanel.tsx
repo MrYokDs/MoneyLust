@@ -30,6 +30,8 @@ import { BotConfig, BotScanPeriod, BotStrategyMode } from '../types';
 interface BotConfigPanelProps {
   /** ค่าตั้งค่าบอทปัจจุบัน */
   config: BotConfig;
+  /** มูลค่าพอร์ตจำลองรวมปัจจุบัน (USD) ใช้คำนวณงบต่อตัวอัตโนมัติ */
+  totalEquity: number;
   /** ฟังก์ชันอัปเดตค่าตั้งค่าบางฟิลด์ */
   onChangeConfig: <K extends keyof BotConfig>(key: K, value: BotConfig[K]) => void;
   /** ฟังก์ชันรีเซ็ตค่าตั้งค่าเป็นค่าเริ่มต้น */
@@ -41,11 +43,12 @@ interface BotConfigPanelProps {
 /**
  * แผงตั้งค่าเงื่อนไขและกลยุทธ์ของบอทเทรดจำลอง
  * 
- * @param props - ค่าตั้งค่า ฟังก์ชันเปลี่ยนแปลง และสถานะบอท
+ * @param props - ค่าตั้งค่า มูลค่าพอร์ต ฟังก์ชันเปลี่ยนแปลง และสถานะบอท
  * @returns JSX Element แผงตั้งค่ากลยุทธ์บอท
  */
 export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
   config,
+  totalEquity,
   onChangeConfig,
   onResetConfig,
   isRunning,
@@ -420,13 +423,18 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               <TextField
                 fullWidth
                 size="small"
-                type="number"
-                label="งบต่อตัว ($)"
-                disabled={isRunning}
-                value={config.budgetPerStock}
-                onChange={(e) => onChangeConfig('budgetPerStock', parsePositiveNumber(e.target.value, 100))}
-                inputProps={{ step: 50, min: 10 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
+                label="งบต่อตัว (หารอัตโนมัติ)"
+                value={`$${(totalEquity / Math.max(1, config.maxOpenPositions)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                InputProps={{ readOnly: true }}
+                helperText={`พอร์ต ÷ ${config.maxOpenPositions} ตัวเท่ากัน`}
+                FormHelperTextProps={{ sx: { fontFamily: 'Prompt', fontSize: '0.67rem', mx: 0.25 } }}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '10px',
+                    backgroundColor: subtleBg,
+                    fontWeight: 700,
+                  },
+                }}
               />
             </Grid>
 

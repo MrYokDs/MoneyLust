@@ -69,28 +69,34 @@ export const calculateEffectiveStopLossPercent = (config: BotConfig): number => 
 };
 
 /**
- * คำนวณงบประมาณสูงสุดที่อนุญาตให้ซื้อหุ้น 1 ตัว โดยไม่ให้เกิน X% ของมูลค่าตลาดปัจจุบัน (Market Cap)
+ * คำนวณงบประมาณสูงสุดที่อนุญาตให้ซื้อหุ้น 1 ตัว โดยหารเฉลี่ยเท่าๆ กันจากมูลค่าพอร์ตตามจำนวนตัวถือสูงสุด
+ * และคุมเพดานไม่ให้เกิน X% ของมูลค่าตลาดปัจจุบัน (Market Cap) และไม่เกินเงินสดคงเหลือจริง
  * 
  * @param config - ค่าตั้งค่าบอท
  * @param marketCap - มูลค่าตลาดปัจจุบันของหุ้นตัวนั้น (USD)
  * @param availableCash - เงินสดคงเหลือในพอร์ตจำลอง (USD)
+ * @param totalEquity - มูลค่าพอร์ตจำลองรวมปัจจุบัน (USD) สำหรับหารเฉลี่ยเท่าๆ กันตาม maxOpenPositions
  * @returns วัตถุงบที่อนุญาตและสถานะการคุมเพดาน Market Cap
  */
 export const calculateAllowedBudget = (
   config: BotConfig,
   marketCap: number,
-  availableCash: number
-): { allowedBudget: number; cappedByMarketCap: boolean; marketCapLimit: number | null } => {
+  availableCash: number,
+  totalEquity: number
+): { allowedBudget: number; cappedByMarketCap: boolean; marketCapLimit: number | null; autoPerStockBudget: number } => {
+  const slots = Math.max(1, config.maxOpenPositions);
+  const autoPerStockBudget = Number((Math.max(0, totalEquity) / slots).toFixed(2));
   const capRatio = Math.max(0.01, config.maxMarketCapPercent) / 100;
   const marketCapLimit = marketCap > 0 ? marketCap * capRatio : null;
   const cappedBudget =
-    marketCapLimit !== null ? Math.min(config.budgetPerStock, marketCapLimit) : config.budgetPerStock;
+    marketCapLimit !== null ? Math.min(autoPerStockBudget, marketCapLimit) : autoPerStockBudget;
   const allowedBudget = Math.max(0, Math.min(cappedBudget, availableCash));
 
   return {
     allowedBudget: Number(allowedBudget.toFixed(2)),
-    cappedByMarketCap: marketCapLimit !== null && marketCapLimit < config.budgetPerStock,
+    cappedByMarketCap: marketCapLimit !== null && marketCapLimit < autoPerStockBudget,
     marketCapLimit: marketCapLimit !== null ? Number(marketCapLimit.toFixed(2)) : null,
+    autoPerStockBudget,
   };
 };
 
@@ -140,7 +146,8 @@ export const calculateAffordableShares = (
 export const evaluateCandidateEligibility = (
   stock: ScreenerStockItem,
   config: BotConfig,
-  availableCash: number
+  availableCash: number,
+  totalEquity: number
 ):
   | { eligible: true; allowedBudget: number; cappedByMarketCap: boolean; maxTranches: number }
   | { eligible: false; reason: string } => {
@@ -167,7 +174,12 @@ export const evaluateCandidateEligibility = (
     };
   }
 
-  const { allowedBudget, cappedByMarketCap } = calculateAllowedBudget(config, stock.marketCap, availableCash);
+  const { allowedBudget, cappedByMarketCap } = calculateAllowedBudget(
+    config,
+    stock.marketCap,
+    availableCash,
+    totalEquity
+  );
   const maxTranches = calculateDynamicTranches(stock.changePercent, config);
   const firstTrancheBudget = Math.min(allowedBudget / maxTranches, availableCash);
 
