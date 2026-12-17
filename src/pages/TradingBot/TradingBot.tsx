@@ -83,6 +83,12 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.stopLossPercent = 10;
       localStorage.setItem(tpSlMigrateFlag, '1');
     }
+    // อัปเดตค่าเริ่มต้นใหม่: รอบเช็กตลาด 15 วินาที (Migrate ครั้งเดียว)
+    const scan15sFlag = 'moneylust_bot_scan_15s_v1';
+    if (!localStorage.getItem(scan15sFlag)) {
+      parsed.scanIntervalSeconds = 15;
+      localStorage.setItem(scan15sFlag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
@@ -157,6 +163,7 @@ export const TradingBot: React.FC = () => {
   const noPickSinceRef = useRef<number>(Date.now());
   const fallbackTimerRef = useRef<number | null>(null);
   const pendingBuyOrderRef = useRef<PendingBuyOrder | null>(null);
+  const lastAuditLogAtRef = useRef<number>(0);
 
   // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
   useEffect(() => {
@@ -596,6 +603,11 @@ export const TradingBot: React.FC = () => {
             nextCash + nextPositions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0);
           const topList = res.data.slice(0, config.topRankLimit);
           let boughtCountThisCycle = 0;
+          // แสดง Log รายละเอียดการข้ามหุ้น #1-#10 ทุกๆ 60 วินาที เพื่อไม่ให้ Activity Log ไหลเร็วเกินไปเมื่อสแกนทุก 10-15 วินาที
+          const shouldEmitAuditLog = Date.now() - lastAuditLogAtRef.current >= 60_000;
+          if (shouldEmitAuditLog) {
+            lastAuditLogAtRef.current = Date.now();
+          }
 
           // เก็บรายชื่อผู้สมัครที่ผ่านเกณฑ์ความปลอดภัยพื้นฐานไว้สำหรับโหมดสำรอง (เมื่อครบ 6 นาทียังไม่พบตัวตรงกฎ 100%)
           const fallbackPool: Array<{
@@ -696,7 +708,7 @@ export const TradingBot: React.FC = () => {
               currentTotalEquity
             );
             if (!check.eligible) {
-              if (hasFreeSlot && nextCash >= 10) {
+              if (shouldEmitAuditLog && hasFreeSlot && nextCash >= 10) {
                 appendLog('info', `${liveRankPrefix} -> ข้าม: ${check.reason}`);
               }
               continue;
@@ -735,10 +747,12 @@ export const TradingBot: React.FC = () => {
               );
 
               if (!pullback.canBuy) {
-                appendLog(
-                  'info',
-                  `${liveRankPrefix} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / 30น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%) -> ข้าม: ${pullback.reason}`
-                );
+                if (shouldEmitAuditLog) {
+                  appendLog(
+                    'info',
+                    `${liveRankPrefix} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / 30น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%) -> ข้าม: ${pullback.reason}`
+                  );
+                }
                 // เก็บเข้ากลุ่มสำรอง (ผ่าน Volume/งบ/กฎ Penny แล้ว แค่ยังไม่ย่อครบ 100%)
                 if (hasFreeSlot && nextCash >= 10) {
                   fallbackPool.push({
@@ -927,7 +941,7 @@ export const TradingBot: React.FC = () => {
     };
 
     void runBotCycle(false);
-    const intervalMs = Math.max(1, config.scanIntervalMinutes || 5) * 60_000;
+    const intervalMs = Math.max(10, config.scanIntervalSeconds || 15) * 1000;
     const intervalId = window.setInterval(() => {
       void runBotCycle(false);
     }, intervalMs);

@@ -649,8 +649,8 @@ export const classifyNewsHeadline = (
   return { category: 'NEUTRAL', keyword: null };
 };
 
-/** แคชข่าวรายตัวไว้ 20 นาที เพื่อประหยัดโควต้า API และป้องกัน Rate Limit เมื่อรัน 24 ชม. */
-const NEWS_CACHE_TTL_MS = 20 * 60_000;
+/** แคชข่าวรายตัวไว้ 2 นาที เพื่อให้ได้ข่าวสดใหม่ทุกครั้งที่ตัดสินใจซื้อแต่ไม่ยิงซ้ำติดกันภายในไม่กี่วินาที */
+const NEWS_CACHE_TTL_MS = 2 * 60_000;
 const newsResultCache = new Map<string, { expiresAt: number; result: NewsCatalystResult }>();
 
 /**

@@ -12,7 +12,9 @@ export interface BotConfig {
   strategyMode: BotStrategyMode;
   /** ช่วงเวลาตลาดที่ให้บอทสแกนจาก Webull Screener */
   scanPeriod: BotScanPeriod;
-  /** รอบความถี่ในการยิง API เช็กข้อมูลและตรวจแท่งเทียนย้อนหลัง (นาที — แนะนำ 5 นาทีเพื่อรัน 24 ชม. ไม่ติด Rate Limit) */
+  /** รอบความถี่ในการยิง API เช็กข้อมูล (วินาที — ค่าเริ่มต้น 15 วินาที พร้อมแคชแท่ง 1m ไว้ 55 วิ กัน Rate Limit) */
+  scanIntervalSeconds: number;
+  /** รอบความถี่เดิมหน่วยนาที (เก็บไว้เพื่อความเข้ากันได้ย้อนหลัง) */
   scanIntervalMinutes: number;
   /** โฟกัสเฉพาะหุ้นขึ้นสูงสุด Top N ตัวแรกของวัน (ค่าเริ่มต้น 10 ตัวแรก) */
   topRankLimit: number;
@@ -195,6 +197,7 @@ export interface PaperAccountState {
 export const DEFAULT_BOT_CONFIG: BotConfig = {
   strategyMode: 'hybrid',
   scanPeriod: 'preMarket',
+  scanIntervalSeconds: 15,
   scanIntervalMinutes: 5,
   topRankLimit: 10,
   useTradingNoteWindow: false,

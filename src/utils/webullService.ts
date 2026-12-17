@@ -178,9 +178,13 @@ export interface WebullBarsResponse {
   isRateLimited?: boolean;
 }
 
+/** แคชแท่งเทียน 1 นาทีไว้ 55 วินาทีต่อหุ้น (เพราะแท่ง 1m อัปเดตนาทีละ 1 แท่ง — ทำให้สแกนราคาทุก 10-15 วิได้โดยไม่ติด Rate Limit) */
+const BARS_CACHE_TTL_MS = 55_000;
+const intradayBarsCache = new Map<string, { expiresAt: number; data: WebullBarsResponse }>();
+
 /**
- * ดึงข้อมูลแท่งเทียน 1 นาที (1m Bars รวม After-Hours, Pre-Market และเวลาปกติ) จาก Webull OpenAPI
- * ใช้สำหรับให้บอทวิเคราะห์จุดสูงสุด 30 นาทีที่ผ่านมาและจังหวะย่อตัว (Pullback) ก่อนส่งคำสั่งซื้อ
+ * ดึงข้อมูลแท่งเทียน 1 นาที (1m Bars รวม After-Hours, Pre-Market และเวลาปกติ) จาก Webull OpenAPI / Yahoo สำรอง
+ * พร้อมระบบแคช 55 วินาทีต่อหุ้น เพื่อรองรับการสแกนราคาทุก 10-15 วินาทีอย่างปลอดภัยไม่ติด Rate Limit
  * 
  * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
  * @param count - จำนวนแท่งเทียน 1 นาที (ค่าเริ่มต้น 240 แท่ง)
@@ -193,6 +197,11 @@ export const fetchWebullIntradayBars = async (
   const cleanSymbol = symbol.trim().toUpperCase();
   if (!cleanSymbol) {
     return { success: false, symbol: '', count: 0, bars: [], message: 'ไม่ได้ระบุรหัสหุ้น' };
+  }
+
+  const cached = intradayBarsCache.get(cleanSymbol);
+  if (cached && cached.expiresAt > Date.now() && cached.data.success && cached.data.bars.length > 0) {
+    return cached.data;
   }
 
   try {
@@ -216,7 +225,11 @@ export const fetchWebullIntradayBars = async (
     if (!res.ok) {
       return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: `HTTP Error ${res.status}` };
     }
-    return (await res.json()) as WebullBarsResponse;
+    const parsed = (await res.json()) as WebullBarsResponse;
+    if (parsed.success && Array.isArray(parsed.bars) && parsed.bars.length > 0) {
+      intradayBarsCache.set(cleanSymbol, { expiresAt: Date.now() + BARS_CACHE_TTL_MS, data: parsed });
+    }
+    return parsed;
   } catch (err: any) {
     return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: err.message || 'Network error' };
   }

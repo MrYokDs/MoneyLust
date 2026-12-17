@@ -107,16 +107,14 @@ export interface UsMarket23hSessionStatus {
 }
 
 /**
- * ตรวจสอบสถานะรอบตลาดหุ้นสหรัฐฯ แบบ 23 ชั่วโมง (23/5 Schedule ตามเวลา New York):
- * - วันหยุดสุดสัปดาห์: ศุกร์ 20:00 ET -> อาทิตย์ 20:59 ET (พักการยิง API)
- * - ช่วงพักเคลียร์ระบบประจำวัน (1 ชม.): จันทร์–พฤหัสฯ 20:00 – 20:59 ET (พักการยิง API)
- * - Overnight (23h): อาทิตย์–พฤหัสฯ 21:00 – 03:59 ET
- * - Pre-Market: จันทร์–ศุกร์ 04:00 – 09:29 ET
- * - Regular (ตลาดปกติ): จันทร์–ศุกร์ 09:30 – 15:59 ET
- * - After-Hours: จันทร์–ศุกร์ 16:00 – 19:59 ET
+ * ตรวจสอบสถานะรอบตลาดหุ้นสหรัฐฯ โดยเปิดทำงานเฉพาะ 3 ช่วงหลักที่มีสภาพคล่องจริง (จันทร์–ศุกร์ 04:00–19:59 ET):
+ * - Pre-Market: 04:00 – 09:29 ET -> 'preMarket'
+ * - Regular (ตลาดปกติ): 09:30 – 15:59 ET -> '1d'
+ * - After-Hours: 16:00 – 19:59 ET -> 'afterHours'
+ * - ช่วง Overnight (20:00 – 03:59 ET) และวันเสาร์–อาทิตย์ -> พักการยิง API อัตโนมัติเพื่อกันราคาค้าง
  * 
  * @param date - เวลาปัจจุบัน
- * @returns UsMarket23hSessionStatus สถานะตลาด 23 ชม. และโหมด Screener ที่ตรงรอบจริง
+ * @returns UsMarket23hSessionStatus สถานะรอบตลาดและโหมด Screener ที่ตรงรอบจริง
  */
 export const getUsMarket23hSessionStatus = (date: Date = new Date()): UsMarket23hSessionStatus => {
   const nyDateStr = date.toLocaleString('en-US', { timeZone: 'America/New_York' });
@@ -124,65 +122,27 @@ export const getUsMarket23hSessionStatus = (date: Date = new Date()): UsMarket23
   const nyDay = nyDate.getDay(); // 0 = Sun, 1 = Mon, ..., 5 = Fri, 6 = Sat
   const currentNyMinutes = nyDate.getHours() * 60 + nyDate.getMinutes();
 
-  // 1. วันเสาร์ทั้งวัน -> ปิดตลาดสุดสัปดาห์
-  if (nyDay === 6) {
+  // 1. วันเสาร์และวันอาทิตย์ -> ปิดตลาดสุดสัปดาห์
+  if (nyDay === 0 || nyDay === 6) {
     return {
       isTradingActive: false,
       session: 'WEEKEND',
-      labelThai: 'วันหยุดสุดสัปดาห์ (ตลาดปิดถึงวันอาทิตย์ 21:00 ET)',
-      scanPeriod: 'afterHours',
+      labelThai: 'วันหยุดสุดสัปดาห์ (ตลาดเปิดอีกครั้งจันทร์ 04:00 ET Pre-Market)',
+      scanPeriod: 'preMarket',
     };
   }
 
-  // 2. วันอาทิตย์: ปิดจนถึง 20:59 ET, เปิด Overnight ตั้งแต่ 21:00 ET เป็นต้นไป
-  if (nyDay === 0) {
-    if (currentNyMinutes < 21 * 60) {
-      return {
-        isTradingActive: false,
-        session: 'WEEKEND',
-        labelThai: 'วันหยุดสุดสัปดาห์ (ตลาด Overnight เปิดวันอาทิตย์ 21:00 ET)',
-        scanPeriod: 'afterHours',
-      };
-    }
-    return {
-      isTradingActive: true,
-      session: 'OVERNIGHT',
-      labelThai: 'Overnight 23 ชม. (อาทิตย์ 21:00 ET+)',
-      scanPeriod: 'afterHours',
-    };
-  }
-
-  // 3. วันศุกร์ตั้งแต่ 20:00 ET เป็นต้นไป -> ปิดตลาดสุดสัปดาห์
-  if (nyDay === 5 && currentNyMinutes >= 20 * 60) {
-    return {
-      isTradingActive: false,
-      session: 'WEEKEND',
-      labelThai: 'ปิดตลาดสุดสัปดาห์ (ศุกร์หลัง 20:00 ET)',
-      scanPeriod: 'afterHours',
-    };
-  }
-
-  // 4. จันทร์ - พฤหัสฯ ช่วง 20:00 - 20:59 ET -> ช่วงพักเคลียร์ระบบประจำวัน 1 ชม. (ตลาด 23 ชม.)
-  if (currentNyMinutes >= 20 * 60 && currentNyMinutes < 21 * 60) {
+  // 2. ช่วง Overnight / พักตลาดนอกรอบ PM-1d-AF (20:00 – 03:59 ET) -> พักอัตโนมัติ
+  if (currentNyMinutes >= 20 * 60 || currentNyMinutes < 4 * 60) {
     return {
       isTradingActive: false,
       session: 'DAILY_PAUSE',
-      labelThai: 'ช่วงพักเคลียร์ระบบประจำวัน 1 ชม. (20:00–21:00 ET)',
+      labelThai: 'นอกช่วง PM / ตลาดปกติ / AF (20:00–04:00 ET) — พักบอทรอเปิด Pre-Market 04:00 ET',
       scanPeriod: 'afterHours',
     };
   }
 
-  // 5. ช่วง Overnight (21:00 - 03:59 ET)
-  if (currentNyMinutes >= 21 * 60 || currentNyMinutes < 4 * 60) {
-    return {
-      isTradingActive: true,
-      session: 'OVERNIGHT',
-      labelThai: 'Overnight 23 ชม. (21:00–04:00 ET)',
-      scanPeriod: 'afterHours',
-    };
-  }
-
-  // 6. Pre-Market (04:00 - 09:29 ET)
+  // 3. Pre-Market (04:00 – 09:29 ET)
   if (currentNyMinutes >= 4 * 60 && currentNyMinutes < 9 * 60 + 30) {
     return {
       isTradingActive: true,
@@ -192,7 +152,7 @@ export const getUsMarket23hSessionStatus = (date: Date = new Date()): UsMarket23
     };
   }
 
-  // 7. Regular Market (09:30 - 15:59 ET)
+  // 4. Regular Market (09:30 – 15:59 ET)
   if (currentNyMinutes >= 9 * 60 + 30 && currentNyMinutes < 16 * 60) {
     return {
       isTradingActive: true,
@@ -202,7 +162,7 @@ export const getUsMarket23hSessionStatus = (date: Date = new Date()): UsMarket23
     };
   }
 
-  // 8. After-Hours (16:00 - 19:59 ET)
+  // 5. After-Hours (16:00 – 19:59 ET)
   return {
     isTradingActive: true,
     session: 'AFTER_HOURS',
