@@ -187,6 +187,12 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.timeStopHours = 3;
       localStorage.setItem(timeStop3hFlag, '1');
     }
+    // ปรับเป้ากำไร (TP) ค่าเริ่มต้นเป็น 5% ตามผล Backtest (R:R 1:2) (Migrate ครั้งเดียว)
+    const tp5MigrateFlag = 'moneylust_bot_tp5_v1';
+    if (!localStorage.getItem(tp5MigrateFlag)) {
+      parsed.takeProfitPercent = 5;
+      localStorage.setItem(tp5MigrateFlag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;

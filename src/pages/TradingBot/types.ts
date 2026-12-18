@@ -229,7 +229,7 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   autoDynamicTranches: true,
   gridTranches: 3,
   gridDropPercent: 4,
-  takeProfitPercent: 2.5,
+  takeProfitPercent: 5,
   largeCapMarketCapThreshold: 10_000_000_000,
   largeCapNonTop3TakeProfitPercent: 5,
   autoStopLossFromProfit: false,
