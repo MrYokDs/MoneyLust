@@ -19,6 +19,7 @@ import {
   Divider,
   Button,
   Chip,
+  Tooltip,
   useTheme,
 } from '@mui/material';
 import { SlidersHorizontal, Zap, Layers, ShieldCheck, RotateCcw, Clock } from 'lucide-react';
@@ -60,6 +61,16 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
 
   const seasonInfo = useMemo(() => getUsMarketSeasonInfo(), []);
   const liveSessionStatus = getUsMarket23hSessionStatus();
+  const shortSessionLabelMap: Record<typeof liveSessionStatus.session, string> = {
+    PRE_MARKET: 'Pre-Market',
+    REGULAR: 'ตลาดปกติ (1D)',
+    AFTER_HOURS: 'After-Hours',
+    OVERNIGHT: 'พักช่วง Overnight',
+    DAILY_PAUSE: 'พักระบบตลาด',
+    WEEKEND: 'ตลาดปิด (ส.–อา.)',
+    HOLIDAY: 'วันหยุดตลาด',
+  };
+  const shortSessionLabel = shortSessionLabelMap[liveSessionStatus.session];
   const autoStopLoss = useMemo(
     () => calculateStopLossLevels(config.takeProfitPercent, 100),
     [config.takeProfitPercent]
@@ -192,19 +203,38 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                   onChange={(e) => onChangeConfig('scanPeriod', e.target.value as BotScanPeriod)}
                   sx={{ borderRadius: '10px', fontFamily: 'Prompt', fontSize: '0.84rem' }}
                 >
-                  <MenuItem value="auto" sx={{ fontFamily: 'Prompt' }}>อัตโนมัติ (PM → 1D → AF)</MenuItem>
-                  <MenuItem value="5m" sx={{ fontFamily: 'Prompt' }}>5 Minutes (ล็อก 5 นาที)</MenuItem>
+                  <MenuItem value="auto" sx={{ fontFamily: 'Prompt' }}>อัตโนมัติ</MenuItem>
+                  <MenuItem value="5m" sx={{ fontFamily: 'Prompt' }}>5 Minutes</MenuItem>
                 </Select>
               </FormControl>
               {config.scanPeriod !== '5m' && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  fontFamily="Prompt"
-                  sx={{ display: 'block', fontSize: '0.67rem', mt: 0.4, px: 0.5 }}
-                >
-                  ตอนนี้: <Box component="span" sx={{ color: liveSessionStatus.isTradingActive ? '#10b981' : '#f59e0b', fontWeight: 600 }}>{liveSessionStatus.labelThai}</Box>
-                </Typography>
+                <Tooltip title={liveSessionStatus.labelThai} arrow placement="bottom-start">
+                  <Stack
+                    direction="row"
+                    alignItems="center"
+                    spacing={0.6}
+                    sx={{ mt: 0.5, px: 0.5, width: 'fit-content', cursor: 'default' }}
+                  >
+                    <Box
+                      sx={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: '50%',
+                        flexShrink: 0,
+                        bgcolor: liveSessionStatus.isTradingActive ? '#10b981' : '#f59e0b',
+                      }}
+                    />
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      fontFamily="Prompt"
+                      noWrap
+                      sx={{ fontSize: '0.68rem', lineHeight: 1.2 }}
+                    >
+                      {shortSessionLabel}
+                    </Typography>
+                  </Stack>
+                </Tooltip>
               )}
             </Grid>
 

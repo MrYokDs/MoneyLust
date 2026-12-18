@@ -1,27 +1,28 @@
 # Graph Report - MoneyLust  (2026-12-18)
 
 ## Corpus Check
-- 129 files · ~172,728 words
+- 129 files · ~172,788 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: .example 1, (none) 1, .ico 1)
 
 ## Summary
-- 740 nodes · 1884 edges · 32 communities (23 shown, 9 thin omitted)
+- 740 nodes · 1886 edges · 36 communities (27 shown, 9 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f89dd10e`
+- Built from commit: `34a24926`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - MoneyLust Project Guidelines & Standards
 - stockMath.ts
+- StockPlanner/StockPlanner.tsx
 - TradingNoteHeaderWidget.tsx
 - dependencies
 - package.json
-- StockPlanner/StockPlanner.tsx
+- MarketTable.tsx
 - React Page & Code Architecture Standards
 - compilerOptions
 - githubGistSync.ts
@@ -38,10 +39,13 @@
 - Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)
 - rules/graphify.md
 - workflows/graphify.md
+- growthPlanMath.ts
 - scripts
 - _webullCore.d.ts
+- InvestmentPlan/InvestmentPlan.tsx
 - Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)
 - TradingBot/TradingBot.tsx
+- stockPlannerSlice.ts
 - WebullTokenModal.tsx
 - react
 - store/index.ts
@@ -76,7 +80,7 @@
 - 4-file cycle: `src/pages/StockPlanner.tsx -> src/pages/StockPlanner/StockPlanner.tsx -> src/routes/index.ts -> src/routes/AppRoutes.tsx -> src/pages/StockPlanner.tsx`
 - 5-file cycle: `src/pages/Market.tsx -> src/pages/Market/Market.tsx -> src/pages/Market/sections/MarketTable.tsx -> src/routes/index.ts -> src/routes/AppRoutes.tsx -> src/pages/Market.tsx`
 
-## Communities (32 total, 9 thin omitted)
+## Communities (36 total, 9 thin omitted)
 
 ### Community 0 - "MoneyLust Project Guidelines & Standards"
 Cohesion: 0.12
@@ -84,11 +88,15 @@ Nodes (16): 10. Thai Language Standard for Planning Artifacts (การเข�
 
 ### Community 1 - "stockMath.ts"
 Cohesion: 0.12
-Nodes (30): 5. มาตรฐานการตั้งชื่อ (Naming Conventions), GlassCard(), GlassCardProps, AverageCostChart(), AverageCostChartProps, CostReductionSummary(), CostReductionSummaryProps, ExecutionAndProfitSimulator() (+22 more)
+Nodes (32): 5. มาตรฐานการตั้งชื่อ (Naming Conventions), GlassCard(), GlassCardProps, AverageCostChart(), AverageCostChartProps, CostReductionSummary(), CostReductionSummaryProps, ExecutionAndProfitSimulator() (+24 more)
+
+### Community 2 - "StockPlanner/StockPlanner.tsx"
+Cohesion: 0.13
+Nodes (16): react-router-dom, App(), Layout(), LayoutProps, EmptyPlannerAlert(), StockPlanner(), AppRoutes(), PATHS (+8 more)
 
 ### Community 3 - "TradingNoteHeaderWidget.tsx"
-Cohesion: 0.16
-Nodes (24): FloatingTradingNoteWindow(), FloatingTradingNoteWindowProps, NotePosition, MarketHolidaysTab(), MarketHolidaysTabProps, TradingNoteContent(), TradingNoteContentProps, TradingWindowsTab() (+16 more)
+Cohesion: 0.15
+Nodes (25): FloatingTradingNoteWindow(), FloatingTradingNoteWindowProps, NotePosition, MarketHolidaysTab(), MarketHolidaysTabProps, TradingNoteContent(), TradingNoteContentProps, TradingWindowsTab() (+17 more)
 
 ### Community 4 - "dependencies"
 Cohesion: 0.06
@@ -98,9 +106,9 @@ Nodes (36): dependencies, async-mutex, axios, dayjs, @emotion/react, @emotion/st
 Cohesion: 0.06
 Nodes (34): name, private, type, version, async-mutex, axios, @emotion/react, @emotion/styled (+26 more)
 
-### Community 6 - "StockPlanner/StockPlanner.tsx"
-Cohesion: 0.07
-Nodes (38): react-router-dom, App(), Layout(), LayoutProps, Market(), MarketHeader(), MarketHeaderProps, MarketSparkline() (+30 more)
+### Community 6 - "MarketTable.tsx"
+Cohesion: 0.09
+Nodes (35): Market(), MarketHeader(), MarketHeaderProps, MarketSparkline(), MarketSparklineProps, formatVolume(), MarketTable(), MarketTableProps (+27 more)
 
 ### Community 7 - "React Page & Code Architecture Standards"
 Cohesion: 0.12
@@ -119,8 +127,8 @@ Cohesion: 0.15
 Nodes (13): devDependencies, eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals, @types/node, @types/react (+5 more)
 
 ### Community 11 - "SavedPlans/SavedPlans.tsx"
-Cohesion: 0.06
-Nodes (43): InvestmentPlan(), loadSavedConfig(), DailyGrowthTable(), DailyGrowthTableProps, GrowthPlanForm(), PortfolioBenchmarkCard(), PortfolioBenchmarkCardProps, DAILY_RETURN_PRESETS (+35 more)
+Cohesion: 0.10
+Nodes (10): SavedPlans(), CapitalManagementModal(), EmptyPlansAlert(), PlanTableView(), PortfolioHeader(), PortfolioSummaryCards(), SavedPlansModals(), TimelineFilter() (+2 more)
 
 ### Community 12 - "compilerOptions"
 Cohesion: 0.18
@@ -146,25 +154,37 @@ Nodes (6): 1. ที่มาและบริบท (Context & Origin), 2. เ
 Cohesion: 0.33
 Nodes (5): 1. บริบทและสิทธิ์ที่ได้รับอนุญาต (Context & Authorization), 2. คำสั่งที่ได้รับอนุญาตให้รันอัตโนมัติ (Pre-Authorized Command Patterns), 3. กฎเหล็กในการรันคำสั่ง (Mandatory Rules), 4. รายการตรวจสอบก่อนรันคำสั่ง (Checklist), Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)
 
+### Community 24 - "growthPlanMath.ts"
+Cohesion: 0.25
+Nodes (10): DailyGrowthTableProps, PortfolioBenchmarkCardProps, DAILY_RETURN_PRESETS, DailyReturnPreset, GrowthPlanFormData, DailyGrowthItem, GrowthPlanConfig, GrowthPlanResult (+2 more)
+
 ### Community 25 - "scripts"
 Cohesion: 0.40
 Nodes (5): scripts, build, dev, lint, preview
+
+### Community 29 - "InvestmentPlan/InvestmentPlan.tsx"
+Cohesion: 0.21
+Nodes (11): InvestmentPlan(), loadSavedConfig(), DailyGrowthTable(), GrowthPlanForm(), PortfolioBenchmarkCard(), PortfolioGrowthPlanCard(), PortfolioGrowthPlanCardProps, calculateDailyGrowthPlan() (+3 more)
 
 ### Community 30 - "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)"
 Cohesion: 0.25
 Nodes (7): 1. ที่มาและบริบท (Context & Origin), 2. เหตุผลและความสำคัญ (Rationale), 3. ระเบียบปฏิบัติมาตรฐาน (Standard Procedure), 4. รายการตรวจสอบ (Checklist), Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ), ลำดับขั้นตอนการทำงาน (Workflow Sequence):, โครงสร้างเลขเวอร์ชัน 3 ตำแหน่ง (MAJOR.MINOR.PATCH):
 
 ### Community 31 - "TradingBot/TradingBot.tsx"
-Cohesion: 0.05
-Nodes (86): dayjs, WebullRealTimeQuote, BotConfigPanel(), BotConfigPanelProps, BotHeaderBar(), BotPositionsAndLogSection(), BotPositionsAndLogSectionProps, PaperAccountSettingsModal() (+78 more)
+Cohesion: 0.07
+Nodes (71): dayjs, BotConfigPanel(), BotConfigPanelProps, BotHeaderBar(), BotPositionsAndLogSection(), BotPositionsAndLogSectionProps, PaperAccountSettingsModal(), loadSavedBotConfig() (+63 more)
+
+### Community 32 - "stockPlannerSlice.ts"
+Cohesion: 0.30
+Nodes (9): initialState, loadPlansFromLocalStorage(), loadPortfoliosFromLocalStorage(), savePlansToLocalStorage(), savePortfoliosToLocalStorage(), stockPlannerSlice, fetchLiveExchangeRate(), getCachedExchangeRate() (+1 more)
 
 ### Community 33 - "WebullTokenModal.tsx"
 Cohesion: 0.45
 Nodes (8): WebullTokenBadge(), WebullTokenModal(), WebullTokenModalProps, createWebullToken(), fetchWebullTokenStatus(), refreshWebullToken(), verifyWebullToken(), WebullTokenInfo
 
 ### Community 34 - "react"
-Cohesion: 0.08
-Nodes (44): lucide-react, @mui/material, react, CurrencyTextField(), CurrencyTextFieldProps, formatNumberWithCommas(), InfoTooltipLabel(), InfoTooltipLabelProps (+36 more)
+Cohesion: 0.07
+Nodes (46): lucide-react, @mui/material, react, CurrencyTextField(), CurrencyTextFieldProps, formatNumberWithCommas(), InfoTooltipLabel(), InfoTooltipLabelProps (+38 more)
 
 ### Community 36 - "store/index.ts"
 Cohesion: 0.20
@@ -178,9 +198,9 @@ Nodes (9): notistack, react-dom, react-redux, @reduxjs/toolkit, @tanstack/react-
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `stockMath.ts`, `WebullTokenModal.tsx`, `TradingNoteHeaderWidget.tsx`, `store/index.ts`, `package.json`, `StockPlanner/StockPlanner.tsx`, `githubGistSync.ts`, `SavedPlans/SavedPlans.tsx`, `TradingBot/TradingBot.tsx`?**
+- **Why does `react` connect `react` to `stockMath.ts`, `StockPlanner/StockPlanner.tsx`, `TradingNoteHeaderWidget.tsx`, `WebullTokenModal.tsx`, `package.json`, `store/index.ts`, `MarketTable.tsx`, `githubGistSync.ts`, `SavedPlans/SavedPlans.tsx`, `growthPlanMath.ts`, `InvestmentPlan/InvestmentPlan.tsx`, `TradingBot/TradingBot.tsx`?**
   _High betweenness centrality (0.138) - this node is a cross-community bridge._
-- **Why does `@mui/material` connect `react` to `stockMath.ts`, `WebullTokenModal.tsx`, `TradingNoteHeaderWidget.tsx`, `package.json`, `StockPlanner/StockPlanner.tsx`, `githubGistSync.ts`, `SavedPlans/SavedPlans.tsx`, `TradingBot/TradingBot.tsx`?**
+- **Why does `@mui/material` connect `react` to `stockMath.ts`, `StockPlanner/StockPlanner.tsx`, `TradingNoteHeaderWidget.tsx`, `WebullTokenModal.tsx`, `package.json`, `MarketTable.tsx`, `githubGistSync.ts`, `SavedPlans/SavedPlans.tsx`, `growthPlanMath.ts`, `InvestmentPlan/InvestmentPlan.tsx`, `TradingBot/TradingBot.tsx`?**
   _High betweenness centrality (0.124) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `package.json`?**
   _High betweenness centrality (0.079) - this node is a cross-community bridge._
@@ -191,4 +211,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `MoneyLust Project Guidelines & Standards` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Should `stockMath.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12244897959183673 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11607843137254902 - nodes in this community are weakly interconnected._
