@@ -17,17 +17,20 @@ import {
   checkActiveTradingWindow,
   getUsMarket23hSessionStatus,
   getUsMarketSeasonInfo,
+  getUsNyDateIso,
   isWithinPreCloseWindow,
 } from '../../utils/usMarketTime';
 import { fetchFinnhubHolidays } from '../../utils/finnhubMarketHolidays';
 import {
   BotRemoteSyncState,
+  buildBotVersionSnapshot,
   fetchBotRemoteState,
   getCurrentDeviceLabel,
   getOrCreateDeviceId,
   isAnotherRunnerOnline,
   isBotRemoteSyncConfigured,
   pushBotRemoteState,
+  saveBotVersionSnapshotToGit,
 } from '../../utils/botRemoteSync';
 import { GIST_CONFIG_CHANGED_EVENT } from '../../utils/githubGistSync';
 import { fetchActiveMarketHalts } from '../../utils/marketHaltsService';
@@ -72,6 +75,7 @@ const STORAGE_BOT_CONFIG_KEY = 'moneylust_paper_bot_config';
 const STORAGE_PAPER_ACCOUNT_KEY = 'moneylust_paper_bot_account';
 const STORAGE_BOT_LOGS_KEY = 'moneylust_paper_bot_logs';
 const STORAGE_BOT_PENDING_ORDER_KEY = 'moneylust_paper_bot_pending_order';
+const STORAGE_LAST_AUTO_ARCHIVE_DATE_KEY = 'moneylust_bot_last_auto_archive_ny_date';
 const DEFAULT_PAPER_CASH = 2000;
 const DEFAULT_PAPER_TARGET = 5000;
 /** ระยะเวลารอสูงสุด (1 นาที) หากยังหาตัวตรงกฎ 100% ไม่ได้และยังมีโควต้า/เงินสดเหลือ บอทจะบังคับเลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ */
@@ -331,6 +335,15 @@ export const TradingBot: React.FC = () => {
   const lastAuditLogAtRef = useRef<number>(0);
   const slCooldownMapRef = useRef<Record<string, number>>({});
   const priceTickHistoryRef = useRef<Record<string, PriceTickPoint[]>>({});
+  const lastAutoArchiveDateRef = useRef<string>(
+    (() => {
+      try {
+        return localStorage.getItem(STORAGE_LAST_AUTO_ARCHIVE_DATE_KEY) || '';
+      } catch {
+        return '';
+      }
+    })()
+  );
 
   // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
   useEffect(() => {
@@ -853,6 +866,43 @@ export const TradingBot: React.FC = () => {
       // ตรวจสอบตารางตลาดหุ้นสหรัฐฯ แบบ 23 ชม. (23/5): พักอัตโนมัติช่วงสุดสัปดาห์ (ศุกร์ 20:00 - อาทิตย์ 21:00 ET) และช่วงพักเคลียร์ระบบ 1 ชม. (20:00 - 21:00 ET)
       const market23h = getUsMarket23hSessionStatus();
       if (!market23h.isTradingActive) {
+        // บันทึกประวัติการเทรดประจำวันลง GitHub Gist Archive อัตโนมัติ (วันละ 1 ครั้งเมื่อตลาดปิดเข้าช่วง Overnight/Weekend)
+        const nyDateIso = getUsNyDateIso();
+        const isMarketCloseSession =
+          market23h.session === 'OVERNIGHT' ||
+          market23h.session === 'DAILY_PAUSE' ||
+          market23h.session === 'WEEKEND';
+        if (
+          isMarketCloseSession &&
+          isBotRemoteSyncConfigured() &&
+          accountRef.current.trades.length > 0 &&
+          lastAutoArchiveDateRef.current !== nyDateIso
+        ) {
+          lastAutoArchiveDateRef.current = nyDateIso;
+          try {
+            localStorage.setItem(STORAGE_LAST_AUTO_ARCHIVE_DATE_KEY, nyDateIso);
+          } catch {
+            // ignore storage errors
+          }
+          const eodSnapshot = buildBotVersionSnapshot(
+            accountRef.current,
+            configRef.current,
+            myDeviceLabelRef.current,
+            `ปิดตลาดอัตโนมัติ (EOD ${nyDateIso})`
+          );
+          const archiveRes = await saveBotVersionSnapshotToGit(eodSnapshot);
+          if (archiveRes.success) {
+            const { netPL, totalTrades } = eodSnapshot.summary;
+            appendLog(
+              'success',
+              `💾 บันทึกสรุปปิดตลาดอัตโนมัติ (${nyDateIso}) กฎ ${eodSnapshot.botVersion} ลง Git สำเร็จ (${totalTrades} รายการ | P/L ${netPL >= 0 ? '+' : ''}$${netPL.toFixed(2)})`
+            );
+          } else {
+            // หากบันทึกไม่สำเร็จ ให้ล้างค่าเพื่อให้ลองใหม่อัตโนมัติในรอบถัดไป
+            lastAutoArchiveDateRef.current = '';
+          }
+        }
+
         if (Date.now() - lastWindowNoticeRef.current > 20 * 60_000) {
           lastWindowNoticeRef.current = Date.now();
           appendLog('info', `⏸️ ${market23h.labelThai} — พักการยิง API อัตโนมัติเพื่อกันราคาค้างและประหยัดโควต้า`);

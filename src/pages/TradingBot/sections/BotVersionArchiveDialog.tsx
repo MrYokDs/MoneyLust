@@ -31,6 +31,7 @@ import dayjs from 'dayjs';
 import { useSnackbar } from 'notistack';
 import {
   BotVersionSnapshot,
+  buildBotVersionSnapshot,
   fetchBotVersionHistory,
   saveBotVersionSnapshotToGit,
 } from '../../../utils/botRemoteSync';
@@ -115,43 +116,9 @@ export const BotVersionArchiveDialog: React.FC<BotVersionArchiveDialogProps> = (
     setSaving(true);
     setErrorMsg(null);
 
-    const openMarketValue = account.positions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0);
-    const totalEquity = Number((account.availableCash + openMarketValue).toFixed(2));
-    const netPL = Number((totalEquity - account.initialCash).toFixed(2));
-    const netPLPercent =
-      account.initialCash > 0 ? Number(((netPL / account.initialCash) * 100).toFixed(2)) : 0;
-
-    const sellTradesList = account.trades.filter((t) => t.side === 'SELL');
-    const winTrades = sellTradesList.filter((t) => (t.realizedPL ?? 0) > 0).length;
-    const lossTrades = sellTradesList.filter((t) => (t.realizedPL ?? 0) <= 0).length;
-    const winRatePercent =
-      sellTradesList.length > 0 ? Number(((winTrades / sellTradesList.length) * 100).toFixed(1)) : 0;
-    const totalFees = Number(account.trades.reduce((sum, t) => sum + (t.fee || 0), 0).toFixed(2));
-
-    const versionLabel = `v${APP_VERSION}`;
-    const snapshot: BotVersionSnapshot = {
-      id: `snap-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      botVersion: versionLabel,
-      savedAt: dayjs().format('DD/MM/YYYY HH:mm'),
-      savedAtMs: Date.now(),
-      savedBy: deviceLabel,
-      note: note.trim() || undefined,
-      summary: {
-        initialCash: account.initialCash,
-        totalEquity,
-        netPL,
-        netPLPercent,
-        totalTrades: account.trades.length,
-        sellTrades: sellTradesList.length,
-        winTrades,
-        lossTrades,
-        winRatePercent,
-        totalFees,
-        openPositionsCount: account.positions.length,
-      },
-      config,
-      trades: account.trades,
-    };
+    const snapshot = buildBotVersionSnapshot(account, config, deviceLabel, note);
+    const { netPL } = snapshot.summary;
+    const versionLabel = snapshot.botVersion;
 
     const res = await saveBotVersionSnapshotToGit(snapshot);
     setSaving(false);
@@ -237,7 +204,7 @@ export const BotVersionArchiveDialog: React.FC<BotVersionArchiveDialogProps> = (
                 บันทึกและเปรียบเทียบประวัติรายเวอร์ชันกฎบอท (Git Archive)
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                จัดเก็บลงไฟล์ moneylust_bot_version_history.json บน GitHub Gist ของคุณ (สูงสุด 50 รอบ)
+                จัดเก็บลงไฟล์ moneylust_bot_version_history.json บน GitHub Gist (สูงสุด 50 รอบ · บันทึกอัตโนมัติทุกวันตอนตลาดปิด)
               </Typography>
             </Box>
           </Stack>

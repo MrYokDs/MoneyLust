@@ -2,7 +2,7 @@
   "0": "halts.ts",
   "1": "react",
   "2": "SavedPlans/SavedPlans.tsx",
-  "3": "usMarketTime.ts",
+  "3": "TradingNoteHeaderWidget.tsx",
   "4": "dependencies",
   "5": "package.json",
   "6": "MarketTable.tsx",
@@ -23,7 +23,7 @@
   "21": "Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)",
   "22": "rules/graphify.md",
   "23": "workflows/graphify.md",
-  "24": "stockPlannerSlice.ts",
+  "24": "growthPlanMath.ts",
   "25": "scripts",
   "26": "stock-search.js",
   "27": "ref_child_process",
@@ -31,11 +31,12 @@
   "29": "คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot)",
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
   "31": "tradingBotEngine.ts",
-  "32": "StockPlanner/types.ts",
+  "32": "stockApi.ts",
   "33": "MoneyLust Project Guidelines & Standards",
-  "34": "BotVersionArchiveDialog.tsx",
+  "34": "botRemoteSync.ts",
   "35": "marketHaltsService.ts",
   "36": "TradingBot/types.ts",
   "37": "WebullTokenModal.tsx",
-  "38": "analyzePullbackFromBars"
+  "38": "analyzePullbackFromBars",
+  "39": "usMarketTime.ts"
 }

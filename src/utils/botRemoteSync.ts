@@ -6,7 +6,9 @@
  * - รองรับ Remote Start/Stop: เครื่องรองส่งคำสั่งเปิด/หยุดไปให้เครื่องหลักทำตามภายใน ~15 วินาทีโดยไม่แย่งเป็นเครื่องหลัก
  */
 
+import dayjs from 'dayjs';
 import { getGistSyncConfig } from './githubGistSync';
+import { APP_VERSION } from './version';
 import { BotConfig, BotLogEntry, PaperAccountState, PaperTradeRecord, PendingBuyOrder } from '../pages/TradingBot/types';
 
 const BOT_REMOTE_FILENAME = 'moneylust_bot_state.json';
@@ -247,6 +249,60 @@ export interface BotVersionSnapshot {
   /** รายการประวัติเทรดทั้งหมดของรอบนั้น */
   trades: PaperTradeRecord[];
 }
+
+/**
+ * สร้างวัตถุ BotVersionSnapshot จากสถานะพอร์ตจำลองและกฎบอทปัจจุบัน
+ * (ใช้ร่วมกันทั้งการกดบันทึกด้วยมือและการบันทึกอัตโนมัติตอนปิดตลาดประจำวัน)
+ * 
+ * @param account - สถานะพอร์ตจำลองปัจจุบัน
+ * @param config - ค่าตั้งค่ากฎบอทปัจจุบัน
+ * @param deviceLabel - ชื่ออุปกรณ์ที่ทำการบันทึก
+ * @param note - บันทึกย่อของรอบทดสอบ (ไม่บังคับ)
+ * @returns BotVersionSnapshot พร้อมข้อมูลสรุปผลและประวัติเทรดทั้งหมด
+ */
+export const buildBotVersionSnapshot = (
+  account: PaperAccountState,
+  config: BotConfig,
+  deviceLabel: string,
+  note?: string
+): BotVersionSnapshot => {
+  const openMarketValue = account.positions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0);
+  const totalEquity = Number((account.availableCash + openMarketValue).toFixed(2));
+  const netPL = Number((totalEquity - account.initialCash).toFixed(2));
+  const netPLPercent =
+    account.initialCash > 0 ? Number(((netPL / account.initialCash) * 100).toFixed(2)) : 0;
+
+  const sellTradesList = account.trades.filter((t) => t.side === 'SELL');
+  const winTrades = sellTradesList.filter((t) => (t.realizedPL ?? 0) > 0).length;
+  const lossTrades = sellTradesList.filter((t) => (t.realizedPL ?? 0) <= 0).length;
+  const winRatePercent =
+    sellTradesList.length > 0 ? Number(((winTrades / sellTradesList.length) * 100).toFixed(1)) : 0;
+  const totalFees = Number(account.trades.reduce((sum, t) => sum + (t.fee || 0), 0).toFixed(2));
+
+  return {
+    id: `snap-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    botVersion: `v${APP_VERSION}`,
+    savedAt: dayjs().format('DD/MM/YYYY HH:mm'),
+    savedAtMs: Date.now(),
+    savedBy: deviceLabel,
+    note: note?.trim() || undefined,
+    summary: {
+      initialCash: account.initialCash,
+      totalEquity,
+      netPL,
+      netPLPercent,
+      totalTrades: account.trades.length,
+      sellTrades: sellTradesList.length,
+      winTrades,
+      lossTrades,
+      winRatePercent,
+      totalFees,
+      openPositionsCount: account.positions.length,
+    },
+    config,
+    trades: account.trades,
+  };
+};
 
 /**
  * ดึงรายการประวัติการเทรดรายเวอร์ชัน (moneylust_bot_version_history.json) จาก GitHub Gist
