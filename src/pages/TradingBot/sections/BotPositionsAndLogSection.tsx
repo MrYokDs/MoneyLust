@@ -17,6 +17,7 @@ import {
   TableContainer,
   TablePagination,
   Chip,
+  Tooltip,
   useTheme,
 } from '@mui/material';
 import { Briefcase, History, Terminal, Trash2, Download, GitCommitHorizontal } from 'lucide-react';
@@ -382,7 +383,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                     return (
                       <TableRow key={pos.id}>
                         <TableCell>
-                          <Stack direction="row" alignItems="center" spacing={0.75}>
+                          <Stack direction="row" alignItems="center" spacing={0.75} flexWrap="wrap">
                             <Typography variant="body2" fontWeight={700} fontFamily="Prompt">
                               {pos.symbol}
                             </Typography>
@@ -391,6 +392,19 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                               label={`ไม้ ${pos.tranchesFilled}/${pos.maxTranches}`}
                               sx={{ height: 19, fontSize: '0.66rem', fontFamily: 'Prompt', fontWeight: 600 }}
                             />
+                            {pos.haltStatus && (
+                              <Tooltip
+                                title={`${pos.haltStatus.reasonThai} (ตั้งแต่ ${pos.haltStatus.haltTime} ET) — แช่แข็งคำสั่งทั้งหมดจนกว่าจะกลับมาเปิดซื้อขาย`}
+                                arrow
+                              >
+                                <Chip
+                                  size="small"
+                                  color="error"
+                                  label={`HALT ${pos.haltStatus.code}`}
+                                  sx={{ height: 19, fontSize: '0.63rem', fontFamily: 'monospace', fontWeight: 700 }}
+                                />
+                              </Tooltip>
+                            )}
                           </Stack>
                           <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.68rem', display: 'block' }}>
                             เข้าตอน +{pos.entryChangePercent.toFixed(1)}%
@@ -437,6 +451,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                             size="small"
                             variant="outlined"
                             color="error"
+                            disabled={Boolean(pos.haltStatus)}
                             onClick={() => onManualClosePosition(pos.id)}
                             sx={{
                               borderRadius: '8px',
@@ -450,7 +465,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                               whiteSpace: 'nowrap',
                             }}
                           >
-                            ขายทันที
+                            {pos.haltStatus ? 'ติด Halt' : 'ขายทันที'}
                           </Button>
                         </TableCell>
                       </TableRow>

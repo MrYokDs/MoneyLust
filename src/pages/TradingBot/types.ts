@@ -148,6 +148,12 @@ export interface PaperPosition {
   tpHalvedAfterTimeout?: boolean;
   /** เวลาที่ปรับลดราคาคำสั่ง Sell Limit ลงครึ่งหนึ่ง (Unix timestamp ms) เพื่อป้องกัน Lookahead และใช้อ้างอิงตรวจแท่งเทียนหลังเปลี่ยนคำสั่งเท่านั้น */
   tpHalvedAtMs?: number;
+  /** สถานะหากหุ้นกำลังติด Halt / Suspended ในตลาดจริง (แช่แข็งคำสั่งซื้อขายทุกชนิดจนกว่าจะปลดระงับ) */
+  haltStatus?: {
+    code: string;
+    reasonThai: string;
+    haltTime: string;
+  } | null;
 }
 
 export interface PaperTradeRecord {

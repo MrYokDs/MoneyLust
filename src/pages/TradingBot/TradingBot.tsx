@@ -30,6 +30,7 @@ import {
   pushBotRemoteState,
 } from '../../utils/botRemoteSync';
 import { GIST_CONFIG_CHANGED_EVENT } from '../../utils/githubGistSync';
+import { fetchActiveMarketHalts } from '../../utils/marketHaltsService';
 import { APP_VERSION } from '../../utils/version';
 import {
   fetchWebullIntradayBars,
@@ -528,6 +529,13 @@ export const TradingBot: React.FC = () => {
   const handleManualClosePosition = (positionId: string): void => {
     const pos = accountRef.current.positions.find((p) => p.id === positionId);
     if (!pos) return;
+    if (pos.haltStatus) {
+      enqueueSnackbar(
+        `ไม่สามารถขาย ${pos.symbol} ได้ขณะนี้ เนื่องจากติด Halt (${pos.haltStatus.code}: ${pos.haltStatus.reasonThai})`,
+        { variant: 'warning' }
+      );
+      return;
+    }
 
     const { trade, netProceeds } = simulateSellExecution(pos, pos.currentPrice, 'ขายปิดสถานะด้วยมือ (Manual Close)', config);
     setPaperAccount((prev) => ({
@@ -866,6 +874,9 @@ export const TradingBot: React.FC = () => {
         const screenerMap = new Map<string, ScreenerStockItem>();
         res.data.forEach((item) => screenerMap.set(item.symbol, item));
 
+        // ดึงสถานะหุ้นที่กำลังติด Halt / Suspended สดจาก Nasdaq Trader RSS (แคช 20 วินาที ครอบคลุมทุกรหัส LUDP/M/T1/T2/T12/H10 ฯลฯ)
+        const activeHaltsMap = await fetchActiveMarketHalts();
+
         let nextCash = accountRef.current.availableCash;
         let nextPositions: PaperPosition[] = [...accountRef.current.positions];
         const newTrades = [...accountRef.current.trades];
@@ -877,18 +888,52 @@ export const TradingBot: React.FC = () => {
         const replayBarCount = Math.max(15, config.scanIntervalMinutes * 3);
 
         for (const pos of nextPositions) {
-          let livePrice = pos.currentPrice;
+          // 0. ตรวจสอบว่าหุ้นที่ถืออยู่กำลังติด Halt / Suspended ในตลาดจริงหรือไม่
+          //    หากติด Halt (ไม่ว่ารหัสใด: LUDP, M, T1, T2, T12, H10 ฯลฯ) ให้แช่แข็งคำสั่งทั้งหมดเหมือนตลาดจริงจนกว่าจะปลดระงับ!
+          const activeHalt = activeHaltsMap.get(pos.symbol);
+          if (activeHalt) {
+            const nextHaltStatus = {
+              code: activeHalt.reasonCode,
+              reasonThai: activeHalt.reasonThai,
+              haltTime: activeHalt.haltTime,
+            };
+            const wasHaltedSame =
+              pos.haltStatus?.code === nextHaltStatus.code &&
+              pos.haltStatus?.haltTime === nextHaltStatus.haltTime;
+            if (!wasHaltedSame) {
+              stateChanged = true;
+              appendLog(
+                'warning',
+                `⛔ ${pos.symbol} ติด Halt (${activeHalt.reasonCode}: ${activeHalt.reasonThai}) ตั้งแต่ ${activeHalt.haltTime} ET — แช่แข็งคำสั่งซื้อขายทั้งหมดจนกว่าจะกลับมาเปิดซื้อขาย`
+              );
+            }
+            remainingPositions.push({ ...pos, haltStatus: nextHaltStatus });
+            continue;
+          }
+
+          // หากก่อนหน้านี้ติด Halt แต่ตอนนี้ปลดระงับแล้ว -> ล้างสถานะ Halt และแจ้งเตือน
+          let workingPos = pos;
+          if (pos.haltStatus) {
+            stateChanged = true;
+            workingPos = { ...pos, haltStatus: null };
+            appendLog(
+              'info',
+              `✅ ${pos.symbol} ปลดระงับ Halt (${pos.haltStatus.code}) แล้ว — กลับมาติดตามราคาและคำสั่งซื้อขายตามปกติ`
+            );
+          }
+
+          let livePrice = workingPos.currentPrice;
           let liveVolume = config.minVolume;
-          const fromScreener = screenerMap.get(pos.symbol);
+          const fromScreener = screenerMap.get(workingPos.symbol);
 
           if (fromScreener && fromScreener.price > 0) {
             livePrice = fromScreener.price;
             liveVolume = fromScreener.volume;
           } else {
-            const quoteRes = await fetchWebullStockQuote(pos.symbol);
+            const quoteRes = await fetchWebullStockQuote(workingPos.symbol);
             if (quoteRes.isRateLimited) {
               triggerRateLimitCooldown(quoteRes.message);
-              remainingPositions.push(pos);
+              remainingPositions.push(workingPos);
               continue;
             }
             if (quoteRes.success && quoteRes.data && quoteRes.data.currentPrice > 0) {
@@ -898,21 +943,31 @@ export const TradingBot: React.FC = () => {
           }
 
           // คำนวณจำนวนแท่ง 1m ที่ต้องดึงย้อนหลังให้ครอบคลุมถึงจังหวะก่อนหยุดบอท (แม้หยุดไปหลายชั่วโมงก็ไล่ตรวจครบ!)
-          const lastCheckMs = pos.lastEvaluatedAtMs || pos.openedAtMs || Date.now();
+          const lastCheckMs = workingPos.lastEvaluatedAtMs || workingPos.openedAtMs || Date.now();
           const gapMinutes = Math.ceil(Math.max(0, Date.now() - lastCheckMs) / 60_000) + 10;
           const posReplayBarCount = Math.min(1200, Math.max(replayBarCount, gapMinutes));
 
           // ดึงแท่งเทียน 1m ย้อนหลังเพื่อไล่ตรวจเหตุการณ์ตามลำดับเวลาจริงตั้งแต่หลังส่งคำสั่งซื้อ/ก่อนหยุดบอท
-          const posBarsRes = await fetchWebullIntradayBars(pos.symbol, posReplayBarCount);
+          const posBarsRes = await fetchWebullIntradayBars(workingPos.symbol, posReplayBarCount);
           if (posBarsRes.isRateLimited) {
             triggerRateLimitCooldown(posBarsRes.message);
-            remainingPositions.push({ ...pos, currentPrice: livePrice });
+            remainingPositions.push({ ...workingPos, currentPrice: livePrice });
+            continue;
+          }
+
+          // ชั้นป้องกันที่ 2 (Stale Price Guard): หากแท่งเทียน 1m ล่าสุดค้างนิ่งเกิน 5 นาที (ไม่มีการซื้อขายจริงเลย เช่น เพิ่งโดน Halt แต่ฟีดยังไม่อัปเดต)
+          // ห้ามจำลองขายด้วย Time-Stop หรือราคาค้าง ให้รอจนกว่าจะมีแท่งเทียนสดใหม่เกิดขึ้นจริง
+          const posBars = posBarsRes.success ? posBarsRes.bars : [];
+          const latestPosBarTs = posBars.length > 0 ? posBars[posBars.length - 1].timestampMs || 0 : 0;
+          const isCandleFrozenStale = latestPosBarTs > 0 && Date.now() - latestPosBarTs > 5 * 60_000;
+          if (isCandleFrozenStale) {
+            remainingPositions.push({ ...workingPos, currentPrice: livePrice });
             continue;
           }
 
           const { decision, updatedPosition } = replayPositionWithBars(
-            pos,
-            posBarsRes.success ? posBarsRes.bars : [],
+            workingPos,
+            posBars,
             livePrice,
             config
           );
@@ -1025,7 +1080,15 @@ export const TradingBot: React.FC = () => {
         if (pendingBuyOrderRef.current && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
           const pending = pendingBuyOrderRef.current;
 
-          if (nextPositions.some((p) => p.symbol === pending.symbol) || soldSymbolsThisCycle.has(pending.symbol)) {
+          if (
+            nextPositions.some((p) => p.symbol === pending.symbol) ||
+            soldSymbolsThisCycle.has(pending.symbol) ||
+            activeHaltsMap.has(pending.symbol)
+          ) {
+            if (activeHaltsMap.has(pending.symbol)) {
+              const h = activeHaltsMap.get(pending.symbol)!;
+              appendLog('warning', `⛔ ยกเลิกคำสั่งตั้งรอ ${pending.symbol} เนื่องจากติด Halt (${h.reasonCode}: ${h.reasonThai})`);
+            }
             pendingBuyOrderRef.current = null;
             persistPendingBuyOrder(null);
           } else {
@@ -1197,6 +1260,18 @@ export const TradingBot: React.FC = () => {
             const rankPrefix = `[สแกน #${candidateRank}] ${candidate.symbol} (+${candidate.changePercent.toFixed(1)}% | $${candidate.price.toFixed(3)})`;
             // ห้ามซื้อซ้ำตัวที่ยังถืออยู่ หรือเพิ่งปิดขายในรอบเดียวกัน (หากจะเข้าใหม่รอบหน้าต้องเริ่มประเมินเงื่อนไขทั้งหมดใหม่)
             if (nextPositions.some((p) => p.symbol === candidate.symbol) || soldSymbolsThisCycle.has(candidate.symbol)) {
+              continue;
+            }
+
+            // ห้ามเข้าซื้อหุ้นที่กำลังติด Halt / Suspended ทุกประเภท (LUDP, M, T1, T2, T12, H10 ฯลฯ)
+            const candidateHalt = activeHaltsMap.get(candidate.symbol);
+            if (candidateHalt) {
+              if (shouldEmitAuditLog && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
+                appendLog(
+                  'warning',
+                  `${rankPrefix} -> ข้าม: ติด Halt (${candidateHalt.reasonCode}: ${candidateHalt.reasonThai})`
+                );
+              }
               continue;
             }
 
