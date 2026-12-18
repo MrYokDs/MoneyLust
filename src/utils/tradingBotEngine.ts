@@ -472,7 +472,7 @@ export const replayPositionWithBars = (
         decision: {
           action: 'SELL',
           limitPrice: recoveryTargetPrice,
-          reason: `Sell Limit เด้งกลับมากำไร +${recoveryTpPct}% ระหว่างรอฟื้น 6 ชม. (ที่ $${recoveryTargetPrice.toFixed(3)}${timeSuffix})${partialNote}`,
+          reason: `Sell Limit เด้งกลับมากำไร +${recoveryTpPct}% ระหว่างรอฟื้น ${config.timeStopHours || 3} ชม. (ที่ $${recoveryTargetPrice.toFixed(3)}${timeSuffix})${partialNote}`,
         },
         updatedPosition: {
           ...position,
@@ -1299,20 +1299,21 @@ export const evaluatePositionAction = (
   //    - กรณีขาดทุนต่อเนื่องจนครบ 6 ชม. ทำการ แล้วยังไม่ถึง SL -> ขายปล่อยปลดล็อกทุน
   if (config.enableTimeStop && position.openedAtMs && position.avgCost > 0) {
     const profitHoldMs = Math.max(0.25, config.timeStopProfitHours || 1) * 3600_000;
-    const lossHoldMs = Math.max(0.5, config.timeStopHours || 6) * 3600_000;
+    const lossHoldHours = Math.max(0.5, config.timeStopHours || 3);
+    const lossHoldMs = lossHoldHours * 3600_000;
     const recoveryTpPct = Math.max(0.5, config.lossRecoveryTakeProfitPercent || 2);
     const heldMs = calculateActiveTradingMs(position.openedAtMs, Date.now());
     const heldHrs = (heldMs / 3600_000).toFixed(1);
     const feeMultiplier = 1 + (config.feePercent || 0) / 100;
     const netProfitPct = ((currentPrice / feeMultiplier - position.avgCost) / position.avgCost) * 100;
 
-    // 4.1 อยู่ในโหมดรอฟื้น 6 ชม. ทำการ (เคยขาดทุนหลัง 1 ชม. ทำการ) -> หากเด้งกลับมามีกำไรถึง +2% ให้ขายทำกำไรที่ +2% เลย
+    // 4.1 อยู่ในโหมดรอฟื้น (เคยขาดทุนหลัง 1 ชม. ทำการ) -> หากเด้งกลับมามีกำไรถึง +2% ให้ขายทำกำไรที่ +2% เลย
     if (position.inLossRecoveryWait && netProfitPct >= recoveryTpPct) {
       const recoveryLimitPrice = Number((position.avgCost * feeMultiplier * (1 + recoveryTpPct / 100)).toFixed(3));
       return {
         action: 'SELL',
         limitPrice: Math.max(recoveryLimitPrice, currentPrice),
-        reason: `Sell Limit เด้งกลับมากำไร +${recoveryTpPct}% ระหว่างรอฟื้น 6 ชม. (ถือ ${heldHrs} ชม.ทำการ สุทธิ +${netProfitPct.toFixed(2)}%)${partialNote}`,
+        reason: `Sell Limit เด้งกลับมากำไร +${recoveryTpPct}% ระหว่างรอฟื้น ${lossHoldHours} ชม. (ถือ ${heldHrs} ชม.ทำการ สุทธิ +${netProfitPct.toFixed(2)}%)${partialNote}`,
       };
     }
 
@@ -1325,7 +1326,7 @@ export const evaluatePositionAction = (
       };
     }
 
-    // 4.3 ขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> รอได้สูงสุด 6 ชม. ทำการ ครบกำหนดแล้วขายปล่อยปลดล็อกทุน
+    // 4.3 ขาดทุนอยู่แต่ยังไม่ถึง Stop Loss -> รอได้สูงสุดตามที่ตั้งไว้ (ค่าเริ่มต้น 3 ชม. ทำการ) ครบกำหนดแล้วขายปล่อยปลดล็อกทุน
     if (heldMs >= lossHoldMs) {
       const unrealizedPct = ((currentPrice - position.avgCost) / position.avgCost) * 100;
       return {

@@ -78,7 +78,7 @@ export interface BotConfig {
   enableTimeStop: boolean;
   /** ระยะเวลา (ชั่วโมง) กรณีถือแล้วไม่ขาดทุนให้ขายทำกำไรออกเลยเพื่อหมุนเงิน (ค่าเริ่มต้น 1 ชม.) */
   timeStopProfitHours: number;
-  /** ระยะเวลาสูงสุด (ชั่วโมง) กรณีขาดทุนแต่ยังไม่ถึง Stop Loss ให้รอได้ก่อนขายปล่อย (ค่าเริ่มต้น 6 ชม.) */
+  /** ระยะเวลาสูงสุด (ชั่วโมงทำการ) กรณีขาดทุนแต่ยังไม่ถึง Stop Loss ให้รอได้ก่อนขายปล่อย (ค่าเริ่มต้น 3 ชม.) */
   timeStopHours: number;
   /** เป้ากำไร (%) สำหรับขายออกทันทีหากหุ้นที่เข้าสู่โหมดรอฟื้นจากขาดทุน (ช่วง 1-6 ชม.) เด้งกลับมามีกำไร (ค่าเริ่มต้น 2%) */
   lossRecoveryTakeProfitPercent: number;
@@ -236,7 +236,7 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   rotationMinProfitPercent: 1,
   enableTimeStop: true,
   timeStopProfitHours: 1,
-  timeStopHours: 6,
+  timeStopHours: 3,
   lossRecoveryTakeProfitPercent: 2,
   enablePreCloseLossCutoff: false,
   preCloseCutoffMinutes: 10,

@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797554252.8223572,
-    "seen": 1797554294.5714648,
-    "ast_hash": "015d1a0a6c84578abb5c1665c35ea462",
+    "mtime": 1797554501.6128273,
+    "seen": 1797554566.7224035,
+    "ast_hash": "b7cf0b1ab5e28d32b3c18845ca2e8714",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797554252.796208,
-    "seen": 1797554294.5715313,
-    "ast_hash": "9e25aad1eb29ea39d59577aa6459b17b",
+    "mtime": 1797554501.5521555,
+    "seen": 1797554566.7224562,
+    "ast_hash": "d981fb5f6c6d204ec441baa989251b08",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotPositionsAndLogSection.tsx": {
-    "mtime": 1797554252.7522993,
-    "seen": 1797554294.5715349,
-    "ast_hash": "991752fd8f417be5c55153938b23ea31",
+    "mtime": 1797554523.7806005,
+    "seen": 1797554566.7224588,
+    "ast_hash": "a55213695f8f8d75f95cd6110b197d4b",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/PaperPortfolioCards.tsx": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/types.ts": {
-    "mtime": 1797554252.7178228,
-    "seen": 1797554294.5715375,
-    "ast_hash": "6ca5caad14e29ef2e7692e91e056f854",
+    "mtime": 1797554501.4938638,
+    "seen": 1797554566.7224607,
+    "ast_hash": "5ac2275a573755bb702b80a0e39798ba",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "src/utils/tradingBotEngine.ts": {
-    "mtime": 1797554093.9178789,
-    "seen": 1797554294.5715556,
-    "ast_hash": "59ff5c1ee7256a26f347623f3fe01c54",
+    "mtime": 1797554501.5245469,
+    "seen": 1797554566.7224748,
+    "ast_hash": "169c2af110fc1369bbdc3bb9fe6f918f",
     "semantic_hash": ""
   },
   "api/webull/bars.ts": {

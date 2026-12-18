@@ -176,6 +176,12 @@ const loadSavedBotConfig = (): BotConfig => {
       }
       localStorage.setItem(trailingOffFlag, '1');
     }
+    // ปรับเวลารอฟื้นจากขาดทุน (Time-Stop) จาก 6 ชม. เหลือ 3 ชม. ทำการ (Migrate ครั้งเดียว)
+    const timeStop3hFlag = 'moneylust_bot_timestop_3h_v1';
+    if (!localStorage.getItem(timeStop3hFlag)) {
+      parsed.timeStopHours = 3;
+      localStorage.setItem(timeStop3hFlag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
