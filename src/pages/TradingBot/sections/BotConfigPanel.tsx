@@ -873,7 +873,24 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               }
               label={
                 <Typography variant="caption" fontFamily="Prompt">
-                  เช็กรายวินาที: รอราคาดิ่งลงต่อเนื่อง 5 วินาทีก่อนเข้าซื้อ
+                  เช็กรายวินาที: รอราคาดิ่งลงต่อเนื่อง 15 วินาทีก่อนเข้าซื้อ
+                </Typography>
+              }
+              sx={{ m: 0 }}
+            />
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  color="warning"
+                  disabled={isRunning}
+                  checked={config.enableForcedFallbackBuy !== false}
+                  onChange={(e) => onChangeConfig('enableForcedFallbackBuy', e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant="caption" fontFamily="Prompt">
+                  บังคับซื้อตัวปลอดภัยใกล้กฎเมื่อครบ 1 นาที (โหมดสำรอง)
                 </Typography>
               }
               sx={{ m: 0 }}

@@ -974,7 +974,16 @@ export const TradingBot: React.FC = () => {
               }),
               price: decision.limitPrice,
             };
-            const buyRes = simulateBuyExecution(stockObj, trancheBudget, updatedPosition.allocatedBudget, updatedPosition.maxTranches, config, updatedPosition);
+            const buyRes = simulateBuyExecution(
+              stockObj,
+              trancheBudget,
+              updatedPosition.allocatedBudget,
+              updatedPosition.maxTranches,
+              config,
+              updatedPosition,
+              updatedPosition.entryRank,
+              'ไม้ถัวเฉลี่ย'
+            );
             if (buyRes) {
               nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
               remainingPositions.push(buyRes.position);
@@ -1054,7 +1063,8 @@ export const TradingBot: React.FC = () => {
                 pending.maxTranches,
                 config,
                 undefined,
-                pending.entryRank
+                pending.entryRank,
+                'จับคู่ตั้งรอ (-15%)'
               );
               if (buyRes) {
                 nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
@@ -1376,6 +1386,9 @@ export const TradingBot: React.FC = () => {
             // แบ่งงบไม้เท่าๆ กันโดยคิดค่าธรรมเนียมรวมไว้ในงบแต่ละไม้เรียบร้อยแล้ว
             const equalTrancheBudgetInclusive = Number((check.allowedBudget / check.maxTranches).toFixed(2));
             const firstTrancheBudget = Math.min(equalTrancheBudgetInclusive, nextCash);
+            const buySourceLabel = passedAsFreshBreakout
+              ? 'เคสพิเศษ (เพิ่งพุ่ง+ข่าวดี)'
+              : 'ตรงกฎ 100%';
             const buyRes = simulateBuyExecution(
               liveCandidate,
               firstTrancheBudget,
@@ -1383,7 +1396,8 @@ export const TradingBot: React.FC = () => {
               check.maxTranches,
               config,
               undefined,
-              candidateRank
+              candidateRank,
+              buySourceLabel
             );
             if (buyRes) {
               nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));
@@ -1407,8 +1421,13 @@ export const TradingBot: React.FC = () => {
             }
           }
 
-          // 4. โหมดสำรองอัตโนมัติ (6 นาที): หากยังมีโควต้าและเงินสดเหลือ แต่ครบ 6 นาทียังเลือกหุ้นตรงกฎ 100% ไม่ได้เลย ให้เลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุด
-          if (boughtCountThisCycle === 0 && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
+          // 4. โหมดสำรองบังคับซื้อ (1 นาที): หากเปิดใช้งานและยังมีโควต้า/เงินสดเหลือ แต่ครบ 1 นาทียังเลือกหุ้นตรงกฎ 100% ไม่ได้เลย ให้บังคับเลือกตัวปลอดภัยใกล้เคียงกฎที่สุด
+          if (
+            config.enableForcedFallbackBuy !== false &&
+            boughtCountThisCycle === 0 &&
+            nextPositions.length < config.maxOpenPositions &&
+            nextCash >= 10
+          ) {
             const elapsedNoPickMs = Date.now() - noPickSinceRef.current;
             if (forceFallbackCheck || elapsedNoPickMs >= FALLBACK_WAIT_MS) {
               if (fallbackTimerRef.current) {
@@ -1450,7 +1469,8 @@ export const TradingBot: React.FC = () => {
                   safest.maxTranches,
                   config,
                   undefined,
-                  matchedFallback?.entryRank
+                  matchedFallback?.entryRank,
+                  'บังคับซื้อ (โหมดสำรอง 1 น.)'
                 );
                 if (buyRes) {
                   nextCash = Number(Math.max(0, nextCash - buyRes.totalSpent).toFixed(2));

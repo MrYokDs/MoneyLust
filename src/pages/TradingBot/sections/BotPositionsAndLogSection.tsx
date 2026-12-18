@@ -641,7 +641,26 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                             '-'
                           )}
                         </TableCell>
-                        <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', color: 'text.secondary', minWidth: 160 }}>
+                        <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', color: 'text.secondary', minWidth: 180 }}>
+                          {trade.side === 'BUY' && trade.entrySourceLabel && (
+                            <Box mb={0.4}>
+                              <Chip
+                                size="small"
+                                label={trade.entrySourceLabel}
+                                color={
+                                  trade.entrySourceLabel.includes('บังคับซื้อ')
+                                    ? 'warning'
+                                    : trade.entrySourceLabel.includes('ตรงกฎ 100%')
+                                      ? 'success'
+                                      : trade.entrySourceLabel.includes('เคสพิเศษ')
+                                        ? 'secondary'
+                                        : 'info'
+                                }
+                                variant="outlined"
+                                sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700, fontFamily: 'Prompt' }}
+                              />
+                            </Box>
+                          )}
                           {trade.reason}
                         </TableCell>
                       </TableRow>

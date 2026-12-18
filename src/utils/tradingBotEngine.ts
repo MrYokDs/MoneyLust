@@ -422,7 +422,7 @@ export interface ContinuousDropCheckResult {
  */
 export const evaluateContinuousDropSeconds = (
   ticks: PriceTickPoint[] | undefined,
-  requiredSeconds: number = 5
+  requiredSeconds: number = 15
 ): ContinuousDropCheckResult => {
   if (!ticks || ticks.length < 2) {
     const p = ticks?.[0]?.price ?? 0;
@@ -581,10 +581,10 @@ export const analyzePullbackFromBars = (
     };
   }
 
-  // 4. กฎเช็กรายวินาที: ต้องมีการดิ่งลงต่อเนื่องอย่างน้อย 5 วินาทีแล้วจึงตัดสินใจเข้าซื้อ
+  // 4. กฎเช็กรายวินาที: ต้องมีการดิ่งลงต่อเนื่องอย่างน้อย 15 วินาทีแล้วจึงตัดสินใจเข้าซื้อ
   let continuousDropNote = '';
   if (config.enableBounceConfirmation) {
-    const dropCheck = evaluateContinuousDropSeconds(priceTicks, 5);
+    const dropCheck = evaluateContinuousDropSeconds(priceTicks, 15);
     if (!dropCheck.passed) {
       return {
         canBuy: false,
@@ -1351,6 +1351,8 @@ export const findStaleProfitablePositionToRotate = (
  * @param maxTranches - จำนวนไม้ทั้งหมดของหุ้นตัวนี้
  * @param config - ค่าตั้งค่าบอท
  * @param existingPosition - สถานะหุ้นเดิม (กรณีเป็นการซื้อไม้ถัวเฉลี่ยเพิ่ม)
+ * @param entryRank - อันดับ Top Gainer (1-based) ณ จังหวะเข้าซื้อ
+ * @param entrySourceLabel - ป้ายระบุที่มาของการเข้าซื้อ (เช่น ตรงกฎ 100%, บังคับซื้อ (โหมดสำรอง 1 น.), จับคู่ตั้งรอ)
  * @returns ผลลัพธ์ Position ใหม่, ประวัติ Trade และยอดเงินสดที่ถูกหัก หรือ null หากงบไม่พอซื้อตามขั้นต่ำ
  */
 export const simulateBuyExecution = (
@@ -1360,7 +1362,8 @@ export const simulateBuyExecution = (
   maxTranches: number,
   config: BotConfig,
   existingPosition?: PaperPosition,
-  entryRank?: number
+  entryRank?: number,
+  entrySourceLabel?: string
 ): { position: PaperPosition; trade: PaperTradeRecord; totalSpent: number } | null => {
   if (stock.price <= 0 || trancheBudget <= 0) return null;
 
@@ -1445,10 +1448,11 @@ export const simulateBuyExecution = (
     tpHalvedAtMs: undefined,
   };
 
+  const resolvedSourceLabel = entrySourceLabel || (existingPosition ? 'ไม้ถัวเฉลี่ย' : 'ตรงกฎ 100%');
   const largeCapNote = isLargeCapNonTop3 ? ` | หุ้นใหญ่อันดับ #${resolvedRank} เป้า ${effectiveTpPct}%` : '';
   const reason = existingPosition
-    ? `Buy Limit ไม้ถัว ${nextTrancheNumber}/${maxTranches} (รับที่ $${fillPrice.toFixed(3)})${largeCapNote}`
-    : `Buy Limit ไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)${largeCapNote}`;
+    ? `[${resolvedSourceLabel}] Buy Limit ไม้ถัว ${nextTrancheNumber}/${maxTranches} (รับที่ $${fillPrice.toFixed(3)})${largeCapNote}`
+    : `[${resolvedSourceLabel}] Buy Limit ไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)${largeCapNote}`;
 
   const trade: PaperTradeRecord = {
     id: `buy-${stock.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1462,6 +1466,7 @@ export const simulateBuyExecution = (
     feeBreakdown: buyFeeInfo.summaryText,
     slippageCost,
     trancheLabel: `ไม้ ${nextTrancheNumber}/${maxTranches}`,
+    entrySourceLabel: resolvedSourceLabel,
     entryChangePercent: position.entryChangePercent,
     reason,
     executedAt: dayjs().format('DD/MM HH:mm:ss'),

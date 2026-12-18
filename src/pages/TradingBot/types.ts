@@ -66,8 +66,10 @@ export interface BotConfig {
   peakAvoidWindowMinutes: number;
   /** ต้องย่อตัวลงมาจากจุดสูงสุดของวัน/ช่วงที่ผ่านมาอย่างน้อยกี่ % ถึงจะเข้าซื้อ (ค่าเริ่มต้น 10%) */
   minPullbackFromHighPercent: number;
-  /** เช็กรายวินาที: ต้องเห็นราคาดิ่งลงต่อเนื่องอย่างน้อย 5 วินาทีก่อนตัดสินใจเข้าซื้อ (ค่าเริ่มต้นเปิด) */
+  /** เช็กรายวินาที: ต้องเห็นราคาดิ่งลงต่อเนื่องอย่างน้อย 15 วินาทีก่อนตัดสินใจเข้าซื้อ (ค่าเริ่มต้นเปิด) */
   enableBounceConfirmation: boolean;
+  /** เปิดโหมดบังคับซื้อตัวปลอดภัยใกล้เคียงกฎที่สุดเมื่อครบ 1 นาที (ค่าเริ่มต้นเปิด) */
+  enableForcedFallbackBuy: boolean;
   /** งดเปิดไม้ใหม่ช่วง 30 นาทีสุดท้ายก่อนปิดตลาด After-Hours เพื่อกันแรงเทขายปิดพอร์ต (ค่าเริ่มต้นเปิด) */
   enableBlockLateAfterHoursEntry: boolean;
   /** จำนวนนาทีสุดท้ายก่อนปิดตลาดที่งดเปิดไม้ใหม่ (ค่าเริ่มต้น 30 นาที) */
@@ -163,6 +165,8 @@ export interface PaperTradeRecord {
   slippageCost: number;
   /** ป้ายจำนวนไม้ เช่น ไม้ 1/3 */
   trancheLabel?: string;
+  /** แหล่งที่มาของการเข้าซื้อ เช่น ตรงกฎ 100%, บังคับซื้อ (โหมดสำรอง 1 น.), จับคู่ตั้งรอ, เคสพิเศษข่าวดี */
+  entrySourceLabel?: string;
   /** % บวกจากวันก่อนหน้า ณ จังหวะเข้าซื้อไม้แรก */
   entryChangePercent?: number;
   /** เวลาที่เข้าซื้อครั้งแรก (สำหรับแถว SELL เพื่อเทียบเวลาซื้อ-ขายได้ทันที) */
@@ -257,6 +261,7 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   peakAvoidWindowMinutes: 30,
   minPullbackFromHighPercent: 15,
   enableBounceConfirmation: true,
+  enableForcedFallbackBuy: true,
   enableBlockLateAfterHoursEntry: true,
   lateAfterHoursBlockMinutes: 30,
   enableSlCooldown: false,
