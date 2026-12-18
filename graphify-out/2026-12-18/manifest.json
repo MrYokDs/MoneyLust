@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797550121.8100476,
-    "seen": 1797550224.9910512,
-    "ast_hash": "5a2279d4e69c7748acddf0fa1106f84c",
+    "mtime": 1797550763.9924245,
+    "seen": 1797550802.4829593,
+    "ast_hash": "ffb1d48173e701fae318662c65f8247f",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -414,10 +414,10 @@
     "semantic_hash": "fd71a8c273b71113be0b7a622d532545"
   },
   "src/utils/finnhubMarketHolidays.ts": {
-    "mtime": 1790363975.8182006,
-    "seen": 1790805532.8378844,
-    "ast_hash": "c569c2e28a52a26f0835e32895dde518",
-    "semantic_hash": "c569c2e28a52a26f0835e32895dde518"
+    "mtime": 1797550763.9264326,
+    "seen": 1797550802.4830284,
+    "ast_hash": "0a834ee4eaf9b44e96556508ffb64ece",
+    "semantic_hash": ""
   },
   "src/utils/githubGistSync.ts": {
     "mtime": 1795811871.7823741,
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "src/utils/usMarketTime.ts": {
-    "mtime": 1797549317.5048246,
-    "seen": 1797549358.8124177,
-    "ast_hash": "f1905bc9ece4cd8f48ead986bf292b43",
+    "mtime": 1797550763.9537344,
+    "seen": 1797550802.4830334,
+    "ast_hash": "c14dc643302a265a2b3dbb4255db3dfc",
     "semantic_hash": ""
   },
   "src/vite-env.d.ts": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797550189.1295767,
-    "seen": 1797550224.991108,
-    "ast_hash": "917e775b6abcd7a5cd721cecc1276014",
+    "mtime": 1797550763.9742537,
+    "seen": 1797550802.4830143,
+    "ast_hash": "2fe92002695e90749785c4e2d81c528a",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -816,8 +816,8 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotHeaderBar.tsx": {
-    "mtime": 1797550121.7900703,
-    "seen": 1797550224.9911098,
+    "mtime": 1797550346.5961592,
+    "seen": 1797550802.4830165,
     "ast_hash": "5970d268836d6615fb2634f54d2c0f5d",
     "semantic_hash": ""
   },
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "src/utils/botRemoteSync.ts": {
-    "mtime": 1797550075.6037304,
-    "seen": 1797550224.9911199,
-    "ast_hash": "12409c728f50885e8587b5bd12f8f459",
+    "mtime": 1797550346.6507447,
+    "seen": 1797550802.4830263,
+    "ast_hash": "51126e460221be0eb000179a2f1c5578",
     "semantic_hash": ""
   }
 }

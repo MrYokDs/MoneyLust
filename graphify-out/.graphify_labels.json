@@ -1,7 +1,7 @@
 {
   "0": "MoneyLust Project Guidelines & Standards",
-  "1": "stockMath.ts",
-  "2": "SavedPlans/SavedPlans.tsx",
+  "1": "react",
+  "2": "stockPlannerSlice.ts",
   "3": "usMarketTime.ts",
   "4": "dependencies",
   "5": "package.json",
@@ -10,6 +10,7 @@
   "8": "compilerOptions",
   "9": "githubGistSync.ts",
   "10": "devDependencies",
+  "11": "SavedPlans/SavedPlans.tsx",
   "12": "compilerOptions",
   "13": "webull_quote.py",
   "14": "eslint.config.js",
@@ -27,7 +28,6 @@
   "26": "stock-search.js",
   "27": "ref_child_process",
   "28": "_webullCore.d.ts",
-  "29": "react",
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
   "31": "TradingBot/TradingBot.tsx",
   "34": "StockPlanner/StockPlanner.tsx"

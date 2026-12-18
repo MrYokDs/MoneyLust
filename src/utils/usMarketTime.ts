@@ -288,6 +288,40 @@ export const calculateActiveTradingMs = (startMs: number, endMs: number = Date.n
 };
 
 /**
+ * ตรวจสอบว่าเวลาปัจจุบันอยู่ในช่วง X นาทีสุดท้ายก่อนปิดตลาดของวันนั้นๆ หรือไม่ (รองรับทั้งวันปกติปิด 20:00 ET และวันครึ่งวันปิด 17:00 ET)
+ * ใช้สำหรับฟีเจอร์เสริม "ตัดขายหุ้นที่ขาดทุนก่อนตลาดปิด 10 นาที" เพื่อป้องกันความเสี่ยง Gap Down ข้ามคืน
+ * 
+ * @param minutesBeforeClose - จำนวนนาทีก่อนตลาดปิด (ค่าเริ่มต้น 10 นาที)
+ * @param date - เวลาปัจจุบัน
+ * @returns { isPreClose: boolean; closeLabel: string }
+ */
+export const isWithinPreCloseWindow = (
+  minutesBeforeClose: number = 10,
+  date: Date = new Date()
+): { isPreClose: boolean; closeLabel: string } => {
+  const status = getUsMarket23hSessionStatus(date);
+  if (!status.isTradingActive) {
+    return { isPreClose: false, closeLabel: '' };
+  }
+
+  const nyDateStr = date.toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const nyDate = new Date(nyDateStr);
+  const currentNyMinutes = nyDate.getHours() * 60 + nyDate.getMinutes();
+
+  const nyDateIso = getUsNyDateIso(date);
+  const holiday = getMarketHolidayForUsDate(nyDateIso);
+  const isEarlyClose = Boolean(holiday && holiday.isEarlyClose && !holiday.isBankHolidayOnly);
+  const closeMinutes = isEarlyClose ? 17 * 60 : 20 * 60;
+  const safeWindow = Math.max(1, minutesBeforeClose);
+
+  const isPreClose = currentNyMinutes >= closeMinutes - safeWindow && currentNyMinutes < closeMinutes;
+  return {
+    isPreClose,
+    closeLabel: isEarlyClose ? '17:00 ET (วันครึ่งวัน)' : '20:00 ET',
+  };
+};
+
+/**
  * ดึงข้อมูลฤดูกาลและช่วงเวลาทำการของตลาดสหรัฐฯ ตามเดือนปัจจุบัน
  * พร้อมคำนวณช่วงเวลาเข้าซื้อที่ปรับตามเวลาของแต่ละช่วงเดือน
  * 

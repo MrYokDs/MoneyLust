@@ -11,7 +11,7 @@
 
 import dayjs from 'dayjs';
 import { calculateStopLossLevels } from './stockMath';
-import { calculateActiveTradingMs } from './usMarketTime';
+import { calculateActiveTradingMs, isWithinPreCloseWindow } from './usMarketTime';
 import { fetchWebullStockNews, ScreenerStockItem, WebullBarItem } from './webullService';
 import { BotConfig, PaperPosition, PaperTradeRecord } from '../pages/TradingBot/types';
 
@@ -1261,6 +1261,20 @@ export const evaluatePositionAction = (
         action: 'SELL',
         limitPrice: currentPrice,
         reason: `ปล่อยหุ้นซึมครบ ${heldHrs} ชม.ทำการ (ยังไม่ถึง SL ขายปลดล็อกทุน ${unrealizedPct >= 0 ? '+' : ''}${unrealizedPct.toFixed(2)}%)${partialNote}`,
+      };
+    }
+  }
+
+  // 5. ฟีเจอร์เสริม (ปิดอยู่เป็นค่าเริ่มต้น): ตัดขายหุ้นที่ยังขาดทุนก่อนตลาดปิด 10 นาที เพื่อป้องกัน Gap Down หลุด SL ข้ามคืน
+  if (config.enablePreCloseLossCutoff && position.avgCost > 0 && currentPrice < position.avgCost) {
+    const cutoffMin = Math.max(1, config.preCloseCutoffMinutes || 10);
+    const { isPreClose, closeLabel } = isWithinPreCloseWindow(cutoffMin);
+    if (isPreClose) {
+      const unrealizedPct = ((currentPrice - position.avgCost) / position.avgCost) * 100;
+      return {
+        action: 'SELL',
+        limitPrice: currentPrice,
+        reason: `ตัดขายกันข้ามคืนก่อนปิดตลาด ${cutoffMin} นาที (${closeLabel} | ${unrealizedPct.toFixed(2)}%)${partialNote}`,
       };
     }
   }

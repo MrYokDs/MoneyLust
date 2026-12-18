@@ -770,6 +770,23 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               label={<Typography variant="caption" fontFamily="Prompt">ตรวจสภาพคล่องก่อนจับคู่ขาย</Typography>}
               sx={{ m: 0 }}
             />
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  color="warning"
+                  disabled={isRunning}
+                  checked={Boolean(config.enablePreCloseLossCutoff)}
+                  onChange={(e) => onChangeConfig('enablePreCloseLossCutoff', e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant="caption" fontFamily="Prompt">
+                  ตัดขายหุ้นขาดทุนก่อนตลาดปิด {config.preCloseCutoffMinutes || 10} นาที (กัน Gap Down ข้ามคืน)
+                </Typography>
+              }
+              sx={{ m: 0 }}
+            />
           </Stack>
         </Box>
       </Stack>

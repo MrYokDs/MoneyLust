@@ -82,6 +82,10 @@ export interface BotConfig {
   timeStopHours: number;
   /** เป้ากำไร (%) สำหรับขายออกทันทีหากหุ้นที่เข้าสู่โหมดรอฟื้นจากขาดทุน (ช่วง 1-6 ชม.) เด้งกลับมามีกำไร (ค่าเริ่มต้น 2%) */
   lossRecoveryTakeProfitPercent: number;
+  /** ฟีเจอร์เสริม (ค่าเริ่มต้นปิดอยู่): ตัดขายหุ้นที่ยังขาดทุนอัตโนมัติก่อนตลาดปิด 10 นาที เพื่อกัน Gap Down ข้ามคืน */
+  enablePreCloseLossCutoff: boolean;
+  /** จำนวนนาทีก่อนตลาดปิดสำหรับฟีเจอร์ตัดขายหุ้นขาดทุนข้ามคืน (ค่าเริ่มต้น 10 นาที) */
+  preCloseCutoffMinutes: number;
   /** ค่าธรรมเนียมการเทรดจำลองต่อรายการ (%) */
   feePercent: number;
   /** ตรวจสอบสภาพคล่อง Volume ขั้นต่ำก่อนจับคู่ออเดอร์ขาย */
@@ -232,6 +236,8 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   timeStopProfitHours: 1,
   timeStopHours: 6,
   lossRecoveryTakeProfitPercent: 2,
+  enablePreCloseLossCutoff: false,
+  preCloseCutoffMinutes: 10,
   feePercent: 0.1,
   enforceLiquidityCheck: true,
 };
