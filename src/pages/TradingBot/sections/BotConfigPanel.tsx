@@ -663,7 +663,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 value={config.takeProfitPercent}
                 onChange={(e) => onChangeConfig('takeProfitPercent', Math.max(0.5, parsePositiveNumber(e.target.value, 5)))}
                 inputProps={{ step: 0.5, min: 0.5 }}
-                helperText={`เริ่มต้น 5% (เกิน ${config.tpHalfAfterMinutes ?? 15} น. ลดเหลือ ${(config.takeProfitPercent / 2).toFixed(1)}%)`}
+                helperText={`เริ่มต้น 5% (เกิน ${config.tpHalfAfterMinutes ?? 12} น. ลดเหลือ ${(config.takeProfitPercent / 2).toFixed(1)}%)`}
                 FormHelperTextProps={{ sx: { fontFamily: 'Prompt', fontSize: '0.67rem', mx: 0.25 } }}
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />

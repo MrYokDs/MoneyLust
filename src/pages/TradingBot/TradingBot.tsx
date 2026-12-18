@@ -224,13 +224,19 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.minPullbackFromHighPercent = 15;
       localStorage.setItem(v1313PullbackFlag, '1');
     }
-    // ปรับค่าเริ่มต้น v1.33.0: ถือสูงสุด 2 ตัว, เป้ากำไรเริ่มต้น 5% (ลดเหลือ 2.5% หลัง 15 น.) (Migrate ครั้งเดียว)
+    // ปรับค่าเริ่มต้น v1.33.0: ถือสูงสุด 2 ตัว, เป้ากำไรเริ่มต้น 5% (Migrate ครั้งเดียว)
     const v133TuningFlag = 'moneylust_bot_v133_tuning_v1';
     if (!localStorage.getItem(v133TuningFlag)) {
       parsed.maxOpenPositions = 2;
       parsed.takeProfitPercent = 5;
-      parsed.tpHalfAfterMinutes = 15;
+      parsed.tpHalfAfterMinutes = 12;
       localStorage.setItem(v133TuningFlag, '1');
+    }
+    // ปรับเวลาลดเป้ากำไรครึ่งหนึ่งจาก 15 นาที เป็น 12 นาที ตามผล Backtest (Migrate ครั้งเดียว)
+    const v1361TpHalfFlag = 'moneylust_bot_v1361_tphalf12_v1';
+    if (!localStorage.getItem(v1361TpHalfFlag)) {
+      parsed.tpHalfAfterMinutes = 12;
+      localStorage.setItem(v1361TpHalfFlag, '1');
     }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
@@ -973,7 +979,7 @@ export const TradingBot: React.FC = () => {
           );
           if (!pos.tpHalvedAfterTimeout && updatedPosition.tpHalvedAfterTimeout) {
             stateChanged = true;
-            const halfMin = config.tpHalfAfterMinutes ?? 15;
+            const halfMin = config.tpHalfAfterMinutes ?? 12;
             const initPct = pos.initialTakeProfitPercent ?? config.takeProfitPercent;
             const halvedPct = Number((initPct / 2).toFixed(2));
             appendLog(

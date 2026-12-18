@@ -654,8 +654,8 @@ export const replayPositionWithBars = (
   let activeTakeProfitPrice = position.takeProfitPrice;
   let latestBarMs = afterMs;
 
-  // คำนวณราคา TP ลดครึ่งหนึ่งกรณีไม้ล่าสุดเปิดมานานเกินกำหนด (ค่าเริ่มต้น 15 นาทีทำการ: เช่น 10% -> 5%)
-  const tpHalfAfterMinutes = Math.max(0, config.tpHalfAfterMinutes ?? 15);
+  // คำนวณราคา TP ลดครึ่งหนึ่งกรณีไม้ล่าสุดเปิดมานานเกินกำหนด (ค่าเริ่มต้น 12 นาทีทำการ: เช่น 5% -> 2.5%)
+  const tpHalfAfterMinutes = Math.max(0, config.tpHalfAfterMinutes ?? 12);
   const tpHalfMs = tpHalfAfterMinutes * 60_000;
   const trancheRefOpenedAtMs = position.lastTrancheOpenedAtMs || position.openedAtMs;
   const baseInitialTpPct = position.initialTakeProfitPercent ?? Math.max(0.5, config.takeProfitPercent || 10);

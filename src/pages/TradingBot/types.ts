@@ -46,7 +46,7 @@ export interface BotConfig {
   gridDropPercent: number;
   /** กำไรต่อไม้ที่คาดหวัง (Expected Profit / Take Profit %, ค่าเริ่มต้น 10%) */
   takeProfitPercent: number;
-  /** ลดเป้ากำไรที่คาดหวังลงครึ่งหนึ่งเมื่อถือเกินกี่นาทีทำการ (ค่าเริ่มต้น 15 นาที, 0 = ปิด) */
+  /** ลดเป้ากำไรที่คาดหวังลงครึ่งหนึ่งเมื่อถือเกินกี่นาทีทำการ (ค่าเริ่มต้น 12 นาที, 0 = ปิด) */
   tpHalfAfterMinutes: number;
   /** เกณฑ์มูลค่าตลาด (Market Cap) ที่จัดเป็นหุ้นขนาดใหญ่ (USD, ค่าเริ่มต้น $10B) */
   largeCapMarketCapThreshold: number;
@@ -256,7 +256,7 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   gridTranches: 3,
   gridDropPercent: 4,
   takeProfitPercent: 5,
-  tpHalfAfterMinutes: 15,
+  tpHalfAfterMinutes: 12,
   largeCapMarketCapThreshold: 10_000_000_000,
   largeCapNonTop3TakeProfitPercent: 5,
   autoStopLossFromProfit: false,
