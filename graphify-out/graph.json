@@ -1093,7 +1093,7 @@
       "file_type": "code",
       "norm_label": "positionevaluationdecision",
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1252"
+      "source_location": "L1253"
     },
     {
       "id": "src_utils_tradingbotengine_pullbackanalysisresult",
@@ -3097,7 +3097,7 @@
       "file_type": "code",
       "norm_label": "evaluatepositionaction()",
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1264"
+      "source_location": "L1265"
     },
     {
       "id": "src_utils_tradingbotengine_fetchpositivenewscatalyst",
@@ -3205,7 +3205,7 @@
       "file_type": "code",
       "norm_label": "simulatesellexecution()",
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1207"
+      "source_location": "L1208"
     },
     {
       "id": "src_utils_usmarkettime_calculateactivetradingms",
@@ -12194,7 +12194,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1330",
+      "source_location": "L1331",
       "weight": 1.0
     },
     {
@@ -12206,7 +12206,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1368",
+      "source_location": "L1369",
       "weight": 1.0
     },
     {
@@ -12326,7 +12326,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1142",
+      "source_location": "L1143",
       "weight": 1.0
     },
     {
@@ -29306,7 +29306,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1207",
+      "source_location": "L1208",
       "weight": 1.0
     },
     {
@@ -29317,7 +29317,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1252",
+      "source_location": "L1253",
       "weight": 1.0
     },
     {
@@ -29328,7 +29328,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/utils/tradingBotEngine.ts",
-      "source_location": "L1264",
+      "source_location": "L1265",
       "weight": 1.0
     },
     {
@@ -30609,5 +30609,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "33b0522057441dc79af8c2b559512de74c41017c"
+  "built_at_commit": "6b413bde599531576346a72abb39233d59a7086b"
 }
