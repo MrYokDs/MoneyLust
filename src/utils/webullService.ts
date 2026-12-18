@@ -14,8 +14,13 @@ export interface WebullQuoteData {
   isRateLimited?: boolean;
 }
 
+/** แคช Quote รายตัวไว้ 10 วินาที เพื่อป้องกันการยิง API ถี่เกินไปเมื่อตั้งรอบสแกนทุก 2 วินาที */
+const QUOTE_CACHE_TTL_MS = 10_000;
+const stockQuoteCache = new Map<string, { expiresAt: number; data: WebullQuoteData }>();
+
 /**
  * ดึงข้อมูลราคาหุ้น Real-time และสถานะตลาดจาก Webull Open API ผ่าน Serverless Proxy
+ * พร้อมแคช 10 วินาทีต่อหุ้นเพื่อคุมโควตา API และ Vercel Serverless Invocations
  * 
  * @param symbol - รหัสย่อหุ้น เช่น AAPL, NVDA, TSLA
  * @returns Promise<WebullQuoteData> ผลลัพธ์ Snapshot ราคาหุ้น สถิติการซื้อขาย และเวลาอัปเดต
@@ -28,6 +33,11 @@ export const fetchWebullStockQuote = async (symbol: string): Promise<WebullQuote
       data: null,
       message: 'ไม่ได้ระบุรหัสหุ้น',
     };
+  }
+
+  const cached = stockQuoteCache.get(cleanSymbol);
+  if (cached && cached.expiresAt > Date.now() && cached.data.success && cached.data.data) {
+    return cached.data;
   }
 
   try {
@@ -58,6 +68,9 @@ export const fetchWebullStockQuote = async (symbol: string): Promise<WebullQuote
     const result: WebullQuoteData = await response.json();
     if (!result.success && result.message && result.message.toLowerCase().includes('token')) {
       emitTokenExpiredEvent(result.message);
+    }
+    if (result.success && result.data) {
+      stockQuoteCache.set(cleanSymbol, { expiresAt: Date.now() + QUOTE_CACHE_TTL_MS, data: result });
     }
     return result;
   } catch (error: any) {

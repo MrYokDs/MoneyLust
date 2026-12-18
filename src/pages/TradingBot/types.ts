@@ -12,7 +12,7 @@ export interface BotConfig {
   strategyMode: BotStrategyMode;
   /** ช่วงเวลาตลาดที่ให้บอทสแกนจาก Webull Screener */
   scanPeriod: BotScanPeriod;
-  /** รอบความถี่ในการยิง API เช็กข้อมูล (วินาที — ค่าเริ่มต้น 15 วินาที พร้อมแคชแท่ง 1m ไว้ 55 วิ กัน Rate Limit) */
+  /** รอบความถี่ในการยิง API เช็กข้อมูล (วินาที — ค่าเริ่มต้น 2 วินาที พร้อมแคชแท่ง 1m 55 วิ และ Quote 10 วิ กัน Rate Limit) */
   scanIntervalSeconds: number;
   /** รอบความถี่เดิมหน่วยนาที (เก็บไว้เพื่อความเข้ากันได้ย้อนหลัง) */
   scanIntervalMinutes: number;
@@ -24,7 +24,7 @@ export interface BotConfig {
   holdUntilEndOfDay: boolean;
   /** เปอร์เซ็นต์บวกขั้นต่ำจากราคาปิดก่อนหน้า (%) */
   minChangePercent: number;
-  /** ปริมาณการซื้อขายขั้นต่ำ (Volume) เริ่มต้น 1,000,000 หุ้น (1M) */
+  /** ปริมาณการซื้อขายขั้นต่ำ (Volume) เริ่มต้น 10,000 หุ้น (10k) */
   minVolume: number;
   /** เกณฑ์ราคาปิดวันก่อนหน้าที่จัดเป็นหุ้น Penny เสี่ยงสูง (USD, ค่าเริ่มต้น $0.50) */
   pennyPrevCloseThreshold: number;
@@ -64,7 +64,7 @@ export interface BotConfig {
   peakAvoidWindowMinutes: number;
   /** ต้องย่อตัวลงมาจากจุดสูงสุดของวัน/ช่วงที่ผ่านมาอย่างน้อยกี่ % ถึงจะเข้าซื้อ (ค่าเริ่มต้น 10%) */
   minPullbackFromHighPercent: number;
-  /** ยืนยันหยุดไหลก่อนช้อนซื้อ (Bounce Confirmation): รอแท่ง 1m ล่าสุดปิดเขียวหรือยก Low สูงกว่าแท่งก่อน (ค่าเริ่มต้นเปิด) */
+  /** เช็กรายวินาที: ต้องเห็นราคาดิ่งลงต่อเนื่องอย่างน้อย 10 วินาทีก่อนตัดสินใจเข้าซื้อ (ค่าเริ่มต้นเปิด) */
   enableBounceConfirmation: boolean;
   /** งดเปิดไม้ใหม่ช่วง 30 นาทีสุดท้ายก่อนปิดตลาด After-Hours เพื่อกันแรงเทขายปิดพอร์ต (ค่าเริ่มต้นเปิด) */
   enableBlockLateAfterHoursEntry: boolean;
@@ -219,19 +219,19 @@ export interface PaperAccountState {
 export const DEFAULT_BOT_CONFIG: BotConfig = {
   strategyMode: 'hybrid',
   scanPeriod: 'auto',
-  scanIntervalSeconds: 15,
+  scanIntervalSeconds: 2,
   scanIntervalMinutes: 5,
   topRankLimit: 10,
   useTradingNoteWindow: false,
   holdUntilEndOfDay: true,
   minChangePercent: 10,
-  minVolume: 1_000_000,
+  minVolume: 10_000,
   pennyPrevCloseThreshold: 0.5,
   pennyMaxSpikePercent: 150,
   enforceSubDollarLot100: true,
   budgetPerStock: 400,
   maxMarketCapPercent: 1,
-  maxOpenPositions: 3,
+  maxOpenPositions: 4,
   autoDynamicTranches: true,
   gridTranches: 3,
   gridDropPercent: 4,

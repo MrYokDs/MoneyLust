@@ -390,6 +390,103 @@ export const evaluateCandidateEligibility = (
   return { eligible: true, allowedBudget, cappedByMarketCap, maxTranches };
 };
 
+export interface PriceTickPoint {
+  /** เวลาที่เก็บราคาล่าสุด (Unix ms) */
+  ts: number;
+  /** ราคาหุ้น ณ วินาทีนั้น (USD) */
+  price: number;
+}
+
+export interface ContinuousDropCheckResult {
+  /** ผ่านเกณฑ์ดิ่งลงต่อเนื่องครบกำหนดหรือไม่ */
+  passed: boolean;
+  /** ระยะเวลาที่ราคาดิ่งลงต่อเนื่องล่าสุด (วินาที) */
+  dropDurationSec: number;
+  /** เปอร์เซ็นต์ที่ราคาลดลงในช่วงดิ่งต่อเนื่อง (%) */
+  dropPercent: number;
+  /** ราคาเริ่มต้นของรอบดิ่งต่อเนื่อง (USD) */
+  startPrice: number;
+  /** ราคาล่าสุด (USD) */
+  latestPrice: number;
+  /** คำอธิบายผลลัพธ์ภาษาไทย */
+  reason: string;
+}
+
+/**
+ * ตรวจสอบประวัติราคารายวินาที (Tick History) ว่าราคาหุ้นมีการดิ่งลงต่อเนื่อง
+ * อย่างน้อยตามจำนวนวินาทีที่กำหนด (ค่าเริ่มต้น 10 วินาที) โดยไม่ดีดกลับขึ้นหรือไม่
+ * 
+ * @param ticks - ประวัติราคารายวินาทีเรียงจากเก่าไปใหม่
+ * @param requiredSeconds - จำนวนวินาทีขั้นต่ำที่ต้องดิ่งลงต่อเนื่อง (ค่าเริ่มต้น 10 วินาที)
+ * @returns ContinuousDropCheckResult ผลลัพธ์การตรวจพร้อมระยะเวลาและเหตุผลภาษาไทย
+ */
+export const evaluateContinuousDropSeconds = (
+  ticks: PriceTickPoint[] | undefined,
+  requiredSeconds: number = 10
+): ContinuousDropCheckResult => {
+  if (!ticks || ticks.length < 2) {
+    const p = ticks?.[0]?.price ?? 0;
+    return {
+      passed: false,
+      dropDurationSec: 0,
+      dropPercent: 0,
+      startPrice: p,
+      latestPrice: p,
+      reason: `กำลังเก็บข้อมูลราคารายวินาที (รอครบ ${requiredSeconds} วินาที)`,
+    };
+  }
+
+  const latest = ticks[ticks.length - 1];
+  let streakStartIdx = ticks.length - 1;
+
+  // ไล่ย้อนหลังจากราคาล่าสุด: ตราบใดที่ราคาไม่ดีดขึ้น (curr <= prev) ถือว่าอยู่ในช่วงไหลลงต่อเนื่อง
+  for (let i = ticks.length - 1; i > 0; i--) {
+    const curr = ticks[i];
+    const prev = ticks[i - 1];
+    if (curr.price <= prev.price) {
+      streakStartIdx = i - 1;
+    } else {
+      break;
+    }
+  }
+
+  const startTick = ticks[streakStartIdx];
+  const dropDurationSec = Math.max(0, (latest.ts - startTick.ts) / 1000);
+  const dropPercent =
+    startTick.price > 0 ? Math.max(0, ((startTick.price - latest.price) / startTick.price) * 100) : 0;
+
+  if (latest.price >= startTick.price) {
+    return {
+      passed: false,
+      dropDurationSec: 0,
+      dropPercent: 0,
+      startPrice: startTick.price,
+      latestPrice: latest.price,
+      reason: `ยังไม่ดิ่งลงต่อเนื่อง ${requiredSeconds} วินาที (ราคาทรงตัว/เพิ่งดีดกลับ $${latest.price.toFixed(3)})`,
+    };
+  }
+
+  if (dropDurationSec < requiredSeconds) {
+    return {
+      passed: false,
+      dropDurationSec,
+      dropPercent,
+      startPrice: startTick.price,
+      latestPrice: latest.price,
+      reason: `กำลังดิ่งลงต่อเนื่อง ${dropDurationSec.toFixed(1)}/${requiredSeconds} วินาที ($${startTick.price.toFixed(3)}→$${latest.price.toFixed(3)}) — รอครบ ${requiredSeconds} วินาที`,
+    };
+  }
+
+  return {
+    passed: true,
+    dropDurationSec,
+    dropPercent,
+    startPrice: startTick.price,
+    latestPrice: latest.price,
+    reason: `ดิ่งลงต่อเนื่อง ${dropDurationSec.toFixed(1)} วิ ($${startTick.price.toFixed(3)}→$${latest.price.toFixed(3)}, -${dropPercent.toFixed(2)}%)`,
+  };
+};
+
 export interface PullbackAnalysisResult {
   canBuy: boolean;
   sessionHigh: number;
@@ -409,13 +506,15 @@ export interface PullbackAnalysisResult {
  * @param bars - รายการแท่งเทียน 1 นาทีย้อนหลัง (เรียงจากเก่าไปใหม่)
  * @param screenerHigh - ราคาสูงสุดของวันจาก Screener (ใช้เสริมกรณีแท่งเทียนมีไม่ครบทั้งวัน)
  * @param config - ค่าตั้งค่าบอทปัจจุบัน
+ * @param priceTicks - ประวัติราคารายวินาที (ใช้ตรวจเกณฑ์ดิ่งลงต่อเนื่อง 10 วินาที)
  * @returns PullbackAnalysisResult ผลการวิเคราะห์ว่าควรเข้าซื้อหรือไม่ พร้อมเหตุผลและตัวเลข % ย่อตัว
  */
 export const analyzePullbackFromBars = (
   currentPrice: number,
   bars: WebullBarItem[],
   screenerHigh: number,
-  config: BotConfig
+  config: BotConfig,
+  priceTicks?: PriceTickPoint[]
 ): PullbackAnalysisResult => {
   const windowMinutes = Math.max(5, config.peakAvoidWindowMinutes || 30);
   const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 10);
@@ -481,14 +580,11 @@ export const analyzePullbackFromBars = (
     };
   }
 
-  // 4. กฎยืนยันหยุดไหลแล้วค่อยช้อน (Bounce Confirmation): กันรับมีดตก (Falling Knife)
-  //    ต้องเห็นแท่ง 1m ล่าสุดปิดเขียว (close > open) หรือยก Low สูงกว่าแท่งก่อนหน้าและไม่ปิดแดง
-  if (config.enableBounceConfirmation && bars.length >= 2) {
-    const prevBar = bars[bars.length - 2];
-    const lastBar = bars[bars.length - 1];
-    const isGreenCandle = lastBar.close > lastBar.open;
-    const isHigherLowHold = lastBar.low > prevBar.low && currentPrice >= lastBar.open;
-    if (!isGreenCandle && !isHigherLowHold) {
+  // 4. กฎเช็กรายวินาที: ต้องมีการดิ่งลงต่อเนื่องอย่างน้อย 10 วินาทีแล้วจึงตัดสินใจเข้าซื้อ
+  let continuousDropNote = '';
+  if (config.enableBounceConfirmation) {
+    const dropCheck = evaluateContinuousDropSeconds(priceTicks, 10);
+    if (!dropCheck.passed) {
       return {
         canBuy: false,
         sessionHigh,
@@ -496,13 +592,13 @@ export const analyzePullbackFromBars = (
         pullbackFromSessionHighPct,
         pullbackFromWindowHighPct,
         dropLast5mPct,
-        reason: `ยังไม่ยืนยันหยุดไหล (แท่ง 1m ล่าสุดยังแดง $${lastBar.open.toFixed(3)}→$${lastBar.close.toFixed(3)}) — รอแท่งเขียวหรือยก Low ก่อนช้อน`,
+        reason: dropCheck.reason,
       };
     }
+    continuousDropNote = ` | ${dropCheck.reason}`;
   }
 
   const fiveMinNote = dropLast5mPct >= 5 ? ` | 5 นาทีล่าสุดย่อ -${dropLast5mPct.toFixed(1)}%` : '';
-  const bounceNote = config.enableBounceConfirmation ? ' | ยืนยันหยุดไหลแล้ว' : '';
   return {
     canBuy: true,
     sessionHigh,
@@ -510,7 +606,7 @@ export const analyzePullbackFromBars = (
     pullbackFromSessionHighPct,
     pullbackFromWindowHighPct,
     dropLast5mPct,
-    reason: `ผ่านเกณฑ์ย่อตัวทั้ง 2 จุด: ยอดวัน $${sessionHigh.toFixed(3)} (-${pullbackFromSessionHighPct.toFixed(1)}%) และยอด ${windowMinutes} นาที $${windowHigh.toFixed(3)} (-${pullbackFromWindowHighPct.toFixed(1)}%)${fiveMinNote}${bounceNote}`,
+    reason: `ผ่านเกณฑ์ย่อตัวทั้ง 2 จุด: ยอดวัน $${sessionHigh.toFixed(3)} (-${pullbackFromSessionHighPct.toFixed(1)}%) และยอด ${windowMinutes} นาที $${windowHigh.toFixed(3)} (-${pullbackFromWindowHighPct.toFixed(1)}%)${fiveMinNote}${continuousDropNote}`,
   };
 };
 

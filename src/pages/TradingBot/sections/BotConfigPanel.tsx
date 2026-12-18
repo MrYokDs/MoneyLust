@@ -243,12 +243,14 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 <InputLabel sx={{ fontFamily: 'Prompt', fontSize: '0.82rem' }}>รอบเช็กตลาด</InputLabel>
                 <Select
                   label="รอบเช็กตลาด"
-                  value={config.scanIntervalSeconds || 15}
+                  value={config.scanIntervalSeconds || 2}
                   onChange={(e) => onChangeConfig('scanIntervalSeconds', Number(e.target.value))}
                   sx={{ borderRadius: '10px', fontFamily: 'Prompt', fontSize: '0.84rem' }}
                 >
-                  <MenuItem value={10} sx={{ fontFamily: 'Prompt' }}>ทุก 10 วินาที (ไวสุด)</MenuItem>
-                  <MenuItem value={15} sx={{ fontFamily: 'Prompt' }}>ทุก 15 วินาที (แนะนำ)</MenuItem>
+                  <MenuItem value={2} sx={{ fontFamily: 'Prompt' }}>ทุก 2 วินาที (ไวสุด)</MenuItem>
+                  <MenuItem value={5} sx={{ fontFamily: 'Prompt' }}>ทุก 5 วินาที (แนะนำ)</MenuItem>
+                  <MenuItem value={10} sx={{ fontFamily: 'Prompt' }}>ทุก 10 วินาที</MenuItem>
+                  <MenuItem value={15} sx={{ fontFamily: 'Prompt' }}>ทุก 15 วินาที</MenuItem>
                   <MenuItem value={30} sx={{ fontFamily: 'Prompt' }}>ทุก 30 วินาที</MenuItem>
                   <MenuItem value={60} sx={{ fontFamily: 'Prompt' }}>ทุก 1 นาที</MenuItem>
                   <MenuItem value={300} sx={{ fontFamily: 'Prompt' }}>ทุก 5 นาที</MenuItem>
@@ -289,10 +291,10 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 fullWidth
                 size="small"
                 type="number"
-                label="Volume ขั้นต่ำ (เริ่มต้น 1M)"
+                label="Volume ขั้นต่ำ (เริ่มต้น 10k)"
                 disabled={isRunning}
                 value={config.minVolume}
-                onChange={(e) => onChangeConfig('minVolume', parsePositiveNumber(e.target.value, 1_000_000))}
+                onChange={(e) => onChangeConfig('minVolume', parsePositiveNumber(e.target.value, 10_000))}
                 inputProps={{ step: 100000, min: 0 }}
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
@@ -858,7 +860,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               }
               label={
                 <Typography variant="caption" fontFamily="Prompt">
-                  ยืนยันหยุดไหลก่อนช้อน (รอแท่ง 1m เขียว / ยก Low)
+                  เช็กรายวินาที: รอราคาดิ่งลงต่อเนื่อง 10 วินาทีก่อนเข้าซื้อ
                 </Typography>
               }
               sx={{ m: 0 }}

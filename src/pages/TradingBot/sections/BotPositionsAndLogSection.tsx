@@ -375,7 +375,10 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                           </Typography>
                         </TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
-                          {pos.shares.toLocaleString()}
+                          <Box>{pos.shares.toLocaleString()}</Box>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.67rem', display: 'block' }}>
+                            ใช้เงิน {formatCurrency(pos.avgCost * pos.shares, 'USD', false)}
+                          </Typography>
                         </TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.78rem' }}>
                           <Box>{formatCurrency(pos.avgCost, 'USD', false, 36.5, 3)}</Box>
@@ -546,10 +549,22 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                         </TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.74rem', whiteSpace: 'nowrap' }}>
                           <Box>
-                            {trade.shares.toLocaleString()} @ {formatCurrency(trade.price, 'USD', false, 36.5, 3)}
+                            {trade.shares.toLocaleString()} หุ้น @ {formatCurrency(trade.price, 'USD', false, 36.5, 3)}
                           </Box>
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.67rem', display: 'block' }}>
-                            รวม {formatCurrency(totalVal, 'USD', false)} (ค่าธรรมเนียม ${trade.fee.toFixed(2)})
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontSize: '0.71rem',
+                              fontWeight: 700,
+                              color: trade.side === 'BUY' ? 'info.main' : trade.side === 'SELL' ? 'success.main' : 'text.secondary',
+                              display: 'block',
+                            }}
+                          >
+                            {trade.side === 'BUY' ? 'ใช้เงินเข้าซื้อ' : trade.side === 'SELL' ? 'มูลค่าขาย' : 'งบตั้งรอ'}{' '}
+                            {formatCurrency(totalVal, 'USD', false)}
+                            <Box component="span" sx={{ fontWeight: 400, color: 'text.secondary', ml: 0.5 }}>
+                              (ค่าธรรมเนียม ${trade.fee.toFixed(2)})
+                            </Box>
                           </Typography>
                           {trade.feeBreakdown && (
                             <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.61rem', opacity: 0.78, display: 'block' }}>

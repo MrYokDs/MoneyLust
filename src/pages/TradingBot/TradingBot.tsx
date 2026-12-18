@@ -45,6 +45,7 @@ import {
   getPreviousClosePrice,
   isFreshBreakoutCandidate,
   NewsCatalystResult,
+  PriceTickPoint,
   PullbackAnalysisResult,
   replayPositionWithBars,
   selectSafestFallbackCandidate,
@@ -198,6 +199,14 @@ const loadSavedBotConfig = (): BotConfig => {
     parsed.strategyMode = 'hybrid';
     // แปลงค่าช่วงตลาดเดิม (preMarket/1d/afterHours) เป็นโหมดอัตโนมัติ (auto) เว้นแต่ผู้ใช้ล็อก 5m ไว้
     parsed.scanPeriod = parsed.scanPeriod === '5m' ? '5m' : 'auto';
+    // ปรับค่าเริ่มต้น v1.30.0: Volume ขั้นต่ำ 10k, ถือพร้อมกันสูงสุด 4 ตัว, สแกนทุก 2 วินาที (Migrate ครั้งเดียว)
+    const v130DefaultsFlag = 'moneylust_bot_v130_defaults_v1';
+    if (!localStorage.getItem(v130DefaultsFlag)) {
+      parsed.minVolume = 10_000;
+      parsed.maxOpenPositions = 4;
+      parsed.scanIntervalSeconds = 2;
+      localStorage.setItem(v130DefaultsFlag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
@@ -289,6 +298,7 @@ export const TradingBot: React.FC = () => {
   const pendingBuyOrderRef = useRef<PendingBuyOrder | null>(loadSavedPendingBuyOrder());
   const lastAuditLogAtRef = useRef<number>(0);
   const slCooldownMapRef = useRef<Record<string, number>>({});
+  const priceTickHistoryRef = useRef<Record<string, PriceTickPoint[]>>({});
 
   // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
   useEffect(() => {
@@ -941,7 +951,7 @@ export const TradingBot: React.FC = () => {
                   : `SL จริง $${buyRes.position.stopLossPrice.toFixed(3)}`;
               appendLog(
                 'info',
-                `ซื้อถัว ${buyRes.position.symbol} ไม้ ${buyRes.position.tranchesFilled}/${buyRes.position.maxTranches} @ $${buyRes.trade.price.toFixed(3)} (ตามจุด SL เดิม -> ทุนเฉลี่ยใหม่ $${buyRes.position.avgCost.toFixed(3)} | TP ใหม่ $${buyRes.position.takeProfitPrice.toFixed(3)} / ${nextSlLabel})`
+                `ซื้อถัว ${buyRes.position.symbol} ไม้ ${buyRes.position.tranchesFilled}/${buyRes.position.maxTranches} (${buyRes.trade.shares.toLocaleString()} หุ้น @ $${buyRes.trade.price.toFixed(3)} | ใช้เงิน $${buyRes.totalSpent.toFixed(2)} | ทุนเฉลี่ยใหม่ $${buyRes.position.avgCost.toFixed(3)} | TP ใหม่ $${buyRes.position.takeProfitPrice.toFixed(3)} / ${nextSlLabel})`
               );
             } else {
               // กรณีเงินสดไม่พอรับไม้ถัดไปตามขั้นต่ำ -> ตัดขาดทุนจริงตาม SL เพื่อไม่ให้ปล่อยไหลไร้การป้องกัน
@@ -1020,7 +1030,7 @@ export const TradingBot: React.FC = () => {
                 }
                 appendLog(
                   'success',
-                  `✅ คำสั่งตั้งรอ Buy Limit [#${pending.entryRank}] ${pending.symbol} จับคู่สำเร็จ @ $${buyRes.trade.price.toFixed(3)} (${buyRes.trade.shares} หุ้น | แบ่ง ${pending.maxTranches} ไม้ | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)})`
+                  `✅ คำสั่งตั้งรอ Buy Limit [#${pending.entryRank}] ${pending.symbol} จับคู่สำเร็จ @ $${buyRes.trade.price.toFixed(3)} (${buyRes.trade.shares.toLocaleString()} หุ้น | ใช้เงิน $${buyRes.totalSpent.toFixed(2)} | แบ่ง ${pending.maxTranches} ไม้ | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)})`
                 );
               }
             } else {
@@ -1078,6 +1088,16 @@ export const TradingBot: React.FC = () => {
           const currentTotalEquity =
             nextCash + nextPositions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0);
           const topList = res.data.slice(0, config.topRankLimit);
+          // บันทึกประวัติราคารายวินาที (เก็บย้อนหลัง 60 วินาทีต่อหุ้น) เพื่อตรวจเกณฑ์ดิ่งลงต่อเนื่อง 10 วินาที
+          const nowTickMs = Date.now();
+          for (const item of topList) {
+            if (item.price > 0) {
+              const prevTicks = priceTickHistoryRef.current[item.symbol] || [];
+              const pruned = prevTicks.filter((pt) => nowTickMs - pt.ts <= 60_000);
+              pruned.push({ ts: nowTickMs, price: item.price });
+              priceTickHistoryRef.current[item.symbol] = pruned;
+            }
+          }
           let boughtCountThisCycle = 0;
           // แสดง Log รายละเอียดการข้ามหุ้น #1-#10 ทุกๆ 60 วินาที เพื่อไม่ให้ Activity Log ไหลเร็วเกินไปเมื่อสแกนทุก 10-15 วินาที
           const shouldEmitAuditLog = Date.now() - lastAuditLogAtRef.current >= 60_000;
@@ -1231,7 +1251,8 @@ export const TradingBot: React.FC = () => {
                 liveCandidate.price,
                 candidateBars,
                 screenerHigh,
-                config
+                config,
+                priceTickHistoryRef.current[candidate.symbol]
               );
 
               if (!pullback.canBuy) {
@@ -1312,7 +1333,7 @@ export const TradingBot: React.FC = () => {
               }
               appendLog(
                 'success',
-                `เข้าซื้อ ${liveCandidate.symbol} (ปัจจุบัน +${liveCandidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${entryTag}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
+                `เข้าซื้อ ${liveCandidate.symbol} (ปัจจุบัน +${liveCandidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${entryTag}) จำนวน ${buyRes.trade.shares.toLocaleString()} หุ้น @ $${buyRes.trade.price.toFixed(3)} (ใช้เงิน $${buyRes.totalSpent.toFixed(2)}) | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
               );
             }
           }
@@ -1354,7 +1375,7 @@ export const TradingBot: React.FC = () => {
                   noPickSinceRef.current = Date.now();
                   appendLog(
                     'success',
-                    `🛡️ เข้าซื้อ ${safest.stock.symbol} (+${safest.stock.changePercent.toFixed(1)}% -> แบ่ง ${safest.maxTranches} ไม้เท่ากัน${safest.cappedByMarketCap ? ' | คุม 1% MCap' : ''} | ${safest.summaryReason}) จำนวน ${buyRes.trade.shares} หุ้น @ $${buyRes.trade.price.toFixed(3)} | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
+                    `🛡️ เข้าซื้อ ${safest.stock.symbol} (+${safest.stock.changePercent.toFixed(1)}% -> แบ่ง ${safest.maxTranches} ไม้เท่ากัน${safest.cappedByMarketCap ? ' | คุม 1% MCap' : ''} | ${safest.summaryReason}) จำนวน ${buyRes.trade.shares.toLocaleString()} หุ้น @ $${buyRes.trade.price.toFixed(3)} (ใช้เงิน $${buyRes.totalSpent.toFixed(2)}) | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
                   );
                 }
               } else {
@@ -1448,7 +1469,7 @@ export const TradingBot: React.FC = () => {
     };
 
     void runBotCycle(false);
-    const intervalMs = Math.max(10, config.scanIntervalSeconds || 15) * 1000;
+    const intervalMs = Math.max(2, config.scanIntervalSeconds || 2) * 1000;
     const intervalId = window.setInterval(() => {
       void runBotCycle(false);
     }, intervalMs);
