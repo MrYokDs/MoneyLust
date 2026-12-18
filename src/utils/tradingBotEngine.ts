@@ -483,12 +483,12 @@ export const replayPositionWithBars = (
     const barTimeLabel = bar.timestampMs ? dayjs(bar.timestampMs).format('HH:mm') : '';
     const timeSuffix = barTimeLabel ? ` @ ${barTimeLabel}` : '';
 
-    // 0. หากอยู่ในโหมดรอฟื้นจากขาดทุน (ช่วง 1-6 ชม.) และแท่งเทียนเด้งกลับมามีกำไรแตะเป้า +2% -> ส่งคำสั่ง Sell Limit ขายทำกำไร +2% ทันที
+    // 0. หากอยู่ในโหมดรอฟื้นจากขาดทุน (ช่วง 1-3 ชม.) และแท่งเทียนเด้งทะลุสูงกว่าเป้า +2% จริง (>) -> ส่งคำสั่ง Sell Limit ขายทำกำไร +2% ทันที
     if (
       config.enableTimeStop &&
       inLossRecoveryWait &&
       recoveryTargetPrice > 0 &&
-      (bar.high > recoveryTargetPrice || (bar.high >= recoveryTargetPrice && bar.volume > 0))
+      bar.high > recoveryTargetPrice
     ) {
       return {
         decision: {
@@ -530,7 +530,8 @@ export const replayPositionWithBars = (
     }
 
     const hitSL = bar.low <= position.stopLossPrice;
-    const hitTP = bar.high > position.takeProfitPrice || (bar.high >= position.takeProfitPrice && bar.volume > 0);
+    // เข้มงวดสูงสุด: ถือว่า Sell Limit TP ขายออกจริงก็ต่อเมื่อราคาขึ้นไป "สูงกว่า" TP เท่านั้น (bar.high > TP) เพื่อให้มั่นใจว่าวอลุ่มทะลุคิวของเราแล้วจริง
+    const hitTP = bar.high > position.takeProfitPrice;
 
     // 2. กรณีในแท่ง 1 นาทีเดียวกันแตะทั้ง TP และ SL -> เทียบระยะจากราคาเปิด (bar.open) ว่าเหตุการณ์ไหนเกิดก่อน
     if (hitSL && hitTP) {
@@ -1280,9 +1281,9 @@ export const evaluatePositionAction = (
     };
   }
 
-  // 2. ตรวจสอบ Take Profit Limit / Trailing Stop Limit (แม้เข้าไม่ครบทุกไม้ แต่ถึงเป้าแล้วถือว่าจบรอบ ต้องขายทันที)
+  // 2. ตรวจสอบ Take Profit Limit / Trailing Stop Limit (เข้มงวดสูงสุด: ต้องสูงกว่า TP จริง > เพื่อให้มั่นใจว่าคิว Sell Limit แมตช์แล้ว)
   if (config.useTrailingStop) {
-    if (highestPrice >= takeProfitPrice) {
+    if (highestPrice > takeProfitPrice) {
       const trailingLimitPrice = Number((highestPrice * (1 - config.trailingStopPercent / 100)).toFixed(3));
       if (currentPrice <= trailingLimitPrice) {
         return {
@@ -1292,11 +1293,11 @@ export const evaluatePositionAction = (
         };
       }
     }
-  } else if (currentPrice >= takeProfitPrice) {
+  } else if (currentPrice > takeProfitPrice) {
     return {
       action: 'SELL',
       limitPrice: takeProfitPrice,
-      reason: `Sell Limit ถึงเป้ากำไร (ล็อกราคา $${takeProfitPrice.toFixed(3)})${partialNote}`,
+      reason: `Sell Limit ถึงเป้ากำไร (ทะลุเหนือ $${takeProfitPrice.toFixed(3)} ล็อกขายที่ $${takeProfitPrice.toFixed(3)})${partialNote}`,
     };
   }
 

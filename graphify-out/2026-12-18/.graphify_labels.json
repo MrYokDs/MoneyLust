@@ -33,5 +33,7 @@
   "31": "TradingBot/TradingBot.tsx",
   "32": "StockPlanner/StockPlanner.tsx",
   "33": "WebullTokenModal.tsx",
-  "34": "StockPlannerForm.tsx"
+  "34": "StockPlanner/types.ts",
+  "35": "Layout.tsx",
+  "36": "main.tsx"
 }
