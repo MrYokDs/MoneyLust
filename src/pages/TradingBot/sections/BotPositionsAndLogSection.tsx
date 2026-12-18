@@ -318,8 +318,8 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                           </Stack>
                           <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.68rem', display: 'block' }}>
                             เข้าตอน +{pos.entryChangePercent.toFixed(1)}%
-                            {pos.tranchesFilled < pos.maxTranches && pos.trancheTargetPrices?.[pos.tranchesFilled]
-                              ? ` · รับไม้ถัดไป $${pos.trancheTargetPrices[pos.tranchesFilled].toFixed(3)}`
+                            {pos.tranchesFilled < pos.maxTranches
+                              ? ` · รับไม้ถัดไป $${pos.stopLossPrice.toFixed(3)} (ตามแนว SL)`
                               : ''}
                           </Typography>
                         </TableCell>

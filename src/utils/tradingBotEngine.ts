@@ -446,8 +446,15 @@ export const replayPositionWithBars = (
       };
     }
 
-    // 1. ตรวจสอบกรณีราคาเปิดกระโดดหลุดต่ำกว่า Stop Loss (Gap Down) -> Stop-Limit อาจไม่แมตช์ในนาทีนั้น
+    // 1. ตรวจสอบกรณีราคาเปิดกระโดดหลุดต่ำกว่าจุด SL/จุดรับไม้ถัดไป (Gap Down)
     if (bar.open < position.stopLossPrice) {
+      // หากยังรับไม้ถัวไม่ครบ -> ใช้จุด SL เป็นจุดรับ Buy Limit ไม้ถัดไปแทนการตัดขาดทุน!
+      if (position.tranchesFilled < position.maxTranches) {
+        return {
+          decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: Math.min(position.stopLossPrice, bar.open) },
+          updatedPosition: { ...position, currentPrice: bar.open, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
+        };
+      }
       if (pendingBreach && bar.close <= position.stopLossPrice) {
         return {
           decision: {
@@ -470,6 +477,12 @@ export const replayPositionWithBars = (
       const distToSL = Math.abs(bar.open - position.stopLossPrice);
       const distToTP = Math.abs(position.takeProfitPrice - bar.open);
       if (distToSL <= distToTP) {
+        if (position.tranchesFilled < position.maxTranches) {
+          return {
+            decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: position.stopLossPrice },
+            updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
+          };
+        }
         return {
           decision: {
             action: 'SELL',
@@ -491,8 +504,14 @@ export const replayPositionWithBars = (
       }
     }
 
-    // 3. แตะ Stop Loss (ราคาลงผ่าน stopLossPrice แบบปกติ)
+    // 3. แตะจุด SL: หากยังรับไม่ครบทุกไม้ -> ซื้อถัวไม้ถัดไปที่ราคา SL เดิมและขยับ SL ใหม่! หากครบทุกไม้แล้ว -> ตัดขาดทุนจริง
     if (hitSL) {
+      if (position.tranchesFilled < position.maxTranches) {
+        return {
+          decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: position.stopLossPrice },
+          updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
+        };
+      }
       return {
         decision: {
           action: 'SELL',
@@ -1051,9 +1070,14 @@ export const simulateBuyExecution = (
   const takeProfitPrice = Number((newAvgCost * (1 + effectiveTpPct / 100)).toFixed(3));
   const stopLossPrice = Number(Math.max(0.001, newAvgCost * (1 - effectiveSlPct / 100)).toFixed(3));
 
-  const trancheTargetPrices = existingPosition?.trancheTargetPrices
-    ? existingPosition.trancheTargetPrices
+  // แผนราคา Buy Limit ของไม้ถัดไป: ใช้ราคา SL ที่คำนวณใหม่จากต้นทุนเฉลี่ยปัจจุบันเป็นจุดรับไม้ถัดไปเสมอ (ขยับ SL ลงเรื่อยๆ จนกว่าจะครบทุกไม้)
+  const baseTargets = existingPosition?.trancheTargetPrices
+    ? [...existingPosition.trancheTargetPrices]
     : buildDynamicTranchePrices(stock, config);
+  if (nextTrancheNumber < maxTranches) {
+    baseTargets[nextTrancheNumber] = stopLossPrice;
+  }
+  const trancheTargetPrices = baseTargets;
 
   const position: PaperPosition = {
     id: existingPosition ? existingPosition.id : `${stock.symbol}-${Date.now()}`,
@@ -1178,8 +1202,12 @@ export const evaluatePositionAction = (
   const partialNote =
     tranchesFilled < maxTranches ? ` (เข้าจริง ${tranchesFilled}/${maxTranches} ไม้ — ปิดจบรอบและยกเลิกไม้ที่เหลือ)` : '';
 
-  // 1. ตรวจสอบ Stop-Limit (ล็อกขาดทุนตาม % ตัดขาดทุนที่คำนวณจากทุนซื้อ)
+  // 1. ตรวจสอบจุด SL: หากยังรับไม้ถัวไม่ครบ ให้ใช้ราคา SL เป็นจุด Buy Limit รับไม้ถัดไป (แล้วคำนวณ SL ใหม่ขยับลงเรื่อยๆ)
+  //    หากรับครบทุกไม้แล้วจึงจะตัดขาดทุน Sell Limit จริง
   if (currentPrice <= stopLossPrice) {
+    if (tranchesFilled < maxTranches) {
+      return { action: 'BUY_NEXT_TRANCHE', limitPrice: stopLossPrice };
+    }
     return {
       action: 'SELL',
       limitPrice: stopLossPrice,

@@ -870,9 +870,31 @@ export const TradingBot: React.FC = () => {
               remainingPositions.push(buyRes.position);
               newTrades.unshift(buyRes.trade);
               stateChanged = true;
-              appendLog('info', `ซื้อถัว ${buyRes.position.symbol} ไม้ ${buyRes.position.tranchesFilled}/${buyRes.position.maxTranches} @ $${buyRes.trade.price.toFixed(3)} (ต้นทุนใหม่ $${buyRes.position.avgCost.toFixed(3)})`);
+              const nextSlLabel =
+                buyRes.position.tranchesFilled < buyRes.position.maxTranches
+                  ? `รับไม้ถัดไป $${buyRes.position.stopLossPrice.toFixed(3)}`
+                  : `SL จริง $${buyRes.position.stopLossPrice.toFixed(3)}`;
+              appendLog(
+                'info',
+                `ซื้อถัว ${buyRes.position.symbol} ไม้ ${buyRes.position.tranchesFilled}/${buyRes.position.maxTranches} @ $${buyRes.trade.price.toFixed(3)} (ตามจุด SL เดิม -> ทุนเฉลี่ยใหม่ $${buyRes.position.avgCost.toFixed(3)} | TP ใหม่ $${buyRes.position.takeProfitPrice.toFixed(3)} / ${nextSlLabel})`
+              );
             } else {
-              remainingPositions.push(updatedPosition);
+              // กรณีเงินสดไม่พอรับไม้ถัดไปตามขั้นต่ำ -> ตัดขาดทุนจริงตาม SL เพื่อไม่ให้ปล่อยไหลไร้การป้องกัน
+              const { trade, netProceeds } = simulateSellExecution(
+                updatedPosition,
+                decision.limitPrice,
+                `Sell Limit ตัดขาดทุน (งบไม่พอรับไม้ถัวถัดไปที่ $${decision.limitPrice.toFixed(3)})`,
+                config
+              );
+              nextCash = Number((nextCash + netProceeds).toFixed(2));
+              newTrades.unshift(trade);
+              soldSymbolsThisCycle.add(updatedPosition.symbol);
+              stateChanged = true;
+              const plVal = trade.realizedPL ?? 0;
+              appendLog(
+                'error',
+                `ขายตัดขาดทุน ${updatedPosition.symbol} (${updatedPosition.shares} หุ้น @ $${trade.price.toFixed(3)}) เพราะงบไม่พอรับไม้ถัดไป | P/L: ${plVal >= 0 ? '+' : ''}$${plVal.toFixed(2)}`
+              );
             }
           } else {
             remainingPositions.push(updatedPosition);
