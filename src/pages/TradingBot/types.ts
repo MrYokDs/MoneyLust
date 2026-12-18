@@ -141,6 +141,8 @@ export interface PaperTradeRecord {
   slippageCost: number;
   /** ป้ายจำนวนไม้ เช่น ไม้ 1/3 */
   trancheLabel?: string;
+  /** % บวกจากวันก่อนหน้า ณ จังหวะเข้าซื้อไม้แรก */
+  entryChangePercent?: number;
   /** เวลาที่เข้าซื้อครั้งแรก (สำหรับแถว SELL เพื่อเทียบเวลาซื้อ-ขายได้ทันที) */
   boughtAt?: string;
   /** ต้นทุนเฉลี่ยต่อหุ้นตอนขาย (สำหรับแถว SELL) */

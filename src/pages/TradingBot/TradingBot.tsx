@@ -969,6 +969,7 @@ export const TradingBot: React.FC = () => {
                 fee: 0,
                 slippageCost: 0,
                 trancheLabel: `ตั้งรอ ไม้ 1/${pending.maxTranches}`,
+                entryChangePercent: pending.stockSnapshot.changePercent,
                 reason: cancelReason,
                 executedAt: dayjs().format('DD/MM HH:mm:ss'),
               });

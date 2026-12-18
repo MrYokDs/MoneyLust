@@ -1161,6 +1161,7 @@ export const simulateBuyExecution = (
     fee,
     slippageCost,
     trancheLabel: `ไม้ ${nextTrancheNumber}/${maxTranches}`,
+    entryChangePercent: position.entryChangePercent,
     reason,
     executedAt: dayjs().format('DD/MM HH:mm:ss'),
   };
@@ -1210,6 +1211,7 @@ export const simulateSellExecution = (
     fee,
     slippageCost,
     trancheLabel: `ปิด ${position.tranchesFilled}/${position.maxTranches} ไม้`,
+    entryChangePercent: position.entryChangePercent,
     boughtAt: position.openedAt,
     avgCostAtSell: position.avgCost,
     heldMinutes,

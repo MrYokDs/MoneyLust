@@ -3,7 +3,7 @@
  * Section: BotPositionsAndLogSection (แท็บแสดงหุ้นที่ถืออยู่พร้อมปุ่มขายมือ ประวัติคำสั่งซื้อขาย และบันทึกการทำงานสดของบอท)
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Stack,
@@ -15,6 +15,7 @@ import {
   TableRow,
   TableCell,
   TableContainer,
+  TablePagination,
   Chip,
   useTheme,
 } from '@mui/material';
@@ -58,6 +59,48 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
   const subtleBg = isLight ? 'rgba(15, 23, 42, 0.03)' : 'rgba(255, 255, 255, 0.03)';
 
   const [activeTab, setActiveTab] = useState<number>(0);
+  const [posPage, setPosPage] = useState<number>(0);
+  const [posRowsPerPage, setPosRowsPerPage] = useState<number>(10);
+  const [tradePage, setTradePage] = useState<number>(0);
+  const [tradeRowsPerPage, setTradeRowsPerPage] = useState<number>(10);
+
+  // รีเซ็ตหน้าหากจำนวนรายการลดลงจนเกินหน้าปัจจุบัน
+  useEffect(() => {
+    const maxPosPage = Math.max(0, Math.ceil(positions.length / posRowsPerPage) - 1);
+    if (posPage > maxPosPage) setPosPage(maxPosPage);
+  }, [positions.length, posPage, posRowsPerPage]);
+
+  useEffect(() => {
+    const maxTradePage = Math.max(0, Math.ceil(trades.length / tradeRowsPerPage) - 1);
+    if (tradePage > maxTradePage) setTradePage(maxTradePage);
+  }, [trades.length, tradePage, tradeRowsPerPage]);
+
+  /**
+   * สกัดค่า % เข้าซื้อไม้แรกของประวัติเทรด (รองรับทั้งฟิลด์ใหม่ entryChangePercent และดึงจากข้อความเหตุผลเก่า)
+   * 
+   * @param trade - รายการประวัติคำสั่งซื้อขาย
+   * @returns ตัวเลข % ที่เข้าไม้แรก หรือ undefined หากไม่มีข้อมูล
+   */
+  const resolveTradeEntryPercent = (trade: PaperTradeRecord): number | undefined => {
+    if (typeof trade.entryChangePercent === 'number' && Number.isFinite(trade.entryChangePercent)) {
+      return trade.entryChangePercent;
+    }
+    const match = trade.reason?.match(/Top Gainer\s*\+?(-?\d+(?:\.\d+)?)%/i);
+    if (match) {
+      const parsed = parseFloat(match[1]);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    return undefined;
+  };
+
+  const paginatedPositions = positions.slice(
+    posPage * posRowsPerPage,
+    posPage * posRowsPerPage + posRowsPerPage
+  );
+  const paginatedTrades = trades.slice(
+    tradePage * tradeRowsPerPage,
+    tradePage * tradeRowsPerPage + tradeRowsPerPage
+  );
 
   const tabs = [
     { idx: 0, label: `หุ้นที่ถืออยู่ (${positions.length})`, icon: <Briefcase size={15} /> },
@@ -90,6 +133,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
       'ฝั่ง',
       'หุ้น',
       'ไม้',
+      'เข้าไม้แรกตอน (%)',
       'จำนวนหุ้น',
       'ราคา ($)',
       'มูลค่ารวม ($)',
@@ -106,6 +150,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
       t.side === 'CANCELLED' ? 'CANCELLED' : `${t.side} LIMIT`,
       t.symbol,
       t.trancheLabel || '-',
+      resolveTradeEntryPercent(t) !== undefined ? `+${resolveTradeEntryPercent(t)!.toFixed(1)}%` : '-',
       t.shares,
       t.price.toFixed(4),
       (t.totalAmount ?? t.shares * t.price).toFixed(2),
@@ -300,7 +345,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {positions.map((pos) => {
+                  {paginatedPositions.map((pos) => {
                     const pl = (pos.currentPrice - pos.avgCost) * pos.shares;
                     const plPct = pos.avgCost > 0 ? ((pos.currentPrice - pos.avgCost) / pos.avgCost) * 100 : 0;
                     return (
@@ -374,6 +419,30 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
               </Table>
             </TableContainer>
           )}
+          {positions.length > 0 && (
+            <TablePagination
+              component="div"
+              count={positions.length}
+              page={posPage}
+              onPageChange={(_, newPage) => setPosPage(newPage)}
+              rowsPerPage={posRowsPerPage}
+              onRowsPerPageChange={(e) => {
+                setPosRowsPerPage(parseInt(e.target.value, 10));
+                setPosPage(0);
+              }}
+              rowsPerPageOptions={[5, 10, 20, 50]}
+              labelRowsPerPage="แสดงต่อหน้า:"
+              labelDisplayedRows={({ from, to, count }) => `${from}-${to} จาก ${count}`}
+              sx={{
+                borderTop: `1px solid ${borderColor}`,
+                '& .MuiTablePagination-toolbar': { minHeight: 44, px: 1 },
+                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows, & .MuiTablePagination-select': {
+                  fontFamily: 'Prompt',
+                  fontSize: '0.74rem',
+                },
+              }}
+            />
+          )}
         </Box>
       )}
 
@@ -412,8 +481,9 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {trades.map((trade) => {
+                  {paginatedTrades.map((trade) => {
                     const totalVal = trade.totalAmount ?? trade.shares * trade.price;
+                    const entryPct = resolveTradeEntryPercent(trade);
                     return (
                       <TableRow key={trade.id}>
                         <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
@@ -438,9 +508,12 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                               {trade.symbol}
                             </Typography>
                           </Stack>
-                          {trade.trancheLabel && (
+                          {(trade.trancheLabel || entryPct !== undefined) && (
                             <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.66rem', display: 'block' }}>
-                              {trade.trancheLabel}
+                              {trade.trancheLabel || ''}
+                              {entryPct !== undefined
+                                ? `${trade.trancheLabel ? ' · ' : ''}เข้าตอน ${entryPct >= 0 ? '+' : ''}${entryPct.toFixed(1)}%`
+                                : ''}
                             </Typography>
                           )}
                         </TableCell>
@@ -498,6 +571,30 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                 </TableBody>
               </Table>
             </TableContainer>
+          )}
+          {trades.length > 0 && (
+            <TablePagination
+              component="div"
+              count={trades.length}
+              page={tradePage}
+              onPageChange={(_, newPage) => setTradePage(newPage)}
+              rowsPerPage={tradeRowsPerPage}
+              onRowsPerPageChange={(e) => {
+                setTradeRowsPerPage(parseInt(e.target.value, 10));
+                setTradePage(0);
+              }}
+              rowsPerPageOptions={[10, 20, 50, 100]}
+              labelRowsPerPage="แสดงต่อหน้า:"
+              labelDisplayedRows={({ from, to, count }) => `${from}-${to} จาก ${count}`}
+              sx={{
+                borderTop: `1px solid ${borderColor}`,
+                '& .MuiTablePagination-toolbar': { minHeight: 44, px: 1 },
+                '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows, & .MuiTablePagination-select': {
+                  fontFamily: 'Prompt',
+                  fontSize: '0.74rem',
+                },
+              }}
+            />
           )}
         </Box>
       )}
