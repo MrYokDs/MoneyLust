@@ -97,6 +97,44 @@ export const buildDynamicTranchePrices = (
 };
 
 /**
+ * คำนวณระยะย่อตัว (%) สำหรับจุดรับไม้ถัวถัดไปแบบขั้นบันไดตามความร้อนแรง (% บวกตอนเข้าซื้อ / จำนวนไม้ทั้งหมด)
+ * ยิ่งเข้าซื้อตอนหุ้นพุ่ง % สูงมาก แนวรับไม้แรกๆ จะวางลึกกว่าเพื่อความปลอดภัย แล้วค่อยถี่ขึ้นเป็น 10% (หรือค่า SL):
+ * - 5 ไม้ (≥150%): ไม้ 2 รับ -25%, ไม้ 3 รับ -15%, ไม้ 4 รับ -10%, ไม้ 5 รับ -10% -> ครบแล้ว SL จริง -10%
+ * - 4 ไม้ (120%):  ไม้ 2 รับ -20%, ไม้ 3 รับ -15%, ไม้ 4 รับ -10% -> ครบแล้ว SL จริง -10%
+ * - 3 ไม้ (90%):   ไม้ 2 รับ -15%, ไม้ 3 รับ -10% -> ครบแล้ว SL จริง -10%
+ * - 2 ไม้ (60%):   ไม้ 2 รับ -10% -> ครบแล้ว SL จริง -10%
+ * 
+ * @param filledTranches - จำนวนไม้ที่เข้าซื้อไปแล้วปัจจุบัน (1-based)
+ * @param maxTranches - จำนวนไม้ทั้งหมดของหุ้นตัวนี้ (1-5)
+ * @param baseSlPct - เปอร์เซ็นต์ Stop Loss พื้นฐาน (ค่าเริ่มต้น 10%)
+ * @returns เปอร์เซ็นต์ระยะย่อตัวสำหรับจุดรับไม้ถัดไป หรือ SL จริงเมื่อครบทุกไม้แล้ว
+ */
+export const getTrancheStepDropPercent = (
+  filledTranches: number,
+  maxTranches: number,
+  baseSlPct: number
+): number => {
+  if (filledTranches >= maxTranches || maxTranches <= 1) {
+    return baseSlPct;
+  }
+
+  const base = Math.max(1, baseSlPct);
+  let schedule: number[];
+  if (maxTranches >= 5) {
+    schedule = [Math.max(25, base), Math.max(15, base), base, base];
+  } else if (maxTranches === 4) {
+    schedule = [Math.max(20, base), Math.max(15, base), base];
+  } else if (maxTranches === 3) {
+    schedule = [Math.max(15, base), base];
+  } else {
+    schedule = [base];
+  }
+
+  const stepIndex = Math.max(0, filledTranches - 1);
+  return schedule[stepIndex] ?? base;
+};
+
+/**
  * คำนวณ % ตัดขาดทุน (Stop Loss) ที่มีผลจริงสำหรับบอท
  * หากเปิด autoStopLossFromProfit จะคำนวณอัตโนมัติจากกำไรต่อไม้ที่คาดหวังเพื่อรักษากำไร 50% ของไม้ก่อนหน้า
  * 
@@ -1067,8 +1105,11 @@ export const simulateBuyExecution = (
     ? Math.min(baseTpPct, Math.max(0.5, config.largeCapNonTop3TakeProfitPercent || 5))
     : baseTpPct;
   const effectiveSlPct = calculateEffectiveStopLossPercent(config, effectiveTpPct);
+  // หากยังรับไม้ถัวไม่ครบ -> คำนวณจุดรับไม้ถัดไปตามขั้นบันไดความลึก (เช่น 25% -> 15% -> 10%)
+  // หากรับครบทุกไม้แล้ว -> ใช้ SL จริง (baseSlPct = 10%)
+  const activeStepDropPct = getTrancheStepDropPercent(nextTrancheNumber, maxTranches, effectiveSlPct);
   const takeProfitPrice = Number((newAvgCost * (1 + effectiveTpPct / 100)).toFixed(3));
-  const stopLossPrice = Number(Math.max(0.001, newAvgCost * (1 - effectiveSlPct / 100)).toFixed(3));
+  const stopLossPrice = Number(Math.max(0.001, newAvgCost * (1 - activeStepDropPct / 100)).toFixed(3));
 
   // แผนราคา Buy Limit ของไม้ถัดไป: ใช้ราคา SL ที่คำนวณใหม่จากต้นทุนเฉลี่ยปัจจุบันเป็นจุดรับไม้ถัดไปเสมอ (ขยับ SL ลงเรื่อยๆ จนกว่าจะครบทุกไม้)
   const baseTargets = existingPosition?.trancheTargetPrices
