@@ -387,7 +387,14 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                           </Box>
                         </TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.74rem' }}>
-                          <Box sx={{ color: 'success.main' }}>{formatCurrency(pos.takeProfitPrice, 'USD', false, 36.5, 3)}</Box>
+                          <Box sx={{ color: 'success.main' }}>
+                            {formatCurrency(pos.takeProfitPrice, 'USD', false, 36.5, 3)}
+                            {pos.tpHalvedAfterTimeout && (
+                              <Box component="span" sx={{ fontSize: '0.62rem', color: 'warning.main', ml: 0.4 }}>
+                                (½)
+                              </Box>
+                            )}
+                          </Box>
                           <Box sx={{ color: 'error.main' }}>{formatCurrency(pos.stopLossPrice, 'USD', false, 36.5, 3)}</Box>
                         </TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.78rem', color: pl >= 0 ? 'success.main' : 'error.main' }}>

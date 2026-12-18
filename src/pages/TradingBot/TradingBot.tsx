@@ -207,6 +207,13 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.scanIntervalSeconds = 2;
       localStorage.setItem(v130DefaultsFlag, '1');
     }
+    // ปรับค่าเริ่มต้น v1.31.0: เป้ากำไรเริ่มต้น 10% และลดเป้ากำไรครึ่งหนึ่งเมื่อถือเกิน 15 นาทีทำการ (Migrate ครั้งเดียว)
+    const v131TpFlag = 'moneylust_bot_v131_tp10_v1';
+    if (!localStorage.getItem(v131TpFlag)) {
+      parsed.takeProfitPercent = 10;
+      parsed.tpHalfAfterMinutes = 15;
+      localStorage.setItem(v131TpFlag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
@@ -891,6 +898,16 @@ export const TradingBot: React.FC = () => {
             livePrice,
             config
           );
+          if (!pos.tpHalvedAfterTimeout && updatedPosition.tpHalvedAfterTimeout) {
+            stateChanged = true;
+            const halfMin = config.tpHalfAfterMinutes ?? 15;
+            const initPct = pos.initialTakeProfitPercent ?? config.takeProfitPercent;
+            const halvedPct = Number((initPct / 2).toFixed(2));
+            appendLog(
+              'info',
+              `⏱️ ถือ ${pos.symbol} เกิน ${halfMin} นาที -> ลดเป้ากำไรลงครึ่งหนึ่ง (${initPct}% → ${halvedPct}%) | TP ใหม่ $${updatedPosition.takeProfitPrice.toFixed(3)}`
+            );
+          }
           if (
             livePrice !== pos.currentPrice ||
             updatedPosition.pendingStopLossBreached !== pos.pendingStopLossBreached ||

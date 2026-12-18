@@ -44,8 +44,10 @@ export interface BotConfig {
   gridTranches: number;
   /** ระยะย่อตัวต่อไม้ก่อนซื้อถัวเพิ่ม (%) */
   gridDropPercent: number;
-  /** กำไรต่อไม้ที่คาดหวัง (Expected Profit / Take Profit %) */
+  /** กำไรต่อไม้ที่คาดหวัง (Expected Profit / Take Profit %, ค่าเริ่มต้น 10%) */
   takeProfitPercent: number;
+  /** ลดเป้ากำไรที่คาดหวังลงครึ่งหนึ่งเมื่อถือเกินกี่นาทีทำการ (ค่าเริ่มต้น 15 นาที, 0 = ปิด) */
+  tpHalfAfterMinutes: number;
   /** เกณฑ์มูลค่าตลาด (Market Cap) ที่จัดเป็นหุ้นขนาดใหญ่ (USD, ค่าเริ่มต้น $10B) */
   largeCapMarketCapThreshold: number;
   /** เป้ากำไรที่คาดหวัง (%) สำหรับหุ้นขนาดใหญ่ที่ไม่ได้ติด Top 3 ณ จังหวะเข้าซื้อ (ค่าเริ่มต้น 5%) */
@@ -134,8 +136,12 @@ export interface PaperPosition {
   entryRank?: number;
   /** true หากเป็นหุ้นขนาดใหญ่ (Market Cap ≥ เกณฑ์) */
   isLargeCap?: boolean;
-  /** true หากถือเกิน 1 ชม. แล้วยังขาดทุน ทำให้เข้าสู่โหมดรอฟื้น 6 ชม. (เด้งกลับมากำไร +2% ให้ขายออกทันที) */
+  /** true หากถือเกิน 1 ชม. แล้วยังขาดทุน ทำให้เข้าสู่โหมดรอฟื้น 3 ชม. (เด้งกลับมากำไร +2% ให้ขายออกทันที) */
   inLossRecoveryWait?: boolean;
+  /** เป้ากำไรเริ่มต้น (%) ณ ตอนเปิดไม้แรก (เช่น 10% หรือ 5% สำหรับหุ้นใหญ่) */
+  initialTakeProfitPercent?: number;
+  /** true หากถือเกินเวลาที่กำหนด (เช่น 15 นาทีทำการ) และลดเป้ากำไรลงครึ่งหนึ่งแล้ว */
+  tpHalvedAfterTimeout?: boolean;
 }
 
 export interface PaperTradeRecord {
@@ -235,7 +241,8 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   autoDynamicTranches: true,
   gridTranches: 3,
   gridDropPercent: 4,
-  takeProfitPercent: 5,
+  takeProfitPercent: 10,
+  tpHalfAfterMinutes: 15,
   largeCapMarketCapThreshold: 10_000_000_000,
   largeCapNonTop3TakeProfitPercent: 5,
   autoStopLossFromProfit: false,

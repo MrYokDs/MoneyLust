@@ -655,7 +655,21 @@ export const replayPositionWithBars = (
   let runningHighest = Math.max(position.highestPrice || position.avgCost, livePrice);
   let pendingBreach = Boolean(position.pendingStopLossBreached);
   let inLossRecoveryWait = Boolean(position.inLossRecoveryWait);
+  let tpHalvedAfterTimeout = Boolean(position.tpHalvedAfterTimeout);
+  let activeTakeProfitPrice = position.takeProfitPrice;
   let latestBarMs = afterMs;
+
+  // คำนวณราคา TP ลดครึ่งหนึ่งกรณีถือเกินกำหนด (ค่าเริ่มต้น 15 นาทีทำการ: เช่น 10% -> 5%)
+  const tpHalfAfterMinutes = Math.max(0, config.tpHalfAfterMinutes ?? 15);
+  const tpHalfMs = tpHalfAfterMinutes * 60_000;
+  const baseInitialTpPct = position.initialTakeProfitPercent ?? Math.max(0.5, config.takeProfitPercent || 10);
+  const halvedTpPct = Number((baseInitialTpPct / 2).toFixed(2));
+  const halvedTakeProfitPrice = calculateNetTakeProfitPrice(
+    position.shares,
+    position.avgCost,
+    halvedTpPct,
+    config.feePercent
+  );
 
   // คำนวณราคาลิมิตขาย +2% สุทธิหลังหักค่าธรรมเนียมฝั่งขายจริง สำหรับกรณีหุ้นเข้าสู่โหมดรอฟื้นจากขาดทุน (ช่วง 1-3 ชม.)
   const recoveryTpPct = Math.max(0.5, config.lossRecoveryTakeProfitPercent || 2);
@@ -684,6 +698,17 @@ export const replayPositionWithBars = (
   for (const bar of relevantBars) {
     if (bar.timestampMs && bar.timestampMs > latestBarMs) {
       latestBarMs = bar.timestampMs;
+    }
+
+    // หากถือเกินเวลาที่กำหนด (เช่น 15 นาทีทำการ) ณ เวลาของแท่งเทียนนั้น -> ปรับลดเป้ากำไรลงครึ่งหนึ่ง (เช่น 10% -> 5%)
+    if (
+      tpHalfMs > 0 &&
+      !tpHalvedAfterTimeout &&
+      position.openedAtMs &&
+      calculateActiveTradingMs(position.openedAtMs, bar.timestampMs || Date.now()) >= tpHalfMs
+    ) {
+      tpHalvedAfterTimeout = true;
+      activeTakeProfitPrice = halvedTakeProfitPrice;
     }
 
     const barTimeLabel = bar.timestampMs ? dayjs(bar.timestampMs).format('HH:mm') : '';
@@ -739,17 +764,17 @@ export const replayPositionWithBars = (
     // เข้มงวดสูงสุดฝั่งซื้อถัว: Buy Limit ไม้ถัดไปถือว่าซื้อสำเร็จจริงก็ต่อเมื่อราคาลงไป "ต่ำกว่า" ราคาที่ตั้งไว้เท่านั้น (bar.low < limit)
     const hitBuyNextTranche = position.tranchesFilled < position.maxTranches && bar.low < position.stopLossPrice;
     // เข้มงวดสูงสุดฝั่งขาย TP: ถือว่า Sell Limit TP ขายออกจริงก็ต่อเมื่อราคาขึ้นไป "สูงกว่า" TP เท่านั้น (bar.high > TP) เพื่อให้มั่นใจว่าวอลุ่มทะลุคิวของเราแล้วจริง
-    const hitTP = bar.high > position.takeProfitPrice;
+    const hitTP = bar.high > activeTakeProfitPrice;
 
     // 2. กรณีในแท่ง 1 นาทีเดียวกันแตะทั้ง TP และแนว SL/รับไม้ถัดไป -> เทียบระยะจากราคาเปิด (bar.open) ว่าเหตุการณ์ไหนเกิดก่อน
     if ((hitBuyNextTranche || (position.tranchesFilled >= position.maxTranches && hitSL)) && hitTP) {
       const distToSL = Math.abs(bar.open - position.stopLossPrice);
-      const distToTP = Math.abs(position.takeProfitPrice - bar.open);
+      const distToTP = Math.abs(activeTakeProfitPrice - bar.open);
       if (distToSL <= distToTP) {
         if (hitBuyNextTranche) {
           return {
             decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: position.stopLossPrice },
-            updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
+            updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
           };
         }
         return {
@@ -758,17 +783,18 @@ export const replayPositionWithBars = (
             limitPrice: position.stopLossPrice,
             reason: `Sell Limit ตัดขาดทุน (แตะ SL $${position.stopLossPrice.toFixed(3)} ก่อน${timeSuffix})${partialNote}`,
           },
-          updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+          updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
         };
       }
       if (!config.useTrailingStop) {
+        const halfNote = tpHalvedAfterTimeout ? ` [ลดเป้าครึ่งหนึ่ง ${halvedTpPct}%]` : '';
         return {
           decision: {
             action: 'SELL',
-            limitPrice: position.takeProfitPrice,
-            reason: `Sell Limit ทำกำไรสำเร็จ (ราคาทะลุ TP $${position.takeProfitPrice.toFixed(3)}${timeSuffix})${partialNote}`,
+            limitPrice: activeTakeProfitPrice,
+            reason: `Sell Limit ทำกำไรสำเร็จ (ราคาทะลุ TP $${activeTakeProfitPrice.toFixed(3)}${timeSuffix})${halfNote}${partialNote}`,
           },
-          updatedPosition: { ...position, currentPrice: position.takeProfitPrice, highestPrice: Math.max(runningHighest, bar.high), lastEvaluatedAtMs: latestBarMs },
+          updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, currentPrice: activeTakeProfitPrice, highestPrice: Math.max(runningHighest, bar.high), lastEvaluatedAtMs: latestBarMs },
         };
       }
     }
@@ -777,7 +803,7 @@ export const replayPositionWithBars = (
     if (hitBuyNextTranche) {
       return {
         decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: position.stopLossPrice },
-        updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
+        updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
       };
     }
     if (position.tranchesFilled >= position.maxTranches && hitSL) {
@@ -787,7 +813,7 @@ export const replayPositionWithBars = (
           limitPrice: position.stopLossPrice,
           reason: `Sell Limit ตัดขาดทุนสำเร็จ (แตะ SL $${position.stopLossPrice.toFixed(3)}${timeSuffix})${partialNote}`,
         },
-        updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+        updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
       };
     }
 
@@ -795,13 +821,14 @@ export const replayPositionWithBars = (
     if (hitTP) {
       runningHighest = Math.max(runningHighest, bar.high);
       if (!config.useTrailingStop) {
+        const halfNote = tpHalvedAfterTimeout ? ` [ลดเป้าครึ่งหนึ่ง ${halvedTpPct}%]` : '';
         return {
           decision: {
             action: 'SELL',
-            limitPrice: position.takeProfitPrice,
-            reason: `Sell Limit ทำกำไรสำเร็จ (ทะลุ TP $${position.takeProfitPrice.toFixed(3)}${timeSuffix})${partialNote}`,
+            limitPrice: activeTakeProfitPrice,
+            reason: `Sell Limit ทำกำไรสำเร็จ (ทะลุ TP $${activeTakeProfitPrice.toFixed(3)}${timeSuffix})${halfNote}${partialNote}`,
           },
-          updatedPosition: { ...position, currentPrice: position.takeProfitPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+          updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, currentPrice: activeTakeProfitPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
         };
       }
       const trailingLimitPrice = Number((runningHighest * (1 - config.trailingStopPercent / 100)).toFixed(3));
@@ -812,7 +839,7 @@ export const replayPositionWithBars = (
             limitPrice: trailingLimitPrice,
             reason: `Trailing Sell Limit ล็อกกำไร (ที่ $${trailingLimitPrice.toFixed(3)}${timeSuffix})${partialNote}`,
           },
-          updatedPosition: { ...position, currentPrice: trailingLimitPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+          updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, currentPrice: trailingLimitPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
         };
       }
     } else if (bar.high > runningHighest) {
@@ -825,15 +852,28 @@ export const replayPositionWithBars = (
       if (nextPlannedPrice && nextPlannedPrice > 0 && bar.low < nextPlannedPrice) {
         return {
           decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: nextPlannedPrice },
-          updatedPosition: { ...position, currentPrice: livePrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
+          updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, currentPrice: livePrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
         };
       }
     }
   }
 
+  // ตรวจเกณฑ์ลดเป้ากำไรครึ่งหนึ่ง ณ เวลาปัจจุบัน (กรณีถือเกิน 15 นาทีทำการแล้วแต่ยังไม่มีแท่งใหม่)
+  if (
+    tpHalfMs > 0 &&
+    !tpHalvedAfterTimeout &&
+    position.openedAtMs &&
+    calculateActiveTradingMs(position.openedAtMs, Date.now()) >= tpHalfMs
+  ) {
+    tpHalvedAfterTimeout = true;
+    activeTakeProfitPrice = halvedTakeProfitPrice;
+  }
+
   // Fallback เช็กกับราคาตลาดล่าสุด (กรณีไม่มีแท่งเทียนใหม่ในรอบนี้)
   const updatedPosition: PaperPosition = {
     ...position,
+    takeProfitPrice: activeTakeProfitPrice,
+    tpHalvedAfterTimeout,
     currentPrice: livePrice,
     highestPrice: runningHighest,
     lastEvaluatedAtMs: Math.max(latestBarMs, Date.now()),
@@ -1332,9 +1372,13 @@ export const simulateBuyExecution = (
   const isLargeCapNonTop3 = isLargeCap && resolvedRank !== undefined && resolvedRank > 3;
 
   const baseTpPct = Math.max(0.5, config.takeProfitPercent);
-  const effectiveTpPct = isLargeCapNonTop3
-    ? Math.min(baseTpPct, Math.max(0.5, config.largeCapNonTop3TakeProfitPercent || 5))
-    : baseTpPct;
+  const initialTpPct =
+    existingPosition?.initialTakeProfitPercent ??
+    (isLargeCapNonTop3
+      ? Math.min(baseTpPct, Math.max(0.5, config.largeCapNonTop3TakeProfitPercent || 5))
+      : baseTpPct);
+  const tpHalved = Boolean(existingPosition?.tpHalvedAfterTimeout);
+  const effectiveTpPct = tpHalved ? Number((initialTpPct / 2).toFixed(2)) : initialTpPct;
   const effectiveSlPct = calculateEffectiveStopLossPercent(config, effectiveTpPct);
   // หากยังรับไม้ถัวไม่ครบ -> คิดจุดรับไม้ถัดไปจาก "ราคาไม้ล่าสุด (fillPrice)" ตามขั้นบันได (เช่น -25% -> -15% -> -10%) เพื่อไม่ให้ราคาไม้ถัวซ้อนทับกัน
   // หากรับครบทุกไม้แล้ว -> คิด SL จริง (-10%) จาก "ต้นทุนเฉลี่ยรวมทุกไม้ (newAvgCost)"
@@ -1376,6 +1420,8 @@ export const simulateBuyExecution = (
     entryRank: resolvedRank,
     isLargeCap,
     inLossRecoveryWait: existingPosition?.inLossRecoveryWait ?? false,
+    initialTakeProfitPercent: initialTpPct,
+    tpHalvedAfterTimeout: tpHalved,
   };
 
   const largeCapNote = isLargeCapNonTop3 ? ` | หุ้นใหญ่อันดับ #${resolvedRank} เป้า ${effectiveTpPct}%` : '';

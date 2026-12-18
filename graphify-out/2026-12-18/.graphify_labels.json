@@ -1,7 +1,7 @@
 {
   "0": "MoneyLust Project Guidelines & Standards",
-  "1": "stockMath.ts",
-  "2": "StockPlanner/StockPlanner.tsx",
+  "1": "react",
+  "2": "SavedPlans/SavedPlans.tsx",
   "3": "TradingNoteHeaderWidget.tsx",
   "4": "dependencies",
   "5": "package.json",
@@ -10,7 +10,6 @@
   "8": "compilerOptions",
   "9": "githubGistSync.ts",
   "10": "devDependencies",
-  "11": "SavedPlans/SavedPlans.tsx",
   "12": "compilerOptions",
   "13": "webull_quote.py",
   "14": "eslint.config.js",
@@ -23,16 +22,13 @@
   "21": "Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)",
   "22": "rules/graphify.md",
   "23": "workflows/graphify.md",
-  "24": "growthPlanMath.ts",
+  "24": "stockPlannerSlice.ts",
   "25": "scripts",
   "26": "stock-search.js",
   "27": "ref_child_process",
   "28": "_webullCore.d.ts",
-  "29": "InvestmentPlan/InvestmentPlan.tsx",
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
   "31": "TradingBot/TradingBot.tsx",
-  "32": "stockPlannerSlice.ts",
   "33": "WebullTokenModal.tsx",
-  "34": "react",
-  "36": "store/index.ts"
+  "34": "StockPlanner/types.ts"
 }
