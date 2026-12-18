@@ -787,6 +787,57 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
               }
               sx={{ m: 0 }}
             />
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  color="success"
+                  disabled={isRunning}
+                  checked={config.enableBounceConfirmation !== false}
+                  onChange={(e) => onChangeConfig('enableBounceConfirmation', e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant="caption" fontFamily="Prompt">
+                  ยืนยันหยุดไหลก่อนช้อน (รอแท่ง 1m เขียว / ยก Low)
+                </Typography>
+              }
+              sx={{ m: 0 }}
+            />
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  color="info"
+                  disabled={isRunning}
+                  checked={config.enableBlockLateAfterHoursEntry !== false}
+                  onChange={(e) => onChangeConfig('enableBlockLateAfterHoursEntry', e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant="caption" fontFamily="Prompt">
+                  งดเปิดไม้ใหม่ช่วง {config.lateAfterHoursBlockMinutes || 30} นาทีสุดท้ายก่อนปิดตลาด
+                </Typography>
+              }
+              sx={{ m: 0 }}
+            />
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  color="warning"
+                  disabled={isRunning}
+                  checked={Boolean(config.enableSlCooldown)}
+                  onChange={(e) => onChangeConfig('enableSlCooldown', e.target.checked)}
+                />
+              }
+              label={
+                <Typography variant="caption" fontFamily="Prompt">
+                  Cooldown ห้ามซื้อซ้ำหลังโดน SL ไม้สุดท้าย ({config.slCooldownMinutes || 15} นาที)
+                </Typography>
+              }
+              sx={{ m: 0 }}
+            />
           </Stack>
         </Box>
       </Stack>

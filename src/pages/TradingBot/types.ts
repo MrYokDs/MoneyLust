@@ -64,6 +64,16 @@ export interface BotConfig {
   peakAvoidWindowMinutes: number;
   /** ต้องย่อตัวลงมาจากจุดสูงสุดของวัน/ช่วงที่ผ่านมาอย่างน้อยกี่ % ถึงจะเข้าซื้อ (ค่าเริ่มต้น 10%) */
   minPullbackFromHighPercent: number;
+  /** ยืนยันหยุดไหลก่อนช้อนซื้อ (Bounce Confirmation): รอแท่ง 1m ล่าสุดปิดเขียวหรือยก Low สูงกว่าแท่งก่อน (ค่าเริ่มต้นเปิด) */
+  enableBounceConfirmation: boolean;
+  /** งดเปิดไม้ใหม่ช่วง 30 นาทีสุดท้ายก่อนปิดตลาด After-Hours เพื่อกันแรงเทขายปิดพอร์ต (ค่าเริ่มต้นเปิด) */
+  enableBlockLateAfterHoursEntry: boolean;
+  /** จำนวนนาทีสุดท้ายก่อนปิดตลาดที่งดเปิดไม้ใหม่ (ค่าเริ่มต้น 30 นาที) */
+  lateAfterHoursBlockMinutes: number;
+  /** ฟีเจอร์เสริม (ค่าเริ่มต้นปิดอยู่): ห้ามซื้อซ้ำตัวเดิมหลังโดน Stop Loss ไม้สุดท้ายภายใน X นาที */
+  enableSlCooldown: boolean;
+  /** ระยะเวลา Cooldown หลังโดน Stop Loss ไม้สุดท้าย (นาที, ค่าเริ่มต้น 15 นาที) */
+  slCooldownMinutes: number;
   /** เปิดใช้งานเงื่อนไขพิเศษ: หุ้นที่ตลอด AF+PM+Regular ขึ้นไม่เกิน 25% เข้าซื้อได้ทันที (ไม่ต้องรอย่อ) */
   enableFreshNewsBreakout: boolean;
   /** เพดาน % การขึ้นสูงสุดตลอดช่วง AF+PM+Regular ที่ถือว่าเพิ่งเริ่มขึ้น (ค่าเริ่มต้น 25%) */
@@ -229,6 +239,11 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   enablePullbackGuard: true,
   peakAvoidWindowMinutes: 30,
   minPullbackFromHighPercent: 10,
+  enableBounceConfirmation: true,
+  enableBlockLateAfterHoursEntry: true,
+  lateAfterHoursBlockMinutes: 30,
+  enableSlCooldown: false,
+  slCooldownMinutes: 15,
   enableFreshNewsBreakout: true,
   freshBreakoutMaxPercent: 25,
   enableProfitRotationOnNews: true,

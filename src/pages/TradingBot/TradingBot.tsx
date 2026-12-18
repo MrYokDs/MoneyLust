@@ -13,7 +13,12 @@ import dayjs from 'dayjs';
 import { useAppSelector } from '../../store';
 import { getCachedExchangeRate } from '../../utils/exchangeRate';
 import { calculatePortfolioSummary } from '../../utils/stockMath';
-import { checkActiveTradingWindow, getUsMarket23hSessionStatus, getUsMarketSeasonInfo } from '../../utils/usMarketTime';
+import {
+  checkActiveTradingWindow,
+  getUsMarket23hSessionStatus,
+  getUsMarketSeasonInfo,
+  isWithinPreCloseWindow,
+} from '../../utils/usMarketTime';
 import { fetchFinnhubHolidays } from '../../utils/finnhubMarketHolidays';
 import {
   BotRemoteSyncState,
@@ -267,6 +272,7 @@ export const TradingBot: React.FC = () => {
   const fallbackTimerRef = useRef<number | null>(null);
   const pendingBuyOrderRef = useRef<PendingBuyOrder | null>(loadSavedPendingBuyOrder());
   const lastAuditLogAtRef = useRef<number>(0);
+  const slCooldownMapRef = useRef<Record<string, number>>({});
 
   // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
   useEffect(() => {
@@ -851,6 +857,15 @@ export const TradingBot: React.FC = () => {
               soldSymbolsThisCycle.add(updatedPosition.symbol);
               stateChanged = true;
               const plVal = trade.realizedPL ?? 0;
+              // หากโดน Stop Loss ที่ไม้สุดท้าย (ครบทุกไม้แล้ว) ให้บันทึก Cooldown รายตัวไว้ (ทำงานเมื่อเปิดสวิตช์ enableSlCooldown)
+              const isFinalTrancheSl =
+                updatedPosition.tranchesFilled >= updatedPosition.maxTranches &&
+                plVal < 0 &&
+                (decision.reason.includes('ตัดขาดทุน') || decision.reason.includes('SL'));
+              if (isFinalTrancheSl) {
+                const cdMin = Math.max(1, config.slCooldownMinutes || 15);
+                slCooldownMapRef.current[updatedPosition.symbol] = Date.now() + cdMin * 60_000;
+              }
               appendLog(
                 plVal >= 0 ? 'success' : 'error',
                 `ขาย ${updatedPosition.symbol} (${updatedPosition.shares} หุ้น @ $${trade.price.toFixed(3)}) | ${decision.reason} | P/L: ${plVal >= 0 ? '+' : ''}$${plVal.toFixed(2)}`
@@ -988,17 +1003,28 @@ export const TradingBot: React.FC = () => {
           }
         }
 
-        // 2. ตรวจสอบช่วงเวลาเข้าซื้อตามโน้ตเตือนสติ (หากเปิดสวิตช์ไว้)
+        // 2. ตรวจสอบช่วงเวลาเข้าซื้อตามโน้ตเตือนสติ และกฎงดเปิดไม้ใหม่ 30 นาทีสุดท้ายก่อนปิดตลาด After-Hours
         const now = new Date();
         const seasonInfo = getUsMarketSeasonInfo(now);
         const activeWindow = checkActiveTradingWindow(now, seasonInfo);
-        const canEnterNewPosition = !config.useTradingNoteWindow || Boolean(activeWindow);
+        const lateBlockMin = Math.max(5, config.lateAfterHoursBlockMinutes || 30);
+        const latePreClose = config.enableBlockLateAfterHoursEntry
+          ? isWithinPreCloseWindow(lateBlockMin, now)
+          : { isPreClose: false, closeLabel: '' };
+        const canEnterNewPosition = (!config.useTradingNoteWindow || Boolean(activeWindow)) && !latePreClose.isPreClose;
 
         if (!canEnterNewPosition) {
           if (Date.now() - lastWindowNoticeRef.current > 60_000) {
             lastWindowNoticeRef.current = Date.now();
-            const winText = seasonInfo.windows.map((w) => w.timeRange).join(' / ');
-            appendLog('info', `อยู่นอกช่วงเวลาเข้าซื้อตามโน้ต (${winText} น.) — บอทเฝ้าดูแลเฉพาะหุ้นที่ถืออยู่ ${nextPositions.length} ตัว`);
+            if (latePreClose.isPreClose) {
+              appendLog(
+                'info',
+                `⏸️ ช่วง ${lateBlockMin} นาทีสุดท้ายก่อนปิดตลาด (${latePreClose.closeLabel}) — งดเปิดไม้ใหม่กันแรงเทขายปิดพอร์ต (ยังเฝ้าดูแลหุ้นที่ถืออยู่ ${nextPositions.length} ตัวปกติ)`
+              );
+            } else {
+              const winText = seasonInfo.windows.map((w) => w.timeRange).join(' / ');
+              appendLog('info', `อยู่นอกช่วงเวลาเข้าซื้อตามโน้ต (${winText} น.) — บอทเฝ้าดูแลเฉพาะหุ้นที่ถืออยู่ ${nextPositions.length} ตัว`);
+            }
           }
         } else {
           // 3. สแกนเฉพาะ Top N ตัวแรก (ค่าเริ่มต้น 10 ตัวแรก) พร้อมเงื่อนไขพิเศษหุ้นเพิ่งพุ่ง (≤ 25%) + สลับพอร์ตเมื่อมีข่าวดี
@@ -1030,6 +1056,18 @@ export const TradingBot: React.FC = () => {
             // ห้ามซื้อซ้ำตัวที่ยังถืออยู่ หรือเพิ่งปิดขายในรอบเดียวกัน (หากจะเข้าใหม่รอบหน้าต้องเริ่มประเมินเงื่อนไขทั้งหมดใหม่)
             if (nextPositions.some((p) => p.symbol === candidate.symbol) || soldSymbolsThisCycle.has(candidate.symbol)) {
               continue;
+            }
+
+            // กฎเสริม (ปิดอยู่เป็นค่าเริ่มต้น): Cooldown หลังโดน Stop Loss ไม้สุดท้าย (ค่าเริ่มต้น 15 นาที)
+            if (config.enableSlCooldown) {
+              const cdUntil = slCooldownMapRef.current[candidate.symbol] || 0;
+              if (cdUntil > Date.now()) {
+                if (shouldEmitAuditLog && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
+                  const remainMin = Math.ceil((cdUntil - Date.now()) / 60_000);
+                  appendLog('info', `${rankPrefix} -> ข้าม: ติด Cooldown หลังโดน SL ไม้สุดท้าย (รออีก ~${remainMin} นาที)`);
+                }
+                continue;
+              }
             }
 
             // ดึงแท่งเทียน 1m ย้อนหลัง 960 แท่ง (~16 ชม.) เพื่อครอบคลุมยอดสูงสุดตั้งแต่ After-Hours ก่อนหน้า -> Pre-Market -> ตลาดเปิด

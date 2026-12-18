@@ -378,7 +378,28 @@ export const analyzePullbackFromBars = (
     };
   }
 
+  // 4. กฎยืนยันหยุดไหลแล้วค่อยช้อน (Bounce Confirmation): กันรับมีดตก (Falling Knife)
+  //    ต้องเห็นแท่ง 1m ล่าสุดปิดเขียว (close > open) หรือยก Low สูงกว่าแท่งก่อนหน้าและไม่ปิดแดง
+  if (config.enableBounceConfirmation && bars.length >= 2) {
+    const prevBar = bars[bars.length - 2];
+    const lastBar = bars[bars.length - 1];
+    const isGreenCandle = lastBar.close > lastBar.open;
+    const isHigherLowHold = lastBar.low > prevBar.low && currentPrice >= lastBar.open;
+    if (!isGreenCandle && !isHigherLowHold) {
+      return {
+        canBuy: false,
+        sessionHigh,
+        windowHigh,
+        pullbackFromSessionHighPct,
+        pullbackFromWindowHighPct,
+        dropLast5mPct,
+        reason: `ยังไม่ยืนยันหยุดไหล (แท่ง 1m ล่าสุดยังแดง $${lastBar.open.toFixed(3)}→$${lastBar.close.toFixed(3)}) — รอแท่งเขียวหรือยก Low ก่อนช้อน`,
+      };
+    }
+  }
+
   const fiveMinNote = dropLast5mPct >= 5 ? ` | 5 นาทีล่าสุดย่อ -${dropLast5mPct.toFixed(1)}%` : '';
+  const bounceNote = config.enableBounceConfirmation ? ' | ยืนยันหยุดไหลแล้ว' : '';
   return {
     canBuy: true,
     sessionHigh,
@@ -386,7 +407,7 @@ export const analyzePullbackFromBars = (
     pullbackFromSessionHighPct,
     pullbackFromWindowHighPct,
     dropLast5mPct,
-    reason: `ผ่านเกณฑ์ย่อตัวทั้ง 2 จุด: ยอดวัน $${sessionHigh.toFixed(3)} (-${pullbackFromSessionHighPct.toFixed(1)}%) และยอด ${windowMinutes} นาที $${windowHigh.toFixed(3)} (-${pullbackFromWindowHighPct.toFixed(1)}%)${fiveMinNote}`,
+    reason: `ผ่านเกณฑ์ย่อตัวทั้ง 2 จุด: ยอดวัน $${sessionHigh.toFixed(3)} (-${pullbackFromSessionHighPct.toFixed(1)}%) และยอด ${windowMinutes} นาที $${windowHigh.toFixed(3)} (-${pullbackFromWindowHighPct.toFixed(1)}%)${fiveMinNote}${bounceNote}`,
   };
 };
 
@@ -426,9 +447,10 @@ export const replayPositionWithBars = (
     };
   }
 
-  // คัดเฉพาะแท่งเทียนที่เกิดขึ้น "หลัง" เวลาที่บอทส่งคำสั่งหรือตรวจรอบก่อน (เทียบเวลาจริง!)
+  // คัดเฉพาะแท่งเทียน 1m ที่เริ่ม "หลัง" นาทีที่บอทส่งคำสั่งซื้อ/ตรวจรอบก่อน (แก้บั๊ก Lookahead ไม่นับแท่งนาทีเดียวกับที่ซื้อย้อนหลัง!)
+  const minEligibleBarMs = afterMs > 0 ? Math.floor(afterMs / 60_000) * 60_000 + 60_000 : 0;
   const relevantBars = bars
-    .filter((b) => (b.timestampMs ? b.timestampMs >= afterMs - 60_000 : true))
+    .filter((b) => (b.timestampMs ? b.timestampMs >= minEligibleBarMs : true))
     .sort((a, b) => (a.timestampMs || 0) - (b.timestampMs || 0));
 
   let runningHighest = Math.max(position.highestPrice || position.avgCost, livePrice);
