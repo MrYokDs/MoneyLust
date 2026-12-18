@@ -131,7 +131,7 @@ export interface PaperPosition {
 export interface PaperTradeRecord {
   id: string;
   symbol: string;
-  side: 'BUY' | 'SELL';
+  side: 'BUY' | 'SELL' | 'CANCELLED';
   orderType?: 'LIMIT';
   shares: number;
   price: number;

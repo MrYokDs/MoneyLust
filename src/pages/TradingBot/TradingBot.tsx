@@ -957,9 +957,25 @@ export const TradingBot: React.FC = () => {
                 );
               }
             } else {
+              const cancelReason = `ยกเลิกคำสั่งตั้งรอ Buy Limit [#${pending.entryRank}] (ตั้งเมื่อ ${pending.createdAt}) — ราคายังไม่ลงมาแตะ $${pending.limitPrice.toFixed(3)} ในรอบถัดไป`;
+              newTrades.unshift({
+                id: `cancel-${pending.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                symbol: pending.symbol,
+                side: 'CANCELLED',
+                orderType: 'LIMIT',
+                shares: 0,
+                price: pending.limitPrice,
+                totalAmount: 0,
+                fee: 0,
+                slippageCost: 0,
+                trancheLabel: `ตั้งรอ ไม้ 1/${pending.maxTranches}`,
+                reason: cancelReason,
+                executedAt: dayjs().format('DD/MM HH:mm:ss'),
+              });
+              stateChanged = true;
               appendLog(
                 'info',
-                `⏳ ยกเลิกคำสั่งตั้งรอ Buy Limit [#${pending.entryRank}] ${pending.symbol} @ $${pending.limitPrice.toFixed(3)} (ราคายังไม่ลงมาแตะในรอบนี้) — สแกนหาตัวใหม่ต่อ`
+                `⏳ ${cancelReason} — สแกนหาตัวใหม่ต่อ`
               );
             }
           }

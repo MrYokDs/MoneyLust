@@ -103,7 +103,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
     ];
     const rows = trades.map((t) => [
       t.executedAt,
-      `${t.side} LIMIT`,
+      t.side === 'CANCELLED' ? 'CANCELLED' : `${t.side} LIMIT`,
       t.symbol,
       t.trancheLabel || '-',
       t.shares,
@@ -429,9 +429,10 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                           <Stack direction="row" spacing={0.6} alignItems="center">
                             <Chip
                               size="small"
-                              label={`${trade.side} LIMIT`}
-                              color={trade.side === 'BUY' ? 'info' : 'success'}
-                              sx={{ height: 20, fontSize: '0.63rem', fontWeight: 700 }}
+                              label={trade.side === 'CANCELLED' ? 'ยกเลิกคำสั่ง' : `${trade.side} LIMIT`}
+                              color={trade.side === 'BUY' ? 'info' : trade.side === 'SELL' ? 'success' : 'warning'}
+                              variant={trade.side === 'CANCELLED' ? 'outlined' : 'filled'}
+                              sx={{ height: 20, fontSize: '0.63rem', fontWeight: 700, fontFamily: 'Prompt' }}
                             />
                             <Typography variant="body2" fontWeight={700} fontFamily="Prompt" fontSize="0.8rem">
                               {trade.symbol}
