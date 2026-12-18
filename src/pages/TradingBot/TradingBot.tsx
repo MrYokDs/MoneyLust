@@ -1358,13 +1358,24 @@ export const TradingBot: React.FC = () => {
                 );
               }
             } else if (!fallbackTimerRef.current) {
-              // ตั้งคำสั่งรอ Buy Limit ให้หุ้นอันดับต้นๆ ที่ใกล้ผ่านเกณฑ์ย่อตัว (เพื่อตรวจจับคู่ในรอบถัดไป)
+              // ตั้งคำสั่งรอ Buy Limit ให้หุ้นที่ "เข้าใกล้กฎย่อตัว 100% มากที่สุด" (เหลือระยะย่อน้อยที่สุดเพื่อครบเกณฑ์ -10% ทั้ง 2 จุด)
               if (fallbackPool.length > 0 && !pendingBuyOrderRef.current) {
-                const topNear = fallbackPool[0];
                 const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 10);
-                const refHigh = Math.min(topNear.pullback.sessionHigh, topNear.pullback.windowHigh);
-                const targetLimit = Number(Math.max(0.001, refHigh * (1 - minPullbackPct / 100)).toFixed(4));
-                if (targetLimit < topNear.stock.price) {
+                const closestCandidates = fallbackPool
+                  .map((item) => {
+                    const refHigh = Math.min(item.pullback.sessionHigh, item.pullback.windowHigh);
+                    const targetLimit = Number(Math.max(0.001, refHigh * (1 - minPullbackPct / 100)).toFixed(4));
+                    const gapPct =
+                      item.stock.price > 0 ? ((item.stock.price - targetLimit) / item.stock.price) * 100 : 999;
+                    return { item, targetLimit, gapPct };
+                  })
+                  .filter((c) => c.targetLimit < c.item.stock.price && c.gapPct > 0)
+                  .sort((a, b) => a.gapPct - b.gapPct || a.item.entryRank - b.item.entryRank);
+
+                const bestNear = closestCandidates[0];
+                if (bestNear) {
+                  const topNear = bestNear.item;
+                  const targetLimit = bestNear.targetLimit;
                   pendingBuyOrderRef.current = {
                     id: `pend-${topNear.stock.symbol}-${Date.now()}`,
                     symbol: topNear.stock.symbol,
@@ -1382,14 +1393,14 @@ export const TradingBot: React.FC = () => {
                       marketCap: topNear.stock.marketCap,
                       sparkline: topNear.stock.sparkline,
                     },
-                    reason: `ตั้งรอ Buy Limit ย่อครบ -${minPullbackPct}%`,
+                    reason: `ตั้งรอ Buy Limit ตัวใกล้กฎที่สุด (เหลืออีก -${bestNear.gapPct.toFixed(1)}% ครบเกณฑ์ -${minPullbackPct}%)`,
                     createdAt: dayjs().format('HH:mm:ss'),
                     createdAtMs: Date.now(),
                   };
                   persistPendingBuyOrder(pendingBuyOrderRef.current);
                   appendLog(
                     'info',
-                    `📌 ตั้งคำสั่งรอ Buy Limit [#${topNear.entryRank}] ${topNear.stock.symbol} @ $${targetLimit.toFixed(3)} (รอราคาย่อครบ -${minPullbackPct}% — เช็กจับคู่ในรอบถัดไป)`
+                    `📌 ตั้งคำสั่งรอ Buy Limit ตัวใกล้กฎที่สุด [#${topNear.entryRank}] ${topNear.stock.symbol} @ $${targetLimit.toFixed(3)} (เหลืออีก -${bestNear.gapPct.toFixed(1)}% ครบเกณฑ์ -${minPullbackPct}% — เช็กจับคู่ในรอบถัดไป)`
                   );
                 }
               }
