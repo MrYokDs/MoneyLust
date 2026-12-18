@@ -165,6 +165,8 @@ export interface PaperTradeRecord {
   realizedPLPercent?: number;
   reason: string;
   executedAt: string;
+  /** เวอร์ชันของกฎบอท ณ เวลาที่ทำรายการ (เช่น v1.29.0) สำหรับเปรียบเทียบผลทดสอบแต่ละเวอร์ชัน */
+  botVersion?: string;
 }
 
 export interface BotLogEntry {
@@ -172,6 +174,8 @@ export interface BotLogEntry {
   timestamp: string;
   level: 'info' | 'success' | 'warning' | 'error';
   message: string;
+  /** เวอร์ชันของกฎบอท ณ เวลาที่บันทึก Log (เช่น v1.29.0) */
+  botVersion?: string;
 }
 
 /** คำสั่งตั้งรอซื้อ (Pending Buy Limit) สำหรับหุ้นอันดับต้นๆ ที่ใกล้ผ่านเกณฑ์ย่อตัว รอเช็กจับคู่ในรอบถัดไป */

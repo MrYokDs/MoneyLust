@@ -144,6 +144,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
       'ระยะเวลาถือ (นาที)',
       'กำไร/ขาดทุน ($)',
       'กำไร/ขาดทุน (%)',
+      'เวอร์ชันกฎบอท',
       'เหตุผล',
     ];
     const rows = trades.map((t) => [
@@ -162,6 +163,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
       t.heldMinutes !== undefined ? t.heldMinutes : '-',
       t.realizedPL !== undefined ? t.realizedPL.toFixed(2) : '-',
       t.realizedPLPercent !== undefined ? `${t.realizedPLPercent.toFixed(2)}%` : '-',
+      t.botVersion || '-',
       `"${(t.reason || '').replace(/"/g, '""')}"`,
     ]);
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
@@ -183,7 +185,9 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
    */
   const handleExportActivityLogs = (): void => {
     if (logs.length === 0) return;
-    const lines = logs.map((l) => `[${l.timestamp}] [${l.level.toUpperCase()}] ${l.message}`);
+    const lines = logs.map(
+      (l) => `[${l.timestamp}]${l.botVersion ? ` [${l.botVersion}]` : ''} [${l.level.toUpperCase()}] ${l.message}`
+    );
     const content = '\uFEFF' + lines.join('\n');
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -489,7 +493,28 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                     return (
                       <TableRow key={trade.id}>
                         <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', whiteSpace: 'nowrap' }}>
-                          <Box>{trade.executedAt}</Box>
+                          <Box>
+                            {trade.executedAt}
+                            {trade.botVersion && (
+                              <Typography
+                                component="span"
+                                variant="caption"
+                                sx={{
+                                  ml: 0.6,
+                                  px: 0.55,
+                                  py: 0.1,
+                                  borderRadius: '4px',
+                                  fontSize: '0.6rem',
+                                  fontFamily: 'monospace',
+                                  fontWeight: 700,
+                                  backgroundColor: isLight ? 'rgba(99, 102, 241, 0.1)' : 'rgba(139, 92, 246, 0.18)',
+                                  color: isLight ? '#4f46e5' : '#c4b5fd',
+                                }}
+                              >
+                                {trade.botVersion}
+                              </Typography>
+                            )}
+                          </Box>
                           {trade.side === 'SELL' && trade.boughtAt && (
                             <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.66rem', display: 'block' }}>
                               ซื้อ: {trade.boughtAt}
@@ -634,6 +659,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                     sx={{ fontFamily: 'monospace', fontSize: '0.72rem', color: 'text.secondary', flexShrink: 0 }}
                   >
                     [{entry.timestamp}]
+                    {entry.botVersion ? ` [${entry.botVersion}]` : ''}
                   </Typography>
                   <Typography
                     variant="caption"

@@ -30,6 +30,7 @@ import {
   pushBotRemoteState,
 } from '../../utils/botRemoteSync';
 import { GIST_CONFIG_CHANGED_EVENT } from '../../utils/githubGistSync';
+import { APP_VERSION } from '../../utils/version';
 import {
   fetchWebullIntradayBars,
   fetchWebullScreener,
@@ -367,6 +368,7 @@ export const TradingBot: React.FC = () => {
         timestamp: dayjs().format('HH:mm:ss'),
         level,
         message,
+        botVersion: `v${APP_VERSION}`,
       },
       ...prev.slice(0, 299),
     ]);
@@ -588,7 +590,7 @@ export const TradingBot: React.FC = () => {
     isRunningRef.current = next;
     if (next) {
       lastWindowNoticeRef.current = 0;
-      appendLog('success', `เปิดบอทแล้ว (Top ${config.topRankLimit} Gainers | โหมด ${config.strategyMode.toUpperCase()} | เป้ากำไร +${config.takeProfitPercent}%)`);
+      appendLog('success', `เปิดบอทแล้ว [กฎ v${APP_VERSION}] (Top ${config.topRankLimit} Gainers | โหมด ${config.strategyMode.toUpperCase()} | เป้ากำไรสุทธิ +${config.takeProfitPercent}% / SL -${config.stopLossPercent}%)`);
       enqueueSnackbar('เปิดบอทเทรดจำลองแล้ว — เริ่มทำงานทันที', { variant: 'success' });
     } else {
       appendLog('warning', 'หยุดการทำงานบอทชั่วคราวแล้ว');
@@ -1033,6 +1035,7 @@ export const TradingBot: React.FC = () => {
                 entryChangePercent: pending.stockSnapshot.changePercent,
                 reason: cancelReason,
                 executedAt: dayjs().format('DD/MM HH:mm:ss'),
+                botVersion: `v${APP_VERSION}`,
               });
               stateChanged = true;
               appendLog(

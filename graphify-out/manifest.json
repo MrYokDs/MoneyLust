@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797574047.9106002,
-    "seen": 1797574085.2424662,
-    "ast_hash": "2ab2dc76709e49262410c884651c5867",
+    "mtime": 1797574907.3328283,
+    "seen": 1797574969.2288926,
+    "ast_hash": "c7fbecb2bb44bd5b40b009157b8380d0",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797561885.1896505,
-    "seen": 1797562138.6472127,
-    "ast_hash": "96103d9feb199948c9aed6725f6d17a1",
+    "mtime": 1797574907.2573483,
+    "seen": 1797574969.2289457,
+    "ast_hash": "23f3d875fffa81a2027f265c7be3b5d9",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotPositionsAndLogSection.tsx": {
-    "mtime": 1797562097.052205,
-    "seen": 1797562138.6472166,
-    "ast_hash": "481e5577bd0dc0b2ddd93bd41c603973",
+    "mtime": 1797574907.2903044,
+    "seen": 1797574969.2289486,
+    "ast_hash": "f3f737b83eeedbec90b4d03d34abc71a",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/PaperPortfolioCards.tsx": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/types.ts": {
-    "mtime": 1797562096.971661,
-    "seen": 1797562138.6472192,
-    "ast_hash": "835fe98e2f4973051d5222fa334de858",
+    "mtime": 1797574907.1728969,
+    "seen": 1797574969.2289505,
+    "ast_hash": "a4798f6c3c3459ee19a5ab2a9cb292d4",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "src/utils/tradingBotEngine.ts": {
-    "mtime": 1797574047.8799949,
-    "seen": 1797574085.242537,
-    "ast_hash": "4ae1cd91701d0e34c6a9dbb22d925c7e",
+    "mtime": 1797574907.218387,
+    "seen": 1797574969.2289643,
+    "ast_hash": "c7651d7019e3fb49cf0013a1f092f096",
     "semantic_hash": ""
   },
   "api/webull/bars.ts": {

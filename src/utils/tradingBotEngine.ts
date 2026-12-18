@@ -12,6 +12,7 @@
 import dayjs from 'dayjs';
 import { calculateStopLossLevels } from './stockMath';
 import { calculateActiveTradingMs, isWithinPreCloseWindow } from './usMarketTime';
+import { APP_VERSION } from './version';
 import { fetchWebullStockNews, ScreenerStockItem, WebullBarItem } from './webullService';
 import { BotConfig, PaperPosition, PaperTradeRecord } from '../pages/TradingBot/types';
 
@@ -1301,6 +1302,7 @@ export const simulateBuyExecution = (
     entryChangePercent: position.entryChangePercent,
     reason,
     executedAt: dayjs().format('DD/MM HH:mm:ss'),
+    botVersion: `v${APP_VERSION}`,
   };
 
   return { position, trade, totalSpent };
@@ -1357,6 +1359,7 @@ export const simulateSellExecution = (
     realizedPLPercent,
     reason,
     executedAt: dayjs().format('DD/MM HH:mm:ss'),
+    botVersion: `v${APP_VERSION}`,
   };
 
   return { trade, netProceeds };
