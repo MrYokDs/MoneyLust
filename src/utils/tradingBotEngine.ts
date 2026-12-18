@@ -482,6 +482,8 @@ export const evaluateContinuousDropSeconds = (
 
 export interface PullbackAnalysisResult {
   canBuy: boolean;
+  /** true หากราคาร่วงจากยอดวันลึกเกิน -65% (ความเสี่ยงไส้เทียนปั่นผิดปกติ / Pre-T12 — ห้ามเข้าซื้อแม้ในโหมดสำรอง 1 นาที) */
+  isAbnormalCrashRisk?: boolean;
   sessionHigh: number;
   windowHigh: number;
   pullbackFromSessionHighPct: number;
@@ -534,6 +536,20 @@ export const analyzePullbackFromBars = (
     windowHigh > 0 ? Number((((windowHigh - currentPrice) / windowHigh) * 100).toFixed(2)) : 0;
   const dropLast5mPct =
     high5m > 0 ? Number((((high5m - currentPrice) / high5m) * 100).toFixed(2)) : 0;
+
+  // 0. กฎกันความเสี่ยง Pre-T12 / ไส้เทียนปั่นผิดปกติ: ห้ามซื้อหุ้นที่ร่วงจากยอดสูงสุดของวันลึกเกิน -65% ทุกกรณี (เช่น CNEY ยอด $13.77 -> $3.96 = -71.2%)
+  if (pullbackFromSessionHighPct > 65) {
+    return {
+      canBuy: false,
+      isAbnormalCrashRisk: true,
+      sessionHigh,
+      windowHigh,
+      pullbackFromSessionHighPct,
+      pullbackFromWindowHighPct,
+      dropLast5mPct,
+      reason: `ความเสี่ยง Pre-T12 / ปั่นผิดปกติ: ร่วงจากยอดวันลึก -${pullbackFromSessionHighPct.toFixed(1)}% (> 65%) — บล็อกทุกกรณี`,
+    };
+  }
 
   // 1. ห้ามซื้อหากราคาปัจจุบันยังอยู่ใกล้ยอดดอยรอบ 30 นาทีที่ผ่านมา (ภายใน 15% จากยอด)
   if (currentPrice > windowHigh * peakAvoidRatio) {
@@ -934,9 +950,11 @@ const SPECULATIVE_NEWS_KEYWORDS = [
   'top gainer', 'reverse split',
 ];
 
-/** ข่าวร้ายวิกฤตระดับทำลายพื้นฐาน — บล็อกการเข้าซื้อทุกกรณี */
+/** ข่าวร้ายวิกฤตระดับทำลายพื้นฐานและประวัติเสี่ยง Nasdaq T12/เพิกถอน — บล็อกการเข้าซื้อทุกกรณี */
 const CRITICAL_BAD_NEWS_KEYWORDS = [
   'bankruptcy', 'chapter 11', 'delist', 'delisting', 'nasdaq deficiency',
+  'deficiency notice', 'minimum bid price', 'nasdaq compliance', 'non-compliance',
+  'hearings panel', 'trading suspension',
   'lawsuit', 'class action', 'sec investigation', 'sec probe', 'fraud',
   'clinical hold', 'failed trial',
 ];
@@ -1019,19 +1037,22 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
   };
 
   const articles: NormalizedArticle[] = [];
+  const allFetchedForCriticalScan: NormalizedArticle[] = [];
 
   // ชั้นที่ 1: ดึงข่าวจาก Webull News API ก่อน
   const webullRes = await fetchWebullStockNews(symbol);
   if (webullRes.success && webullRes.items.length > 0) {
     for (const item of webullRes.items) {
-      if (item.publishedTimestamp > 0 && item.publishedTimestamp < cutoffSec) continue;
-      articles.push({
+      const norm: NormalizedArticle = {
         title: item.title,
         combinedText: `${item.title} ${item.summary}`,
         publishTime: item.publishedTimestamp,
         sentiment: item.sentiment,
         source: 'Webull',
-      });
+      };
+      allFetchedForCriticalScan.push(norm);
+      if (item.publishedTimestamp > 0 && item.publishedTimestamp < cutoffSec) continue;
+      articles.push(norm);
     }
   }
 
@@ -1047,18 +1068,41 @@ export const fetchPositiveNewsCatalyst = async (symbol: string): Promise<NewsCat
         for (const item of newsList) {
           const title = String(item?.title || '').trim();
           const publishTime = Number(item?.providerPublishTime || 0);
-          if (!title || (publishTime > 0 && publishTime < cutoffSec)) continue;
-          articles.push({
+          if (!title) continue;
+          const norm: NormalizedArticle = {
             title,
             combinedText: title,
             publishTime,
             sentiment: 'NEUTRAL',
             source: 'Yahoo',
-          });
+          };
+          allFetchedForCriticalScan.push(norm);
+          if (publishTime > 0 && publishTime < cutoffSec) continue;
+          articles.push(norm);
         }
       }
     } catch {
       // ignore fallback error
+    }
+  }
+
+  // ตรวจจับข่าวร้ายวิกฤต / ประวัติเสี่ยง Nasdaq Compliance (Pre-T12) จากข่าวที่ดึงได้ทั้งหมด (ไม่จำกัดแค่ 24 ชม.)
+  for (const art of allFetchedForCriticalScan) {
+    const verdict = classifyNewsHeadline(art.combinedText, art.sentiment);
+    if (verdict.category === 'CRITICAL_BAD') {
+      const criticalRes: NewsCatalystResult = {
+        category: 'CRITICAL_BAD',
+        hasPositiveNews: false,
+        isCriticalBadNews: true,
+        isOfferingOrSoftBadNews: false,
+        isBadNews: true,
+        source: art.source,
+        headline: art.title,
+        matchedKeyword: verdict.keyword,
+        labelThai: `ข่าวร้ายวิกฤต [${art.source}] (${verdict.keyword})`,
+      };
+      newsResultCache.set(cleanKey, { expiresAt: Date.now() + NEWS_CACHE_TTL_MS, result: criticalRes });
+      return criticalRes;
     }
   }
 

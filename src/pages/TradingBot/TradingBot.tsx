@@ -1428,8 +1428,8 @@ export const TradingBot: React.FC = () => {
                     `${liveRankPrefix} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / 30น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%) -> ข้าม: ${pullback.reason}`
                   );
                 }
-                // เก็บเข้ากลุ่มสำรอง (ผ่าน Volume/งบ/กฎ Penny แล้ว แค่ยังไม่ย่อครบ 100%)
-                if (hasFreeSlot && nextCash >= 10) {
+                // เก็บเข้ากลุ่มสำรอง (ผ่าน Volume/งบ/กฎ Penny และไม่ติดความเสี่ยงปั่นผิดปกติร่วง > 65% จากยอดวัน)
+                if (hasFreeSlot && nextCash >= 10 && !pullback.isAbnormalCrashRisk) {
                   fallbackPool.push({
                     stock: liveCandidate,
                     entryRank: candidateRank,
