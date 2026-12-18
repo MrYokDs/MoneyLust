@@ -1161,7 +1161,7 @@ export const TradingBot: React.FC = () => {
             news?: NewsCatalystResult;
           }> = [];
 
-          // ดึงแท่งเทียน 1m ของ Top N พร้อมกันแบบขนาน (Promise.all) เพื่อลดเวลารอจาก ~30 วินาที เหลือ ~2 วินาที (และใช้แคช 55 วินาทีต่อหุ้น)
+          // ดึงแท่งเทียน 1m ของ Top N แบบแบ่งชุดทีละ 4 ตัว (คุม Burst ≤ 5 req/วิ กัน Webull 429 และไม่หน่วงถ้าติดแคช 55 วิ)
           if (config.enablePullbackGuard || config.enableFreshNewsBreakout) {
             const symbolsToPrefetch = topList
               .filter(
@@ -1170,7 +1170,15 @@ export const TradingBot: React.FC = () => {
                   !soldSymbolsThisCycle.has(c.symbol)
               )
               .map((c) => c.symbol);
-            await Promise.all(symbolsToPrefetch.map((sym) => fetchWebullIntradayBars(sym, 960)));
+            const BATCH_SIZE = 4;
+            for (let i = 0; i < symbolsToPrefetch.length; i += BATCH_SIZE) {
+              const batch = symbolsToPrefetch.slice(i, i + BATCH_SIZE);
+              const t0 = Date.now();
+              await Promise.all(batch.map((sym) => fetchWebullIntradayBars(sym, 960)));
+              if (i + BATCH_SIZE < symbolsToPrefetch.length && Date.now() - t0 > 50) {
+                await new Promise((resolve) => window.setTimeout(resolve, 350));
+              }
+            }
           }
 
           for (let rankIdx = 0; rankIdx < topList.length; rankIdx++) {
@@ -1412,13 +1420,23 @@ export const TradingBot: React.FC = () => {
                 persistPendingBuyOrder(null);
               }
 
-              // ดึงข่าวของหุ้นในกลุ่มสำรองพร้อมกันแบบขนาน (Promise.all) เพื่อไม่ให้ค้างรอทีละตัว
-              const enrichedPool = await Promise.all(
-                fallbackPool.map(async (item) => ({
-                  ...item,
-                  news: item.news || (await fetchPositiveNewsCatalyst(item.stock.symbol)),
-                }))
-              );
+              // ดึงข่าวของหุ้นในกลุ่มสำรองแบบแบ่งชุดทีละ 4 ตัว (คุม Burst กัน 429 และไม่หน่วงถ้าติดแคช 2 นาที)
+              const enrichedPool: Array<(typeof fallbackPool)[number] & { news: NewsCatalystResult }> = [];
+              const NEWS_BATCH_SIZE = 4;
+              for (let i = 0; i < fallbackPool.length; i += NEWS_BATCH_SIZE) {
+                const batch = fallbackPool.slice(i, i + NEWS_BATCH_SIZE);
+                const t0 = Date.now();
+                const resolvedBatch = await Promise.all(
+                  batch.map(async (item) => ({
+                    ...item,
+                    news: item.news || (await fetchPositiveNewsCatalyst(item.stock.symbol)),
+                  }))
+                );
+                enrichedPool.push(...resolvedBatch);
+                if (i + NEWS_BATCH_SIZE < fallbackPool.length && Date.now() - t0 > 50) {
+                  await new Promise((resolve) => window.setTimeout(resolve, 350));
+                }
+              }
 
               const safest = selectSafestFallbackCandidate(enrichedPool, config);
               if (safest) {
