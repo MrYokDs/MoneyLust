@@ -1012,13 +1012,14 @@ export const TradingBot: React.FC = () => {
         }
         nextPositions = remainingPositions;
 
-        // 1.5 ตรวจสอบคำสั่งตั้งรอ Buy Limit จากรอบก่อน (รวมกรณีหยุดบอทแล้วเปิดต่อ — ดึงแท่งย้อนหลังกลับไปถึงเวลาที่ตั้งคำสั่งไว้!)
+        // 1.5 ตรวจสอบคำสั่งตั้งรอ Buy Limit จากรอบก่อน (เปิดค้างไว้เช็กจับคู่ทุก 2 วินาที จนกว่าจะจับคู่ได้หรือครบกำหนด 1 นาทีก่อนบังคับซื้อ)
         if (pendingBuyOrderRef.current && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
           const pending = pendingBuyOrderRef.current;
-          pendingBuyOrderRef.current = null;
-          persistPendingBuyOrder(null);
 
-          if (!nextPositions.some((p) => p.symbol === pending.symbol) && !soldSymbolsThisCycle.has(pending.symbol)) {
+          if (nextPositions.some((p) => p.symbol === pending.symbol) || soldSymbolsThisCycle.has(pending.symbol)) {
+            pendingBuyOrderRef.current = null;
+            persistPendingBuyOrder(null);
+          } else {
             const pendGapMinutes = Math.ceil(Math.max(0, Date.now() - pending.createdAtMs) / 60_000) + 10;
             const pendReplayCount = Math.min(1200, Math.max(replayBarCount, pendGapMinutes));
             const pendBarsRes = await fetchWebullIntradayBars(pending.symbol, pendReplayCount);
@@ -1032,6 +1033,8 @@ export const TradingBot: React.FC = () => {
             const touchedLimitLive = Boolean(liveScreener && liveScreener.price > 0 && liveScreener.price < pending.limitPrice);
 
             if (touchedLimitInBars || touchedLimitLive) {
+              pendingBuyOrderRef.current = null;
+              persistPendingBuyOrder(null);
               const fillStockObj: ScreenerStockItem = {
                 symbol: pending.symbol,
                 name: pending.name,
@@ -1069,28 +1072,35 @@ export const TradingBot: React.FC = () => {
                 );
               }
             } else {
-              const cancelReason = `ยกเลิกคำสั่งตั้งรอ Buy Limit [#${pending.entryRank}] (ตั้งเมื่อ ${pending.createdAt}) — ราคายังไม่ลงมาแตะ $${pending.limitPrice.toFixed(3)} ในรอบถัดไป`;
-              newTrades.unshift({
-                id: `cancel-${pending.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                symbol: pending.symbol,
-                side: 'CANCELLED',
-                orderType: 'LIMIT',
-                shares: 0,
-                price: pending.limitPrice,
-                totalAmount: 0,
-                fee: 0,
-                slippageCost: 0,
-                trancheLabel: `ตั้งรอ ไม้ 1/${pending.maxTranches}`,
-                entryChangePercent: pending.stockSnapshot.changePercent,
-                reason: cancelReason,
-                executedAt: dayjs().format('DD/MM HH:mm:ss'),
-                botVersion: `v${APP_VERSION}`,
-              });
-              stateChanged = true;
-              appendLog(
-                'info',
-                `⏳ ${cancelReason} — สแกนหาตัวใหม่ต่อ`
-              );
+              // ยกเลิกคำสั่งตั้งรอเฉพาะเมื่อถึงจังหวะครบกำหนด 1 นาทีก่อนบังคับซื้อเท่านั้น (ไม่ยกเลิกระหว่างรอทุก 2 วินาที)
+              const reachedForcedBuyDeadline =
+                forceFallbackCheck ||
+                Date.now() - noPickSinceRef.current >= FALLBACK_WAIT_MS ||
+                Date.now() - pending.createdAtMs >= FALLBACK_WAIT_MS;
+
+              if (reachedForcedBuyDeadline) {
+                pendingBuyOrderRef.current = null;
+                persistPendingBuyOrder(null);
+                const cancelReason = `ยกเลิกคำสั่งตั้งรอ Buy Limit [#${pending.entryRank}] (ตั้งเมื่อ ${pending.createdAt}) — รอครบ 1 นาทีแล้วราคายังไม่ลงต่ำกว่า $${pending.limitPrice.toFixed(3)} ก่อนเข้าโหมดบังคับซื้อ`;
+                newTrades.unshift({
+                  id: `cancel-${pending.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  symbol: pending.symbol,
+                  side: 'CANCELLED',
+                  orderType: 'LIMIT',
+                  shares: 0,
+                  price: pending.limitPrice,
+                  totalAmount: 0,
+                  fee: 0,
+                  slippageCost: 0,
+                  trancheLabel: `ตั้งรอ ไม้ 1/${pending.maxTranches}`,
+                  entryChangePercent: pending.stockSnapshot.changePercent,
+                  reason: cancelReason,
+                  executedAt: dayjs().format('DD/MM HH:mm:ss'),
+                  botVersion: `v${APP_VERSION}`,
+                });
+                stateChanged = true;
+                appendLog('info', `⏳ ${cancelReason}`);
+              }
             }
           }
         }
@@ -1366,6 +1376,10 @@ export const TradingBot: React.FC = () => {
                 window.clearTimeout(fallbackTimerRef.current);
                 fallbackTimerRef.current = null;
               }
+              if (pendingBuyOrderRef.current) {
+                pendingBuyOrderRef.current = null;
+                persistPendingBuyOrder(null);
+              }
               appendLog(
                 'success',
                 `เข้าซื้อ ${liveCandidate.symbol} (ปัจจุบัน +${liveCandidate.changePercent.toFixed(1)}% -> แบ่ง ${check.maxTranches} ไม้เท่ากัน${check.cappedByMarketCap ? ' | คุม 1% MCap' : ''}${entryTag}) จำนวน ${buyRes.trade.shares.toLocaleString()} หุ้น @ $${buyRes.trade.price.toFixed(3)} (ใช้เงิน $${buyRes.totalSpent.toFixed(2)}) | TP $${buyRes.position.takeProfitPrice.toFixed(3)} / SL $${buyRes.position.stopLossPrice.toFixed(3)}`
@@ -1380,6 +1394,10 @@ export const TradingBot: React.FC = () => {
               if (fallbackTimerRef.current) {
                 window.clearTimeout(fallbackTimerRef.current);
                 fallbackTimerRef.current = null;
+              }
+              if (pendingBuyOrderRef.current) {
+                pendingBuyOrderRef.current = null;
+                persistPendingBuyOrder(null);
               }
 
               const enrichedPool = [];
