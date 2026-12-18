@@ -1076,6 +1076,16 @@ export const TradingBot: React.FC = () => {
         }
         nextPositions = remainingPositions;
 
+        // รีเซ็ตตัวจับเวลาโหมดบังคับซื้อ 1 นาทีใหม่เสมอเมื่อพอร์ตเต็มโควต้า หรือเพิ่งขายหุ้นออกไปในรอบนี้
+        // เพื่อไม่ให้เวลาค้างสะสมจากตอนถือเต็มโควต้ามาทำให้บังคับซื้อทันทีใน 2-3 วินาทีหลังขาย!
+        if (nextPositions.length >= config.maxOpenPositions || soldSymbolsThisCycle.size > 0) {
+          noPickSinceRef.current = Date.now();
+          if (fallbackTimerRef.current) {
+            window.clearTimeout(fallbackTimerRef.current);
+            fallbackTimerRef.current = null;
+          }
+        }
+
         // 1.5 ตรวจสอบคำสั่งตั้งรอ Buy Limit จากรอบก่อน (เปิดค้างไว้เช็กจับคู่ทุก 2 วินาที จนกว่าจะจับคู่ได้หรือครบกำหนด 1 นาทีก่อนบังคับซื้อ)
         if (pendingBuyOrderRef.current && nextPositions.length < config.maxOpenPositions && nextCash >= 10) {
           const pending = pendingBuyOrderRef.current;

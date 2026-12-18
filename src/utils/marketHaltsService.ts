@@ -99,3 +99,4 @@ export const fetchActiveMarketHalts = async (): Promise<Map<string, ActiveHaltIn
     return cachedHaltsMap;
   }
 };
+

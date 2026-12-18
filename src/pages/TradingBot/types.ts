@@ -38,7 +38,7 @@ export interface BotConfig {
   maxMarketCapPercent: number;
   /** จำนวนหุ้นสูงสุดที่ถือครองพร้อมกันได้ */
   maxOpenPositions: number;
-  /** แบ่งไม้อัตโนมัติตาม % เปลี่ยนแปลงจากวันก่อนหน้า (>60%=2 ไม้, >90%=3 ไม้, >120%=4 ไม้, <=60%=1 ไม้) */
+  /** แบ่งไม้อัตโนมัติตาม % เปลี่ยนแปลงจากวันก่อนหน้า (<80% = 1 ไม้, ≥80% = 2 ไม้เท่ากัน) */
   autoDynamicTranches: boolean;
   /** จำนวนไม้แบ่งซื้อแบบกำหนดเอง (ใช้เมื่อปิด autoDynamicTranches) */
   gridTranches: number;

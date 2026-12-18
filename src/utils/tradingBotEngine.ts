@@ -42,16 +42,20 @@ export const getPreviousClosePrice = (stock: ScreenerStockItem): number => {
  * - ขึ้น 90% - 119.9%  -> 3 ไม้ (90%, 60%, 30%)
  * - ขึ้น 120% - 149.9% -> 4 ไม้ (120%, 90%, 60%, 30%)
  * - ขึ้น >= 150%       -> 5 ไม้ (150%, 120%, 90%, 60%, 30%)
+/**
+ * คำนวณจำนวนไม้เข้าซื้อแบบ Dynamic ตาม % เปลี่ยนแปลงของหุ้นจากวันก่อนหน้า
+ * - หากบวกน้อยกว่า +80% -> เข้า 1 ไม้ (ไม่แบ่ง เพื่อให้ขนาดกำไรต่อไม้สมดุลกับ SL)
+ * - หากบวกตั้งแต่ +80% ขึ้นไป -> แบ่ง 2 ไม้เท่ากัน (50% / 50%)
  * 
  * @param changePercent - เปอร์เซ็นต์การเปลี่ยนแปลงของราคาหุ้นเทียบวันก่อนหน้า (%)
  * @param config - ค่าตั้งค่าบอทปัจจุบัน
- * @returns จำนวนไม้ที่ควรแบ่ง (1 ถึง 5 ไม้ หรือค่าที่กำหนดเอง)
+ * @returns จำนวนไม้ที่ควรแบ่ง (1 หรือ 2 ไม้ หรือค่าที่กำหนดเอง)
  */
 export const calculateDynamicTranches = (changePercent: number, config: BotConfig): number => {
   if (!config.autoDynamicTranches) {
     return config.strategyMode === 'momentum' ? 1 : Math.max(1, config.gridTranches);
   }
-  return Math.min(5, Math.max(1, Math.floor(changePercent / 30)));
+  return changePercent >= 80 ? 2 : 1;
 };
 
 /**
@@ -78,23 +82,12 @@ export const buildDynamicTranchePrices = (
     );
   }
 
-  let levelPercents: number[];
-  if (stock.changePercent >= 150) {
-    levelPercents = [stock.changePercent, 120, 90, 60, 30];
-  } else if (stock.changePercent >= 120) {
-    levelPercents = [stock.changePercent, 90, 60, 30];
-  } else if (stock.changePercent >= 90) {
-    levelPercents = [stock.changePercent, 60, 30];
-  } else {
-    // 60% - 89.9%: แบ่ง 2 ไม้ที่ราคาเข้า และ +30%
-    levelPercents = [stock.changePercent, 30];
-  }
-
-  return levelPercents.map((pct, idx) =>
-    idx === 0
-      ? Number(stock.price.toFixed(4))
-      : Number(Math.max(0.001, prevClose * (1 + pct / 100)).toFixed(4))
-  );
+  // แบ่งสูงสุด 2 ไม้ (≥ 80%): ไม้ 1 ราคาเข้าซื้อ, ไม้ 2 แนวรับที่จุด SL (-10% จากไม้ 1)
+  const stepDropPct = Math.max(1, config.stopLossPercent || 10);
+  return [
+    Number(stock.price.toFixed(4)),
+    Number(Math.max(0.001, stock.price * (1 - stepDropPct / 100)).toFixed(4)),
+  ];
 };
 
 /**

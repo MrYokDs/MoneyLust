@@ -1,7 +1,7 @@
-# Graph Report - MoneyLust  (2026-12-18)
+# Graph Report - MoneyLust  (2026-12-19)
 
 ## Corpus Check
-- 133 files · ~179,321 words
+- 133 files · ~179,232 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: .example 1, (none) 1, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `665483b0`
+- Built from commit: `42e140e6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -175,7 +175,7 @@ Nodes (7): 1. ที่มาและบริบท (Context & Origin), 2. เ
 
 ### Community 31 - "tradingBotEngine.ts"
 Cohesion: 0.13
-Nodes (26): 8. สูตรคำนวณค่าธรรมเนียมจริง Webull Thailand และกำไรสุทธิ, ตารางแบ่งไม้และระยะแนวรับแบบขั้นบันได (`calculateDynamicTranches` + `getTrancheStepDropPercent`), buildDynamicTranchePrices(), calculateAffordableShares(), calculateAllowedBudget(), calculateDynamicTranches(), calculateEffectiveStopLossPercent(), calculateNetTakeProfitPrice() (+18 more)
+Nodes (26): 8. สูตรคำนวณค่าธรรมเนียมจริง Webull Thailand และกำไรสุทธิ, ตารางแบ่งไม้และระยะแนวรับ (`calculateDynamicTranches` + `getTrancheStepDropPercent`), buildDynamicTranchePrices(), calculateAffordableShares(), calculateAllowedBudget(), calculateDynamicTranches(), calculateEffectiveStopLossPercent(), calculateNetTakeProfitPrice() (+18 more)
 
 ### Community 32 - "StockPlanner/types.ts"
 Cohesion: 0.17
