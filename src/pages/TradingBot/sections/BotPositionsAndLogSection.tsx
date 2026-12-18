@@ -19,7 +19,7 @@ import {
   Chip,
   useTheme,
 } from '@mui/material';
-import { Briefcase, History, Terminal, Trash2, Download } from 'lucide-react';
+import { Briefcase, History, Terminal, Trash2, Download, GitCommitHorizontal } from 'lucide-react';
 import GlassCard from '../../../components/GlassCard';
 import { formatCurrency } from '../../../utils/stockMath';
 import { BotLogEntry, PaperPosition, PaperTradeRecord } from '../types';
@@ -37,6 +37,8 @@ interface BotPositionsAndLogSectionProps {
   onClearLogs: () => void;
   /** ฟังก์ชันกดขายปิดสถานะหุ้นจำลองด้วยมือ */
   onManualClosePosition: (positionId: string) => void;
+  /** ฟังก์ชันเปิดหน้าต่างบันทึกและเปรียบเทียบประวัติรายเวอร์ชันบน Git */
+  onOpenVersionArchive?: () => void;
 }
 
 /**
@@ -52,6 +54,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
   logs,
   onClearLogs,
   onManualClosePosition,
+  onOpenVersionArchive,
 }) => {
   const theme = useTheme();
   const isLight = theme.palette.mode === 'light';
@@ -253,25 +256,47 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
           })}
         </Box>
 
-        {activeTab === 1 && trades.length > 0 && (
-          <Button
-            size="small"
-            variant="outlined"
-            color="success"
-            startIcon={<Download size={13} />}
-            onClick={handleExportTradesCsv}
-            sx={{
-              fontFamily: 'Prompt',
-              fontSize: '0.74rem',
-              fontWeight: 600,
-              textTransform: 'none',
-              borderRadius: '8px',
-              alignSelf: { xs: 'flex-end', sm: 'center' },
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Export CSV
-          </Button>
+        {activeTab === 1 && (
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ alignSelf: { xs: 'flex-end', sm: 'center' } }}>
+            {onOpenVersionArchive && (
+              <Button
+                size="small"
+                variant="outlined"
+                color="primary"
+                startIcon={<GitCommitHorizontal size={13} />}
+                onClick={onOpenVersionArchive}
+                sx={{
+                  fontFamily: 'Prompt',
+                  fontSize: '0.74rem',
+                  fontWeight: 600,
+                  textTransform: 'none',
+                  borderRadius: '8px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                บันทึก/เทียบเวอร์ชัน (Git)
+              </Button>
+            )}
+            {trades.length > 0 && (
+              <Button
+                size="small"
+                variant="outlined"
+                color="success"
+                startIcon={<Download size={13} />}
+                onClick={handleExportTradesCsv}
+                sx={{
+                  fontFamily: 'Prompt',
+                  fontSize: '0.74rem',
+                  fontWeight: 600,
+                  textTransform: 'none',
+                  borderRadius: '8px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Export CSV
+              </Button>
+            )}
+          </Stack>
         )}
 
         {activeTab === 2 && logs.length > 0 && (

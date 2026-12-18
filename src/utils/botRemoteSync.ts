@@ -7,9 +7,11 @@
  */
 
 import { getGistSyncConfig } from './githubGistSync';
-import { BotConfig, BotLogEntry, PaperAccountState, PendingBuyOrder } from '../pages/TradingBot/types';
+import { BotConfig, BotLogEntry, PaperAccountState, PaperTradeRecord, PendingBuyOrder } from '../pages/TradingBot/types';
 
 const BOT_REMOTE_FILENAME = 'moneylust_bot_state.json';
+const BOT_VERSION_HISTORY_FILENAME = 'moneylust_bot_version_history.json';
+const STORAGE_VERSION_HISTORY_CACHE_KEY = 'moneylust_bot_version_history_cache';
 const STORAGE_DEVICE_ID_KEY = 'moneylust_bot_device_id';
 
 /** ระยะเวลาที่ถือว่าเครื่องหลักยังออนไลน์อยู่ (90 วินาที — เครื่องหลักส่ง Heartbeat ทุก ~30 วิ) */
@@ -211,6 +213,167 @@ export const pushBotRemoteState = async (
     return { success: true, updatedAt: updated?.updated_at || null };
   } catch {
     return { success: false, updatedAt: null };
+  }
+};
+
+export interface BotVersionSnapshot {
+  id: string;
+  /** เวอร์ชันของกฎบอท เช่น v1.32.0 */
+  botVersion: string;
+  /** วันที่และเวลาที่บันทึก (DD/MM/YYYY HH:mm) */
+  savedAt: string;
+  /** Unix timestamp (ms) */
+  savedAtMs: number;
+  /** ชื่ออุปกรณ์ที่กดบันทึก */
+  savedBy: string;
+  /** บันทึกย่อของรอบทดสอบ (ไม่บังคับ) */
+  note?: string;
+  /** สรุปผลการเทรดของรอบนั้นเพื่อเทียบข้ามเวอร์ชันได้ทันที */
+  summary: {
+    initialCash: number;
+    totalEquity: number;
+    netPL: number;
+    netPLPercent: number;
+    totalTrades: number;
+    sellTrades: number;
+    winTrades: number;
+    lossTrades: number;
+    winRatePercent: number;
+    totalFees: number;
+    openPositionsCount: number;
+  };
+  /** ค่าตั้งค่ากฎบอทที่ใช้ในรอบนั้น */
+  config: BotConfig;
+  /** รายการประวัติเทรดทั้งหมดของรอบนั้น */
+  trades: PaperTradeRecord[];
+}
+
+/**
+ * ดึงรายการประวัติการเทรดรายเวอร์ชัน (moneylust_bot_version_history.json) จาก GitHub Gist
+ * 
+ * @returns Promise<{ success: boolean; snapshots: BotVersionSnapshot[]; message?: string }>
+ */
+export const fetchBotVersionHistory = async (): Promise<{
+  success: boolean;
+  snapshots: BotVersionSnapshot[];
+  message?: string;
+}> => {
+  const { token, gistId } = getGistSyncConfig();
+  if (!token || !gistId) {
+    try {
+      const cachedRaw = localStorage.getItem(STORAGE_VERSION_HISTORY_CACHE_KEY);
+      const cached = cachedRaw ? (JSON.parse(cachedRaw) as BotVersionSnapshot[]) : [];
+      return {
+        success: false,
+        snapshots: Array.isArray(cached) ? cached : [],
+        message: 'ยังไม่ได้ตั้งค่า GitHub Gist Sync',
+      };
+    } catch {
+      return { success: false, snapshots: [], message: 'ยังไม่ได้ตั้งค่า GitHub Gist Sync' };
+    }
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/gists/${gistId}?_t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+      },
+    });
+    if (!res.ok) {
+      return { success: false, snapshots: [], message: `GitHub API Error (${res.status})` };
+    }
+
+    const gistData = await res.json();
+    const fileObj = gistData?.files?.[BOT_VERSION_HISTORY_FILENAME];
+    if (!fileObj) {
+      return { success: true, snapshots: [] };
+    }
+
+    let rawContent: string = typeof fileObj.content === 'string' ? fileObj.content : '';
+    if (fileObj.truncated && fileObj.raw_url) {
+      const rawRes = await fetch(
+        `${fileObj.raw_url}${fileObj.raw_url.includes('?') ? '&' : '?'}_t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
+      if (rawRes.ok) {
+        rawContent = await rawRes.text();
+      }
+    }
+
+    const parsed = rawContent ? (JSON.parse(rawContent) as BotVersionSnapshot[]) : [];
+    const list = Array.isArray(parsed) ? parsed : [];
+    try {
+      localStorage.setItem(STORAGE_VERSION_HISTORY_CACHE_KEY, JSON.stringify(list));
+    } catch {
+      // ignore storage quota errors
+    }
+    return { success: true, snapshots: list };
+  } catch (err: any) {
+    return { success: false, snapshots: [], message: err?.message || 'ไม่สามารถเชื่อมต่อ GitHub Gist ได้' };
+  }
+};
+
+/**
+ * บันทึก Snapshot ประวัติการเทรดของกฎเวอร์ชันปัจจุบันลงไฟล์ moneylust_bot_version_history.json บน GitHub Gist
+ * (เก็บย้อนหลังสูงสุด 50 รอบ เพื่อใช้เปรียบเทียบประสิทธิภาพแต่ละเวอร์ชันในอนาคต)
+ * 
+ * @param snapshot - ข้อมูลสรุปผล, ค่าตั้งค่ากฎ และประวัติเทรดของรอบที่ต้องการบันทึก
+ * @returns Promise<{ success: boolean; snapshots: BotVersionSnapshot[]; message?: string }>
+ */
+export const saveBotVersionSnapshotToGit = async (
+  snapshot: BotVersionSnapshot
+): Promise<{
+  success: boolean;
+  snapshots: BotVersionSnapshot[];
+  message?: string;
+}> => {
+  const { token, gistId } = getGistSyncConfig();
+  if (!token || !gistId) {
+    return {
+      success: false,
+      snapshots: [],
+      message: 'กรุณาเชื่อมต่อ GitHub Gist Sync ก่อนบันทึกประวัติลง Git',
+    };
+  }
+
+  try {
+    const existingRes = await fetchBotVersionHistory();
+    const currentList = existingRes.success ? existingRes.snapshots : [];
+    const nextList = [snapshot, ...currentList].slice(0, 50);
+
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+      method: 'PATCH',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        files: {
+          [BOT_VERSION_HISTORY_FILENAME]: {
+            content: JSON.stringify(nextList, null, 2),
+          },
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      return { success: false, snapshots: currentList, message: `บันทึกไม่สำเร็จ (HTTP ${res.status})` };
+    }
+
+    try {
+      localStorage.setItem(STORAGE_VERSION_HISTORY_CACHE_KEY, JSON.stringify(nextList));
+    } catch {
+      // ignore storage quota errors
+    }
+
+    return { success: true, snapshots: nextList };
+  } catch (err: any) {
+    return { success: false, snapshots: [], message: err?.message || 'เกิดข้อผิดพลาดในการบันทึกลง GitHub Gist' };
   }
 };
 

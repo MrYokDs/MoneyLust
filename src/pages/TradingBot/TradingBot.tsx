@@ -64,6 +64,7 @@ import BotHeaderBar from './sections/BotHeaderBar';
 import PaperPortfolioCards from './sections/PaperPortfolioCards';
 import BotConfigPanel from './sections/BotConfigPanel';
 import BotPositionsAndLogSection from './sections/BotPositionsAndLogSection';
+import { BotVersionArchiveDialog } from './sections/BotVersionArchiveDialog';
 import PaperAccountSettingsModal from './sections/PaperAccountSettingsModal';
 
 const STORAGE_BOT_CONFIG_KEY = 'moneylust_paper_bot_config';
@@ -275,6 +276,7 @@ export const TradingBot: React.FC = () => {
   // ค่าเริ่มต้นของบอทต้องเป็น false (ปิดอยู่เสมอจนกว่าผู้ใช้จะกดเปิดเอง)
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [openAccountModal, setOpenAccountModal] = useState<boolean>(false);
+  const [openVersionArchive, setOpenVersionArchive] = useState<boolean>(false);
   const [config, setConfig] = useState<BotConfig>(loadSavedBotConfig);
   const [paperAccount, setPaperAccount] = useState<PaperAccountState>(loadSavedPaperAccount);
   const [logs, setLogs] = useState<BotLogEntry[]>(loadSavedBotLogs);
@@ -1582,6 +1584,7 @@ export const TradingBot: React.FC = () => {
               logs={logs}
               onClearLogs={() => setLogs([])}
               onManualClosePosition={handleManualClosePosition}
+              onOpenVersionArchive={() => setOpenVersionArchive(true)}
             />
           </Grid>
         </Grid>
@@ -1594,6 +1597,17 @@ export const TradingBot: React.FC = () => {
           currentTargetEquity={paperAccount.targetEquity}
           exchangeRate={exchangeRate}
           onSave={handleSaveAccountSettings}
+        />
+
+        {/* 5. หน้าต่างบันทึกและเปรียบเทียบประวัติการเทรดรายเวอร์ชันกฎบอทลง GitHub Gist */}
+        <BotVersionArchiveDialog
+          open={openVersionArchive}
+          onClose={() => setOpenVersionArchive(false)}
+          account={paperAccount}
+          config={config}
+          isRemoteSyncConnected={isRemoteSyncConnected}
+          deviceLabel={myDeviceLabelRef.current}
+          onSavedLog={(msg) => appendLog('success', msg)}
         />
       </Container>
     </Box>
