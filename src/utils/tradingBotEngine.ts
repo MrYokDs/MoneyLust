@@ -241,6 +241,49 @@ export const calculateWebullThailandFee = (
 };
 
 /**
+ * คำนวณราคาขายเป้าหมาย (Take Profit Limit) ที่รับประกันว่า "หลังหักค่าธรรมเนียมฝั่งขายจริงของ Webull Thailand ครบทุกรายการ"
+ * (Commission + VAT 7% + SEC + FINRA TAF + CAT) แล้ว จะได้กำไรสุทธิ (Net Profit) ครบตาม % ที่คาดหวังเป๊ะ (ไม่ขาดหายจากค่าธรรมเนียม)
+ * (หมายเหตุ: avgCost รวมค่าธรรมเนียมฝั่งซื้อเรียบร้อยแล้ว)
+ * 
+ * @param totalShares - จำนวนหุ้นทั้งหมดที่ถืออยู่
+ * @param avgCost - ต้นทุนเฉลี่ยต่อหุ้น (รวมค่าธรรมเนียมฝั่งซื้อแล้ว)
+ * @param targetNetProfitPercent - เปอร์เซ็นต์กำไรสุทธิที่คาดหวังหลังหักค่าธรรมเนียมทั้งหมด (เช่น 5 หรือ 2)
+ * @param commissionPercent - อัตราค่าคอมมิชชัน (%) ค่าเริ่มต้น 0.10%
+ * @returns ราคาขาย Limit (USD ปัดขึ้นทศนิยม 3 ตำแหน่ง) ที่ให้กำไรสุทธิครบตามเป้า
+ */
+export const calculateNetTakeProfitPrice = (
+  totalShares: number,
+  avgCost: number,
+  targetNetProfitPercent: number,
+  commissionPercent: number = 0.1
+): number => {
+  if (totalShares <= 0 || avgCost <= 0) {
+    return Number((avgCost * (1 + targetNetProfitPercent / 100)).toFixed(3));
+  }
+
+  const totalCost = totalShares * avgCost;
+  const requiredNetProceeds = totalCost * (1 + Math.max(0, targetNetProfitPercent) / 100);
+  const sellPctRate = (Math.max(0, commissionPercent) / 100) * 1.07 + 0.0000206;
+  const fixedSellFeeEst =
+    Math.min(8.3, Math.max(0.01, totalShares * 0.000166)) + totalShares * 0.000003 + 0.01;
+
+  const rawPrice = (requiredNetProceeds + fixedSellFeeEst) / (totalShares * Math.max(0.5, 1 - sellPctRate));
+  let candidatePrice = Math.ceil(rawPrice * 1000) / 1000;
+
+  // ตรวจสอบซ้ำด้วยสูตรค่าธรรมเนียมจริง หากยังขาดอีกเล็กน้อยให้ขยับขึ้นทีละ $0.001 จนได้กำไรสุทธิครบ 100%
+  for (let i = 0; i < 5; i++) {
+    const sellFee = calculateWebullThailandFee('SELL', totalShares, candidatePrice, commissionPercent).totalFee;
+    const netProceeds = totalShares * candidatePrice - sellFee;
+    if (netProceeds >= requiredNetProceeds - 0.0001) {
+      break;
+    }
+    candidatePrice = Number((candidatePrice + 0.001).toFixed(3));
+  }
+
+  return Number(candidatePrice.toFixed(3));
+};
+
+/**
  * คำนวณจำนวนหุ้นที่ซื้อได้จริงด้วย Limit Order ตามกฎ Webull (หุ้น < $1.00 ต้องซื้อครบทีละ 100 หุ้น) หลังรวมค่าธรรมเนียม Webull Thailand จริง
  * 
  * @param limitPrice - ราคา Limit ที่ตั้งซื้อ (USD)
@@ -517,19 +560,26 @@ export const replayPositionWithBars = (
   let inLossRecoveryWait = Boolean(position.inLossRecoveryWait);
   let latestBarMs = afterMs;
 
-  // คำนวณราคาลิมิตขาย +2% สำหรับกรณีหุ้นเข้าสู่โหมดรอฟื้นจากขาดทุน (ช่วง 1-6 ชม.)
-  const feeMultiplier = 1 + (config.feePercent || 0) / 100;
+  // คำนวณราคาลิมิตขาย +2% สุทธิหลังหักค่าธรรมเนียมฝั่งขายจริง สำหรับกรณีหุ้นเข้าสู่โหมดรอฟื้นจากขาดทุน (ช่วง 1-3 ชม.)
   const recoveryTpPct = Math.max(0.5, config.lossRecoveryTakeProfitPercent || 2);
-  const recoveryTargetPrice = Number((position.avgCost * feeMultiplier * (1 + recoveryTpPct / 100)).toFixed(3));
+  const recoveryTargetPrice = calculateNetTakeProfitPrice(
+    position.shares,
+    position.avgCost,
+    recoveryTpPct,
+    config.feePercent
+  );
   const profitHoldMs = Math.max(0.25, config.timeStopProfitHours || 1) * 3600_000;
+  const liveSellFee = calculateWebullThailandFee('SELL', position.shares, livePrice, config.feePercent).totalFee;
+  const liveNetProceeds = position.shares * livePrice - liveSellFee;
+  const totalPositionCost = position.shares * position.avgCost;
 
-  // ตรวจว่าหากถือครบ 1 ชม. ทำการ (ไม่นับ Overnight/วันหยุด) แล้วและราคายังขาดทุนอยู่ ให้เข้าสู่โหมดรอฟื้นจากขาดทุน (6 ชม. ทำการ)
+  // ตรวจว่าหากถือครบ 1 ชม. ทำการ (ไม่นับ Overnight/วันหยุด) แล้วและราคายังขาดทุนสุทธิอยู่ ให้เข้าสู่โหมดรอฟื้นจากขาดทุน (3 ชม. ทำการ)
   if (
     config.enableTimeStop &&
     !inLossRecoveryWait &&
     position.openedAtMs &&
     calculateActiveTradingMs(position.openedAtMs, Date.now()) >= profitHoldMs &&
-    livePrice <= position.avgCost * feeMultiplier
+    liveNetProceeds <= totalPositionCost
   ) {
     inLossRecoveryWait = true;
   }
@@ -1191,8 +1241,9 @@ export const simulateBuyExecution = (
   const effectiveSlPct = calculateEffectiveStopLossPercent(config, effectiveTpPct);
   // หากยังรับไม้ถัวไม่ครบ -> คิดจุดรับไม้ถัดไปจาก "ราคาไม้ล่าสุด (fillPrice)" ตามขั้นบันได (เช่น -25% -> -15% -> -10%) เพื่อไม่ให้ราคาไม้ถัวซ้อนทับกัน
   // หากรับครบทุกไม้แล้ว -> คิด SL จริง (-10%) จาก "ต้นทุนเฉลี่ยรวมทุกไม้ (newAvgCost)"
+  // ส่วนราคา TP คำนวณเผื่อค่าธรรมเนียมฝั่งขายจริงของ Webull Thailand ครบทุกรายการเพื่อให้ได้กำไรสุทธิครบตาม % ที่คาดหวังเป๊ะ!
   const activeStepDropPct = getTrancheStepDropPercent(nextTrancheNumber, maxTranches, effectiveSlPct);
-  const takeProfitPrice = Number((newAvgCost * (1 + effectiveTpPct / 100)).toFixed(3));
+  const takeProfitPrice = calculateNetTakeProfitPrice(totalShares, newAvgCost, effectiveTpPct, config.feePercent);
   const slReferencePrice = nextTrancheNumber < maxTranches ? fillPrice : newAvgCost;
   const stopLossPrice = Number(Math.max(0.001, slReferencePrice * (1 - activeStepDropPct / 100)).toFixed(3));
 
@@ -1391,12 +1442,18 @@ export const evaluatePositionAction = (
     const recoveryTpPct = Math.max(0.5, config.lossRecoveryTakeProfitPercent || 2);
     const heldMs = calculateActiveTradingMs(position.openedAtMs, Date.now());
     const heldHrs = (heldMs / 3600_000).toFixed(1);
-    const feeMultiplier = 1 + (config.feePercent || 0) / 100;
-    const netProfitPct = ((currentPrice / feeMultiplier - position.avgCost) / position.avgCost) * 100;
+    const estSellFee = calculateWebullThailandFee('SELL', position.shares, currentPrice, config.feePercent).totalFee;
+    const totalPosCost = position.shares * position.avgCost;
+    const netProfitPct = totalPosCost > 0 ? (((position.shares * currentPrice - estSellFee) - totalPosCost) / totalPosCost) * 100 : 0;
 
-    // 4.1 อยู่ในโหมดรอฟื้น (เคยขาดทุนหลัง 1 ชม. ทำการ) -> หากเด้งกลับมามีกำไรถึง +2% ให้ขายทำกำไรที่ +2% เลย
+    // 4.1 อยู่ในโหมดรอฟื้น (เคยขาดทุนหลัง 1 ชม. ทำการ) -> หากเด้งกลับมามีกำไรสุทธิถึง +2% (หลังหักค่าธรรมเนียมขายจริง) ให้ขายทำกำไรเลย
     if (position.inLossRecoveryWait && netProfitPct >= recoveryTpPct) {
-      const recoveryLimitPrice = Number((position.avgCost * feeMultiplier * (1 + recoveryTpPct / 100)).toFixed(3));
+      const recoveryLimitPrice = calculateNetTakeProfitPrice(
+        position.shares,
+        position.avgCost,
+        recoveryTpPct,
+        config.feePercent
+      );
       return {
         action: 'SELL',
         limitPrice: Math.max(recoveryLimitPrice, currentPrice),
