@@ -66,7 +66,7 @@ export interface BotConfig {
   peakAvoidWindowMinutes: number;
   /** ต้องย่อตัวลงมาจากจุดสูงสุดของวัน/ช่วงที่ผ่านมาอย่างน้อยกี่ % ถึงจะเข้าซื้อ (ค่าเริ่มต้น 10%) */
   minPullbackFromHighPercent: number;
-  /** เช็กรายวินาที: ต้องเห็นราคาดิ่งลงต่อเนื่องอย่างน้อย 10 วินาทีก่อนตัดสินใจเข้าซื้อ (ค่าเริ่มต้นเปิด) */
+  /** เช็กรายวินาที: ต้องเห็นราคาดิ่งลงต่อเนื่องอย่างน้อย 5 วินาทีก่อนตัดสินใจเข้าซื้อ (ค่าเริ่มต้นเปิด) */
   enableBounceConfirmation: boolean;
   /** งดเปิดไม้ใหม่ช่วง 30 นาทีสุดท้ายก่อนปิดตลาด After-Hours เพื่อกันแรงเทขายปิดพอร์ต (ค่าเริ่มต้นเปิด) */
   enableBlockLateAfterHoursEntry: boolean;
@@ -241,11 +241,11 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   enforceSubDollarLot100: true,
   budgetPerStock: 400,
   maxMarketCapPercent: 1,
-  maxOpenPositions: 4,
+  maxOpenPositions: 2,
   autoDynamicTranches: true,
   gridTranches: 3,
   gridDropPercent: 4,
-  takeProfitPercent: 10,
+  takeProfitPercent: 5,
   tpHalfAfterMinutes: 15,
   largeCapMarketCapThreshold: 10_000_000_000,
   largeCapNonTop3TakeProfitPercent: 5,

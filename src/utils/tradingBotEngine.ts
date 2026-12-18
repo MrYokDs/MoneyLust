@@ -422,7 +422,7 @@ export interface ContinuousDropCheckResult {
  */
 export const evaluateContinuousDropSeconds = (
   ticks: PriceTickPoint[] | undefined,
-  requiredSeconds: number = 10
+  requiredSeconds: number = 5
 ): ContinuousDropCheckResult => {
   if (!ticks || ticks.length < 2) {
     const p = ticks?.[0]?.price ?? 0;
@@ -581,10 +581,10 @@ export const analyzePullbackFromBars = (
     };
   }
 
-  // 4. กฎเช็กรายวินาที: ต้องมีการดิ่งลงต่อเนื่องอย่างน้อย 10 วินาทีแล้วจึงตัดสินใจเข้าซื้อ
+  // 4. กฎเช็กรายวินาที: ต้องมีการดิ่งลงต่อเนื่องอย่างน้อย 5 วินาทีแล้วจึงตัดสินใจเข้าซื้อ
   let continuousDropNote = '';
   if (config.enableBounceConfirmation) {
-    const dropCheck = evaluateContinuousDropSeconds(priceTicks, 10);
+    const dropCheck = evaluateContinuousDropSeconds(priceTicks, 5);
     if (!dropCheck.passed) {
       return {
         canBuy: false,
@@ -1243,7 +1243,7 @@ export const selectSafestFallbackCandidate = (
       cappedByMarketCap: item.cappedByMarketCap,
       maxTranches: item.maxTranches,
       safetyScore: Number(score.toFixed(1)),
-      summaryReason: `โหมดสำรองครบ 6 นาที (คะแนนปลอดภัย ${score.toFixed(0)} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / ยอด ${windowMinutes}น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%)${newsNote})`,
+      summaryReason: `โหมดสำรองครบ 1 นาที (คะแนนปลอดภัย ${score.toFixed(0)} | ยอดวัน $${pullback.sessionHigh.toFixed(3)} (-${pullback.pullbackFromSessionHighPct.toFixed(1)}%) / ยอด ${windowMinutes}น. $${pullback.windowHigh.toFixed(3)} (-${pullback.pullbackFromWindowHighPct.toFixed(1)}%)${newsNote})`,
     };
   });
 

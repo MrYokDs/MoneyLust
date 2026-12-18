@@ -73,8 +73,8 @@ const STORAGE_BOT_LOGS_KEY = 'moneylust_paper_bot_logs';
 const STORAGE_BOT_PENDING_ORDER_KEY = 'moneylust_paper_bot_pending_order';
 const DEFAULT_PAPER_CASH = 2000;
 const DEFAULT_PAPER_TARGET = 5000;
-/** ระยะเวลารอสูงสุด (6 นาที) หากยังหาตัวตรงกฎ 100% ไม่ได้ บอทจะเลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ */
-const FALLBACK_WAIT_MS = 6 * 60_000;
+/** ระยะเวลารอสูงสุด (1 นาที) หากยังหาตัวตรงกฎ 100% ไม่ได้และยังมีโควต้า/เงินสดเหลือ บอทจะบังคับเลือกตัวที่ปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ */
+const FALLBACK_WAIT_MS = 1 * 60_000;
 
 /**
  * โหลด Activity Log ที่บันทึกไว้จาก LocalStorage เพื่อไม่ให้ข้อมูลหายเมื่อรีเฟรชหน้าเว็บ
@@ -222,6 +222,14 @@ const loadSavedBotConfig = (): BotConfig => {
     if (!localStorage.getItem(v1313PullbackFlag)) {
       parsed.minPullbackFromHighPercent = 15;
       localStorage.setItem(v1313PullbackFlag, '1');
+    }
+    // ปรับค่าเริ่มต้น v1.33.0: ถือสูงสุด 2 ตัว, เป้ากำไรเริ่มต้น 5% (ลดเหลือ 2.5% หลัง 15 น.) (Migrate ครั้งเดียว)
+    const v133TuningFlag = 'moneylust_bot_v133_tuning_v1';
+    if (!localStorage.getItem(v133TuningFlag)) {
+      parsed.maxOpenPositions = 2;
+      parsed.takeProfitPercent = 5;
+      parsed.tpHalfAfterMinutes = 15;
+      localStorage.setItem(v133TuningFlag, '1');
     }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
@@ -1409,7 +1417,7 @@ export const TradingBot: React.FC = () => {
                 noPickSinceRef.current = Date.now();
                 appendLog(
                   'info',
-                  `ครบ 6 นาทีแล้ว แต่ยังไม่มีหุ้นใน Top ${config.topRankLimit} ที่ผ่านเกณฑ์ความปลอดภัยขั้นพื้นฐาน (Volume/งบขั้นต่ำ/ไม่ติดข่าววิกฤต) — รอตรวจรอบถัดไป`
+                  `ครบ 1 นาทีแล้ว แต่ยังไม่มีหุ้นใน Top ${config.topRankLimit} ที่ผ่านเกณฑ์ความปลอดภัยขั้นพื้นฐาน (Volume/งบขั้นต่ำ/ไม่ติดข่าววิกฤต) — รอตรวจรอบถัดไป`
                 );
               }
             } else if (!fallbackTimerRef.current) {
@@ -1463,7 +1471,7 @@ export const TradingBot: React.FC = () => {
               const waitMs = Math.max(5_000, FALLBACK_WAIT_MS - elapsedNoPickMs);
               appendLog(
                 'info',
-                `รอบนี้ยังไม่พบตัวตรงกฎ 100% — ตั้งเวลารอ ${Math.ceil(waitMs / 60_000)} นาที หากครบ 6 นาทียังไม่มีตัวตรงกฎจะเลือกตัวปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ`
+                `รอบนี้ยังไม่พบตัวตรงกฎ 100% — ตั้งเวลารอ ${Math.ceil(waitMs / 1000)} วินาที หากครบ 1 นาทียังไม่มีตัวตรงกฎจะบังคับเลือกตัวปลอดภัยใกล้เคียงกฎที่สุดอัตโนมัติ`
               );
               fallbackTimerRef.current = window.setTimeout(() => {
                 fallbackTimerRef.current = null;
