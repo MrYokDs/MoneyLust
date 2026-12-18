@@ -530,15 +530,17 @@ export const replayPositionWithBars = (
     }
 
     const hitSL = bar.low <= position.stopLossPrice;
-    // เข้มงวดสูงสุด: ถือว่า Sell Limit TP ขายออกจริงก็ต่อเมื่อราคาขึ้นไป "สูงกว่า" TP เท่านั้น (bar.high > TP) เพื่อให้มั่นใจว่าวอลุ่มทะลุคิวของเราแล้วจริง
+    // เข้มงวดสูงสุดฝั่งซื้อถัว: Buy Limit ไม้ถัดไปถือว่าซื้อสำเร็จจริงก็ต่อเมื่อราคาลงไป "ต่ำกว่า" ราคาที่ตั้งไว้เท่านั้น (bar.low < limit)
+    const hitBuyNextTranche = position.tranchesFilled < position.maxTranches && bar.low < position.stopLossPrice;
+    // เข้มงวดสูงสุดฝั่งขาย TP: ถือว่า Sell Limit TP ขายออกจริงก็ต่อเมื่อราคาขึ้นไป "สูงกว่า" TP เท่านั้น (bar.high > TP) เพื่อให้มั่นใจว่าวอลุ่มทะลุคิวของเราแล้วจริง
     const hitTP = bar.high > position.takeProfitPrice;
 
-    // 2. กรณีในแท่ง 1 นาทีเดียวกันแตะทั้ง TP และ SL -> เทียบระยะจากราคาเปิด (bar.open) ว่าเหตุการณ์ไหนเกิดก่อน
-    if (hitSL && hitTP) {
+    // 2. กรณีในแท่ง 1 นาทีเดียวกันแตะทั้ง TP และแนว SL/รับไม้ถัดไป -> เทียบระยะจากราคาเปิด (bar.open) ว่าเหตุการณ์ไหนเกิดก่อน
+    if ((hitBuyNextTranche || (position.tranchesFilled >= position.maxTranches && hitSL)) && hitTP) {
       const distToSL = Math.abs(bar.open - position.stopLossPrice);
       const distToTP = Math.abs(position.takeProfitPrice - bar.open);
       if (distToSL <= distToTP) {
-        if (position.tranchesFilled < position.maxTranches) {
+        if (hitBuyNextTranche) {
           return {
             decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: position.stopLossPrice },
             updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
@@ -565,14 +567,14 @@ export const replayPositionWithBars = (
       }
     }
 
-    // 3. แตะจุด SL: หากยังรับไม่ครบทุกไม้ -> ซื้อถัวไม้ถัดไปที่ราคา SL เดิมและขยับ SL ใหม่! หากครบทุกไม้แล้ว -> ตัดขาดทุนจริง
-    if (hitSL) {
-      if (position.tranchesFilled < position.maxTranches) {
-        return {
-          decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: position.stopLossPrice },
-          updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
-        };
-      }
+    // 3. แตะจุดรับไม้ถัว (<) หรือ SL จริง (<= เมื่อครบทุกไม้แล้ว)
+    if (hitBuyNextTranche) {
+      return {
+        decision: { action: 'BUY_NEXT_TRANCHE', limitPrice: position.stopLossPrice },
+        updatedPosition: { ...position, currentPrice: position.stopLossPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs, pendingStopLossBreached: false },
+      };
+    }
+    if (position.tranchesFilled >= position.maxTranches && hitSL) {
       return {
         decision: {
           action: 'SELL',
@@ -1268,12 +1270,12 @@ export const evaluatePositionAction = (
   const partialNote =
     tranchesFilled < maxTranches ? ` (เข้าจริง ${tranchesFilled}/${maxTranches} ไม้ — ปิดจบรอบและยกเลิกไม้ที่เหลือ)` : '';
 
-  // 1. ตรวจสอบจุด SL: หากยังรับไม้ถัวไม่ครบ ให้ใช้ราคา SL เป็นจุด Buy Limit รับไม้ถัดไป (แล้วคำนวณ SL ใหม่ขยับลงเรื่อยๆ)
-  //    หากรับครบทุกไม้แล้วจึงจะตัดขาดทุน Sell Limit จริง
-  if (currentPrice <= stopLossPrice) {
-    if (tranchesFilled < maxTranches) {
+  // 1. ตรวจสอบจุดรับไม้ถัว (เข้มงวดสูงสุด: ราคาต้องลงไป "ต่ำกว่า" ราคาที่ตั้งไว้ <) หรือ SL จริง (เมื่อรับครบทุกไม้แล้ว)
+  if (tranchesFilled < maxTranches) {
+    if (currentPrice < stopLossPrice) {
       return { action: 'BUY_NEXT_TRANCHE', limitPrice: stopLossPrice };
     }
+  } else if (currentPrice <= stopLossPrice) {
     return {
       action: 'SELL',
       limitPrice: stopLossPrice,
@@ -1301,11 +1303,11 @@ export const evaluatePositionAction = (
     };
   }
 
-  // 3. ตรวจสอบเงื่อนไขซื้อไม้ถัวเฉลี่ย (Buy Limit Ladder ตามระดับ 150/120/90/60/30% หรือระยะย่อตัว)
+  // 3. ตรวจสอบเงื่อนไขซื้อไม้ถัวเฉลี่ย (เข้มงวดสูงสุด: ราคาต้องต่ำกว่าจุดรับ Buy Limit จริง <)
   if (tranchesFilled < maxTranches) {
     const nextPlannedPrice = position.trancheTargetPrices?.[tranchesFilled];
     if (nextPlannedPrice && nextPlannedPrice > 0) {
-      if (currentPrice <= nextPlannedPrice) {
+      if (currentPrice < nextPlannedPrice) {
         return { action: 'BUY_NEXT_TRANCHE', limitPrice: nextPlannedPrice };
       }
     } else if (lastEntryPrice > 0) {

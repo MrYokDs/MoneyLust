@@ -934,11 +934,13 @@ export const TradingBot: React.FC = () => {
             const pendReplayCount = Math.min(1200, Math.max(replayBarCount, pendGapMinutes));
             const pendBarsRes = await fetchWebullIntradayBars(pending.symbol, pendReplayCount);
             const liveScreener = screenerMap.get(pending.symbol);
+            // ตรวจเฉพาะแท่ง 1m ที่เริ่มหลังนาทีที่ตั้งคำสั่ง (กัน Lookahead) และเข้มงวดสูงสุด: ราคาต้องลงไป "ต่ำกว่า" ราคาที่ตั้งไว้ (<) เท่านั้น
+            const minPendBarMs = Math.floor(pending.createdAtMs / 60_000) * 60_000 + 60_000;
             const relevantPendBars = pendBarsRes.success
-              ? pendBarsRes.bars.filter((b) => !b.timestampMs || b.timestampMs >= pending.createdAtMs - 60_000)
+              ? pendBarsRes.bars.filter((b) => !b.timestampMs || b.timestampMs >= minPendBarMs)
               : [];
-            const touchedLimitInBars = relevantPendBars.some((b) => b.low > 0 && b.low <= pending.limitPrice);
-            const touchedLimitLive = Boolean(liveScreener && liveScreener.price > 0 && liveScreener.price <= pending.limitPrice);
+            const touchedLimitInBars = relevantPendBars.some((b) => b.low > 0 && b.low < pending.limitPrice);
+            const touchedLimitLive = Boolean(liveScreener && liveScreener.price > 0 && liveScreener.price < pending.limitPrice);
 
             if (touchedLimitInBars || touchedLimitLive) {
               const fillStockObj: ScreenerStockItem = {
