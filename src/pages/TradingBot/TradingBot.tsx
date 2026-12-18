@@ -194,6 +194,8 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.takeProfitPercent = 5;
       localStorage.setItem(tp5MigrateFlag, '1');
     }
+    // โหมดโมเมนตัมและแบ่งไม้ถัวยังอยู่ในช่วงพัฒนา จึงบังคับใช้โหมดผสมผสาน (hybrid) เป็นหลัก
+    parsed.strategyMode = 'hybrid';
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;

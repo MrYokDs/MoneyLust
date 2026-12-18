@@ -76,9 +76,9 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
     return Number.isFinite(n) && n >= 0 ? n : fallback;
   };
 
-  const strategyOptions: { value: BotStrategyMode; label: string; desc: string }[] = [
-    { value: 'momentum', label: 'โมเมนตัม', desc: 'เข้าตามหุ้นพุ่ง Volume สูง' },
-    { value: 'grid', label: 'แบ่งไม้ถัว', desc: 'ทยอยซื้อเมื่อราคาย่อเป็นโซน' },
+  const strategyOptions: { value: BotStrategyMode; label: string; desc: string; comingSoon?: boolean }[] = [
+    { value: 'momentum', label: 'โมเมนตัม', desc: 'เข้าตามหุ้นพุ่ง Volume สูง', comingSoon: true },
+    { value: 'grid', label: 'แบ่งไม้ถัว', desc: 'ทยอยซื้อเมื่อราคาย่อเป็นโซน', comingSoon: true },
     { value: 'hybrid', label: 'ผสมผสาน', desc: 'Top 10 + แบ่งไม้ Dynamic' },
   ];
 
@@ -121,29 +121,49 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
           </Typography>
           <Grid container spacing={1}>
             {strategyOptions.map((opt) => {
-              const selected = config.strategyMode === opt.value;
+              const isDisabled = Boolean(opt.comingSoon);
+              const selected = !isDisabled && config.strategyMode === opt.value;
               return (
                 <Grid key={opt.value} size={{ xs: 12, sm: 4 }}>
                   <Box
-                    onClick={() => !isRunning && onChangeConfig('strategyMode', opt.value)}
+                    onClick={() => !isRunning && !isDisabled && onChangeConfig('strategyMode', opt.value)}
+                    aria-disabled={isDisabled || isRunning}
                     sx={{
                       p: 1.15,
                       borderRadius: '10px',
                       border: `1px solid ${selected ? '#10b981' : borderColor}`,
                       backgroundColor: selected ? 'rgba(16, 185, 129, 0.1)' : subtleBg,
-                      cursor: isRunning ? 'not-allowed' : 'pointer',
-                      opacity: isRunning && !selected ? 0.55 : 1,
+                      cursor: isDisabled || isRunning ? 'not-allowed' : 'pointer',
+                      opacity: isDisabled ? 0.5 : isRunning && !selected ? 0.55 : 1,
+                      userSelect: 'none',
                     }}
                   >
-                    <Typography
-                      variant="body2"
-                      fontWeight={700}
-                      fontFamily="Prompt"
-                      sx={{ fontSize: '0.8rem', color: selected ? '#10b981' : 'text.primary' }}
-                    >
-                      {opt.label}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.69rem', display: 'block' }}>
+                    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.5}>
+                      <Typography
+                        variant="body2"
+                        fontWeight={700}
+                        fontFamily="Prompt"
+                        sx={{ fontSize: '0.8rem', color: selected ? '#10b981' : 'text.primary' }}
+                      >
+                        {opt.label}
+                      </Typography>
+                      {isDisabled && (
+                        <Chip
+                          label="กำลังพัฒนา"
+                          size="small"
+                          sx={{
+                            height: 18,
+                            fontSize: '0.62rem',
+                            fontFamily: 'Prompt',
+                            fontWeight: 600,
+                            bgcolor: isLight ? 'rgba(100, 116, 139, 0.14)' : 'rgba(148, 163, 184, 0.14)',
+                            color: 'text.secondary',
+                            '& .MuiChip-label': { px: 0.75 },
+                          }}
+                        />
+                      )}
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.69rem', display: 'block', mt: 0.25 }}>
                       {opt.desc}
                     </Typography>
                   </Box>
