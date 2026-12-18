@@ -1,6 +1,6 @@
 {
   "0": "MoneyLust Project Guidelines & Standards",
-  "1": "react",
+  "1": "stockMath.ts",
   "2": "InvestmentPlan/InvestmentPlan.tsx",
   "3": "usMarketTime.ts",
   "4": "dependencies",
@@ -32,7 +32,6 @@
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
   "31": "TradingBot/TradingBot.tsx",
   "32": "StockPlanner/StockPlanner.tsx",
-  "34": "stockApi.ts",
-  "35": "Layout.tsx",
+  "34": "react",
   "36": "main.tsx"
 }

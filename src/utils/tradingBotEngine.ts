@@ -187,8 +187,61 @@ export const calculateAllowedBudget = (
   };
 };
 
+export interface WebullFeeBreakdown {
+  commission: number;
+  vat: number;
+  secFee: number;
+  tafFee: number;
+  catFee: number;
+  totalFee: number;
+  summaryText: string;
+}
+
 /**
- * คำนวณจำนวนหุ้นที่ซื้อได้จริงด้วย Limit Order ตามกฎ Webull (หุ้น < $1.00 ต้องซื้อครบทีละ 100 หุ้น) หลังรวมค่าธรรมเนียม
+ * คำนวณค่าธรรมเนียมซื้อขายหุ้น/ETF สหรัฐฯ ตามโครงสร้างจริงของ Webull Thailand
+ * คำนวณตามมูลค่าและจำนวนหุ้นจริงของแต่ละออเดอร์ (รองรับทั้งหุ้นทั่วไปและหุ้นราคาต่ำ):
+ * - ฝั่งซื้อ (BUY): Commission (0.10%) + VAT 7% ของ Com + FINRA CAT ($0.000003/หุ้น)
+ * - ฝั่งขาย (SELL): Commission (0.10%) + VAT 7% + SEC Fee (0.0000206 × มูลค่า, ขั้นต่ำ $0.01) + FINRA TAF ($0.000166/หุ้น, ขั้นต่ำ $0.01, สูงสุด $8.30) + FINRA CAT ($0.000003/หุ้น)
+ * 
+ * @param side - ฝั่งคำสั่ง ('BUY' หรือ 'SELL')
+ * @param shares - จำนวนหุ้นในออเดอร์
+ * @param price - ราคาต่อหุ้น (USD)
+ * @param commissionPercent - อัตราค่าคอมมิชชัน (%) ค่าเริ่มต้น 0.10%
+ * @returns WebullFeeBreakdown รายละเอียดค่าธรรมเนียมแยกแต่ละรายการและยอดรวม
+ */
+export const calculateWebullThailandFee = (
+  side: 'BUY' | 'SELL',
+  shares: number,
+  price: number,
+  commissionPercent: number = 0.1
+): WebullFeeBreakdown => {
+  if (shares <= 0 || price <= 0) {
+    return { commission: 0, vat: 0, secFee: 0, tafFee: 0, catFee: 0, totalFee: 0, summaryText: '$0.00' };
+  }
+
+  const grossAmount = shares * price;
+  const commission = Number((grossAmount * (Math.max(0, commissionPercent) / 100)).toFixed(4));
+  const vat = Number((commission * 0.07).toFixed(4));
+  const catFee = Number((shares * 0.000003).toFixed(4));
+
+  let secFee = 0;
+  let tafFee = 0;
+  if (side === 'SELL') {
+    secFee = Number(Math.max(0.01, grossAmount * 0.0000206).toFixed(4));
+    tafFee = Number(Math.min(8.3, Math.max(0.01, shares * 0.000166)).toFixed(4));
+  }
+
+  const totalFee = Number((commission + vat + secFee + tafFee + catFee).toFixed(4));
+  const summaryText =
+    side === 'BUY'
+      ? `Com $${commission.toFixed(3)} + VAT $${vat.toFixed(3)} + CAT $${catFee.toFixed(4)}`
+      : `Com $${commission.toFixed(3)} + VAT $${vat.toFixed(3)} + SEC $${secFee.toFixed(2)} + TAF $${tafFee.toFixed(3)}`;
+
+  return { commission, vat, secFee, tafFee, catFee, totalFee, summaryText };
+};
+
+/**
+ * คำนวณจำนวนหุ้นที่ซื้อได้จริงด้วย Limit Order ตามกฎ Webull (หุ้น < $1.00 ต้องซื้อครบทีละ 100 หุ้น) หลังรวมค่าธรรมเนียม Webull Thailand จริง
  * 
  * @param limitPrice - ราคา Limit ที่ตั้งซื้อ (USD)
  * @param trancheBudget - งบประมาณของไม้ที่ต้องการซื้อ (USD)
@@ -200,18 +253,28 @@ export const calculateAffordableShares = (
   trancheBudget: number,
   config: BotConfig
 ): { shares: number; fillPrice: number; minRequiredShares: number; minOrderCost: number } => {
-  const feeRate = config.feePercent / 100;
   const fillPrice = Number(limitPrice.toFixed(4));
   const minRequiredShares = config.enforceSubDollarLot100 && fillPrice < 1 ? 100 : 1;
-  const minOrderCost = Number((minRequiredShares * fillPrice * (1 + feeRate)).toFixed(2));
+  const minBuyFee = calculateWebullThailandFee('BUY', minRequiredShares, fillPrice, config.feePercent).totalFee;
+  const minOrderCost = Number((minRequiredShares * fillPrice + minBuyFee).toFixed(2));
 
   if (fillPrice <= 0 || trancheBudget < minOrderCost) {
     return { shares: 0, fillPrice, minRequiredShares, minOrderCost };
   }
 
-  const rawShares = Math.floor(trancheBudget / (fillPrice * (1 + feeRate)));
-  const shares =
-    minRequiredShares === 100 ? Math.floor(rawShares / 100) * 100 : rawShares;
+  // ประมาณจำนวนหุ้นโดยเผื่อ Com + VAT 7% + CAT แล้วตรวจปรับลดหากเกินงบจริง
+  const effectiveBuyRate = (config.feePercent / 100) * 1.07;
+  const unitCostEstimate = fillPrice * (1 + effectiveBuyRate) + 0.000003;
+  const rawShares = Math.floor(trancheBudget / unitCostEstimate);
+  let shares = minRequiredShares === 100 ? Math.floor(rawShares / 100) * 100 : rawShares;
+
+  while (shares >= minRequiredShares) {
+    const fee = calculateWebullThailandFee('BUY', shares, fillPrice, config.feePercent).totalFee;
+    if (shares * fillPrice + fee <= trancheBudget + 0.001) {
+      break;
+    }
+    shares -= minRequiredShares;
+  }
 
   return {
     shares: shares >= minRequiredShares ? shares : 0,
@@ -1098,9 +1161,9 @@ export const simulateBuyExecution = (
   const { shares, fillPrice } = calculateAffordableShares(stock.price, trancheBudget, config);
   if (shares < 1) return null;
 
-  const feeRate = config.feePercent / 100;
   const grossAmount = shares * fillPrice;
-  const fee = Number((grossAmount * feeRate).toFixed(4));
+  const buyFeeInfo = calculateWebullThailandFee('BUY', shares, fillPrice, config.feePercent);
+  const fee = buyFeeInfo.totalFee;
   const slippageCost = 0; // Limit Order จับคู่ที่ราคา Limit เป๊ะ ไม่มี Slippage
   const totalSpent = Number((grossAmount + fee).toFixed(2));
 
@@ -1181,6 +1244,7 @@ export const simulateBuyExecution = (
     price: fillPrice,
     totalAmount: totalSpent,
     fee,
+    feeBreakdown: buyFeeInfo.summaryText,
     slippageCost,
     trancheLabel: `ไม้ ${nextTrancheNumber}/${maxTranches}`,
     entryChangePercent: position.entryChangePercent,
@@ -1207,11 +1271,11 @@ export const simulateSellExecution = (
   reason: string,
   config: BotConfig
 ): { trade: PaperTradeRecord; netProceeds: number } => {
-  const feeRate = config.feePercent / 100;
   const fillPrice = Number(Math.max(0.001, limitPrice).toFixed(4));
 
   const grossProceeds = position.shares * fillPrice;
-  const fee = Number((grossProceeds * feeRate).toFixed(4));
+  const sellFeeInfo = calculateWebullThailandFee('SELL', position.shares, fillPrice, config.feePercent);
+  const fee = sellFeeInfo.totalFee;
   const slippageCost = 0; // Sell Limit Order ล็อกราคาขายเป๊ะ ไม่มี Slippage
   const netProceeds = Number(Math.max(0, grossProceeds - fee).toFixed(2));
 
@@ -1231,6 +1295,7 @@ export const simulateSellExecution = (
     price: fillPrice,
     totalAmount: netProceeds,
     fee,
+    feeBreakdown: sellFeeInfo.summaryText,
     slippageCost,
     trancheLabel: `ปิด ${position.tranchesFilled}/${position.maxTranches} ไม้`,
     entryChangePercent: position.entryChangePercent,

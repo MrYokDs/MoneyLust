@@ -138,6 +138,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
       'ราคา ($)',
       'มูลค่ารวม ($)',
       'ค่าธรรมเนียม ($)',
+      'รายละเอียดค่าธรรมเนียม',
       'เวลาเข้าซื้อ',
       'ต้นทุนเฉลี่ย ($)',
       'ระยะเวลาถือ (นาที)',
@@ -155,6 +156,7 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
       t.price.toFixed(4),
       (t.totalAmount ?? t.shares * t.price).toFixed(2),
       t.fee.toFixed(4),
+      `"${(t.feeBreakdown || '-').replace(/"/g, '""')}"`,
       t.boughtAt || '-',
       t.avgCostAtSell !== undefined ? t.avgCostAtSell.toFixed(4) : '-',
       t.heldMinutes !== undefined ? t.heldMinutes : '-',
@@ -524,6 +526,11 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                           <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.67rem', display: 'block' }}>
                             รวม {formatCurrency(totalVal, 'USD', false)} (ค่าธรรมเนียม ${trade.fee.toFixed(2)})
                           </Typography>
+                          {trade.feeBreakdown && (
+                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.61rem', opacity: 0.78, display: 'block' }}>
+                              {trade.feeBreakdown}
+                            </Typography>
+                          )}
                           {trade.side === 'SELL' && trade.avgCostAtSell !== undefined && (
                             <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.66rem', display: 'block' }}>
                               ทุนเฉลี่ย {formatCurrency(trade.avgCostAtSell, 'USD', false, 36.5, 3)}

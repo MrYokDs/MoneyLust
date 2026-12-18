@@ -148,6 +148,8 @@ export interface PaperTradeRecord {
   /** มูลค่ารวมของคำสั่งซื้อ/ขาย (USD) */
   totalAmount?: number;
   fee: number;
+  /** รายละเอียดแยกค่าธรรมเนียมตามจริงของ Webull Thailand (Com + VAT + SEC + TAF + CAT) */
+  feeBreakdown?: string;
   slippageCost: number;
   /** ป้ายจำนวนไม้ เช่น ไม้ 1/3 */
   trancheLabel?: string;
