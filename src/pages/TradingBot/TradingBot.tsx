@@ -1161,6 +1161,18 @@ export const TradingBot: React.FC = () => {
             news?: NewsCatalystResult;
           }> = [];
 
+          // ดึงแท่งเทียน 1m ของ Top N พร้อมกันแบบขนาน (Promise.all) เพื่อลดเวลารอจาก ~30 วินาที เหลือ ~2 วินาที (และใช้แคช 55 วินาทีต่อหุ้น)
+          if (config.enablePullbackGuard || config.enableFreshNewsBreakout) {
+            const symbolsToPrefetch = topList
+              .filter(
+                (c) =>
+                  !nextPositions.some((p) => p.symbol === c.symbol) &&
+                  !soldSymbolsThisCycle.has(c.symbol)
+              )
+              .map((c) => c.symbol);
+            await Promise.all(symbolsToPrefetch.map((sym) => fetchWebullIntradayBars(sym, 960)));
+          }
+
           for (let rankIdx = 0; rankIdx < topList.length; rankIdx++) {
             const candidate = topList[rankIdx];
             const candidateRank = rankIdx + 1;
@@ -1400,11 +1412,13 @@ export const TradingBot: React.FC = () => {
                 persistPendingBuyOrder(null);
               }
 
-              const enrichedPool = [];
-              for (const item of fallbackPool) {
-                const news = item.news || (await fetchPositiveNewsCatalyst(item.stock.symbol));
-                enrichedPool.push({ ...item, news });
-              }
+              // ดึงข่าวของหุ้นในกลุ่มสำรองพร้อมกันแบบขนาน (Promise.all) เพื่อไม่ให้ค้างรอทีละตัว
+              const enrichedPool = await Promise.all(
+                fallbackPool.map(async (item) => ({
+                  ...item,
+                  news: item.news || (await fetchPositiveNewsCatalyst(item.stock.symbol)),
+                }))
+              );
 
               const safest = selectSafestFallbackCandidate(enrichedPool, config);
               if (safest) {
