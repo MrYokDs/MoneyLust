@@ -251,6 +251,11 @@ export const TradingBot: React.FC = () => {
   const [isRemoteSyncConnected, setIsRemoteSyncConnected] = useState<boolean>(isBotRemoteSyncConfigured);
   const [isRemoteMode, setIsRemoteMode] = useState<boolean>(false);
   const [remoteRunnerLabel, setRemoteRunnerLabel] = useState<string | null>(null);
+  const [runnerAlertNotice, setRunnerAlertNotice] = useState<{
+    severity: 'warning' | 'info';
+    title: string;
+    detail: string;
+  } | null>(null);
 
   const myDeviceIdRef = useRef<string>(getOrCreateDeviceId());
   const myDeviceLabelRef = useRef<string>(getCurrentDeviceLabel());
@@ -625,6 +630,17 @@ export const TradingBot: React.FC = () => {
             if (!isRemoteModeRef.current) {
               setIsRemoteMode(true);
               isRemoteModeRef.current = true;
+              const activeLabel = remote.runnerDeviceLabel || 'เครื่องหลัก';
+              if (!isInitialRemotePullRef.current) {
+                const switchMsg = `ตรวจพบเครื่องหลัก "${activeLabel}" ออนไลน์อยู่ — เครื่องนี้สลับเป็นโหมดรีโมตอัตโนมัติ (หยุดยิง Webull API ซ้ำ)`;
+                appendLog('info', `📱 ${switchMsg}`);
+                enqueueSnackbar(switchMsg, { variant: 'info', autoHideDuration: 6000 });
+                setRunnerAlertNotice({
+                  severity: 'info',
+                  title: `สลับเป็นโหมดรีโมต (${activeLabel} กำลังเป็นเครื่องหลัก)`,
+                  detail: 'เครื่องนี้หยุดยิง Webull API แล้ว และกำลังซิงค์ข้อมูลจากเครื่องหลักทุก 15 วินาที',
+                });
+              }
             }
             setRemoteRunnerLabel(remote.runnerDeviceLabel || 'เครื่องหลัก');
             setPaperAccount(remote.account);
@@ -646,9 +662,25 @@ export const TradingBot: React.FC = () => {
 
           // ไม่มีเครื่องอื่นออนไลน์เป็นเครื่องหลัก -> เครื่องนี้คือ "เครื่องหลัก (Primary Runner)"
           if (isRemoteModeRef.current) {
+            const prevRunner = remote.runnerDeviceLabel || 'เครื่องหลักเดิม';
             setIsRemoteMode(false);
             isRemoteModeRef.current = false;
             setRemoteRunnerLabel(null);
+            const takeoverMsg = `เครื่องหลักเดิม (${prevRunner}) ขาดการติดต่อเกิน 90 วินาที — เครื่องนี้ (${myDeviceLabelRef.current}) รับช่วงต่อเป็น "เครื่องหลัก" อัตโนมัติแล้ว!`;
+            appendLog('warning', `🖥️ ${takeoverMsg}`);
+            enqueueSnackbar(takeoverMsg, { variant: 'warning', autoHideDuration: 8000 });
+            setRunnerAlertNotice({
+              severity: 'warning',
+              title: `เครื่องนี้กลายเป็น "เครื่องหลัก (Primary Runner)" แทน ${prevRunner} แล้ว`,
+              detail: isRunningRef.current
+                ? 'เครื่องหลักเดิมปิดหรือขาดการติดต่อเกิน 90 วินาที — บอทกำลังรันต่อบนเครื่องนี้อัตโนมัติ (กรุณาเปิดหน้าเว็บนี้ค้างไว้หากต้องการให้บอททำงานต่อ)'
+                : 'เครื่องหลักเดิมปิดหรือขาดการติดต่อเกิน 90 วินาที — เครื่องนี้รับสิทธิ์เครื่องหลักแทนแล้ว (สถานะบอทปัจจุบัน: ปิดอยู่)',
+            });
+            await pushBotStateToCloud({
+              runnerDeviceId: myDeviceIdRef.current,
+              runnerDeviceLabel: myDeviceLabelRef.current,
+              runnerOnlineAtMs: Date.now(),
+            });
           }
 
           // โหลดประวัติล่าสุดจาก Cloud ในครั้งแรกที่เปิดเครื่อง (หาก Cloud มีประวัติมากกว่าในเครื่องนี้)
@@ -1409,6 +1441,16 @@ export const TradingBot: React.FC = () => {
   return (
     <Box sx={{ py: 3, px: { xs: 1.5, sm: 3 }, minHeight: '100vh' }}>
       <Container maxWidth="xl" disableGutters>
+        {/* แถบแจ้งเตือนการสลับสิทธิ์เครื่องหลักอัตโนมัติ (Auto Failover / Remote Switch) */}
+        {runnerAlertNotice && (
+          <Alert
+            severity={runnerAlertNotice.severity}
+            onClose={() => setRunnerAlertNotice(null)}
+            sx={{ mb: 2.5, borderRadius: '12px', fontFamily: 'Prompt', fontSize: '0.84rem' }}
+          >
+            <strong>{runnerAlertNotice.title}</strong> — {runnerAlertNotice.detail}
+          </Alert>
+        )}
         {/* แถบแจ้งเตือน Rate Limit พร้อมตัวนับถอยหลัง Cooldown */}
         {rateLimitUntilMs && rateLimitRemainSec > 0 && (
           <Alert
