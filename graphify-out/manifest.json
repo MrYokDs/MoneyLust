@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797591725.2151403,
-    "seen": 1797591780.013261,
-    "ast_hash": "62e51605dc155c1d788f7bf27b5b8975",
+    "mtime": 1797593249.1955166,
+    "seen": 1797593287.3168159,
+    "ast_hash": "248c1f63647e8ee16e4dfe4797f3cca7",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -822,8 +822,8 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotPositionsAndLogSection.tsx": {
-    "mtime": 1797591748.2085803,
-    "seen": 1797591780.013333,
+    "mtime": 1797591801.0700579,
+    "seen": 1797593287.3168726,
     "ast_hash": "381d3f9742dab36aa40bb7c98eb32438",
     "semantic_hash": ""
   },
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/types.ts": {
-    "mtime": 1797591442.4906018,
-    "seen": 1797591563.2447548,
-    "ast_hash": "c468a321e0058093b7e502eb04b63ef0",
+    "mtime": 1797593249.121989,
+    "seen": 1797593287.3168755,
+    "ast_hash": "296058732b83e3999c3d768b8ebfc502",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "src/utils/tradingBotEngine.ts": {
-    "mtime": 1797591442.5636723,
-    "seen": 1797591563.2447731,
-    "ast_hash": "645f7603a8dfa1cbcd30dbe4255c900d",
+    "mtime": 1797593249.1623242,
+    "seen": 1797593287.3168893,
+    "ast_hash": "9ef9fa1d694142d07b06ca9a5c158d03",
     "semantic_hash": ""
   },
   "api/webull/bars.ts": {
@@ -864,8 +864,8 @@
     "semantic_hash": ""
   },
   "src/utils/botRemoteSync.ts": {
-    "mtime": 1797591723.3934095,
-    "seen": 1797591780.013346,
+    "mtime": 1797591801.176508,
+    "seen": 1797593287.3168828,
     "ast_hash": "41f3007e7544d9bc817ca0305ea4aba5",
     "semantic_hash": ""
   },
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotVersionArchiveDialog.tsx": {
-    "mtime": 1797591725.1646035,
-    "seen": 1797591780.0133343,
-    "ast_hash": "0ede0f539c17f97996d756cedfa48986",
+    "mtime": 1797591801.1198475,
+    "seen": 1797593287.3168736,
+    "ast_hash": "b2fa7a4a134c08ed4863c6d35f270b6a",
     "semantic_hash": ""
   }
 }

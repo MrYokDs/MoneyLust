@@ -144,6 +144,8 @@ export interface PaperPosition {
   initialTakeProfitPercent?: number;
   /** true หากถือเกินเวลาที่กำหนด (เช่น 15 นาทีทำการ) และลดเป้ากำไรลงครึ่งหนึ่งแล้ว */
   tpHalvedAfterTimeout?: boolean;
+  /** เวลาที่ปรับลดราคาคำสั่ง Sell Limit ลงครึ่งหนึ่ง (Unix timestamp ms) เพื่อป้องกัน Lookahead และใช้อ้างอิงตรวจแท่งเทียนหลังเปลี่ยนคำสั่งเท่านั้น */
+  tpHalvedAtMs?: number;
 }
 
 export interface PaperTradeRecord {
