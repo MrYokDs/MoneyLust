@@ -196,6 +196,8 @@ const loadSavedBotConfig = (): BotConfig => {
     }
     // โหมดโมเมนตัมและแบ่งไม้ถัวยังอยู่ในช่วงพัฒนา จึงบังคับใช้โหมดผสมผสาน (hybrid) เป็นหลัก
     parsed.strategyMode = 'hybrid';
+    // แปลงค่าช่วงตลาดเดิม (preMarket/1d/afterHours) เป็นโหมดอัตโนมัติ (auto) เว้นแต่ผู้ใช้ล็อก 5m ไว้
+    parsed.scanPeriod = parsed.scanPeriod === '5m' ? '5m' : 'auto';
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;

@@ -24,7 +24,7 @@ import {
 import { SlidersHorizontal, Zap, Layers, ShieldCheck, RotateCcw, Clock } from 'lucide-react';
 import GlassCard from '../../../components/GlassCard';
 import { calculateStopLossLevels } from '../../../utils/stockMath';
-import { getUsMarketSeasonInfo } from '../../../utils/usMarketTime';
+import { getUsMarketSeasonInfo, getUsMarket23hSessionStatus } from '../../../utils/usMarketTime';
 import { BotConfig, BotScanPeriod, BotStrategyMode } from '../types';
 
 interface BotConfigPanelProps {
@@ -59,6 +59,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
   const subtleBg = isLight ? 'rgba(15, 23, 42, 0.03)' : 'rgba(255, 255, 255, 0.03)';
 
   const seasonInfo = useMemo(() => getUsMarketSeasonInfo(), []);
+  const liveSessionStatus = getUsMarket23hSessionStatus();
   const autoStopLoss = useMemo(
     () => calculateStopLossLevels(config.takeProfitPercent, 100),
     [config.takeProfitPercent]
@@ -187,16 +188,24 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 <InputLabel sx={{ fontFamily: 'Prompt', fontSize: '0.82rem' }}>ช่วงตลาดที่สแกน</InputLabel>
                 <Select
                   label="ช่วงตลาดที่สแกน"
-                  value={config.scanPeriod}
+                  value={config.scanPeriod === '5m' ? '5m' : 'auto'}
                   onChange={(e) => onChangeConfig('scanPeriod', e.target.value as BotScanPeriod)}
                   sx={{ borderRadius: '10px', fontFamily: 'Prompt', fontSize: '0.84rem' }}
                 >
-                  <MenuItem value="preMarket" sx={{ fontFamily: 'Prompt' }}>Pre-Market</MenuItem>
-                  <MenuItem value="1d" sx={{ fontFamily: 'Prompt' }}>1-Day (ปกติ)</MenuItem>
-                  <MenuItem value="afterHours" sx={{ fontFamily: 'Prompt' }}>After-Hours</MenuItem>
-                  <MenuItem value="5m" sx={{ fontFamily: 'Prompt' }}>5 Minutes</MenuItem>
+                  <MenuItem value="auto" sx={{ fontFamily: 'Prompt' }}>อัตโนมัติ (PM → 1D → AF)</MenuItem>
+                  <MenuItem value="5m" sx={{ fontFamily: 'Prompt' }}>5 Minutes (ล็อก 5 นาที)</MenuItem>
                 </Select>
               </FormControl>
+              {config.scanPeriod !== '5m' && (
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  fontFamily="Prompt"
+                  sx={{ display: 'block', fontSize: '0.67rem', mt: 0.4, px: 0.5 }}
+                >
+                  ตอนนี้: <Box component="span" sx={{ color: liveSessionStatus.isTradingActive ? '#10b981' : '#f59e0b', fontWeight: 600 }}>{liveSessionStatus.labelThai}</Box>
+                </Typography>
+              )}
             </Grid>
 
             <Grid size={{ xs: 6, sm: 4 }}>

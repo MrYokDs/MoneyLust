@@ -5,7 +5,7 @@
 
 export type BotStrategyMode = 'momentum' | 'grid' | 'hybrid';
 
-export type BotScanPeriod = 'preMarket' | '1d' | 'afterHours' | '5m';
+export type BotScanPeriod = 'auto' | 'preMarket' | '1d' | 'afterHours' | '5m';
 
 export interface BotConfig {
   /** โหมดกลยุทธ์หลัก: โมเมนตัม, แบ่งไม้ถัวเฉลี่ย, หรือผสมผสาน */
@@ -218,7 +218,7 @@ export interface PaperAccountState {
 
 export const DEFAULT_BOT_CONFIG: BotConfig = {
   strategyMode: 'hybrid',
-  scanPeriod: 'preMarket',
+  scanPeriod: 'auto',
   scanIntervalSeconds: 15,
   scanIntervalMinutes: 5,
   topRankLimit: 10,
