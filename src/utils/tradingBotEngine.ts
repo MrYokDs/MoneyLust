@@ -247,16 +247,12 @@ export const evaluateCandidateEligibility = (
     return { eligible: false, reason: `ขึ้นน้อยกว่า ${config.minChangePercent}%` };
   }
 
-  // กฎห้ามเข้าซื้อเด็ดขาด: วันก่อนหน้าราคา < $0.50 และพุ่งเกิน 150%
-  const prevClose = getPreviousClosePrice(stock);
-  if (
-    prevClose > 0 &&
-    prevClose < config.pennyPrevCloseThreshold &&
-    stock.changePercent > config.pennyMaxSpikePercent
-  ) {
+  // กฎห้ามเข้าซื้อเด็ดขาด: ห้ามซื้อหุ้นที่ราคาปัจจุบันพุ่งเกินเพดานที่กำหนด (ค่าเริ่มต้น > 150%) ทุกกรณี
+  const maxAllowedSpike = Math.max(10, config.pennyMaxSpikePercent || 150);
+  if (stock.changePercent > maxAllowedSpike) {
     return {
       eligible: false,
-      reason: `ห้ามเข้าซื้อ: วันก่อนราคา $${prevClose.toFixed(3)} (< $${config.pennyPrevCloseThreshold}) และพุ่ง +${stock.changePercent.toFixed(1)}% (> ${config.pennyMaxSpikePercent}%)`,
+      reason: `ห้ามเข้าซื้อ: ราคาปัจจุบันพุ่ง +${stock.changePercent.toFixed(1)}% (เกินเพดานสูงสุด +${maxAllowedSpike}%)`,
     };
   }
 

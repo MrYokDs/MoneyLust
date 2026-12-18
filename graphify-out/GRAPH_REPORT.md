@@ -1,17 +1,17 @@
 # Graph Report - MoneyLust  (2026-12-18)
 
 ## Corpus Check
-- 129 files · ~171,890 words
+- 129 files · ~171,879 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: .example 1, (none) 1, .ico 1)
 
 ## Summary
-- 737 nodes · 1869 edges · 37 communities (28 shown, 9 thin omitted)
+- 737 nodes · 1868 edges · 36 communities (27 shown, 9 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6b413bde`
+- Built from commit: `eebcccbb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -46,8 +46,7 @@
 - Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)
 - TradingBot/TradingBot.tsx
 - StockPlanner/StockPlanner.tsx
-- WebullTokenModal.tsx
-- StockPlanner/types.ts
+- stockApi.ts
 - Layout.tsx
 - main.tsx
 
@@ -81,7 +80,7 @@
 - 4-file cycle: `src/pages/StockPlanner.tsx -> src/pages/StockPlanner/StockPlanner.tsx -> src/routes/index.ts -> src/routes/AppRoutes.tsx -> src/pages/StockPlanner.tsx`
 - 5-file cycle: `src/pages/Market.tsx -> src/pages/Market/Market.tsx -> src/pages/Market/sections/MarketTable.tsx -> src/routes/index.ts -> src/routes/AppRoutes.tsx -> src/pages/Market.tsx`
 
-## Communities (37 total, 9 thin omitted)
+## Communities (36 total, 9 thin omitted)
 
 ### Community 0 - "MoneyLust Project Guidelines & Standards"
 Cohesion: 0.12
@@ -109,7 +108,7 @@ Nodes (34): name, private, type, version, async-mutex, axios, @emotion/react, @e
 
 ### Community 6 - "MarketTable.tsx"
 Cohesion: 0.09
-Nodes (35): Market(), MarketHeader(), MarketHeaderProps, MarketSparkline(), MarketSparklineProps, formatVolume(), MarketTable(), MarketTableProps (+27 more)
+Nodes (34): WebullTokenBadge(), WebullTokenModal(), WebullTokenModalProps, Market(), MarketHeader(), MarketHeaderProps, MarketSparkline(), MarketSparklineProps (+26 more)
 
 ### Community 7 - "React Page & Code Architecture Standards"
 Cohesion: 0.12
@@ -179,13 +178,9 @@ Nodes (59): dayjs, BotConfigPanel(), BotConfigPanelProps, BotHeaderBar(), BotPos
 Cohesion: 0.20
 Nodes (9): react-router-dom, EmptyPlannerAlert(), StockPlanner(), PATHS, useAppSelector, parseMarketCapToNumber(), calculatePortfolioSummary(), calculateStockTranches() (+1 more)
 
-### Community 33 - "WebullTokenModal.tsx"
-Cohesion: 0.45
-Nodes (8): WebullTokenBadge(), WebullTokenModal(), WebullTokenModalProps, createWebullToken(), fetchWebullTokenStatus(), refreshWebullToken(), verifyWebullToken(), WebullTokenInfo
-
-### Community 34 - "StockPlanner/types.ts"
-Cohesion: 0.18
-Nodes (17): InfoTooltipLabel(), InfoTooltipLabelProps, CompanyInsightsCard(), CompanyInsightsCardProps, FinancialMetricCard(), FinancialMetricCardProps, StockPlannerFormProps, StockSearchSection() (+9 more)
+### Community 34 - "stockApi.ts"
+Cohesion: 0.13
+Nodes (26): InfoTooltipLabel(), InfoTooltipLabelProps, CompanyInsightsCard(), CompanyInsightsCardProps, FinancialMetricCard(), FinancialMetricCardProps, StockPlannerFormProps, StockSearchSection() (+18 more)
 
 ### Community 35 - "Layout.tsx"
 Cohesion: 0.20
@@ -203,9 +198,9 @@ Nodes (5): react-dom, react-redux, @tanstack/react-query, queryClient, store
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `StockPlanner/StockPlanner.tsx`, `WebullTokenModal.tsx`, `StockPlanner/types.ts`, `usMarketTime.ts`, `Layout.tsx`, `package.json`, `main.tsx`, `InvestmentPlan/InvestmentPlan.tsx`, `MarketTable.tsx`, `githubGistSync.ts`, `SavedPlans/SavedPlans.tsx`, `growthPlanMath.ts`, `TradingBot/TradingBot.tsx`?**
+- **Why does `react` connect `react` to `StockPlanner/StockPlanner.tsx`, `stockApi.ts`, `usMarketTime.ts`, `Layout.tsx`, `package.json`, `MarketTable.tsx`, `main.tsx`, `InvestmentPlan/InvestmentPlan.tsx`, `githubGistSync.ts`, `SavedPlans/SavedPlans.tsx`, `growthPlanMath.ts`, `TradingBot/TradingBot.tsx`?**
   _High betweenness centrality (0.140) - this node is a cross-community bridge._
-- **Why does `@mui/material` connect `react` to `StockPlanner/StockPlanner.tsx`, `WebullTokenModal.tsx`, `StockPlanner/types.ts`, `usMarketTime.ts`, `Layout.tsx`, `package.json`, `InvestmentPlan/InvestmentPlan.tsx`, `MarketTable.tsx`, `githubGistSync.ts`, `SavedPlans/SavedPlans.tsx`, `growthPlanMath.ts`, `TradingBot/TradingBot.tsx`?**
+- **Why does `@mui/material` connect `react` to `StockPlanner/StockPlanner.tsx`, `stockApi.ts`, `usMarketTime.ts`, `Layout.tsx`, `package.json`, `MarketTable.tsx`, `InvestmentPlan/InvestmentPlan.tsx`, `githubGistSync.ts`, `SavedPlans/SavedPlans.tsx`, `growthPlanMath.ts`, `TradingBot/TradingBot.tsx`?**
   _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `package.json`?**
   _High betweenness centrality (0.079) - this node is a cross-community bridge._

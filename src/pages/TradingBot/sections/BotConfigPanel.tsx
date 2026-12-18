@@ -258,7 +258,7 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 fullWidth
                 size="small"
                 type="number"
-                label="ที่พุ่งเกิน (%)"
+                label="ห้ามซื้อหุ้นที่พุ่งเกิน (%)"
                 disabled={isRunning}
                 value={config.pennyMaxSpikePercent}
                 onChange={(e) => onChangeConfig('pennyMaxSpikePercent', parsePositiveNumber(e.target.value, 150))}

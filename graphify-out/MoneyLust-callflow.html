@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>MoneyLust — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 737 nodes, 1869 edges, 37 communities. Commit: 6b413bd</p>
+<p class="subtitle">Generated from graphify knowledge graph: 737 nodes, 1868 edges, 36 communities. Commit: eebcccb</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -72,8 +72,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
     <a href="#markettable-tsx">MarketTable.tsx</a>
     <a href="#usmarkettime-ts">usMarketTime.ts</a>
     <a href="#githubgistsync-ts">githubGistSync.ts</a>
+    <a href="#stockapi-ts">stockApi.ts</a>
     <a href="#savedplans-savedplans-tsx">SavedPlans/SavedPlans.tsx</a>
-    <a href="#stockplanner-types-ts">StockPlanner/types.ts</a>
     <a href="#investmentplan-investmentplan-tsx">InvestmentPlan/InvestmentPlan.tsx</a>
     <a href="#growthplanmath-ts">growthPlanMath.ts</a>
     <a href="#stockplannerslice-ts">stockPlannerSlice.ts</a>
@@ -98,16 +98,16 @@ flowchart LR
     class REACT_6B810C90 module;
     TRADINGBOT_TRADINGBOT_TSX_01322B08("TradingBot/TradingBot.tsx<br/><small>67 nodes</small>")
     class TRADINGBOT_TRADINGBOT_TSX_01322B08 module;
-    MARKETTABLE_TSX_0A21DB8E("MarketTable.tsx<br/><small>45 nodes</small>")
+    MARKETTABLE_TSX_0A21DB8E("MarketTable.tsx<br/><small>46 nodes</small>")
     class MARKETTABLE_TSX_0A21DB8E module;
     USMARKETTIME_TS_FDCED1B7("usMarketTime.ts<br/><small>43 nodes</small>")
     class USMARKETTIME_TS_FDCED1B7 module;
     GITHUBGISTSYNC_TS_30710E2A("githubGistSync.ts<br/><small>40 nodes</small>")
     class GITHUBGISTSYNC_TS_30710E2A module;
+    STOCKAPI_TS_3CE9277D("stockApi.ts<br/><small>33 nodes</small>")
+    class STOCKAPI_TS_3CE9277D module;
     SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794("SavedPlans/SavedPlans.tsx<br/><small>30 nodes</small>")
     class SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 module;
-    STOCKPLANNER_TYPES_TS_7E5C734F("StockPlanner/types.ts<br/><small>23 nodes</small>")
-    class STOCKPLANNER_TYPES_TS_7E5C734F module;
     INVESTMENTPLAN_INVESTMENTPLAN_TSX_076E683A("InvestmentPlan/InvestmentPlan.tsx<br/><small>20 nodes</small>")
     class INVESTMENTPLAN_INVESTMENTPLAN_TSX_076E683A module;
     GROWTHPLANMATH_TS_923CCBF0("growthPlanMath.ts<br/><small>19 nodes</small>")
@@ -116,20 +116,20 @@ flowchart LR
     class STOCKPLANNERSLICE_TS_D1B7833F module;
     STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC("StockPlanner/StockPlanner.tsx<br/><small>18 nodes</small>")
     class STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC module;
-    OTHER_D0941E68("Other<br/><small>35 nodes</small>")
+    OTHER_D0941E68("Other<br/><small>24 nodes</small>")
     class OTHER_D0941E68 module;
     TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|imports x31| REACT_6B810C90
     SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 -->|imports x28| REACT_6B810C90
     TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|calls x20| USMARKETTIME_TS_FDCED1B7
+    MARKETTABLE_TSX_0A21DB8E -->|imports x19| REACT_6B810C90
     INVESTMENTPLAN_INVESTMENTPLAN_TSX_076E683A -->|imports x18| REACT_6B810C90
     STOCKPLANNER_STOCKPLANNER_TSX_5D3734CC -->|imports x17| REACT_6B810C90
-    MARKETTABLE_TSX_0A21DB8E -->|imports x16| REACT_6B810C90
+    STOCKAPI_TS_3CE9277D -->|imports x16| REACT_6B810C90
     USMARKETTIME_TS_FDCED1B7 -->|imports x15| REACT_6B810C90
-    TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|imports x14| MARKETTABLE_TSX_0A21DB8E
-    STOCKPLANNER_TYPES_TS_7E5C734F -->|imports x13| REACT_6B810C90
     GROWTHPLANMATH_TS_923CCBF0 -->|imports x13| REACT_6B810C90
-    OTHER_D0941E68 -->|imports x12| REACT_6B810C90
+    TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|imports x12| MARKETTABLE_TSX_0A21DB8E
     REACT_6B810C90 -->|imports x11| GROWTHPLANMATH_TS_923CCBF0
+    REACT_6B810C90 -->|imports x11| STOCKPLANNERSLICE_TS_D1B7833F
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -146,19 +146,19 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Graph Build</td><td>160</td><td><code>4, 5, 8, 0, 10, 12, 20, 14, 25, 16, 17</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>66</td><td><code>13, 7, 19, 30, 36, 21</code></td></tr><tr><td>Serving API</td><td>62</td><td><code>15, 26, 28</code></td></tr><tr><td>react</td><td>90</td><td><code>1</code></td></tr><tr><td>TradingBot/TradingBot.tsx</td><td>67</td><td><code>31</code></td></tr><tr><td>MarketTable.tsx</td><td>45</td><td><code>6</code></td></tr><tr><td>usMarketTime.ts</td><td>43</td><td><code>3</code></td></tr><tr><td>githubGistSync.ts</td><td>40</td><td><code>9</code></td></tr><tr><td>SavedPlans/SavedPlans.tsx</td><td>30</td><td><code>11</code></td></tr><tr><td>StockPlanner/types.ts</td><td>23</td><td><code>34</code></td></tr><tr><td>InvestmentPlan/InvestmentPlan.tsx</td><td>20</td><td><code>2</code></td></tr><tr><td>growthPlanMath.ts</td><td>19</td><td><code>24</code></td></tr><tr><td>stockPlannerSlice.ts</td><td>19</td><td><code>29</code></td></tr><tr><td>StockPlanner/StockPlanner.tsx</td><td>18</td><td><code>32</code></td></tr><tr><td>Other</td><td>35</td><td><code>35, 33, 22, 23, 18, 27</code></td></tr>
+      <tr><td>Graph Build</td><td>160</td><td><code>4, 5, 8, 0, 10, 12, 20, 14, 25, 16, 17</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>66</td><td><code>13, 7, 19, 30, 36, 21</code></td></tr><tr><td>Serving API</td><td>62</td><td><code>15, 26, 28</code></td></tr><tr><td>react</td><td>90</td><td><code>1</code></td></tr><tr><td>TradingBot/TradingBot.tsx</td><td>67</td><td><code>31</code></td></tr><tr><td>MarketTable.tsx</td><td>46</td><td><code>6</code></td></tr><tr><td>usMarketTime.ts</td><td>43</td><td><code>3</code></td></tr><tr><td>githubGistSync.ts</td><td>40</td><td><code>9</code></td></tr><tr><td>stockApi.ts</td><td>33</td><td><code>34</code></td></tr><tr><td>SavedPlans/SavedPlans.tsx</td><td>30</td><td><code>11</code></td></tr><tr><td>InvestmentPlan/InvestmentPlan.tsx</td><td>20</td><td><code>2</code></td></tr><tr><td>growthPlanMath.ts</td><td>19</td><td><code>24</code></td></tr><tr><td>stockPlannerSlice.ts</td><td>19</td><td><code>29</code></td></tr><tr><td>StockPlanner/StockPlanner.tsx</td><td>18</td><td><code>32</code></td></tr><tr><td>Other</td><td>24</td><td><code>35, 22, 23, 18, 27</code></td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Core Flow</h4>
-    <div class="arrow-chain">Graph Build -&gt; react -&gt; stockPlannerSlice.ts -&gt; growthPlanMath.ts -&gt; InvestmentPlan/InvestmentPlan.tsx -&gt; StockPlanner/StockPlanner.tsx -&gt; MarketTable.tsx</div>
+    <div class="arrow-chain">Graph Build -&gt; react -&gt; stockPlannerSlice.ts -&gt; growthPlanMath.ts -&gt; InvestmentPlan/InvestmentPlan.tsx -&gt; StockPlanner/StockPlanner.tsx -&gt; stockApi.ts</div>
   </div>
 </div>
 <div class="grid">
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>737 nodes · 1869 edges · 37 communities (28 shown, 9 thin omitted)</li>
+      <li>737 nodes · 1868 edges · 36 communities (27 shown, 9 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.92)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `react` - 59 edges</li>
@@ -1596,12 +1596,12 @@ flowchart LR
 
 <!-- ====== 6. TradingBot/TradingBot.tsx ====== -->
 <h2 id="tradingbot-tradingbot-tsx">6. TradingBot/TradingBot.tsx</h2>
-<p>TradingBot/TradingBot.tsx groups implementation around utils, tradingbot, tradingbotenginets, pages, mostly in src/utils/tradingBotEngine.ts, pages/TradingBot/types.ts, src/utils/botRemoteSync.ts. This section covers 67 nodes and 163 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>TradingBot/TradingBot.tsx groups implementation around utils, tradingbot, tradingbotenginets, pages, mostly in src/utils/tradingBotEngine.ts, pages/TradingBot/types.ts, src/utils/botRemoteSync.ts. This section covers 67 nodes and 162 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: TradingBot/TradingBot.tsx (67 nodes, 163 edges)
+    %% Section: TradingBot/TradingBot.tsx (67 nodes, 162 edges)
     subgraph tradingbot_tradingbot_tsx_src_utils_tradingBotEn_5ede3580["src/utils/tradingBotEngine.ts"]
         src_utils_tradingbotengine_3ef524ac("tradingBotEngine.ts")
         src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527("getPreviousClosePrice()<br/><small>src/utils/tradingBotEngine.ts</small>")
@@ -1642,7 +1642,6 @@ flowchart LR
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_pages_tradingbot_sections_botpositionsandlog_340cc9eb
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_botremotesync_getorcreatedeviceid_17de3a12
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_botremotesync_getcurrentdevicelabel_f21840e5
-    src_utils_tradingbotengine_evaluatecandidateelig_1654f5d2 -->|calls| src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527
     src_utils_tradingbotengine_isfreshbreakoutcandid_052aa446 -->|calls| src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_botremotesync_getcurrentdevicelabel_f21840e5
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_botremotesync_getorcreatedeviceid_17de3a12
@@ -1654,7 +1653,8 @@ flowchart LR
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_isfreshbreakoutcandid_052aa446
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_utils_tradingbotengine_selectsafestfallbackc_c95a94fa
     src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_pages_tradingbot_sections_botheaderbar_bothe_a8c11e77
-    %% Omitted for readability: 49 nodes, 6 edges
+    src_pages_tradingbot_tradingbot_9bc48e7e -->|imports| src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7
+    %% Omitted for readability: 49 nodes, 5 edges
     class src_utils_tradingbotengine_3ef524ac module;
     class src_utils_tradingbotengine_getpreviouscloseprice_e8cf9527 function;
     class src_utils_tradingbotengine_isfreshbreakoutcandid_052aa446 function;
@@ -1953,28 +1953,24 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x55, imports x42, calls x37, imports x11. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x55, imports x42, calls x36, imports x11. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 7. MarketTable.tsx ====== -->
 <h2 id="markettable-tsx">7. MarketTable.tsx</h2>
-<p>MarketTable.tsx groups implementation around market, pages, utils, webullservicets, mostly in src/utils/webullService.ts, src/utils/stockApi.ts, pages/Market/types.ts. This section covers 45 nodes and 92 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>MarketTable.tsx groups implementation around market, pages, utils, webullservicets, mostly in src/utils/webullService.ts, src/utils/webullTokenService.ts, pages/Market/types.ts. This section covers 46 nodes and 97 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: MarketTable.tsx (45 nodes, 92 edges)
-    subgraph markettable_tsx_src_utils_stockApi_ts_ae49d998["src/utils/stockApi.ts"]
-        src_utils_stockapi_fetchcompletestockdetail_4fb580c7("fetchCompleteStockDetail()<br/><small>src/utils/stockApi.ts</small>")
-        src_utils_stockapi_687a2e84("stockApi.ts")
-        src_utils_stockapi_formatmarketcap_aafb0659("formatMarketCap()<br/><small>src/utils/stockApi.ts</small>")
-        src_utils_stockapi_fetchcompanyfinancials_42a925df("fetchCompanyFinancials()<br/><small>src/utils/stockApi.ts</small>")
-        src_utils_stockapi_formatfinancialperiod_4473d73c("formatFinancialPeriod()<br/><small>src/utils/stockApi.ts</small>")
-        src_utils_stockapi_fetchstocksummary_15feccd7("fetchStockSummary()<br/><small>src/utils/stockApi.ts</small>")
-        src_utils_stockapi_fetchcompanyprofile_92ac762f("fetchCompanyProfile()<br/><small>src/utils/stockApi.ts</small>")
-        src_utils_stockapi_fetchperatio_55e7f16d("fetchPeRatio()<br/><small>src/utils/stockApi.ts</small>")
+    %% Section: MarketTable.tsx (46 nodes, 97 edges)
+    subgraph markettable_tsx_src_utils_webullTokenService_ts_048a3441["src/utils/webullTokenService.ts"]
+        src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c("fetchWebullTokenStatus()<br/><small>src/utils/webullTokenService.ts</small>")
+        src_utils_webulltokenservice_refreshwebulltoken_ea7c8e21("refreshWebullToken()<br/><small>src/utils/webullTokenService.ts</small>")
+        src_utils_webulltokenservice_createwebulltoken_4ac52dde("createWebullToken()<br/><small>src/utils/webullTokenService.ts</small>")
+        src_utils_webulltokenservice_verifywebulltoken_7c22147f("verifyWebullToken()<br/><small>src/utils/webullTokenService.ts</small>")
     end
     subgraph markettable_tsx_Market_sections_MarketTable_tsx_f7228bef["Market/sections/MarketTable.tsx"]
         src_pages_market_sections_markettable_2b5e6b2f("MarketTable.tsx")
@@ -1989,40 +1985,46 @@ flowchart LR
         src_pages_market_market_9e38d636("Market.tsx")
         src_pages_market_market_market_c1f9fb62("Market()<br/><small>pages/Market/Market.tsx</small>")
     end
+    subgraph markettable_tsx_src_components_WebullTokenBadge_9e9dc6e3["src/components/WebullTokenBadge.tsx"]
+        src_components_webulltokenbadge_376add8b("WebullTokenBadge.tsx")
+        src_components_webulltokenbadge_webulltokenbadge_206a4374("WebullTokenBadge()<br/><small>src/components/WebullTokenBadge.tsx</small>")
+    end
+    subgraph markettable_tsx_src_components_WebullTokenModal_f0f37cd2["src/components/WebullTokenModal.tsx"]
+        src_components_webulltokenmodal_fde5ee6c("WebullTokenModal.tsx")
+        src_components_webulltokenmodal_webulltokenmodal_eeae7723("WebullTokenModal()<br/><small>src/components/WebullTokenModal.tsx</small>")
+    end
     src_pages_market_sections_marketsparkline_market_1e58e15b("MarketSparkline()<br/><small>Market/sections/MarketSparkline.tsx</small>")
     src_pages_market_types_getdefaultmarketperiodbyt_04e8a648("getDefaultMarketPeriodByTime()<br/><small>pages/Market/types.ts</small>")
     src_utils_webullservice_fetchwebullscreener_56082a70("fetchWebullScreener()<br/><small>src/utils/webullService.ts</small>")
+    src_components_webulltokenbadge_webulltokenbadge_206a4374 -->|calls| src_components_webulltokenmodal_webulltokenmodal_eeae7723
+    src_components_webulltokenbadge_webulltokenbadge_206a4374 -->|calls| src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c
+    src_components_webulltokenmodal_webulltokenmodal_eeae7723 -->|calls| src_utils_webulltokenservice_refreshwebulltoken_ea7c8e21
+    src_components_webulltokenmodal_webulltokenmodal_eeae7723 -->|calls| src_utils_webulltokenservice_createwebulltoken_4ac52dde
+    src_components_webulltokenmodal_webulltokenmodal_eeae7723 -->|calls| src_utils_webulltokenservice_verifywebulltoken_7c22147f
+    src_components_webulltokenmodal_webulltokenmodal_eeae7723 -->|calls| src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c
     src_pages_market_market_market_c1f9fb62 -->|calls| src_pages_market_sections_marketheader_markethea_cd1436dc
     src_pages_market_market_market_c1f9fb62 -->|calls| src_pages_market_sections_markettable_markettabl_a3588e99
     src_pages_market_market_market_c1f9fb62 -->|calls| src_pages_market_types_getdefaultmarketperiodbyt_04e8a648
     src_pages_market_market_market_c1f9fb62 -->|calls| src_utils_webullservice_fetchwebullscreener_56082a70
     src_pages_market_sections_markettable_markettabl_a3588e99 -->|calls| src_pages_market_sections_marketsparkline_market_1e58e15b
     src_pages_market_sections_markettable_markettabl_a3588e99 -->|calls| src_pages_market_sections_markettable_formatvolu_6267008d
-    src_pages_market_sections_markettable_markettabl_a3588e99 -->|calls| src_utils_stockapi_formatmarketcap_aafb0659
-    src_utils_stockapi_fetchcompanyfinancials_42a925df -->|calls| src_utils_stockapi_formatfinancialperiod_4473d73c
-    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_stockapi_fetchstocksummary_15feccd7
-    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_stockapi_fetchcompanyprofile_92ac762f
-    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_stockapi_fetchcompanyfinancials_42a925df
-    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_stockapi_fetchperatio_55e7f16d
-    src_utils_stockapi_fetchstocksummary_15feccd7 -->|calls| src_utils_stockapi_formatmarketcap_aafb0659
+    src_components_webulltokenbadge_376add8b -->|imports| src_components_webulltokenmodal_webulltokenmodal_eeae7723
+    src_components_webulltokenbadge_376add8b -->|imports| src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c
+    src_components_webulltokenbadge_376add8b -->|imports| src_components_webulltokenmodal_fde5ee6c
+    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_createwebulltoken_4ac52dde
+    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c
+    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_refreshwebulltoken_ea7c8e21
+    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_verifywebulltoken_7c22147f
     src_pages_market_market_9e38d636 -->|imports| src_pages_market_sections_marketheader_markethea_cd1436dc
     src_pages_market_market_9e38d636 -->|imports| src_pages_market_sections_markettable_markettabl_a3588e99
     src_pages_market_market_9e38d636 -->|imports| src_pages_market_types_getdefaultmarketperiodbyt_04e8a648
     src_pages_market_market_9e38d636 -->|imports| src_utils_webullservice_fetchwebullscreener_56082a70
     src_pages_market_market_9e38d636 -->|imports| src_pages_market_sections_marketheader_ea7c0788
-    src_pages_market_market_9e38d636 -->|imports| src_pages_market_sections_markettable_2b5e6b2f
-    src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_utils_stockapi_formatmarketcap_aafb0659
-    src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_pages_market_sections_marketsparkline_market_1e58e15b
-    src_pages_market_sections_markettable_2b5e6b2f -->|imports| src_utils_stockapi_687a2e84
-    %% Omitted for readability: 27 nodes, 0 edges
-    class src_utils_stockapi_fetchcompletestockdetail_4fb580c7 function;
-    class src_utils_stockapi_687a2e84 api;
-    class src_utils_stockapi_formatmarketcap_aafb0659 function;
-    class src_utils_stockapi_fetchcompanyfinancials_42a925df function;
-    class src_utils_stockapi_formatfinancialperiod_4473d73c function;
-    class src_utils_stockapi_fetchstocksummary_15feccd7 function;
-    class src_utils_stockapi_fetchcompanyprofile_92ac762f function;
-    class src_utils_stockapi_fetchperatio_55e7f16d function;
+    %% Omitted for readability: 28 nodes, 2 edges
+    class src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c function;
+    class src_utils_webulltokenservice_refreshwebulltoken_ea7c8e21 function;
+    class src_utils_webulltokenservice_createwebulltoken_4ac52dde function;
+    class src_utils_webulltokenservice_verifywebulltoken_7c22147f function;
     class src_pages_market_sections_markettable_2b5e6b2f ui;
     class src_pages_market_sections_markettable_markettabl_a3588e99 ui;
     class src_pages_market_sections_markettable_formatvolu_6267008d ui;
@@ -2030,6 +2032,10 @@ flowchart LR
     class src_pages_market_sections_marketheader_markethea_cd1436dc ui;
     class src_pages_market_market_9e38d636 ui;
     class src_pages_market_market_market_c1f9fb62 ui;
+    class src_components_webulltokenbadge_376add8b ui;
+    class src_components_webulltokenbadge_webulltokenbadge_206a4374 ui;
+    class src_components_webulltokenmodal_fde5ee6c ui;
+    class src_components_webulltokenmodal_webulltokenmodal_eeae7723 ui;
     class src_pages_market_sections_marketsparkline_market_1e58e15b ui;
     class src_pages_market_types_getdefaultmarketperiodbyt_04e8a648 function;
     class src_utils_webullservice_fetchwebullscreener_56082a70 function;
@@ -2056,6 +2062,14 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
+  <td><code>WebullTokenModalProps</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>WebullTokenModalProps node in src/components/WebullTokenModal.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
   <td><code>MarketHeaderProps</code><br><small style="color:var(--muted)">Market/sections/MarketHeader.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2063,7 +2077,7 @@ flowchart LR
   <td>MarketHeaderProps node in Market/sections/MarketHeader.tsx.</td>
 </tr>
 <tr>
-  <td>2</td>
+  <td>3</td>
   <td><code>MarketSparklineProps</code><br><small style="color:var(--muted)">Market/sections/MarketSparkline.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2071,7 +2085,7 @@ flowchart LR
   <td>MarketSparklineProps node in Market/sections/MarketSparkline.tsx.</td>
 </tr>
 <tr>
-  <td>3</td>
+  <td>4</td>
   <td><code>MarketTableProps</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2079,7 +2093,7 @@ flowchart LR
   <td>MarketTableProps node in Market/sections/MarketTable.tsx.</td>
 </tr>
 <tr>
-  <td>4</td>
+  <td>5</td>
   <td><code>MarketDirection</code><br><small style="color:var(--muted)">pages/Market/types.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>MarketHeader.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketHeader.tsx</small></td>
@@ -2087,7 +2101,7 @@ flowchart LR
   <td>MarketDirection node in pages/Market/types.ts.</td>
 </tr>
 <tr>
-  <td>5</td>
+  <td>6</td>
   <td><code>MarketPeriod</code><br><small style="color:var(--muted)">pages/Market/types.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>MarketHeader.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketHeader.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
@@ -2095,20 +2109,12 @@ flowchart LR
   <td>MarketPeriod node in pages/Market/types.ts.</td>
 </tr>
 <tr>
-  <td>6</td>
+  <td>7</td>
   <td><code>MarketPeriodOption</code><br><small style="color:var(--muted)">pages/Market/types.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
   <td>MarketPeriodOption node in pages/Market/types.ts.</td>
-</tr>
-<tr>
-  <td>7</td>
-  <td><code>CompanyFinancials</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>stockApi.ts</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>CompanyFinancials node in pages/StockPlanner/types.ts.</td>
 </tr>
 <tr>
   <td>8</td>
@@ -2176,6 +2182,30 @@ flowchart LR
 </tr>
 <tr>
   <td>16</td>
+  <td><code>WebullTokenInfo</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenModal.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>WebullTokenInfo node in src/utils/webullTokenService.ts.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>WebullTokenBadge()</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
+  <td><code>fetchWebullTokenStatus()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
+  <td>WebullTokenBadge() node in src/components/WebullTokenBadge.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>WebullTokenBadge()</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small></td>
+  <td><code>createWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br><code>fetchWebullTokenStatus()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br><code>refreshWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br>+1 more</td>
+  <td>WebullTokenModal() node in src/components/WebullTokenModal.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
   <td><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
@@ -2183,7 +2213,7 @@ flowchart LR
   <td>Market() node in pages/Market/Market.tsx.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>20</td>
   <td><code>MarketHeader()</code><br><small style="color:var(--muted)">Market/sections/MarketHeader.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small></td>
@@ -2191,7 +2221,7 @@ flowchart LR
   <td>MarketHeader() node in Market/sections/MarketHeader.tsx.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>21</td>
   <td><code>MarketSparkline()</code><br><small style="color:var(--muted)">Market/sections/MarketSparkline.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>MarketTable()</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
@@ -2199,7 +2229,7 @@ flowchart LR
   <td>MarketSparkline() node in Market/sections/MarketSparkline.tsx.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>22</td>
   <td><code>formatVolume()</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>MarketTable()</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
@@ -2207,7 +2237,7 @@ flowchart LR
   <td>formatVolume() node in Market/sections/MarketTable.tsx.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>23</td>
   <td><code>MarketTable()</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small></td>
@@ -2215,7 +2245,7 @@ flowchart LR
   <td>MarketTable() node in Market/sections/MarketTable.tsx.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>24</td>
   <td><code>getDefaultMarketPeriodByTime()</code><br><small style="color:var(--muted)">pages/Market/types.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small></td>
@@ -2223,63 +2253,7 @@ flowchart LR
   <td>getDefaultMarketPeriodByTime() node in pages/Market/types.ts.</td>
 </tr>
 <tr>
-  <td>22</td>
-  <td><code>fetchCompanyFinancials()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><code>formatFinancialPeriod()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td>fetchCompanyFinancials() node in src/utils/stockApi.ts.</td>
-</tr>
-<tr>
-  <td>23</td>
-  <td><code>fetchCompanyProfile()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>fetchCompanyProfile() node in src/utils/stockApi.ts.</td>
-</tr>
-<tr>
-  <td>24</td>
-  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
-  <td><code>fetchCompanyFinancials()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>fetchCompanyProfile()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>fetchPeRatio()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br>+2 more</td>
-  <td>Verifies imports, entry points, or version behavior.</td>
-</tr>
-<tr>
   <td>25</td>
-  <td><code>fetchPeRatio()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>fetchPeRatio() node in src/utils/stockApi.ts.</td>
-</tr>
-<tr>
-  <td>26</td>
-  <td><code>fetchStockSummary()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><code>formatMarketCap()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td>fetchStockSummary() node in src/utils/stockApi.ts.</td>
-</tr>
-<tr>
-  <td>27</td>
-  <td><code>formatFinancialPeriod()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchCompanyFinancials()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>formatFinancialPeriod() node in src/utils/stockApi.ts.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>formatMarketCap()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchStockSummary()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>MarketTable()</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
-  <td><code>formatNumber()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
-  <td>formatMarketCap() node in src/utils/stockApi.ts.</td>
-</tr>
-<tr>
-  <td>29</td>
   <td><code>fetchWebullIntradayBars()</code><br><small style="color:var(--muted)">src/utils/webullService.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>TradingBot()</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small><br><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
@@ -2287,12 +2261,44 @@ flowchart LR
   <td>fetchWebullIntradayBars() node in src/utils/webullService.ts.</td>
 </tr>
 <tr>
-  <td>30</td>
+  <td>26</td>
   <td><code>fetchWebullScreener()</code><br><small style="color:var(--muted)">src/utils/webullService.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>Market.tsx</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>TradingBot()</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small><br>+1 more</td>
   <td><code>emitTokenExpiredEvent()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
   <td>fetchWebullScreener() node in src/utils/webullService.ts.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>fetchWebullStockNews()</code><br><small style="color:var(--muted)">src/utils/webullService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchPositiveNewsCatalyst()</code><br><small style="color:var(--muted)">src/utils/tradingBotEngine.ts</small><br><code>tradingBotEngine.ts</code><br><small style="color:var(--muted)">src/utils/tradingBotEngine.ts</small></td>
+  <td><code>emitTokenExpiredEvent()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
+  <td>fetchWebullStockNews() node in src/utils/webullService.ts.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>createWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small><br><code>WebullTokenModal.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>createWebullToken() node in src/utils/webullTokenService.ts.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>emitTokenExpiredEvent()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchWebullIntradayBars()</code><br><small style="color:var(--muted)">src/utils/webullService.ts</small><br><code>fetchWebullScreener()</code><br><small style="color:var(--muted)">src/utils/webullService.ts</small><br><code>fetchWebullStockNews()</code><br><small style="color:var(--muted)">src/utils/webullService.ts</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>emitTokenExpiredEvent() node in src/utils/webullTokenService.ts.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>fetchWebullTokenStatus()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>WebullTokenBadge()</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>fetchWebullTokenStatus() node in src/utils/webullTokenService.ts.</td>
 </tr>
 </table>
 
@@ -2301,19 +2307,19 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>src/utils/webullService.ts</code></td><td>13 nodes</td></tr>
-<tr><td><code>src/utils/stockApi.ts</code></td><td>8 nodes</td></tr>
+      <tr><td><code>src/utils/webullService.ts</code></td><td>12 nodes</td></tr>
+<tr><td><code>src/utils/webullTokenService.ts</code></td><td>7 nodes</td></tr>
 <tr><td><code>pages/Market/types.ts</code></td><td>6 nodes</td></tr>
 <tr><td><code>Market/sections/MarketTable.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/components/WebullTokenModal.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>Market/sections/MarketHeader.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>Market/sections/MarketSparkline.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>pages/Market/Market.tsx</code></td><td>2 nodes</td></tr>
-<tr><td><code>pages/StockPlanner/types.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/components/WebullTokenBadge.tsx</code></td><td>2 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x32, imports x21, calls x18, imports x9. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x33, imports x26, calls x15, imports x11. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -3044,8 +3050,369 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 10. SavedPlans/SavedPlans.tsx ====== -->
-<h2 id="savedplans-savedplans-tsx">10. SavedPlans/SavedPlans.tsx</h2>
+<!-- ====== 10. stockApi.ts ====== -->
+<h2 id="stockapi-ts">10. stockApi.ts</h2>
+<p>stockApi.ts groups implementation around stockplanner, pages, utils, sections, mostly in src/utils/stockApi.ts, pages/StockPlanner/types.ts, src/utils/stockFinancials.ts. This section covers 33 nodes and 67 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: stockApi.ts (33 nodes, 67 edges)
+    subgraph stockapi_ts_src_utils_stockApi_ts_3af650d6["src/utils/stockApi.ts"]
+        src_utils_stockapi_fetchcompletestockdetail_4fb580c7("fetchCompleteStockDetail()<br/><small>src/utils/stockApi.ts</small>")
+        src_utils_stockapi_687a2e84("stockApi.ts")
+        src_utils_stockapi_translatetothai_2b0f250d("translateToThai()<br/><small>src/utils/stockApi.ts</small>")
+        src_utils_stockapi_fetchcompanyfinancials_42a925df("fetchCompanyFinancials()<br/><small>src/utils/stockApi.ts</small>")
+        src_utils_stockapi_formatfinancialperiod_4473d73c("formatFinancialPeriod()<br/><small>src/utils/stockApi.ts</small>")
+        src_utils_stockapi_fetchstocksummary_15feccd7("fetchStockSummary()<br/><small>src/utils/stockApi.ts</small>")
+        src_utils_stockapi_fetchcompanyprofile_92ac762f("fetchCompanyProfile()<br/><small>src/utils/stockApi.ts</small>")
+        src_utils_stockapi_fetchperatio_55e7f16d("fetchPeRatio()<br/><small>src/utils/stockApi.ts</small>")
+        src_utils_stockapi_formatmarketcap_aafb0659("formatMarketCap()<br/><small>src/utils/stockApi.ts</small>")
+    end
+    subgraph stockapi_ts_StockPlanner_sections_CompanyInsight_87e1d96e["StockPlanner/sections/CompanyInsightsCard.tsx"]
+        src_pages_stockplanner_sections_companyinsightsc_93d86954("CompanyInsightsCard.tsx")
+        src_pages_stockplanner_sections_companyinsightsc_636189d8("CompanyInsightsCard()<br/><small>StockPlanner/sections/CompanyInsightsCard.tsx</small>")
+    end
+    subgraph stockapi_ts_StockPlanner_sections_FinancialMetri_927f11aa["StockPlanner/sections/FinancialMetricCard.tsx"]
+        src_pages_stockplanner_sections_financialmetricc_24bb1794("FinancialMetricCard.tsx")
+        src_pages_stockplanner_sections_financialmetricc_3a2260b0("FinancialMetricCard()<br/><small>StockPlanner/sections/FinancialMetricCard.tsx</small>")
+    end
+    subgraph stockapi_ts_StockPlanner_sections_StockSearchSec_3434e28e["StockPlanner/sections/StockSearchSection.tsx"]
+        src_pages_stockplanner_sections_stocksearchsecti_67b354ee("StockSearchSection.tsx")
+        src_pages_stockplanner_sections_stocksearchsecti_b35441d2("StockSearchSection()<br/><small>StockPlanner/sections/StockSearchSection.tsx</small>")
+    end
+    src_components_infotooltiplabel_infotooltiplabel_9773bf2a("InfoTooltipLabel()<br/><small>src/components/InfoTooltipLabel.tsx</small>")
+    src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8("evaluateFinancialTrend()<br/><small>src/utils/stockFinancials.ts</small>")
+    src_utils_webullservice_fetchwebullstockquote_59a38dde("fetchWebullStockQuote()<br/><small>src/utils/webullService.ts</small>")
+    src_pages_stockplanner_sections_companyinsightsc_636189d8 -->|calls| src_pages_stockplanner_sections_financialmetricc_3a2260b0
+    src_pages_stockplanner_sections_companyinsightsc_636189d8 -->|calls| src_utils_stockapi_translatetothai_2b0f250d
+    src_pages_stockplanner_sections_financialmetricc_3a2260b0 -->|calls| src_components_infotooltiplabel_infotooltiplabel_9773bf2a
+    src_pages_stockplanner_sections_financialmetricc_3a2260b0 -->|calls| src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8
+    src_pages_stockplanner_sections_stocksearchsecti_b35441d2 -->|calls| src_components_infotooltiplabel_infotooltiplabel_9773bf2a
+    src_pages_stockplanner_sections_stocksearchsecti_b35441d2 -->|calls| src_pages_stockplanner_sections_companyinsightsc_636189d8
+    src_utils_stockapi_fetchcompanyfinancials_42a925df -->|calls| src_utils_stockapi_formatfinancialperiod_4473d73c
+    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_stockapi_fetchstocksummary_15feccd7
+    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_stockapi_fetchcompanyprofile_92ac762f
+    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_stockapi_fetchcompanyfinancials_42a925df
+    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_stockapi_fetchperatio_55e7f16d
+    src_utils_stockapi_fetchcompletestockdetail_4fb580c7 -->|calls| src_utils_webullservice_fetchwebullstockquote_59a38dde
+    src_utils_stockapi_fetchstocksummary_15feccd7 -->|calls| src_utils_stockapi_formatmarketcap_aafb0659
+    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_utils_stockapi_translatetothai_2b0f250d
+    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_pages_stockplanner_sections_financialmetricc_3a2260b0
+    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_utils_stockapi_687a2e84
+    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_pages_stockplanner_sections_financialmetricc_24bb1794
+    src_pages_stockplanner_sections_financialmetricc_24bb1794 -->|imports| src_components_infotooltiplabel_infotooltiplabel_9773bf2a
+    src_pages_stockplanner_sections_financialmetricc_24bb1794 -->|imports| src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8
+    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_pages_stockplanner_sections_companyinsightsc_636189d8
+    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_components_infotooltiplabel_infotooltiplabel_9773bf2a
+    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_pages_stockplanner_sections_companyinsightsc_93d86954
+    src_utils_stockapi_687a2e84 -->|imports| src_utils_webullservice_fetchwebullstockquote_59a38dde
+    %% Omitted for readability: 15 nodes, 0 edges
+    class src_utils_stockapi_fetchcompletestockdetail_4fb580c7 function;
+    class src_utils_stockapi_687a2e84 api;
+    class src_utils_stockapi_translatetothai_2b0f250d function;
+    class src_utils_stockapi_fetchcompanyfinancials_42a925df function;
+    class src_utils_stockapi_formatfinancialperiod_4473d73c function;
+    class src_utils_stockapi_fetchstocksummary_15feccd7 function;
+    class src_utils_stockapi_fetchcompanyprofile_92ac762f function;
+    class src_utils_stockapi_fetchperatio_55e7f16d function;
+    class src_utils_stockapi_formatmarketcap_aafb0659 function;
+    class src_pages_stockplanner_sections_companyinsightsc_93d86954 ui;
+    class src_pages_stockplanner_sections_companyinsightsc_636189d8 ui;
+    class src_pages_stockplanner_sections_financialmetricc_24bb1794 ui;
+    class src_pages_stockplanner_sections_financialmetricc_3a2260b0 ui;
+    class src_pages_stockplanner_sections_stocksearchsecti_67b354ee ui;
+    class src_pages_stockplanner_sections_stocksearchsecti_b35441d2 ui;
+    class src_components_infotooltiplabel_infotooltiplabel_9773bf2a ui;
+    class src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8 function;
+    class src_utils_webullservice_fetchwebullstockquote_59a38dde function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>InfoTooltipLabelProps</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>InfoTooltipLabelProps node in src/components/InfoTooltipLabel.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>CompanyInsightsCardProps</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CompanyInsightsCardProps node in StockPlanner/sections/CompanyInsightsCard.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>FinancialMetricCardProps</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>FinancialMetricCardProps node in StockPlanner/sections/FinancialMetricCard.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>StockPlannerFormProps</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>StockPlannerFormProps node in StockPlanner/sections/StockPlannerForm.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>StockSearchSectionProps</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>StockSearchSectionProps node in StockPlanner/sections/StockSearchSection.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>CompanyFinancials</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>stockApi.ts</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>CompanyFinancials node in pages/StockPlanner/types.ts.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>FinancialMetricTrend</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>stockFinancials.ts</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>FinancialMetricTrend node in pages/StockPlanner/types.ts.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>FinancialTrendStatus</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>FinancialTrendStatus node in pages/StockPlanner/types.ts.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>StockDetail</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>stockApi.ts</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>StockDetail node in pages/StockPlanner/types.ts.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>StockOption</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small><br><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>StockOption node in pages/StockPlanner/types.ts.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>InfoTooltipLabel()</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>StockSearchSection()</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>InfoTooltipLabel() node in src/components/InfoTooltipLabel.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockSearchSection()</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small><br><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
+  <td><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>translateToThai()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td>CompanyInsightsCard() node in StockPlanner/sections/CompanyInsightsCard.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
+  <td><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small><br><code>InfoTooltipLabel()</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
+  <td>FinancialMetricCard() node in StockPlanner/sections/FinancialMetricCard.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>StockSearchSection()</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockPlannerForm()</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small><br><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small></td>
+  <td><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>InfoTooltipLabel()</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
+  <td>StockSearchSection() node in StockPlanner/sections/StockSearchSection.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>fetchCompanyFinancials()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><code>formatFinancialPeriod()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td>fetchCompanyFinancials() node in src/utils/stockApi.ts.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>fetchCompanyProfile()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>fetchCompanyProfile() node in src/utils/stockApi.ts.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td><code>fetchCompanyFinancials()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>fetchCompanyProfile()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>fetchPeRatio()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br>+2 more</td>
+  <td>Verifies imports, entry points, or version behavior.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>fetchPeRatio()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>fetchPeRatio() node in src/utils/stockApi.ts.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>fetchStockSummary()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><code>formatMarketCap()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td>fetchStockSummary() node in src/utils/stockApi.ts.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>formatFinancialPeriod()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchCompanyFinancials()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>formatFinancialPeriod() node in src/utils/stockApi.ts.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>formatMarketCap()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchStockSummary()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>MarketTable()</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small></td>
+  <td><code>formatNumber()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
+  <td>formatMarketCap() node in src/utils/stockApi.ts.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>translateToThai()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>translateToThai() node in src/utils/stockApi.ts.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
+  <td><code>formatFinancialChangePercent()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small><br><code>parseFinancialNumber()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
+  <td>evaluateFinancialTrend() node in src/utils/stockFinancials.ts.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>formatFinancialChangePercent()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>formatFinancialChangePercent() node in src/utils/stockFinancials.ts.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>parseFinancialNumber()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>parseFinancialNumber() node in src/utils/stockFinancials.ts.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>fetchWebullStockQuote()</code><br><small style="color:var(--muted)">src/utils/webullService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchCompleteStockDetail()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>stockApi.ts</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br>+3 more</td>
+  <td><code>emitTokenExpiredEvent()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
+  <td>fetchWebullStockQuote() node in src/utils/webullService.ts.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>InfoTooltipLabel.tsx</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in src/components/InfoTooltipLabel.tsx.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br>+6 more</td>
+  <td>Module file in StockPlanner/sections/CompanyInsightsCard.tsx.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small><br><code>InfoTooltipLabel()</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small><br>+3 more</td>
+  <td>Module file in StockPlanner/sections/FinancialMetricCard.tsx.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br>+7 more</td>
+  <td>Module file in StockPlanner/sections/StockSearchSection.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/utils/stockApi.ts</code></td><td>9 nodes</td></tr>
+<tr><td><code>pages/StockPlanner/types.ts</code></td><td>6 nodes</td></tr>
+<tr><td><code>src/utils/stockFinancials.ts</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/components/InfoTooltipLabel.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>StockPlanner/sections/CompanyInsightsCard.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>StockPlanner/sections/FinancialMetricCard.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>StockPlanner/sections/StockSearchSection.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>StockPlanner/sections/StockPlannerForm.tsx</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x24, calls x15, imports x13, imports x10. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 11. SavedPlans/SavedPlans.tsx ====== -->
+<h2 id="savedplans-savedplans-tsx">11. SavedPlans/SavedPlans.tsx</h2>
 <p>SavedPlans/SavedPlans.tsx groups implementation around savedplans, pages, store, stockplannerslice, mostly in SavedPlans/sections/SavedPlansModals.tsx, SavedPlans/sections/TimelineFilter.tsx, pages/SavedPlans/types.ts. This section covers 30 nodes and 44 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -3397,316 +3764,6 @@ flowchart LR
   <div class="card">
     <h4>Design Notes</h4>
     <p>This section comes from graphify community clustering. Relationship summary: imports x20, contains x7, re exports x6, imports x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
-  </div>
-</div>
-<hr>
-
-<!-- ====== 11. StockPlanner/types.ts ====== -->
-<h2 id="stockplanner-types-ts">11. StockPlanner/types.ts</h2>
-<p>StockPlanner/types.ts groups implementation around stockplanner, pages, sections, typests, mostly in pages/StockPlanner/types.ts, src/utils/stockFinancials.ts, src/components/InfoTooltipLabel.tsx. This section covers 23 nodes and 46 internal edges; the diagram shows only representative relationships to stay readable.</p>
-
-<div class="mermaid">
-%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
-flowchart LR
-    %% Section: StockPlanner/types.ts (23 nodes, 46 edges)
-    subgraph stockplanner_types_ts_pages_StockPlanner_types_t_a627301e["pages/StockPlanner/types.ts"]
-        src_pages_stockplanner_types_stockdetail_2d29b674("StockDetail<br/><small>pages/StockPlanner/types.ts</small>")
-        src_pages_stockplanner_types_f3a303e3("types.ts")
-        src_pages_stockplanner_types_stockoption_895d8cec("StockOption<br/><small>pages/StockPlanner/types.ts</small>")
-        src_pages_stockplanner_types_financialmetrictren_0f4b13de("FinancialMetricTrend<br/><small>pages/StockPlanner/types.ts</small>")
-    end
-    subgraph stockplanner_types_ts_src_utils_stockFinancials_febee7d0["src/utils/stockFinancials.ts"]
-        src_utils_stockfinancials_d1dabb89("stockFinancials.ts")
-        src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8("evaluateFinancialTrend()<br/><small>src/utils/stockFinancials.ts</small>")
-        src_utils_stockfinancials_formatfinancialchangep_93509741("formatFinancialChangePercent()<br/><small>src/utils/stockFinancials.ts</small>")
-        src_utils_stockfinancials_parsefinancialnumber_f4b9334d("parseFinancialNumber()<br/><small>src/utils/stockFinancials.ts</small>")
-    end
-    subgraph stockplanner_types_ts_StockPlanner_sections_Comp_c419b606["StockPlanner/sections/CompanyInsightsCard.tsx"]
-        src_pages_stockplanner_sections_companyinsightsc_93d86954("CompanyInsightsCard.tsx")
-        src_pages_stockplanner_sections_companyinsightsc_636189d8("CompanyInsightsCard()<br/><small>StockPlanner/sections/CompanyInsightsCard.tsx</small>")
-        src_pages_stockplanner_sections_companyinsightsc_eab84c7d("CompanyInsightsCardProps<br/><small>StockPlanner/sections/CompanyInsightsCard.tsx</small>")
-    end
-    subgraph stockplanner_types_ts_StockPlanner_sections_Fina_e556e746["StockPlanner/sections/FinancialMetricCard.tsx"]
-        src_pages_stockplanner_sections_financialmetricc_24bb1794("FinancialMetricCard.tsx")
-        src_pages_stockplanner_sections_financialmetricc_3a2260b0("FinancialMetricCard()<br/><small>StockPlanner/sections/FinancialMetricCard.tsx</small>")
-    end
-    subgraph stockplanner_types_ts_StockPlanner_sections_Stoc_013b37d4["StockPlanner/sections/StockSearchSection.tsx"]
-        src_pages_stockplanner_sections_stocksearchsecti_67b354ee("StockSearchSection.tsx")
-        src_pages_stockplanner_sections_stocksearchsecti_b35441d2("StockSearchSection()<br/><small>StockPlanner/sections/StockSearchSection.tsx</small>")
-    end
-    subgraph stockplanner_types_ts_src_components_InfoTooltip_1b7110ad["src/components/InfoTooltipLabel.tsx"]
-        src_components_infotooltiplabel_infotooltiplabel_9773bf2a("InfoTooltipLabel()<br/><small>src/components/InfoTooltipLabel.tsx</small>")
-        src_components_infotooltiplabel_257ad85d("InfoTooltipLabel.tsx")
-    end
-    src_utils_stockapi_translatetothai_2b0f250d("translateToThai()<br/><small>src/utils/stockApi.ts</small>")
-    src_pages_stockplanner_sections_companyinsightsc_636189d8 -->|calls| src_pages_stockplanner_sections_financialmetricc_3a2260b0
-    src_pages_stockplanner_sections_companyinsightsc_636189d8 -->|calls| src_utils_stockapi_translatetothai_2b0f250d
-    src_pages_stockplanner_sections_financialmetricc_3a2260b0 -->|calls| src_components_infotooltiplabel_infotooltiplabel_9773bf2a
-    src_pages_stockplanner_sections_financialmetricc_3a2260b0 -->|calls| src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8
-    src_pages_stockplanner_sections_stocksearchsecti_b35441d2 -->|calls| src_components_infotooltiplabel_infotooltiplabel_9773bf2a
-    src_pages_stockplanner_sections_stocksearchsecti_b35441d2 -->|calls| src_pages_stockplanner_sections_companyinsightsc_636189d8
-    src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8 -->|calls| src_utils_stockfinancials_formatfinancialchangep_93509741
-    src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8 -->|calls| src_utils_stockfinancials_parsefinancialnumber_f4b9334d
-    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_pages_stockplanner_types_stockdetail_2d29b674
-    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_utils_stockapi_translatetothai_2b0f250d
-    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_pages_stockplanner_sections_financialmetricc_3a2260b0
-    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_pages_stockplanner_types_f3a303e3
-    src_pages_stockplanner_sections_companyinsightsc_93d86954 -->|imports| src_pages_stockplanner_sections_financialmetricc_24bb1794
-    src_pages_stockplanner_sections_financialmetricc_24bb1794 -->|imports| src_components_infotooltiplabel_infotooltiplabel_9773bf2a
-    src_pages_stockplanner_sections_financialmetricc_24bb1794 -->|imports| src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8
-    src_pages_stockplanner_sections_financialmetricc_24bb1794 -->|imports| src_components_infotooltiplabel_257ad85d
-    src_pages_stockplanner_sections_financialmetricc_24bb1794 -->|imports| src_utils_stockfinancials_d1dabb89
-    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_pages_stockplanner_types_stockdetail_2d29b674
-    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_pages_stockplanner_types_stockoption_895d8cec
-    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_pages_stockplanner_sections_companyinsightsc_636189d8
-    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_components_infotooltiplabel_infotooltiplabel_9773bf2a
-    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_pages_stockplanner_types_f3a303e3
-    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_pages_stockplanner_sections_companyinsightsc_93d86954
-    src_pages_stockplanner_sections_stocksearchsecti_67b354ee -->|imports| src_components_infotooltiplabel_257ad85d
-    %% Omitted for readability: 5 nodes, 2 edges
-    class src_pages_stockplanner_types_stockdetail_2d29b674 klass;
-    class src_pages_stockplanner_types_f3a303e3 klass;
-    class src_pages_stockplanner_types_stockoption_895d8cec klass;
-    class src_pages_stockplanner_types_financialmetrictren_0f4b13de klass;
-    class src_utils_stockfinancials_d1dabb89 module;
-    class src_utils_stockfinancials_evaluatefinancialtrend_a77b63c8 function;
-    class src_utils_stockfinancials_formatfinancialchangep_93509741 function;
-    class src_utils_stockfinancials_parsefinancialnumber_f4b9334d function;
-    class src_pages_stockplanner_sections_companyinsightsc_93d86954 ui;
-    class src_pages_stockplanner_sections_companyinsightsc_636189d8 ui;
-    class src_pages_stockplanner_sections_companyinsightsc_eab84c7d ui;
-    class src_pages_stockplanner_sections_financialmetricc_24bb1794 ui;
-    class src_pages_stockplanner_sections_financialmetricc_3a2260b0 ui;
-    class src_pages_stockplanner_sections_stocksearchsecti_67b354ee ui;
-    class src_pages_stockplanner_sections_stocksearchsecti_b35441d2 ui;
-    class src_components_infotooltiplabel_infotooltiplabel_9773bf2a ui;
-    class src_components_infotooltiplabel_257ad85d ui;
-    class src_utils_stockapi_translatetothai_2b0f250d function;
-    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
-    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
-    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
-    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
-    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
-    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
-    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
-    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
-    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
-</div>
-
-<h3>Call Details</h3>
-<table class="call-table">
-<tr>
-  <th style="width:5%">#</th>
-  <th style="width:28%">Node</th>
-  <th style="width:10%">Type</th>
-  <th style="width:17%">Caller</th>
-  <th style="width:20%">Callees</th>
-  <th style="width:20%">Description</th>
-</tr>
-<tr>
-  <td>1</td>
-  <td><code>InfoTooltipLabelProps</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>InfoTooltipLabelProps node in src/components/InfoTooltipLabel.tsx.</td>
-</tr>
-<tr>
-  <td>2</td>
-  <td><code>CompanyInsightsCardProps</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>CompanyInsightsCardProps node in StockPlanner/sections/CompanyInsightsCard.tsx.</td>
-</tr>
-<tr>
-  <td>3</td>
-  <td><code>FinancialMetricCardProps</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>FinancialMetricCardProps node in StockPlanner/sections/FinancialMetricCard.tsx.</td>
-</tr>
-<tr>
-  <td>4</td>
-  <td><code>StockPlannerFormProps</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>StockPlannerFormProps node in StockPlanner/sections/StockPlannerForm.tsx.</td>
-</tr>
-<tr>
-  <td>5</td>
-  <td><code>StockSearchSectionProps</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>StockSearchSectionProps node in StockPlanner/sections/StockSearchSection.tsx.</td>
-</tr>
-<tr>
-  <td>6</td>
-  <td><code>FinancialMetricTrend</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>stockFinancials.ts</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>FinancialMetricTrend node in pages/StockPlanner/types.ts.</td>
-</tr>
-<tr>
-  <td>7</td>
-  <td><code>FinancialTrendStatus</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>FinancialTrendStatus node in pages/StockPlanner/types.ts.</td>
-</tr>
-<tr>
-  <td>8</td>
-  <td><code>StockDetail</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>stockApi.ts</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br>+2 more</td>
-  <td>No direct outbound edge</td>
-  <td>StockDetail node in pages/StockPlanner/types.ts.</td>
-</tr>
-<tr>
-  <td>9</td>
-  <td><code>StockOption</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small><br><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>StockOption node in pages/StockPlanner/types.ts.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>InfoTooltipLabel()</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>StockSearchSection()</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>InfoTooltipLabel() node in src/components/InfoTooltipLabel.tsx.</td>
-</tr>
-<tr>
-  <td>11</td>
-  <td><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>StockSearchSection()</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small><br><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
-  <td><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>translateToThai()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td>CompanyInsightsCard() node in StockPlanner/sections/CompanyInsightsCard.tsx.</td>
-</tr>
-<tr>
-  <td>12</td>
-  <td><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
-  <td><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small><br><code>InfoTooltipLabel()</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
-  <td>FinancialMetricCard() node in StockPlanner/sections/FinancialMetricCard.tsx.</td>
-</tr>
-<tr>
-  <td>13</td>
-  <td><code>StockSearchSection()</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>StockPlannerForm()</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small><br><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small></td>
-  <td><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>InfoTooltipLabel()</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
-  <td>StockSearchSection() node in StockPlanner/sections/StockSearchSection.tsx.</td>
-</tr>
-<tr>
-  <td>14</td>
-  <td><code>translateToThai()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>translateToThai() node in src/utils/stockApi.ts.</td>
-</tr>
-<tr>
-  <td>15</td>
-  <td><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
-  <td><code>formatFinancialChangePercent()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small><br><code>parseFinancialNumber()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
-  <td>evaluateFinancialTrend() node in src/utils/stockFinancials.ts.</td>
-</tr>
-<tr>
-  <td>16</td>
-  <td><code>formatFinancialChangePercent()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>formatFinancialChangePercent() node in src/utils/stockFinancials.ts.</td>
-</tr>
-<tr>
-  <td>17</td>
-  <td><code>parseFinancialNumber()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>parseFinancialNumber() node in src/utils/stockFinancials.ts.</td>
-</tr>
-<tr>
-  <td>18</td>
-  <td><code>InfoTooltipLabel.tsx</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
-  <td>Module file in src/components/InfoTooltipLabel.tsx.</td>
-</tr>
-<tr>
-  <td>19</td>
-  <td><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>FinancialMetricCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small><br>+6 more</td>
-  <td>Module file in StockPlanner/sections/CompanyInsightsCard.tsx.</td>
-</tr>
-<tr>
-  <td>20</td>
-  <td><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>evaluateFinancialTrend()</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small><br><code>InfoTooltipLabel()</code><br><small style="color:var(--muted)">src/components/InfoTooltipLabel.tsx</small><br>+3 more</td>
-  <td>Module file in StockPlanner/sections/FinancialMetricCard.tsx.</td>
-</tr>
-<tr>
-  <td>21</td>
-  <td><code>StockSearchSection.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockSearchSection.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>CompanyInsightsCard()</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br>+7 more</td>
-  <td>Module file in StockPlanner/sections/StockSearchSection.tsx.</td>
-</tr>
-<tr>
-  <td>22</td>
-  <td><code>StockPlanner/types.ts</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>CompanyInsightsCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/CompanyInsightsCard.tsx</small><br><code>stockApi.ts</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small><br><code>stockFinancials.ts</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small><br>+4 more</td>
-  <td>No direct outbound edge</td>
-  <td>Module file in pages/StockPlanner/types.ts.</td>
-</tr>
-<tr>
-  <td>23</td>
-  <td><code>stockFinancials.ts</code><br><small style="color:var(--muted)">src/utils/stockFinancials.ts</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td><code>FinancialMetricCard.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/FinancialMetricCard.tsx</small></td>
-  <td><code>FinancialMetricTrend</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small><br><code>types.ts</code><br><small style="color:var(--muted)">pages/StockPlanner/types.ts</small></td>
-  <td>Module file in src/utils/stockFinancials.ts.</td>
-</tr>
-</table>
-
-<div class="grid">
-  <div class="card">
-    <h4>Key Files</h4>
-    <table style="width:100%;font-size:0.85rem;">
-      <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>pages/StockPlanner/types.ts</code></td><td>5 nodes</td></tr>
-<tr><td><code>src/utils/stockFinancials.ts</code></td><td>4 nodes</td></tr>
-<tr><td><code>src/components/InfoTooltipLabel.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>StockPlanner/sections/CompanyInsightsCard.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>StockPlanner/sections/FinancialMetricCard.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>StockPlanner/sections/StockSearchSection.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>StockPlanner/sections/StockPlannerForm.tsx</code></td><td>1 nodes</td></tr>
-<tr><td><code>src/utils/stockApi.ts</code></td><td>1 nodes</td></tr>
-    </table>
-  </div>
-  <div class="card">
-    <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x15, imports x10, calls x8, imports x8. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -4798,85 +4855,82 @@ flowchart LR
 
 <!-- ====== 16. Other ====== -->
 <h2 id="other">16. Other</h2>
-<p>Other groups implementation around components, utils, indexts, webulltokenservicets, mostly in src/utils/webullTokenService.ts, src/store/index.ts, src/components/Layout.tsx. This section covers 35 nodes and 60 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Other groups implementation around indexts, store, graphifymd, layouttsx, mostly in src/store/index.ts, src/components/Layout.tsx, src/App.tsx. This section covers 24 nodes and 32 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Other (35 nodes, 60 edges)
-    subgraph other_src_utils_webullTokenService_ts_e1b8261a["src/utils/webullTokenService.ts"]
-        src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c("fetchWebullTokenStatus()<br/><small>src/utils/webullTokenService.ts</small>")
-        src_utils_webulltokenservice_refreshwebulltoken_ea7c8e21("refreshWebullToken()<br/><small>src/utils/webullTokenService.ts</small>")
-        src_utils_webulltokenservice_createwebulltoken_4ac52dde("createWebullToken()<br/><small>src/utils/webullTokenService.ts</small>")
-        src_utils_webulltokenservice_verifywebulltoken_7c22147f("verifyWebullToken()<br/><small>src/utils/webullTokenService.ts</small>")
-        src_utils_webulltokenservice_webulltokeninfo_80a0510d("WebullTokenInfo<br/><small>src/utils/webullTokenService.ts</small>")
-        src_utils_webulltokenservice_f09aafc9("webullTokenService.ts")
+    %% Section: Other (24 nodes, 32 edges)
+    subgraph other_External_generated_9e8859fa["External / generated"]
+        src_routes_index_paths_56cb1a11("src_routes_index_paths")
+        src_store_stockplannerslice_reorderportfolios_2da0507b("store stockplannerslice reorderportfolios")
+        ref_child_process_a097a181("ref_child_process")
+    end
+    subgraph other_src_components_Layout_tsx_cf8209cf["src/components/Layout.tsx"]
+        src_components_layout_6a1731c9("Layout.tsx")
+        src_components_layout_layout_9d02fce8("Layout()<br/><small>src/components/Layout.tsx</small>")
+        src_components_layout_layoutprops_3f7e02ec("LayoutProps<br/><small>src/components/Layout.tsx</small>")
+    end
+    subgraph other_src_store_index_ts_203d2e62["src/store/index.ts"]
+        src_store_index_useappdispatch_24a9c1d7("useAppDispatch()<br/><small>src/store/index.ts</small>")
+        src_store_index_d956a81c("index.ts")
+        src_store_index_appdispatch_432afc6d("AppDispatch<br/><small>src/store/index.ts</small>")
     end
     subgraph other_src_App_tsx_1d96e3ea["src/App.tsx"]
         src_app_46efd68e("App.tsx")
         src_app_app_f316b20d("App()<br/><small>src/App.tsx</small>")
     end
-    subgraph other_src_components_Layout_tsx_cf8209cf["src/components/Layout.tsx"]
-        src_components_layout_6a1731c9("Layout.tsx")
-        src_components_layout_layout_9d02fce8("Layout()<br/><small>src/components/Layout.tsx</small>")
-    end
-    subgraph other_src_components_WebullTokenBadge_tsx_40d0eaeb["src/components/WebullTokenBadge.tsx"]
-        src_components_webulltokenbadge_376add8b("WebullTokenBadge.tsx")
-        src_components_webulltokenbadge_webulltokenbadge_206a4374("WebullTokenBadge()<br/><small>src/components/WebullTokenBadge.tsx</small>")
-    end
-    subgraph other_src_components_WebullTokenModal_tsx_bc4f137f["src/components/WebullTokenModal.tsx"]
-        src_components_webulltokenmodal_fde5ee6c("WebullTokenModal.tsx")
-        src_components_webulltokenmodal_webulltokenmodal_eeae7723("WebullTokenModal()<br/><small>src/components/WebullTokenModal.tsx</small>")
-    end
     subgraph other_src_theme_ts_a488e69d["src/theme.ts"]
         src_theme_gettheme_b69fd646("getTheme()<br/><small>src/theme.ts</small>")
         src_theme_83cd09e2("theme.ts")
     end
+    subgraph other_src_utils_version_ts_da23cd28["src/utils/version.ts"]
+        src_utils_version_app_version_e39deb8b("APP_VERSION<br/><small>src/utils/version.ts</small>")
+        src_utils_version_b9bf9794("version.ts")
+    end
+    ref_reduxjs_toolkit_d0f736e5("@reduxjs/toolkit<br/><small>package.json</small>")
     src_routes_approutes_approutes_b57f1c47("AppRoutes()<br/><small>src/routes/AppRoutes.tsx</small>")
-    src_store_index_useappdispatch_24a9c1d7("useAppDispatch()<br/><small>src/store/index.ts</small>")
-    src_components_webulltokenbadge_webulltokenbadge_206a4374 -->|calls| src_components_webulltokenmodal_webulltokenmodal_eeae7723
-    src_components_webulltokenbadge_webulltokenbadge_206a4374 -->|calls| src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c
-    src_components_webulltokenmodal_webulltokenmodal_eeae7723 -->|calls| src_utils_webulltokenservice_refreshwebulltoken_ea7c8e21
-    src_components_webulltokenmodal_webulltokenmodal_eeae7723 -->|calls| src_utils_webulltokenservice_createwebulltoken_4ac52dde
-    src_components_webulltokenmodal_webulltokenmodal_eeae7723 -->|calls| src_utils_webulltokenservice_verifywebulltoken_7c22147f
-    src_components_webulltokenmodal_webulltokenmodal_eeae7723 -->|calls| src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c
+    src_routes_index_72551c6f("index.ts")
     src_app_app_f316b20d -->|calls| src_store_index_useappdispatch_24a9c1d7
     src_app_app_f316b20d -->|calls| src_theme_gettheme_b69fd646
     src_app_app_f316b20d -->|calls| src_components_layout_layout_9d02fce8
     src_app_app_f316b20d -->|calls| src_routes_approutes_approutes_b57f1c47
-    src_components_layout_layout_9d02fce8 -->|calls| src_components_webulltokenbadge_webulltokenbadge_206a4374
     src_components_layout_layout_9d02fce8 -->|calls| src_store_index_useappdispatch_24a9c1d7
-    src_components_webulltokenbadge_376add8b -->|imports| src_components_webulltokenmodal_webulltokenmodal_eeae7723
-    src_components_webulltokenbadge_376add8b -->|imports| src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c
-    src_components_webulltokenbadge_376add8b -->|imports| src_utils_webulltokenservice_webulltokeninfo_80a0510d
-    src_components_webulltokenbadge_376add8b -->|imports| src_components_webulltokenmodal_fde5ee6c
-    src_components_webulltokenbadge_376add8b -->|imports| src_utils_webulltokenservice_f09aafc9
-    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_createwebulltoken_4ac52dde
-    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c
-    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_refreshwebulltoken_ea7c8e21
-    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_verifywebulltoken_7c22147f
-    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_webulltokeninfo_80a0510d
-    src_components_webulltokenmodal_fde5ee6c -->|imports| src_utils_webulltokenservice_f09aafc9
     src_app_46efd68e -->|imports| src_theme_gettheme_b69fd646
-    %% Omitted for readability: 17 nodes, 8 edges
-    class src_utils_webulltokenservice_fetchwebulltokensta_1ed4a30c function;
-    class src_utils_webulltokenservice_refreshwebulltoken_ea7c8e21 function;
-    class src_utils_webulltokenservice_createwebulltoken_4ac52dde function;
-    class src_utils_webulltokenservice_verifywebulltoken_7c22147f function;
-    class src_utils_webulltokenservice_webulltokeninfo_80a0510d klass;
-    class src_utils_webulltokenservice_f09aafc9 module;
-    class src_app_46efd68e ui;
-    class src_app_app_f316b20d ui;
+    src_app_46efd68e -->|imports| src_components_layout_layout_9d02fce8
+    src_app_46efd68e -->|imports| src_routes_approutes_approutes_b57f1c47
+    src_app_46efd68e -->|imports| src_store_index_useappdispatch_24a9c1d7
+    src_app_46efd68e -->|imports| src_theme_83cd09e2
+    src_app_46efd68e -->|imports| src_components_layout_6a1731c9
+    src_app_46efd68e -->|imports| src_routes_index_72551c6f
+    src_app_46efd68e -->|imports| src_store_index_d956a81c
+    src_components_layout_6a1731c9 -->|imports| src_routes_index_paths_56cb1a11
+    src_components_layout_6a1731c9 -->|imports| src_store_index_useappdispatch_24a9c1d7
+    src_components_layout_6a1731c9 -->|imports| src_store_stockplannerslice_reorderportfolios_2da0507b
+    src_components_layout_6a1731c9 -->|imports| src_utils_version_app_version_e39deb8b
+    src_components_layout_6a1731c9 -->|imports| src_routes_index_72551c6f
+    src_components_layout_6a1731c9 -->|imports| src_store_index_d956a81c
+    src_components_layout_6a1731c9 -->|imports| src_utils_version_b9bf9794
+    src_store_index_d956a81c -->|imports| ref_reduxjs_toolkit_d0f736e5
+    %% Omitted for readability: 6 nodes, 0 edges
+    class src_routes_index_paths_56cb1a11 api;
+    class src_store_stockplannerslice_reorderportfolios_2da0507b ui;
+    class ref_child_process_a097a181 function;
     class src_components_layout_6a1731c9 ui;
     class src_components_layout_layout_9d02fce8 ui;
-    class src_components_webulltokenbadge_376add8b ui;
-    class src_components_webulltokenbadge_webulltokenbadge_206a4374 ui;
-    class src_components_webulltokenmodal_fde5ee6c ui;
-    class src_components_webulltokenmodal_webulltokenmodal_eeae7723 ui;
+    class src_components_layout_layoutprops_3f7e02ec ui;
+    class src_store_index_useappdispatch_24a9c1d7 ui;
+    class src_store_index_d956a81c ui;
+    class src_store_index_appdispatch_432afc6d klass;
+    class src_app_46efd68e ui;
+    class src_app_app_f316b20d ui;
     class src_theme_gettheme_b69fd646 function;
     class src_theme_83cd09e2 module;
+    class src_utils_version_app_version_e39deb8b klass;
+    class src_utils_version_b9bf9794 module;
+    class ref_reduxjs_toolkit_d0f736e5 function;
     class src_routes_approutes_approutes_b57f1c47 api;
-    class src_store_index_useappdispatch_24a9c1d7 ui;
+    class src_routes_index_72551c6f api;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -5044,99 +5098,51 @@ flowchart LR
 </tr>
 <tr>
   <td>19</td>
-  <td><code>WebullTokenModalProps</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>WebullTokenModalProps node in src/components/WebullTokenModal.tsx.</td>
-</tr>
-<tr>
-  <td>20</td>
-  <td><code>WebullTokenInfo</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenModal.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>WebullTokenInfo node in src/utils/webullTokenService.ts.</td>
-</tr>
-<tr>
-  <td>21</td>
-  <td><code>WebullTokenBadge()</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
-  <td><code>fetchWebullTokenStatus()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td>WebullTokenBadge() node in src/components/WebullTokenBadge.tsx.</td>
-</tr>
-<tr>
-  <td>22</td>
-  <td><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>WebullTokenBadge()</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small></td>
-  <td><code>createWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br><code>fetchWebullTokenStatus()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br><code>refreshWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br>+1 more</td>
-  <td>WebullTokenModal() node in src/components/WebullTokenModal.tsx.</td>
-</tr>
-<tr>
-  <td>23</td>
-  <td><code>createWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small><br><code>WebullTokenModal.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>createWebullToken() node in src/utils/webullTokenService.ts.</td>
-</tr>
-<tr>
-  <td>24</td>
-  <td><code>fetchWebullTokenStatus()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>WebullTokenBadge()</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>fetchWebullTokenStatus() node in src/utils/webullTokenService.ts.</td>
-</tr>
-<tr>
-  <td>25</td>
-  <td><code>refreshWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small><br><code>WebullTokenModal.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>refreshWebullToken() node in src/utils/webullTokenService.ts.</td>
-</tr>
-<tr>
-  <td>26</td>
-  <td><code>verifyWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>WebullTokenModal()</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small><br><code>WebullTokenModal.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>verifyWebullToken() node in src/utils/webullTokenService.ts.</td>
-</tr>
-<tr>
-  <td>27</td>
-  <td><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>fetchWebullTokenStatus()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br>+5 more</td>
-  <td>Module file in src/components/WebullTokenBadge.tsx.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>WebullTokenModal.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>createWebullToken()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br><code>fetchWebullTokenStatus()</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small><br>+6 more</td>
-  <td>Module file in src/components/WebullTokenModal.tsx.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>webullTokenService.ts</code><br><small style="color:var(--muted)">src/utils/webullTokenService.ts</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td><code>webullService.ts</code><br><small style="color:var(--muted)">src/utils/webullService.ts</small><br><code>WebullTokenBadge.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenBadge.tsx</small><br><code>WebullTokenModal.tsx</code><br><small style="color:var(--muted)">src/components/WebullTokenModal.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>Module file in src/utils/webullTokenService.ts.</td>
-</tr>
-<tr>
-  <td>30</td>
   <td><code>rules/graphify.md</code><br><small style="color:var(--muted)">.agents/rules/graphify.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
   <td>Documentation node describing rules/graphify.md.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>graphify</code><br><small style="color:var(--muted)">.agents/rules/graphify.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing graphify.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>workflows/graphify.md</code><br><small style="color:var(--muted)">.agents/workflows/graphify.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing workflows/graphify.md.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>Workflow: graphify</code><br><small style="color:var(--muted)">.agents/workflows/graphify.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Workflow: graphify.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>vite-env.d.ts</code><br><small style="color:var(--muted)">src/vite-env.d.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/vite-env.d.ts.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>ref_child_process</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ref_child_process node in project.</td>
 </tr>
 </table>
 
@@ -5145,19 +5151,19 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>src/utils/webullTokenService.ts</code></td><td>6 nodes</td></tr>
-<tr><td><code>src/store/index.ts</code></td><td>4 nodes</td></tr>
+      <tr><td><code>src/store/index.ts</code></td><td>4 nodes</td></tr>
 <tr><td><code>src/components/Layout.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>src/components/WebullTokenModal.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>.agents/rules/graphify.md</code></td><td>2 nodes</td></tr>
 <tr><td><code>.agents/workflows/graphify.md</code></td><td>2 nodes</td></tr>
 <tr><td><code>src/App.tsx</code></td><td>2 nodes</td></tr>
-<tr><td><code>src/components/WebullTokenBadge.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/theme.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/utils/version.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>package.json</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x18, imports x17, calls x12, imports x12. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x10, imports x8, imports x8, calls x5. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -5169,16 +5175,16 @@ flowchart LR
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><td>Nodes</td><td>737</td></tr>
-      <tr><td>Edges</td><td>1869</td></tr>
+      <tr><td>Edges</td><td>1868</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
-      <tr><td>Communities</td><td>37</td></tr>
+      <tr><td>Communities</td><td>36</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>1855</td></tr>
+      <tr><td>EXTRACTED</td><td>1854</td></tr>
       <tr><td>INFERRED</td><td>14</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -5187,7 +5193,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>MoneyLust — Architecture Documentation</p>
-  <p>Generated: 2026-12-18 02:30 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-12-18 02:37 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->
