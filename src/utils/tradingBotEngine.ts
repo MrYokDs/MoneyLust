@@ -659,9 +659,10 @@ export const replayPositionWithBars = (
   let activeTakeProfitPrice = position.takeProfitPrice;
   let latestBarMs = afterMs;
 
-  // คำนวณราคา TP ลดครึ่งหนึ่งกรณีถือเกินกำหนด (ค่าเริ่มต้น 15 นาทีทำการ: เช่น 10% -> 5%)
+  // คำนวณราคา TP ลดครึ่งหนึ่งกรณีไม้ล่าสุดเปิดมานานเกินกำหนด (ค่าเริ่มต้น 15 นาทีทำการ: เช่น 10% -> 5%)
   const tpHalfAfterMinutes = Math.max(0, config.tpHalfAfterMinutes ?? 15);
   const tpHalfMs = tpHalfAfterMinutes * 60_000;
+  const trancheRefOpenedAtMs = position.lastTrancheOpenedAtMs || position.openedAtMs;
   const baseInitialTpPct = position.initialTakeProfitPercent ?? Math.max(0.5, config.takeProfitPercent || 10);
   const halvedTpPct = Number((baseInitialTpPct / 2).toFixed(2));
   const halvedTakeProfitPrice = calculateNetTakeProfitPrice(
@@ -700,12 +701,12 @@ export const replayPositionWithBars = (
       latestBarMs = bar.timestampMs;
     }
 
-    // หากถือเกินเวลาที่กำหนด (เช่น 15 นาทีทำการ) ณ เวลาของแท่งเทียนนั้น -> ปรับลดเป้ากำไรลงครึ่งหนึ่ง (เช่น 10% -> 5%)
+    // หากไม้ล่าสุดเปิดมานานเกินเวลาที่กำหนด (เช่น 15 นาทีทำการ) ณ เวลาของแท่งเทียนนั้น -> ปรับลดเป้ากำไรลงครึ่งหนึ่ง (เช่น 10% -> 5%)
     if (
       tpHalfMs > 0 &&
       !tpHalvedAfterTimeout &&
-      position.openedAtMs &&
-      calculateActiveTradingMs(position.openedAtMs, bar.timestampMs || Date.now()) >= tpHalfMs
+      trancheRefOpenedAtMs &&
+      calculateActiveTradingMs(trancheRefOpenedAtMs, bar.timestampMs || Date.now()) >= tpHalfMs
     ) {
       tpHalvedAfterTimeout = true;
       activeTakeProfitPrice = halvedTakeProfitPrice;
@@ -858,12 +859,12 @@ export const replayPositionWithBars = (
     }
   }
 
-  // ตรวจเกณฑ์ลดเป้ากำไรครึ่งหนึ่ง ณ เวลาปัจจุบัน (กรณีถือเกิน 15 นาทีทำการแล้วแต่ยังไม่มีแท่งใหม่)
+  // ตรวจเกณฑ์ลดเป้ากำไรครึ่งหนึ่ง ณ เวลาปัจจุบัน (กรณีไม้ล่าสุดเปิดมานานเกิน 15 นาทีทำการแล้วแต่ยังไม่มีแท่งใหม่)
   if (
     tpHalfMs > 0 &&
     !tpHalvedAfterTimeout &&
-    position.openedAtMs &&
-    calculateActiveTradingMs(position.openedAtMs, Date.now()) >= tpHalfMs
+    trancheRefOpenedAtMs &&
+    calculateActiveTradingMs(trancheRefOpenedAtMs, Date.now()) >= tpHalfMs
   ) {
     tpHalvedAfterTimeout = true;
     activeTakeProfitPrice = halvedTakeProfitPrice;
@@ -1377,8 +1378,8 @@ export const simulateBuyExecution = (
     (isLargeCapNonTop3
       ? Math.min(baseTpPct, Math.max(0.5, config.largeCapNonTop3TakeProfitPercent || 5))
       : baseTpPct);
-  const tpHalved = Boolean(existingPosition?.tpHalvedAfterTimeout);
-  const effectiveTpPct = tpHalved ? Number((initialTpPct / 2).toFixed(2)) : initialTpPct;
+  // ทุกครั้งที่เปิดไม้ใหม่ (ไม้ 1, 2, 3...) ให้รีเซ็ตเป้ากำไรกลับเป็นค่าเต็ม (เช่น 10%) และเริ่มนับ 15 นาทีใหม่สำหรับไม้นั้น
+  const effectiveTpPct = initialTpPct;
   const effectiveSlPct = calculateEffectiveStopLossPercent(config, effectiveTpPct);
   // หากยังรับไม้ถัวไม่ครบ -> คิดจุดรับไม้ถัดไปจาก "ราคาไม้ล่าสุด (fillPrice)" ตามขั้นบันได (เช่น -25% -> -15% -> -10%) เพื่อไม่ให้ราคาไม้ถัวซ้อนทับกัน
   // หากรับครบทุกไม้แล้ว -> คิด SL จริง (-10%) จาก "ต้นทุนเฉลี่ยรวมทุกไม้ (newAvgCost)"
@@ -1415,13 +1416,14 @@ export const simulateBuyExecution = (
     stopLossPrice,
     openedAt: existingPosition ? existingPosition.openedAt : dayjs().format('DD/MM HH:mm:ss'),
     openedAtMs: existingPosition ? existingPosition.openedAtMs : Date.now(),
+    lastTrancheOpenedAtMs: Date.now(),
     lastEvaluatedAtMs: Date.now(),
     pendingStopLossBreached: false,
     entryRank: resolvedRank,
     isLargeCap,
     inLossRecoveryWait: existingPosition?.inLossRecoveryWait ?? false,
     initialTakeProfitPercent: initialTpPct,
-    tpHalvedAfterTimeout: tpHalved,
+    tpHalvedAfterTimeout: false,
   };
 
   const largeCapNote = isLargeCapNonTop3 ? ` | หุ้นใหญ่อันดับ #${resolvedRank} เป้า ${effectiveTpPct}%` : '';

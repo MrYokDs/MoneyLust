@@ -126,8 +126,10 @@ export interface PaperPosition {
   takeProfitPrice: number;
   stopLossPrice: number;
   openedAt: string;
-  /** เวลาที่เปิด Position (Unix timestamp ms) ใช้คำนวณระยะเวลาถือค้างและกรองแท่งเทียนหลังส่งคำสั่ง */
+  /** เวลาที่เปิด Position ไม้แรก (Unix timestamp ms) ใช้คำนวณระยะเวลาถือค้างรวม */
   openedAtMs?: number;
+  /** เวลาที่เปิดไม้ล่าสุด (Unix timestamp ms) ใช้นับเวลา 15 นาทีสำหรับลดเป้ากำไรลงครึ่งหนึ่ง */
+  lastTrancheOpenedAtMs?: number;
   /** เวลาของแท่งเทียนล่าสุดที่ตรวจไปแล้ว (Unix timestamp ms) เพื่อไม่ตรวจซ้ำแท่งเดิม */
   lastEvaluatedAtMs?: number;
   /** สถานะแจ้งว่าราคาเคยดิ่งหลุด Stop Loss แบบ Gap Down รอเช็กรอบถัดไปเพื่อตัดขาดทุน ณ ราคาล่าสุด */
