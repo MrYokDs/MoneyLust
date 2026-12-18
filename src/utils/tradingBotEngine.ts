@@ -499,8 +499,8 @@ export interface PullbackAnalysisResult {
 
 /**
  * วิเคราะห์กราฟแท่งเทียน 1 นาทีย้อนหลัง (รวม After-Hours, Pre-Market และเวลาปกติ) ก่อนตัดสินใจซื้อ
- * - ห้ามเข้าซื้อเด็ดขาดหากราคาปัจจุบันเป็นจุดสูงสุด (หรือใกล้ยอดดอยภายใน 1.5%) ของช่วง 30 นาทีที่ผ่านมาหรือสูงสุดของวัน
- * - อนุญาตให้เข้าซื้อเฉพาะเมื่อราคาย่อตัวลงมาจากจุดสูงสุดอย่างน้อย minPullbackFromHighPercent% แล้ว
+ * - ห้ามเข้าซื้อเด็ดขาดหากราคาปัจจุบันอยู่ใกล้ยอดดอยภายใน minPullbackFromHighPercent% (ค่าเริ่มต้น 15%) ของช่วง 30 นาทีที่ผ่านมาหรือสูงสุดของวัน
+ * - อนุญาตให้เข้าซื้อเฉพาะเมื่อราคาย่อตัวลงมาจากจุดสูงสุดทั้ง 2 จุดอย่างน้อย minPullbackFromHighPercent% (15%) แล้ว
  * 
  * @param currentPrice - ราคาปัจจุบัน ณ จังหวะที่บอทกำลังตัดสินใจซื้อ (USD)
  * @param bars - รายการแท่งเทียน 1 นาทีย้อนหลัง (เรียงจากเก่าไปใหม่)
@@ -517,7 +517,8 @@ export const analyzePullbackFromBars = (
   priceTicks?: PriceTickPoint[]
 ): PullbackAnalysisResult => {
   const windowMinutes = Math.max(5, config.peakAvoidWindowMinutes || 30);
-  const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 10);
+  const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 15);
+  const peakAvoidRatio = 1 - minPullbackPct / 100;
 
   const allHighs = bars.map((b) => b.high).filter((h) => h > 0);
   const sessionHigh = Math.max(screenerHigh || 0, ...allHighs, currentPrice);
@@ -541,8 +542,8 @@ export const analyzePullbackFromBars = (
   const dropLast5mPct =
     high5m > 0 ? Number((((high5m - currentPrice) / high5m) * 100).toFixed(2)) : 0;
 
-  // 1. ห้ามซื้อหากราคาปัจจุบันเป็นจุดสูงสุดของรอบ 30 นาทีที่ผ่านมา (หรือใกล้ยอดดอยภายใน 1.5%)
-  if (currentPrice >= windowHigh * 0.985) {
+  // 1. ห้ามซื้อหากราคาปัจจุบันยังอยู่ใกล้ยอดดอยรอบ 30 นาทีที่ผ่านมา (ภายใน 15% จากยอด)
+  if (currentPrice > windowHigh * peakAvoidRatio) {
     return {
       canBuy: false,
       sessionHigh,
@@ -550,12 +551,12 @@ export const analyzePullbackFromBars = (
       pullbackFromSessionHighPct,
       pullbackFromWindowHighPct,
       dropLast5mPct,
-      reason: `ราคาปัจจุบัน ($${currentPrice.toFixed(3)}) อยู่ยอดดอยรอบ ${windowMinutes} นาที ($${windowHigh.toFixed(3)}) — ไม่ไล่ซื้อตอนพุ่งสุด`,
+      reason: `ราคาปัจจุบัน ($${currentPrice.toFixed(3)}) ยังอยู่ภายใน ${minPullbackPct}% จากยอดรอบ ${windowMinutes} นาที ($${windowHigh.toFixed(3)} | ย่อ -${pullbackFromWindowHighPct.toFixed(1)}%) — ไม่ไล่ซื้อบนยอดดอย`,
     };
   }
 
-  // 2. ห้ามซื้อหากราคาปัจจุบันยังอยู่ใกล้จุดสูงสุดของทั้งวัน (รวม AF/PM/ตลาดปกติ)
-  if (currentPrice >= sessionHigh * 0.985) {
+  // 2. ห้ามซื้อหากราคาปัจจุบันยังอยู่ใกล้จุดสูงสุดของทั้งวัน (ภายใน 15% จากยอด รวม AF/PM/ตลาดปกติ)
+  if (currentPrice > sessionHigh * peakAvoidRatio) {
     return {
       canBuy: false,
       sessionHigh,
@@ -563,7 +564,7 @@ export const analyzePullbackFromBars = (
       pullbackFromSessionHighPct,
       pullbackFromWindowHighPct,
       dropLast5mPct,
-      reason: `ราคาปัจจุบัน ($${currentPrice.toFixed(3)}) อยู่จุดสูงสุดของวัน ($${sessionHigh.toFixed(3)}) — รอจังหวะย่อตัว`,
+      reason: `ราคาปัจจุบัน ($${currentPrice.toFixed(3)}) ยังอยู่ภายใน ${minPullbackPct}% จากยอดสูงสุดของวัน ($${sessionHigh.toFixed(3)} | ย่อ -${pullbackFromSessionHighPct.toFixed(1)}%) — รอจังหวะย่อตัว`,
     };
   }
 
@@ -1172,7 +1173,7 @@ export const selectSafestFallbackCandidate = (
   const safePool = evaluatedItems.filter((item) => !item.news.isCriticalBadNews);
   if (safePool.length === 0) return null;
 
-  const targetPullback = Math.max(1, config.minPullbackFromHighPercent || 10);
+  const targetPullback = Math.max(1, config.minPullbackFromHighPercent || 15);
 
   const scored: FallbackCandidateEvaluation[] = safePool.map((item) => {
     const { stock, pullback, news, entryRank } = item;

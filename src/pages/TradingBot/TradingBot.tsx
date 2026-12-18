@@ -214,6 +214,12 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.tpHalfAfterMinutes = 15;
       localStorage.setItem(v131TpFlag, '1');
     }
+    // ปรับเกณฑ์ห้ามซื้อบนยอดดอย / ย่อตัวขั้นต่ำจาก 10% เป็น 15% (Migrate ครั้งเดียว)
+    const v1313PullbackFlag = 'moneylust_bot_v1313_pullback15_v1';
+    if (!localStorage.getItem(v1313PullbackFlag)) {
+      parsed.minPullbackFromHighPercent = 15;
+      localStorage.setItem(v1313PullbackFlag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
@@ -1405,7 +1411,7 @@ export const TradingBot: React.FC = () => {
             } else if (!fallbackTimerRef.current) {
               // ตั้งคำสั่งรอ Buy Limit ให้หุ้นที่ "เข้าใกล้กฎย่อตัว 100% มากที่สุด" (เหลือระยะย่อน้อยที่สุดเพื่อครบเกณฑ์ -10% ทั้ง 2 จุด)
               if (fallbackPool.length > 0 && !pendingBuyOrderRef.current) {
-                const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 10);
+                const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 15);
                 const closestCandidates = fallbackPool
                   .map((item) => {
                     const refHigh = Math.min(item.pullback.sessionHigh, item.pullback.windowHigh);

@@ -253,7 +253,7 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   trailingStopPercent: 1.5,
   enablePullbackGuard: true,
   peakAvoidWindowMinutes: 30,
-  minPullbackFromHighPercent: 10,
+  minPullbackFromHighPercent: 15,
   enableBounceConfirmation: true,
   enableBlockLateAfterHoursEntry: true,
   lateAfterHoursBlockMinutes: 30,
