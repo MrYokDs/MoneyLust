@@ -734,17 +734,30 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
             </Grid>
 
             <Grid size={{ xs: 6, sm: 4 }}>
-              <TextField
-                fullWidth
-                size="small"
-                type="number"
-                label="ค่าธรรมเนียม (%)"
-                disabled={isRunning}
-                value={config.feePercent}
-                onChange={(e) => onChangeConfig('feePercent', parsePositiveNumber(e.target.value, 0.1))}
-                inputProps={{ step: 0.05, min: 0 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-              />
+              <Tooltip
+                title="คำนวณตามสูตรจริง Webull Thailand: ซื้อ (Com 0.10% + VAT 7% + CAT) / ขาย (Com 0.10% + VAT 7% + SEC + FINRA TAF + CAT)"
+                arrow
+                placement="top"
+              >
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="ค่าธรรมเนียม (อัตโนมัติ)"
+                  value="Webull TH (Auto)"
+                  InputProps={{ readOnly: true }}
+                  helperText="Com 0.1% + VAT + SEC/TAF/CAT"
+                  FormHelperTextProps={{ sx: { fontFamily: 'Prompt', fontSize: '0.65rem', mx: 0.25 } }}
+                  sx={{
+                    '& .MuiOutlinedInput-root': {
+                      borderRadius: '10px',
+                      backgroundColor: subtleBg,
+                      fontWeight: 700,
+                      fontFamily: 'Prompt',
+                      fontSize: '0.82rem',
+                    },
+                  }}
+                />
+              </Tooltip>
             </Grid>
           </Grid>
 

@@ -1,7 +1,7 @@
 # Graph Report - MoneyLust  (2026-12-18)
 
 ## Corpus Check
-- 130 files · ~175,436 words
+- 130 files · ~175,488 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: .example 1, (none) 1, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `21c953b0`
+- Built from commit: `40af677a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -171,7 +171,7 @@ Nodes (7): 1. ที่มาและบริบท (Context & Origin), 2. เ
 
 ### Community 31 - "TradingBot/TradingBot.tsx"
 Cohesion: 0.06
-Nodes (79): 3. เกณฑ์คัดกรองหุ้นเข้าซื้อ (Entry Rules), 5. กฎพิเศษ: หุ้นเพิ่งพุ่ง + สลับพอร์ต + ตั้งคำสั่งรอ + โหมดสำรอง 6 นาที, 8. สูตรคำนวณค่าธรรมเนียมจริง Webull Thailand และกำไรสุทธิ, ด่านที่ 1: เงื่อนไขพื้นฐานและความปลอดภัย (`evaluateCandidateEligibility`), ด่านที่ 2: กฎย่อตัวทั้ง 2 จุด (`analyzePullbackFromBars` — เปิดเป็นค่าเริ่มต้น), ด่านที่ 3: เช็กรายวินาที — รอดิ่งลงต่อเนื่อง 10 วินาที (`evaluateContinuousDropSeconds` — เปิดเป็นค่าเริ่มต้น), ตารางแบ่งไม้และระยะแนวรับแบบขั้นบันได (`calculateDynamicTranches` + `getTrancheStepDropPercent`), dayjs (+71 more)
+Nodes (79): 3. เกณฑ์คัดกรองหุ้นเข้าซื้อ (Entry Rules), 5. กฎพิเศษ: หุ้นเพิ่งพุ่ง + สลับพอร์ต + ตั้งคำสั่งรอ + โหมดสำรอง 6 นาที, 8. สูตรคำนวณค่าธรรมเนียมจริง Webull Thailand และกำไรสุทธิ, ด่านที่ 1: เงื่อนไขพื้นฐานและความปลอดภัย (`evaluateCandidateEligibility`), ด่านที่ 2: กฎห้ามซื้อบนยอดดอยและย่อตัวทั้ง 2 จุด (`analyzePullbackFromBars` — เปิดเป็นค่าเริ่มต้น), ด่านที่ 3: เช็กรายวินาที — รอดิ่งลงต่อเนื่อง 10 วินาที (`evaluateContinuousDropSeconds` — เปิดเป็นค่าเริ่มต้น), ตารางแบ่งไม้และระยะแนวรับแบบขั้นบันได (`calculateDynamicTranches` + `getTrancheStepDropPercent`), dayjs (+71 more)
 
 ### Community 32 - "StockPlanner/StockPlanner.tsx"
 Cohesion: 0.29

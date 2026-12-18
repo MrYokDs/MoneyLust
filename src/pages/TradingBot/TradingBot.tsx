@@ -199,6 +199,8 @@ const loadSavedBotConfig = (): BotConfig => {
     parsed.strategyMode = 'hybrid';
     // แปลงค่าช่วงตลาดเดิม (preMarket/1d/afterHours) เป็นโหมดอัตโนมัติ (auto) เว้นแต่ผู้ใช้ล็อก 5m ไว้
     parsed.scanPeriod = parsed.scanPeriod === '5m' ? '5m' : 'auto';
+    // บังคับค่าคอมมิชชันพื้นฐาน 0.10% ตามโครงสร้างจริง Webull Thailand (Auto)
+    parsed.feePercent = 0.1;
     // ปรับค่าเริ่มต้น v1.30.0: Volume ขั้นต่ำ 10k, ถือพร้อมกันสูงสุด 4 ตัว, สแกนทุก 2 วินาที (Migrate ครั้งเดียว)
     const v130DefaultsFlag = 'moneylust_bot_v130_defaults_v1';
     if (!localStorage.getItem(v130DefaultsFlag)) {
