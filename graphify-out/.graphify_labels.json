@@ -30,7 +30,11 @@
   "28": "_webullCore.d.ts",
   "29": "คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot)",
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
+  "31": "InvestmentPlan/InvestmentPlan.tsx",
+  "32": "StockPlanner/StockPlanner.tsx",
   "33": "stockApi.ts",
+  "34": "store/index.ts",
+  "35": "App.tsx",
   "37": "SavedPlans/SavedPlans.tsx",
-  "39": "TradingBotManual/TradingBotManual.tsx"
+  "39": "Layout.tsx"
 }

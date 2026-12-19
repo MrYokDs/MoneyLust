@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>MoneyLust — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 839 nodes, 2152 edges, 34 communities. Commit: 4124181</p>
+<p class="subtitle">Generated from graphify knowledge graph: 839 nodes, 2153 edges, 38 communities. Commit: 31f2925</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -74,10 +74,10 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
     <a href="#githubgistsync-ts">githubGistSync.ts</a>
     <a href="#tradingnoteheaderwidget-tsx">TradingNoteHeaderWidget.tsx</a>
     <a href="#stockapi-ts">stockApi.ts</a>
-    <a href="#tradingbotmanual-tradingbotmanual-tsx">TradingBotManual/TradingBotManual.tsx</a>
+    <a href="#savedplans-savedplans-tsx">SavedPlans/SavedPlans.tsx</a>
+    <a href="#investmentplan-investmentplan-tsx">InvestmentPlan/InvestmentPlan.tsx</a>
+    <a href="#layout-tsx">Layout.tsx</a>
     <a href="#moneylust-paper-trading-bot">คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot)</a>
-    <a href="#rules-graphify-md">rules/graphify.md</a>
-    <a href="#workflows-graphify-md">workflows/graphify.md</a>
     <a href="#other">Other</a>
 </div>
 
@@ -88,7 +88,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    BUILD_GRAPH_321CBB04("Graph Build<br/><small>245 nodes</small>")
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>172 nodes</small>")
     class BUILD_GRAPH_321CBB04 module;
     CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>59 nodes</small>")
     class CLI_SKILLS_9964CBB8 module;
@@ -96,11 +96,11 @@ flowchart LR
     class SERVE_API_35EC8E86 module;
     TRADINGBOT_TRADINGBOT_TSX_01322B08("TradingBot/TradingBot.tsx<br/><small>107 nodes</small>")
     class TRADINGBOT_TRADINGBOT_TSX_01322B08 module;
-    REACT_6B810C90("react<br/><small>90 nodes</small>")
+    REACT_6B810C90("react<br/><small>103 nodes</small>")
     class REACT_6B810C90 module;
     WEBULLSERVICE_TS_80BA7AF4("webullService.ts<br/><small>57 nodes</small>")
     class WEBULLSERVICE_TS_80BA7AF4 module;
-    STOCKPLANNERSLICE_TS_D1B7833F("stockPlannerSlice.ts<br/><small>49 nodes</small>")
+    STOCKPLANNERSLICE_TS_D1B7833F("stockPlannerSlice.ts<br/><small>47 nodes</small>")
     class STOCKPLANNERSLICE_TS_D1B7833F module;
     GITHUBGISTSYNC_TS_30710E2A("githubGistSync.ts<br/><small>39 nodes</small>")
     class GITHUBGISTSYNC_TS_30710E2A module;
@@ -108,28 +108,28 @@ flowchart LR
     class TRADINGNOTEHEADERWIDGET_TSX_7B1281C3 module;
     STOCKAPI_TS_3CE9277D("stockApi.ts<br/><small>32 nodes</small>")
     class STOCKAPI_TS_3CE9277D module;
-    TRADINGBOTMANUAL_TRADINGBOTMANUAL_TSX_805434FA("TradingBotManual/TradingBotManual.tsx<br/><small>25 nodes</small>")
-    class TRADINGBOTMANUAL_TRADINGBOTMANUAL_TSX_805434FA module;
+    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794("SavedPlans/SavedPlans.tsx<br/><small>31 nodes</small>")
+    class SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 module;
+    INVESTMENTPLAN_INVESTMENTPLAN_TSX_076E683A("InvestmentPlan/InvestmentPlan.tsx<br/><small>18 nodes</small>")
+    class INVESTMENTPLAN_INVESTMENTPLAN_TSX_076E683A module;
+    LAYOUT_TSX_1561C0B8("Layout.tsx<br/><small>17 nodes</small>")
+    class LAYOUT_TSX_1561C0B8 module;
     MONEYLUST_PAPER_TRADING_BOT_62318E33("คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot)<br/><small>14 nodes</small>")
     class MONEYLUST_PAPER_TRADING_BOT_62318E33 module;
-    RULES_GRAPHIFY_MD_3459230E("rules/graphify.md<br/><small>2 nodes</small>")
-    class RULES_GRAPHIFY_MD_3459230E module;
-    WORKFLOWS_GRAPHIFY_MD_C6A40BAC("workflows/graphify.md<br/><small>2 nodes</small>")
-    class WORKFLOWS_GRAPHIFY_MD_C6A40BAC module;
-    OTHER_D0941E68("Other<br/><small>2 nodes</small>")
+    OTHER_D0941E68("Other<br/><small>27 nodes</small>")
     class OTHER_D0941E68 module;
-    BUILD_GRAPH_321CBB04 -->|imports x73| REACT_6B810C90
-    TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|imports x30| REACT_6B810C90
-    BUILD_GRAPH_321CBB04 -->|imports x29| STOCKPLANNERSLICE_TS_D1B7833F
-    STOCKPLANNERSLICE_TS_D1B7833F -->|imports x27| REACT_6B810C90
-    REACT_6B810C90 -->|imports x25| STOCKPLANNERSLICE_TS_D1B7833F
-    TRADINGBOTMANUAL_TRADINGBOTMANUAL_TSX_805434FA -->|imports x20| REACT_6B810C90
+    TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|imports x38| REACT_6B810C90
+    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 -->|imports x32| REACT_6B810C90
+    STOCKPLANNERSLICE_TS_D1B7833F -->|imports x28| REACT_6B810C90
+    REACT_6B810C90 -->|imports x20| STOCKPLANNERSLICE_TS_D1B7833F
     WEBULLSERVICE_TS_80BA7AF4 -->|imports x19| REACT_6B810C90
-    STOCKAPI_TS_3CE9277D -->|imports x15| REACT_6B810C90
-    BUILD_GRAPH_321CBB04 -->|imports x15| WEBULLSERVICE_TS_80BA7AF4
+    OTHER_D0941E68 -->|imports x18| REACT_6B810C90
+    STOCKAPI_TS_3CE9277D -->|imports x16| REACT_6B810C90
+    INVESTMENTPLAN_INVESTMENTPLAN_TSX_076E683A -->|imports x15| STOCKPLANNERSLICE_TS_D1B7833F
     TRADINGNOTEHEADERWIDGET_TSX_7B1281C3 -->|imports x15| REACT_6B810C90
     TRADINGBOT_TRADINGBOT_TSX_01322B08 -->|imports x14| WEBULLSERVICE_TS_80BA7AF4
-    REACT_6B810C90 -->|contains x13| BUILD_GRAPH_321CBB04
+    INVESTMENTPLAN_INVESTMENTPLAN_TSX_076E683A -->|imports x14| REACT_6B810C90
+    SAVEDPLANS_SAVEDPLANS_TSX_D6A3B794 -->|imports x13| INVESTMENTPLAN_INVESTMENTPLAN_TSX_076E683A
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -146,23 +146,23 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Graph Build</td><td>245</td><td><code>37, 4, 5, 8, 24, 10, 12, 20, 14, 25, 16, 17</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>59</td><td><code>13, 7, 19, 30, 21</code></td></tr><tr><td>Serving API</td><td>84</td><td><code>15, 0, 26, 28</code></td></tr><tr><td>TradingBot/TradingBot.tsx</td><td>107</td><td><code>11</code></td></tr><tr><td>react</td><td>90</td><td><code>1</code></td></tr><tr><td>webullService.ts</td><td>57</td><td><code>6</code></td></tr><tr><td>stockPlannerSlice.ts</td><td>49</td><td><code>2</code></td></tr><tr><td>githubGistSync.ts</td><td>39</td><td><code>9</code></td></tr><tr><td>TradingNoteHeaderWidget.tsx</td><td>32</td><td><code>3</code></td></tr><tr><td>stockApi.ts</td><td>32</td><td><code>33</code></td></tr><tr><td>TradingBotManual/TradingBotManual.tsx</td><td>25</td><td><code>39</code></td></tr><tr><td>คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot)</td><td>14</td><td><code>29</code></td></tr><tr><td>rules/graphify.md</td><td>2</td><td><code>22</code></td></tr><tr><td>workflows/graphify.md</td><td>2</td><td><code>23</code></td></tr><tr><td>Other</td><td>2</td><td><code>18, 27</code></td></tr>
+      <tr><td>Graph Build</td><td>172</td><td><code>4, 5, 8, 24, 10, 12, 34, 20, 14, 25, 16, 17</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>59</td><td><code>13, 7, 19, 30, 21</code></td></tr><tr><td>Serving API</td><td>84</td><td><code>15, 0, 26, 28</code></td></tr><tr><td>TradingBot/TradingBot.tsx</td><td>107</td><td><code>11</code></td></tr><tr><td>react</td><td>103</td><td><code>1</code></td></tr><tr><td>webullService.ts</td><td>57</td><td><code>6</code></td></tr><tr><td>stockPlannerSlice.ts</td><td>47</td><td><code>2</code></td></tr><tr><td>githubGistSync.ts</td><td>39</td><td><code>9</code></td></tr><tr><td>TradingNoteHeaderWidget.tsx</td><td>32</td><td><code>3</code></td></tr><tr><td>stockApi.ts</td><td>32</td><td><code>33</code></td></tr><tr><td>SavedPlans/SavedPlans.tsx</td><td>31</td><td><code>37</code></td></tr><tr><td>InvestmentPlan/InvestmentPlan.tsx</td><td>18</td><td><code>31</code></td></tr><tr><td>Layout.tsx</td><td>17</td><td><code>39</code></td></tr><tr><td>คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot)</td><td>14</td><td><code>29</code></td></tr><tr><td>Other</td><td>27</td><td><code>32, 35, 22, 23, 18, 27</code></td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Core Flow</h4>
-    <div class="arrow-chain">CLI &amp; Skill Installers -&gt; react -&gt; stockPlannerSlice.ts -&gt; Graph Build -&gt; webullService.ts -&gt; stockApi.ts -&gt; Serving API</div>
+    <div class="arrow-chain">CLI &amp; Skill Installers -&gt; react -&gt; stockPlannerSlice.ts -&gt; InvestmentPlan/InvestmentPlan.tsx -&gt; Other -&gt; webullService.ts -&gt; stockApi.ts</div>
   </div>
 </div>
 <div class="grid">
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>839 nodes · 2152 edges · 34 communities (25 shown, 9 thin omitted)</li>
+      <li>839 nodes · 2153 edges · 38 communities (29 shown, 9 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 24 edges (avg confidence: 0.93)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `react` - 67 edges</li>
-      <li>2. `@mui/material` - 65 edges</li>
+      <li>2. `@mui/material` - 66 edges</li>
       <li>3. `TradingBot()` - 51 edges</li>
     </ul>
   </div>
@@ -170,83 +170,77 @@ flowchart LR
 <hr>
 <!-- ====== 2. Graph Build ====== -->
 <h2 id="build-graph">2. Graph Build</h2>
-<p>Graph Build groups implementation around packagejson, react, pages, store, mostly in package.json, tsconfig.app.json, AGENTS.md. This section covers 245 nodes and 367 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Graph Build groups implementation around packagejson, react, tsconfigappjson, agentsmd, mostly in package.json, tsconfig.app.json, AGENTS.md. This section covers 172 nodes and 174 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Graph Build (245 nodes, 367 edges)
-    subgraph build_graph_pages_InvestmentPlan_InvestmentPlan_e38841ca["pages/InvestmentPlan/InvestmentPlan.tsx"]
-        src_pages_investmentplan_investmentplan_26428a99("InvestmentPlan.tsx")
-        src_pages_investmentplan_investmentplan_investme_5adb3358("InvestmentPlan()<br/><small>pages/InvestmentPlan/InvestmentPlan.tsx</small>")
-    end
-    subgraph build_graph_src_App_tsx_5c96481a["src/App.tsx"]
-        src_app_46efd68e("App.tsx")
-        src_app_app_f316b20d("App()<br/><small>src/App.tsx</small>")
+    %% Section: Graph Build (172 nodes, 174 edges)
+    subgraph build_graph_package_json_4e40bfbd["package.json"]
+        package_582681c2("package.json")
+        ref_eslint_js_d5412ee4("@eslint/js<br/><small>package.json</small>")
+        ref_globals_18122627("globals<br/><small>package.json</small>")
+        ref_eslint_plugin_react_hooks_36b93c5e("eslint-plugin-react-hooks<br/><small>package.json</small>")
+        ref_eslint_plugin_react_refresh_e93dbdba("eslint-plugin-react-refresh<br/><small>package.json</small>")
+        ref_typescript_eslint_8e22e9b7("typescript-eslint<br/><small>package.json</small>")
+        ref_react_dom_61ea372d("react-dom<br/><small>package.json</small>")
+        ref_react_redux_052bf3a3("react-redux<br/><small>package.json</small>")
+        ref_tanstack_react_query_be58037c("@tanstack/react-query<br/><small>package.json</small>")
+        ref_notistack_4dfa84a1("notistack<br/><small>package.json</small>")
+        ref_emotion_react_5d8fef88("@emotion/react<br/><small>package.json</small>")
+        ref_emotion_styled_067f4daf("@emotion/styled<br/><small>package.json</small>")
+        ref_formkit_auto_animate_ccd64960("@formkit/auto-animate<br/><small>package.json</small>")
     end
     subgraph build_graph_src_store_index_ts_e2c7a7aa["src/store/index.ts"]
-        src_store_index_useappdispatch_24a9c1d7("useAppDispatch()<br/><small>src/store/index.ts</small>")
-        src_store_index_useappselector_caada1c4("useAppSelector<br/><small>src/store/index.ts</small>")
+        src_store_index_d956a81c("index.ts")
+        src_store_index_store_f737651b("store<br/><small>src/store/index.ts</small>")
     end
-    subgraph build_graph_src_utils_growthPlanMath_ts_a0555e7d["src/utils/growthPlanMath.ts"]
-        src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34("calculateDailyGrowthPlan()<br/><small>src/utils/growthPlanMath.ts</small>")
-        src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b("getPortfolioFirstTradeDate()<br/><small>src/utils/growthPlanMath.ts</small>")
-    end
-    subgraph build_graph_src_utils_stockMath_ts_145fbcee["src/utils/stockMath.ts"]
-        src_utils_stockmath_calculateportfoliosummary_1b1131c0("calculatePortfolioSummary()<br/><small>src/utils/stockMath.ts</small>")
-        src_utils_stockmath_convertcurrencyamount_23965d92("convertCurrencyAmount()<br/><small>src/utils/stockMath.ts</small>")
-    end
-    package_582681c2("package.json")
-    src_pages_savedplans_savedplans_0d66ecba("SavedPlans.tsx")
-    src_pages_stockplanner_stockplanner_4ded7674("StockPlanner.tsx")
-    src_components_layout_layout_9d02fce8("Layout()<br/><small>src/components/Layout.tsx</small>")
-    src_components_sidebarbotmascotcard_sidebarbotma_e406c5a3("SidebarBotMascotCard()<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
-    src_routes_approutes_approutes_b57f1c47("AppRoutes()<br/><small>src/routes/AppRoutes.tsx</small>")
-    src_theme_gettheme_b69fd646("getTheme()<br/><small>src/theme.ts</small>")
-    src_utils_exchangerate_fetchliveexchangerate_2602a2c5("fetchLiveExchangeRate()<br/><small>src/utils/exchangeRate.ts</small>")
-    src_app_app_f316b20d -->|calls| src_store_index_useappdispatch_24a9c1d7
-    src_app_app_f316b20d -->|calls| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
-    src_app_app_f316b20d -->|calls| src_theme_gettheme_b69fd646
-    src_app_app_f316b20d -->|calls| src_components_layout_layout_9d02fce8
-    src_app_app_f316b20d -->|calls| src_routes_approutes_approutes_b57f1c47
-    src_components_layout_layout_9d02fce8 -->|calls| src_components_sidebarbotmascotcard_sidebarbotma_e406c5a3
-    src_components_layout_layout_9d02fce8 -->|calls| src_store_index_useappdispatch_24a9c1d7
-    src_components_layout_layout_9d02fce8 -->|calls| src_store_index_useappselector_caada1c4
-    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_stockmath_calculateportfoliosummary_1b1131c0
-    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
-    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_stockmath_convertcurrencyamount_23965d92
-    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34
-    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b
-    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_store_index_useappdispatch_24a9c1d7
-    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_store_index_useappselector_caada1c4
-    src_routes_approutes_approutes_b57f1c47 -->|calls| src_pages_investmentplan_investmentplan_investme_5adb3358
-    src_app_46efd68e -->|imports| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
-    src_app_46efd68e -->|imports| src_theme_gettheme_b69fd646
-    src_app_46efd68e -->|imports| src_components_layout_layout_9d02fce8
-    src_app_46efd68e -->|imports| src_routes_approutes_approutes_b57f1c47
-    src_app_46efd68e -->|imports| src_store_index_useappdispatch_24a9c1d7
-    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_store_index_useappdispatch_24a9c1d7
-    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_store_index_useappselector_caada1c4
-    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_stockmath_calculateportfoliosummary_1b1131c0
-    %% Omitted for readability: 227 nodes, 14 edges
-    class src_pages_investmentplan_investmentplan_26428a99 ui;
-    class src_pages_investmentplan_investmentplan_investme_5adb3358 ui;
-    class src_app_46efd68e ui;
-    class src_app_app_f316b20d ui;
-    class src_store_index_useappdispatch_24a9c1d7 ui;
-    class src_store_index_useappselector_caada1c4 ui;
-    class src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34 function;
-    class src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b function;
-    class src_utils_stockmath_calculateportfoliosummary_1b1131c0 function;
-    class src_utils_stockmath_convertcurrencyamount_23965d92 function;
+    src_index_811cdc82("src_index")
+    eslint_config_80901414("eslint.config.js")
+    src_main_3231ff52("main.tsx")
+    eslint_config_80901414 -->|imports| ref_eslint_js_d5412ee4
+    eslint_config_80901414 -->|imports| ref_globals_18122627
+    eslint_config_80901414 -->|imports| ref_eslint_plugin_react_hooks_36b93c5e
+    eslint_config_80901414 -->|imports| ref_eslint_plugin_react_refresh_e93dbdba
+    eslint_config_80901414 -->|imports| ref_typescript_eslint_8e22e9b7
+    src_main_3231ff52 -->|imports| src_store_index_store_f737651b
+    src_main_3231ff52 -->|imports| ref_react_dom_61ea372d
+    src_main_3231ff52 -->|imports| ref_react_redux_052bf3a3
+    src_main_3231ff52 -->|imports| ref_tanstack_react_query_be58037c
+    src_main_3231ff52 -->|imports| ref_notistack_4dfa84a1
+    src_main_3231ff52 -->|imports| src_store_index_d956a81c
+    src_main_3231ff52 -->|imports| src_index_811cdc82
+    src_store_index_d956a81c -->|imports| ref_react_redux_052bf3a3
+    package_582681c2 -->|imports| ref_emotion_react_5d8fef88
+    package_582681c2 -->|imports| ref_emotion_styled_067f4daf
+    package_582681c2 -->|imports| ref_formkit_auto_animate_ccd64960
+    package_582681c2 -->|imports| ref_tanstack_react_query_be58037c
+    package_582681c2 -->|imports| ref_notistack_4dfa84a1
+    package_582681c2 -->|imports| ref_react_dom_61ea372d
+    package_582681c2 -->|imports| ref_react_redux_052bf3a3
+    package_582681c2 -->|imports| ref_eslint_js_d5412ee4
+    package_582681c2 -->|imports| ref_eslint_plugin_react_hooks_36b93c5e
+    package_582681c2 -->|imports| ref_eslint_plugin_react_refresh_e93dbdba
+    package_582681c2 -->|imports| ref_globals_18122627
+    %% Omitted for readability: 154 nodes, 1 edges
     class package_582681c2 function;
-    class src_pages_savedplans_savedplans_0d66ecba ui;
-    class src_pages_stockplanner_stockplanner_4ded7674 ui;
-    class src_components_layout_layout_9d02fce8 ui;
-    class src_components_sidebarbotmascotcard_sidebarbotma_e406c5a3 ui;
-    class src_routes_approutes_approutes_b57f1c47 api;
-    class src_theme_gettheme_b69fd646 function;
-    class src_utils_exchangerate_fetchliveexchangerate_2602a2c5 function;
+    class ref_eslint_js_d5412ee4 function;
+    class ref_globals_18122627 function;
+    class ref_eslint_plugin_react_hooks_36b93c5e ui;
+    class ref_eslint_plugin_react_refresh_e93dbdba function;
+    class ref_typescript_eslint_8e22e9b7 function;
+    class ref_react_dom_61ea372d function;
+    class ref_react_redux_052bf3a3 function;
+    class ref_tanstack_react_query_be58037c function;
+    class ref_notistack_4dfa84a1 function;
+    class ref_emotion_react_5d8fef88 function;
+    class ref_emotion_styled_067f4daf function;
+    class ref_formkit_auto_animate_ccd64960 function;
+    class src_store_index_d956a81c ui;
+    class src_store_index_store_f737651b ui;
+    class src_index_811cdc82 function;
+    class eslint_config_80901414 module;
+    class src_main_3231ff52 ui;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -270,243 +264,243 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
-  <td><code>LayoutProps</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>dependencies</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>LayoutProps node in src/components/Layout.tsx.</td>
+  <td>dependencies node in package.json.</td>
 </tr>
 <tr>
   <td>2</td>
-  <td><code>SavedPlansModalsProps</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>async-mutex</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-async">Async</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>SavedPlansModalsProps node in SavedPlans/sections/SavedPlansModals.tsx.</td>
+  <td>async-mutex node in package.json.</td>
 </tr>
 <tr>
   <td>3</td>
-  <td><code>TimelineFilterProps</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>axios</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>TimelineFilterProps node in SavedPlans/sections/TimelineFilter.tsx.</td>
+  <td>axios node in package.json.</td>
 </tr>
 <tr>
   <td>4</td>
-  <td><code>PlanToDelete</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlansModals.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
+  <td><code>dayjs</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>PlanToDelete node in pages/SavedPlans/types.ts.</td>
+  <td>dayjs node in package.json.</td>
 </tr>
 <tr>
   <td>5</td>
-  <td><code>AppDispatch</code><br><small style="color:var(--muted)">src/store/index.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
+  <td><code>@emotion/react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>AppDispatch node in src/store/index.ts.</td>
+  <td>@emotion/react node in package.json.</td>
 </tr>
 <tr>
   <td>6</td>
-  <td><code>RootState</code><br><small style="color:var(--muted)">src/store/index.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
+  <td><code>@emotion/styled</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>RootState node in src/store/index.ts.</td>
+  <td>@emotion/styled node in package.json.</td>
 </tr>
 <tr>
   <td>7</td>
-  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>main.tsx</code><br><small style="color:var(--muted)">src/main.tsx</small></td>
-  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>fetchLiveExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br><code>getTheme()</code><br><small style="color:var(--muted)">src/theme.ts</small><br>+3 more</td>
-  <td>App() node in src/App.tsx.</td>
+  <td><code>formik</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>formik node in package.json.</td>
 </tr>
 <tr>
   <td>8</td>
-  <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
-  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>SidebarBotMascotCard()</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small><br><code>TradingNoteHeaderWidget()</code><br><small style="color:var(--muted)">src/components/TradingNoteHeaderWidget.tsx</small><br>+3 more</td>
-  <td>Layout() node in src/components/Layout.tsx.</td>
+  <td><code>@formkit/auto-animate</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@formkit/auto-animate node in package.json.</td>
 </tr>
 <tr>
   <td>9</td>
-  <td><code>SidebarBotMascotCard()</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
+  <td><code>js-base64</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Organizes documentation pages, navigation, or content lookup.</td>
+  <td>js-base64 node in package.json.</td>
 </tr>
 <tr>
   <td>10</td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>convertCurrencyAmount()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br>+9 more</td>
-  <td>InvestmentPlan() node in pages/InvestmentPlan/InvestmentPlan.tsx.</td>
+  <td><code>lodash</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>lodash node in package.json.</td>
 </tr>
 <tr>
   <td>11</td>
-  <td><code>loadSavedConfig()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
-  <td><code>getCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
-  <td>Reads, resolves, or persists project configuration.</td>
+  <td><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>lucide-react node in package.json.</td>
 </tr>
 <tr>
   <td>12</td>
-  <td><code>DailyGrowthTable()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
-  <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
-  <td>DailyGrowthTable() node in InvestmentPlan/sections/DailyGrowthTable.tsx.</td>
+  <td><code>material-react-table</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>material-react-table node in package.json.</td>
 </tr>
 <tr>
   <td>13</td>
-  <td><code>GrowthPlanForm()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/GrowthPlanForm.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
-  <td><code>CurrencyTextField()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
-  <td>GrowthPlanForm() node in InvestmentPlan/sections/GrowthPlanForm.tsx.</td>
+  <td><code>mqtt</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>mqtt node in package.json.</td>
 </tr>
 <tr>
   <td>14</td>
-  <td><code>PortfolioBenchmarkCard()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
-  <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
-  <td>PortfolioBenchmarkCard() node in InvestmentPlan/sections/PortfolioBenchmarkCard.tsx.</td>
+  <td><code>@mui/icons-material</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@mui/icons-material node in package.json.</td>
 </tr>
 <tr>
   <td>15</td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>CapitalManagementModal()</code><br><small style="color:var(--muted)">SavedPlans/sections/CapitalManagementModal.tsx</small><br><code>EmptyPlansAlert()</code><br><small style="color:var(--muted)">SavedPlans/sections/EmptyPlansAlert.tsx</small><br>+12 more</td>
-  <td>SavedPlans() node in pages/SavedPlans/SavedPlans.tsx.</td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@mui/material node in package.json.</td>
 </tr>
 <tr>
   <td>16</td>
-  <td><code>EmptyPlansAlert()</code><br><small style="color:var(--muted)">SavedPlans/sections/EmptyPlansAlert.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>@mui/x-date-pickers</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>EmptyPlansAlert() node in SavedPlans/sections/EmptyPlansAlert.tsx.</td>
+  <td>@mui/x-date-pickers node in package.json.</td>
 </tr>
 <tr>
   <td>17</td>
-  <td><code>PortfolioGrowthPlanCard()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>findPortfolioBenchmarkPosition()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small><br>+1 more</td>
-  <td>PortfolioGrowthPlanCard() node in SavedPlans/sections/PortfolioGrowthPlanCard.tsx.</td>
+  <td><code>node-forge</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>node-forge node in package.json.</td>
 </tr>
 <tr>
   <td>18</td>
-  <td><code>PortfolioHeader()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioHeader.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>notistack</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>PortfolioHeader() node in SavedPlans/sections/PortfolioHeader.tsx.</td>
+  <td>notistack node in package.json.</td>
 </tr>
 <tr>
   <td>19</td>
-  <td><code>SavedPlansModals()</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>SavedPlansModals() node in SavedPlans/sections/SavedPlansModals.tsx.</td>
+  <td>react node in package.json.</td>
 </tr>
 <tr>
   <td>20</td>
-  <td><code>TimelineFilter()</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>react-dom</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>TimelineFilter() node in SavedPlans/sections/TimelineFilter.tsx.</td>
+  <td>react-dom node in package.json.</td>
 </tr>
 <tr>
   <td>21</td>
-  <td><code>EmptyPlannerAlert()</code><br><small style="color:var(--muted)">StockPlanner/sections/EmptyPlannerAlert.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td><code>react-draggable</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>EmptyPlannerAlert() node in StockPlanner/sections/EmptyPlannerAlert.tsx.</td>
+  <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
 <tr>
   <td>22</td>
-  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>calculateStockTranches()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>convertCurrencyAmount()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br>+11 more</td>
-  <td>StockPlanner() node in pages/StockPlanner/StockPlanner.tsx.</td>
+  <td><code>react-pdf</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>react-pdf node in package.json.</td>
 </tr>
 <tr>
   <td>23</td>
-  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+3 more</td>
-  <td>AppRoutes() node in src/routes/AppRoutes.tsx.</td>
+  <td><code>react-redux</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>react-redux node in package.json.</td>
 </tr>
 <tr>
   <td>24</td>
-  <td><code>useAppDispatch()</code><br><small style="color:var(--muted)">src/store/index.ts</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+17 more</td>
+  <td><code>react-router</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>useAppDispatch() node in src/store/index.ts.</td>
+  <td>react-router node in package.json.</td>
 </tr>
 <tr>
   <td>25</td>
-  <td><code>getTheme()</code><br><small style="color:var(--muted)">src/theme.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>react-router-dom</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>getTheme() node in src/theme.ts.</td>
+  <td>react-router-dom node in package.json.</td>
 </tr>
 <tr>
   <td>26</td>
-  <td><code>fetchLiveExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
+  <td><code>@reduxjs/toolkit</code><br><small style="color:var(--muted)">package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br>+5 more</td>
-  <td><code>getCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br><code>saveCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
-  <td>fetchLiveExchangeRate() node in src/utils/exchangeRate.ts.</td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@reduxjs/toolkit node in package.json.</td>
 </tr>
 <tr>
   <td>27</td>
-  <td><code>getCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
+  <td><code>sweetalert2</code><br><small style="color:var(--muted)">package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>fetchLiveExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>loadSavedConfig()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br>+7 more</td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Caches analysis results or computes cache keys.</td>
+  <td>sweetalert2 node in package.json.</td>
 </tr>
 <tr>
   <td>28</td>
-  <td><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
+  <td><code>@tanstack/react-query</code><br><small style="color:var(--muted)">package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>PortfolioGrowthPlanCard()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small><br>+1 more</td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>calculateDailyGrowthPlan() node in src/utils/growthPlanMath.ts.</td>
+  <td>@tanstack/react-query node in package.json.</td>
 </tr>
 <tr>
   <td>29</td>
-  <td><code>findPortfolioBenchmarkPosition()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
+  <td><code>@tanstack/react-query-devtools</code><br><small style="color:var(--muted)">package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>PortfolioGrowthPlanCard()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small><br>+1 more</td>
-  <td><code>calculateElapsedTradingDays()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
-  <td>findPortfolioBenchmarkPosition() node in src/utils/growthPlanMath.ts.</td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@tanstack/react-query-devtools node in package.json.</td>
 </tr>
 <tr>
   <td>30</td>
-  <td><code>getPortfolioFirstTradeDate()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
+  <td><code>@tiptap/extension-link</code><br><small style="color:var(--muted)">package.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+1 more</td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>getPortfolioFirstTradeDate() node in src/utils/growthPlanMath.ts.</td>
+  <td>@tiptap/extension-link node in package.json.</td>
 </tr>
 </table>
 
@@ -515,19 +509,19 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>package.json</code></td><td>101 nodes</td></tr>
+      <tr><td><code>package.json</code></td><td>99 nodes</td></tr>
 <tr><td><code>tsconfig.app.json</code></td><td>24 nodes</td></tr>
 <tr><td><code>AGENTS.md</code></td><td>17 nodes</td></tr>
 <tr><td><code>tsconfig.node.json</code></td><td>11 nodes</td></tr>
 <tr><td><code>skills/autonomous-build-verification/SKILL.md</code></td><td>7 nodes</td></tr>
-<tr><td><code>src/store/index.ts</code></td><td>6 nodes</td></tr>
-<tr><td><code>src/components/Layout.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>pages/InvestmentPlan/InvestmentPlan.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/store/index.ts</code></td><td>4 nodes</td></tr>
+<tr><td><code>tsconfig.json</code></td><td>3 nodes</td></tr>
+<tr><td><code>vercel.json</code></td><td>3 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x143, imports x115, imports x49, calls x47. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x122, imports x40, imports x12. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -1608,20 +1602,16 @@ flowchart LR
 
 <!-- ====== 6. react ====== -->
 <h2 id="react">6. react</h2>
-<p>react groups implementation around pages, sections, components, gridvisualizer, mostly in src/utils/stockMath.ts, src/components/CurrencyTextField.tsx, TradingBot/sections/PaperAccountSettingsModal.tsx. This section covers 90 nodes and 305 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>react groups implementation around pages, sections, components, gridvisualizer, mostly in src/utils/stockMath.ts, src/components/CurrencyTextField.tsx, TradingBot/sections/PaperAccountSettingsModal.tsx. This section covers 103 nodes and 351 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: react (90 nodes, 305 edges)
+    %% Section: react (103 nodes, 351 edges)
     subgraph react_src_utils_stockMath_ts_95cbe918["src/utils/stockMath.ts"]
         src_utils_stockmath_formatnumber_6171afe4("formatNumber()<br/><small>src/utils/stockMath.ts</small>")
         src_utils_stockmath_formatcurrency_428ae72f("formatCurrency()<br/><small>src/utils/stockMath.ts</small>")
         src_utils_stockmath_calculatestoplosslevels_2efdf00a("calculateStopLossLevels()<br/><small>src/utils/stockMath.ts</small>")
-    end
-    subgraph react_components_GridVisualizer_CostReductionSum_64a8615a["components/GridVisualizer/CostReductionSummary.tsx"]
-        src_components_gridvisualizer_costreductionsumma_cbc87194("CostReductionSummary.tsx")
-        src_components_gridvisualizer_costreductionsumma_6c6d264b("CostReductionSummary()<br/><small>components/GridVisualizer/CostReductionSummary.tsx</small>")
     end
     subgraph react_components_GridVisualizer_ExecutionAndProf_85372a1d["components/GridVisualizer/ExecutionAndProfitSimulator.tsx"]
         src_components_gridvisualizer_executionandprofit_f4e6a463("ExecutionAndProfitSimulator.tsx")
@@ -1640,7 +1630,9 @@ flowchart LR
     src_pages_savedplans_sections_portfoliosummaryca_584bdcc5("PortfolioSummaryCards.tsx")
     src_pages_stockplanner_sections_stockplannerform_18c73545("StockPlannerForm.tsx")
     src_components_gridvisualizer_averagecostchart_a_41bb7e2b("AverageCostChart()<br/><small>components/GridVisualizer/AverageCostChart.tsx</small>")
+    src_components_gridvisualizer_costreductionsumma_6c6d264b("CostReductionSummary()<br/><small>components/GridVisualizer/CostReductionSummary.tsx</small>")
     src_components_gridvisualizer_fundsplitdiagram_f_704f3c7b("FundSplitDiagram()<br/><small>components/GridVisualizer/FundSplitDiagram.tsx</small>")
+    src_pages_tradingbotmanual_tradingbotmanual_32a2528a("TradingBotManual.tsx")
     src_components_glasscard_glasscard_6fe56a7b("GlassCard()<br/><small>src/components/GlassCard.tsx</small>")
     src_components_currencytextfield_currencytextfie_3a2603e5 -->|calls| src_components_currencytextfield_formatnumberwit_165ee4cb
     src_components_gridvisualizer_averagecostchart_a_41bb7e2b -->|calls| src_components_glasscard_glasscard_6fe56a7b
@@ -1661,17 +1653,15 @@ flowchart LR
     src_components_gridvisualizer_gridvisualizer_gri_331d8e8f -->|calls| src_components_gridvisualizer_executionandprofit_8ad91b4e
     src_pages_savedplans_sections_capitalmanagementm_5600110d -->|calls| src_utils_stockmath_formatcurrency_428ae72f
     src_pages_savedplans_sections_capitalmanagementm_5600110d -->|calls| src_components_currencytextfield_currencytextfie_3a2603e5
-    src_components_gridvisualizer_costreductionsumma_cbc87194 -->|imports| src_components_glasscard_glasscard_6fe56a7b
-    src_components_gridvisualizer_costreductionsumma_cbc87194 -->|imports| src_utils_stockmath_formatcurrency_428ae72f
-    src_components_gridvisualizer_costreductionsumma_cbc87194 -->|imports| src_utils_stockmath_formatnumber_6171afe4
     src_components_gridvisualizer_executionandprofit_f4e6a463 -->|imports| src_components_glasscard_glasscard_6fe56a7b
     src_components_gridvisualizer_executionandprofit_f4e6a463 -->|imports| src_utils_stockmath_calculatestoplosslevels_2efdf00a
-    %% Omitted for readability: 72 nodes, 14 edges
+    src_components_gridvisualizer_executionandprofit_f4e6a463 -->|imports| src_utils_stockmath_formatcurrency_428ae72f
+    src_components_gridvisualizer_executionandprofit_f4e6a463 -->|imports| src_utils_stockmath_formatnumber_6171afe4
+    src_components_gridvisualizer_gridvisualizer_b15eb736 -->|imports| src_components_gridvisualizer_averagecostchart_a_41bb7e2b
+    %% Omitted for readability: 85 nodes, 11 edges
     class src_utils_stockmath_formatnumber_6171afe4 function;
     class src_utils_stockmath_formatcurrency_428ae72f function;
     class src_utils_stockmath_calculatestoplosslevels_2efdf00a function;
-    class src_components_gridvisualizer_costreductionsumma_cbc87194 ui;
-    class src_components_gridvisualizer_costreductionsumma_6c6d264b ui;
     class src_components_gridvisualizer_executionandprofit_f4e6a463 ui;
     class src_components_gridvisualizer_executionandprofit_8ad91b4e ui;
     class src_components_gridvisualizer_gridvisualizer_b15eb736 ui;
@@ -1683,7 +1673,9 @@ flowchart LR
     class src_pages_savedplans_sections_portfoliosummaryca_584bdcc5 ui;
     class src_pages_stockplanner_sections_stockplannerform_18c73545 ui;
     class src_components_gridvisualizer_averagecostchart_a_41bb7e2b ui;
+    class src_components_gridvisualizer_costreductionsumma_6c6d264b ui;
     class src_components_gridvisualizer_fundsplitdiagram_f_704f3c7b ui;
+    class src_pages_tradingbotmanual_tradingbotmanual_32a2528a ui;
     class src_components_glasscard_glasscard_6fe56a7b ui;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
@@ -1836,6 +1828,14 @@ flowchart LR
 </tr>
 <tr>
   <td>17</td>
+  <td><code>TradingFeeSectionProps</code><br><small style="color:var(--muted)">StockPlanner/sections/TradingFeeSection.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>TradingFeeSectionProps node in StockPlanner/sections/TradingFeeSection.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
   <td><code>TrancheDetailsTableProps</code><br><small style="color:var(--muted)">StockPlanner/sections/TrancheDetailsTable.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1843,7 +1843,7 @@ flowchart LR
   <td>TrancheDetailsTableProps node in StockPlanner/sections/TrancheDetailsTable.tsx.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>19</td>
   <td><code>PaperAccountSettingsModalProps</code><br><small style="color:var(--muted)">TradingBot/sections/PaperAccountSettingsModal.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1851,7 +1851,31 @@ flowchart LR
   <td>PaperAccountSettingsModalProps node in TradingBot/sections/PaperAccountSettingsModal.tsx.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>20</td>
+  <td><code>ApiUsageRow</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ApiUsageRow node in TradingBotManual/sections/BotApiUsageModal.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>BotApiUsageModalProps</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>BotApiUsageModalProps node in TradingBotManual/sections/BotApiUsageModal.tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>BotResearchRoadmapModalProps</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotResearchRoadmapModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>BotResearchRoadmapModalProps node in TradingBotManual/sections/BotResearchRoadmapModal.tsx.</td>
+</tr>
+<tr>
+  <td>23</td>
   <td><code>PortfolioSummary</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>PortfolioSummaryCards.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioSummaryCards.tsx</small><br><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
@@ -1859,7 +1883,7 @@ flowchart LR
   <td>PortfolioSummary node in src/types/portfolio.ts.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>24</td>
   <td><code>CalculationResult</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>AverageCostChart.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small><br><code>CostReductionSummary.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/CostReductionSummary.tsx</small><br><code>ExecutionAndProfitSimulator.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/ExecutionAndProfitSimulator.tsx</small><br>+10 more</td>
@@ -1867,7 +1891,15 @@ flowchart LR
   <td>CalculationResult node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>25</td>
+  <td><code>FeeMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>FeeMode node in src/types/stock.ts.</td>
+</tr>
+<tr>
+  <td>26</td>
   <td><code>StopLossLevels</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -1875,7 +1907,7 @@ flowchart LR
   <td>StopLossLevels node in src/utils/stockMath.ts.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>27</td>
   <td><code>CurrencyTextField()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CapitalManagementModal()</code><br><small style="color:var(--muted)">SavedPlans/sections/CapitalManagementModal.tsx</small><br><code>CapitalManagementModal.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/CapitalManagementModal.tsx</small><br><code>ExitStrategySection()</code><br><small style="color:var(--muted)">StockPlanner/sections/ExitStrategySection.tsx</small><br>+9 more</td>
@@ -1883,7 +1915,7 @@ flowchart LR
   <td>CurrencyTextField() node in src/components/CurrencyTextField.tsx.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>28</td>
   <td><code>formatNumberWithCommas()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>CurrencyTextField()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small></td>
@@ -1891,7 +1923,7 @@ flowchart LR
   <td>formatNumberWithCommas() node in src/components/CurrencyTextField.tsx.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>29</td>
   <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>AverageCostChart()</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small><br><code>AverageCostChart.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small><br><code>BotConfigPanel()</code><br><small style="color:var(--muted)">TradingBot/sections/BotConfigPanel.tsx</small><br>+35 more</td>
@@ -1899,52 +1931,12 @@ flowchart LR
   <td>GlassCard() node in src/components/GlassCard.tsx.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>30</td>
   <td><code>AverageCostChart()</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small><br><code>GridVisualizer.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
   <td><code>formatNumber()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
   <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
-</tr>
-<tr>
-  <td>26</td>
-  <td><code>CostReductionSummary()</code><br><small style="color:var(--muted)">components/GridVisualizer/CostReductionSummary.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small><br><code>GridVisualizer.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
-  <td><code>formatCurrency()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>formatNumber()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
-  <td>CostReductionSummary() node in components/GridVisualizer/CostReductionSummary.tsx.</td>
-</tr>
-<tr>
-  <td>27</td>
-  <td><code>ExecutionAndProfitSimulator()</code><br><small style="color:var(--muted)">components/GridVisualizer/ExecutionAndProfitSimulator.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small><br><code>GridVisualizer.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
-  <td><code>calculateStopLossLevels()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>formatCurrency()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>formatNumber()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br>+1 more</td>
-  <td>ExecutionAndProfitSimulator() node in components/GridVisualizer/ExecutionAndProfitSimulator.tsx.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>FundSplitDiagram()</code><br><small style="color:var(--muted)">components/GridVisualizer/FundSplitDiagram.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small><br><code>GridVisualizer.tsx</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
-  <td><code>formatCurrency()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>formatNumber()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small><br>+1 more</td>
-  <td>FundSplitDiagram() node in components/GridVisualizer/FundSplitDiagram.tsx.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>GridVisualizer()</code><br><small style="color:var(--muted)">components/GridVisualizer/GridVisualizer.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
-  <td><code>AverageCostChart()</code><br><small style="color:var(--muted)">components/GridVisualizer/AverageCostChart.tsx</small><br><code>CostReductionSummary()</code><br><small style="color:var(--muted)">components/GridVisualizer/CostReductionSummary.tsx</small><br><code>ExecutionAndProfitSimulator()</code><br><small style="color:var(--muted)">components/GridVisualizer/ExecutionAndProfitSimulator.tsx</small><br>+1 more</td>
-  <td>GridVisualizer() node in components/GridVisualizer/GridVisualizer.tsx.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>CapitalManagementModal()</code><br><small style="color:var(--muted)">SavedPlans/sections/CapitalManagementModal.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
-  <td><code>CurrencyTextField()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small><br><code>formatCurrency()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
-  <td>CapitalManagementModal() node in SavedPlans/sections/CapitalManagementModal.tsx.</td>
 </tr>
 </table>
 
@@ -1956,16 +1948,16 @@ flowchart LR
       <tr><td><code>src/utils/stockMath.ts</code></td><td>7 nodes</td></tr>
 <tr><td><code>src/components/CurrencyTextField.tsx</code></td><td>4 nodes</td></tr>
 <tr><td><code>TradingBot/sections/PaperAccountSettingsModal.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>TradingBotManual/sections/BotApiUsageModal.tsx</code></td><td>4 nodes</td></tr>
 <tr><td><code>package.json</code></td><td>3 nodes</td></tr>
 <tr><td><code>src/components/GlassCard.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>components/GridVisualizer/AverageCostChart.tsx</code></td><td>3 nodes</td></tr>
 <tr><td><code>components/GridVisualizer/CostReductionSummary.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>components/GridVisualizer/ExecutionAndProfitSimulator.tsx</code></td><td>3 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: imports x111, imports x78, contains x46, calls x45. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x127, imports x86, contains x56, calls x54. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -2338,12 +2330,12 @@ flowchart LR
 
 <!-- ====== 8. stockPlannerSlice.ts ====== -->
 <h2 id="stockplannerslice-ts">8. stockPlannerSlice.ts</h2>
-<p>stockPlannerSlice.ts groups implementation around types, pages, investmentplan, sections, mostly in src/store/stockPlannerSlice.ts, src/types/stock.ts, src/types/growthPlan.ts. This section covers 49 nodes and 108 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>stockPlannerSlice.ts groups implementation around types, pages, investmentplan, sections, mostly in src/store/stockPlannerSlice.ts, src/types/growthPlan.ts, src/types/stock.ts. This section covers 47 nodes and 102 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: stockPlannerSlice.ts (49 nodes, 108 edges)
+    %% Section: stockPlannerSlice.ts (47 nodes, 102 edges)
     subgraph stockplannerslice_ts_src_store_stockPlannerSlice_a0e3631c["src/store/stockPlannerSlice.ts"]
         src_store_stockplannerslice_cde95586("stockPlannerSlice.ts")
         src_store_stockplannerslice_stockplannerslice_b55b3f0a("stockPlannerSlice<br/><small>src/store/stockPlannerSlice.ts</small>")
@@ -2392,7 +2384,7 @@ flowchart LR
     src_store_stockplannerslice_cde95586 -->|imports| src_types_index_currencymode_372d10f0
     src_store_stockplannerslice_cde95586 -->|imports| src_types_stock_currencymode_e30cf6ce
     src_utils_growthplanmath_074826ff -->|imports| src_types_growthplan_dailygrowthitem_52238f35
-    %% Omitted for readability: 31 nodes, 6 edges
+    %% Omitted for readability: 29 nodes, 6 edges
     class src_store_stockplannerslice_cde95586 module;
     class src_store_stockplannerslice_stockplannerslice_b55b3f0a function;
     class src_store_stockplannerslice_saveportfoliostoloca_7bd8159d function;
@@ -2490,14 +2482,6 @@ flowchart LR
 </tr>
 <tr>
   <td>8</td>
-  <td><code>TradingFeeSectionProps</code><br><small style="color:var(--muted)">StockPlanner/sections/TradingFeeSection.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>TradingFeeSectionProps node in StockPlanner/sections/TradingFeeSection.tsx.</td>
-</tr>
-<tr>
-  <td>9</td>
   <td><code>BotHeaderBarProps</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -2505,7 +2489,7 @@ flowchart LR
   <td>BotHeaderBarProps node in TradingBot/sections/BotHeaderBar.tsx.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>9</td>
   <td><code>StockPlannerState</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -2513,7 +2497,7 @@ flowchart LR
   <td>StockPlannerState node in src/store/stockPlannerSlice.ts.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>10</td>
   <td><code>DailyGrowthItem</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>DailyGrowthTable.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small><br><code>growthPlanMath.ts</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>PortfolioBenchmarkCard.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small></td>
@@ -2521,7 +2505,7 @@ flowchart LR
   <td>DailyGrowthItem node in src/types/growthPlan.ts.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>11</td>
   <td><code>GrowthPlanConfig</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>growthPlanMath.ts</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>portfolio.ts</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -2529,7 +2513,7 @@ flowchart LR
   <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>12</td>
   <td><code>GrowthPlanResult</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -2537,7 +2521,7 @@ flowchart LR
   <td>GrowthPlanResult node in src/types/growthPlan.ts.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>13</td>
   <td><code>PortfolioBenchmark</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>DailyGrowthTable.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small><br><code>growthPlanMath.ts</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>PortfolioBenchmarkCard.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small></td>
@@ -2545,15 +2529,7 @@ flowchart LR
   <td>PortfolioBenchmark node in src/types/growthPlan.ts.</td>
 </tr>
 <tr>
-  <td>15</td>
-  <td><code>CapitalAdjustment</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br><code>types.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
-  <td>No direct outbound edge</td>
-  <td>CapitalAdjustment node in src/types/portfolio.ts.</td>
-</tr>
-<tr>
-  <td>16</td>
+  <td>14</td>
   <td><code>Portfolio</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>BotHeaderBar.tsx</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small><br><code>GrowthPlanForm.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/GrowthPlanForm.tsx</small><br><code>PortfolioGrowthPlanCard.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small><br>+5 more</td>
@@ -2561,7 +2537,7 @@ flowchart LR
   <td>Portfolio node in src/types/portfolio.ts.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>15</td>
   <td><code>CurrencyMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>DailyGrowthTable.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small><br><code>growthPlan.ts</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small><br><code>growthPlanMath.ts</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br>+5 more</td>
@@ -2569,7 +2545,7 @@ flowchart LR
   <td>CurrencyMode node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>16</td>
   <td><code>DropMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -2577,15 +2553,7 @@ flowchart LR
   <td>DropMode node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>19</td>
-  <td><code>FeeMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br>+1 more</td>
-  <td>No direct outbound edge</td>
-  <td>FeeMode node in src/types/stock.ts.</td>
-</tr>
-<tr>
-  <td>20</td>
+  <td>17</td>
   <td><code>RoundingMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -2593,7 +2561,7 @@ flowchart LR
   <td>RoundingMode node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>18</td>
   <td><code>TrancheDetail</code><br><small style="color:var(--muted)">src/types/stock.ts</small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
@@ -2601,7 +2569,7 @@ flowchart LR
   <td>TrancheDetail node in src/types/stock.ts.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>19</td>
   <td><code>loadPlansFromLocalStorage()</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>stockPlannerSlice</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -2609,7 +2577,7 @@ flowchart LR
   <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>20</td>
   <td><code>loadPortfoliosFromLocalStorage()</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>stockPlannerSlice</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -2617,7 +2585,7 @@ flowchart LR
   <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>21</td>
   <td><code>savePlansToLocalStorage()</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>stockPlannerSlice</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -2625,7 +2593,7 @@ flowchart LR
   <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>22</td>
   <td><code>savePortfoliosToLocalStorage()</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>stockPlannerSlice</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -2633,7 +2601,7 @@ flowchart LR
   <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>23</td>
   <td><code>saveCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>fetchLiveExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br><code>stockPlannerSlice</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small></td>
@@ -2641,7 +2609,7 @@ flowchart LR
   <td>Caches analysis results or computes cache keys.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>24</td>
   <td><code>calculateElapsedTradingDays()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>findPortfolioBenchmarkPosition()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
@@ -2649,7 +2617,7 @@ flowchart LR
   <td>calculateElapsedTradingDays() node in src/utils/growthPlanMath.ts.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>25</td>
   <td><code>DailyGrowthTable.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
@@ -2657,7 +2625,7 @@ flowchart LR
   <td>Module file in InvestmentPlan/sections/DailyGrowthTable.tsx.</td>
 </tr>
 <tr>
-  <td>29</td>
+  <td>26</td>
   <td><code>GrowthPlanForm.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/GrowthPlanForm.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
@@ -2665,12 +2633,36 @@ flowchart LR
   <td>Module file in InvestmentPlan/sections/GrowthPlanForm.tsx.</td>
 </tr>
 <tr>
-  <td>30</td>
+  <td>27</td>
   <td><code>PortfolioBenchmarkCard.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
   <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>CurrencyMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small><br><code>DailyGrowthItem</code><br><small style="color:var(--muted)">src/types/growthPlan.ts</small><br>+9 more</td>
   <td>Module file in InvestmentPlan/sections/PortfolioBenchmarkCard.tsx.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>InvestmentPlan/types.ts</code><br><small style="color:var(--muted)">pages/InvestmentPlan/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>GrowthPlanForm.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/GrowthPlanForm.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td><code>CurrencyMode</code><br><small style="color:var(--muted)">src/types/stock.ts</small><br><code>index.ts</code><br><small style="color:var(--muted)">src/types/index.ts</small><br><code>src_types_index_currencymode</code></td>
+  <td>Module file in pages/InvestmentPlan/types.ts.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>DAILY_RETURN_PRESETS</code><br><small style="color:var(--muted)">pages/InvestmentPlan/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>GrowthPlanForm.tsx</code><br><small style="color:var(--muted)">InvestmentPlan/sections/GrowthPlanForm.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>DAILY_RETURN_PRESETS node in pages/InvestmentPlan/types.ts.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>PortfolioSelectField.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/PortfolioSelectField.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockPlannerForm.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/StockPlannerForm.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>Portfolio</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small><br>+2 more</td>
+  <td>Module file in StockPlanner/sections/PortfolioSelectField.tsx.</td>
 </tr>
 </table>
 
@@ -2680,18 +2672,18 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>src/store/stockPlannerSlice.ts</code></td><td>8 nodes</td></tr>
-<tr><td><code>src/types/stock.ts</code></td><td>6 nodes</td></tr>
 <tr><td><code>src/types/growthPlan.ts</code></td><td>5 nodes</td></tr>
+<tr><td><code>src/types/stock.ts</code></td><td>5 nodes</td></tr>
 <tr><td><code>pages/InvestmentPlan/types.ts</code></td><td>4 nodes</td></tr>
-<tr><td><code>src/types/portfolio.ts</code></td><td>3 nodes</td></tr>
 <tr><td><code>InvestmentPlan/sections/DailyGrowthTable.tsx</code></td><td>2 nodes</td></tr>
 <tr><td><code>InvestmentPlan/sections/GrowthPlanForm.tsx</code></td><td>2 nodes</td></tr>
 <tr><td><code>InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>StockPlanner/sections/PortfolioSelectField.tsx</code></td><td>2 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: imports x43, contains x26, references x21, imports x9. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x41, contains x24, references x18, imports x10. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -3783,81 +3775,78 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 12. TradingBotManual/TradingBotManual.tsx ====== -->
-<h2 id="tradingbotmanual-tradingbotmanual-tsx">12. TradingBotManual/TradingBotManual.tsx</h2>
-<p>TradingBotManual/TradingBotManual.tsx groups implementation around tradingbotmanual, pages, sidebarbotmascotcardtsx, sections, mostly in src/components/SidebarBotMascotCard.tsx, TradingBotManual/sections/BotApiUsageModal.tsx, TradingBotManual/sections/BotResearchRoadmapModal.tsx. This section covers 25 nodes and 39 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<!-- ====== 12. SavedPlans/SavedPlans.tsx ====== -->
+<h2 id="savedplans-savedplans-tsx">12. SavedPlans/SavedPlans.tsx</h2>
+<p>SavedPlans/SavedPlans.tsx groups implementation around pages, savedplans, store, stockplannerslice, mostly in SavedPlans/sections/SavedPlansModals.tsx, SavedPlans/sections/TimelineFilter.tsx, pages/SavedPlans/types.ts. This section covers 31 nodes and 46 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: TradingBotManual/TradingBotManual.tsx (25 nodes, 39 edges)
-    subgraph tradingbotmanual_tradingbotmanual_tsx_TradingBot_8f6a7274["TradingBotManual/sections/BotApiUsageModal.tsx"]
-        src_pages_tradingbotmanual_sections_botapiusagem_7d678220("BotApiUsageModal.tsx")
-        src_pages_tradingbotmanual_sections_botapiusagem_68195628("BotApiUsageModal()<br/><small>TradingBotManual/sections/BotApiUsageModal.tsx</small>")
-        src_pages_tradingbotmanual_sections_botapiusagem_88d1e852("ApiUsageRow<br/><small>TradingBotManual/sections/BotApiUsageModal.tsx</small>")
-        src_pages_tradingbotmanual_sections_botapiusagem_d8c11eff("BotApiUsageModalProps<br/><small>TradingBotManual/sections/BotApiUsageModal.tsx</small>")
+    %% Section: SavedPlans/SavedPlans.tsx (31 nodes, 46 edges)
+    subgraph savedplans_savedplans_tsx_External_generated_303363a5["External / generated"]
+        src_store_stockplannerslice_adjustbasecapital_4a1fed39("store stockplannerslice adjustbasecapital")
+        src_store_stockplannerslice_clearportfolioadjust_9af3b883("store stockplannerslice clearportfolioa...")
+        src_store_stockplannerslice_deleteplan_4757eaf9("store stockplannerslice deleteplan")
+        src_store_stockplannerslice_deleteportfolio_549ed9aa("store stockplannerslice deleteportfolio")
+        src_store_stockplannerslice_deleteportfolioadjus_10c8629a("store stockplannerslice deleteportfolio...")
+        src_store_stockplannerslice_deleteportfoliogrowt_40cb6824("store stockplannerslice deleteportfolio...")
+        src_store_stockplannerslice_depositportfoliocapi_8fd7a225("store stockplannerslice depositportfoli...")
+        src_store_stockplannerslice_setactiveplanid_df0575ca("store stockplannerslice setactiveplanid")
+        src_store_stockplannerslice_updateportfoliocapit_38ce5a86("store stockplannerslice updateportfolio...")
     end
-    subgraph tradingbotmanual_tradingbotmanual_tsx_TradingBot_da052de7["TradingBotManual/sections/BotResearchRoadmapModal.tsx"]
-        src_pages_tradingbotmanual_sections_botresearchr_11a57f96("BotResearchRoadmapModal.tsx")
-        src_pages_tradingbotmanual_sections_botresearchr_eca17c41("BotResearchRoadmapModal()<br/><small>TradingBotManual/sections/BotResearchRoadmapModal.tsx</small>")
-        src_pages_tradingbotmanual_sections_botresearchr_f734e457("BotResearchRoadmapModalProps<br/><small>TradingBotManual/sections/BotResearchRoadmapModal.tsx</small>")
+    subgraph savedplans_savedplans_tsx_SavedPlans_sections_Sa_3f879dcd["SavedPlans/sections/SavedPlansModals.tsx"]
+        src_pages_savedplans_sections_savedplansmodals_92a5aecb("SavedPlansModals.tsx")
+        src_pages_savedplans_sections_savedplansmodals_s_2534426e("SavedPlansModals()<br/><small>SavedPlans/sections/SavedPlansModals.tsx</small>")
     end
-    subgraph tradingbotmanual_tradingbotmanual_tsx_src_compon_576b25f9["src/components/SidebarBotMascotCard.tsx"]
-        src_components_sidebarbotmascotcard_01c46fbf("SidebarBotMascotCard.tsx")
-        src_components_sidebarbotmascotcard_bot_status_e_a216d14a("BOT_STATUS_EVENT<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
-        src_components_sidebarbotmascotcard_bot_status_s_bc89cd69("BOT_STATUS_STORAGE_KEY<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+    subgraph savedplans_savedplans_tsx_pages_SavedPlans_Saved_9d21bcb5["pages/SavedPlans/SavedPlans.tsx"]
+        src_pages_savedplans_savedplans_0d66ecba("SavedPlans.tsx")
+        src_pages_savedplans_savedplans_savedplans_f51d9af9("SavedPlans()<br/><small>pages/SavedPlans/SavedPlans.tsx</small>")
     end
-    subgraph tradingbotmanual_tradingbotmanual_tsx_pages_Trad_c3e7f582["pages/TradingBotManual/TradingBotManual.tsx"]
-        src_pages_tradingbotmanual_tradingbotmanual_32a2528a("TradingBotManual.tsx")
-        src_pages_tradingbotmanual_tradingbotmanual_trad_036f8135("TradingBotManual()<br/><small>pages/TradingBotManual/TradingBotManual.tsx</small>")
-    end
-    subgraph tradingbotmanual_tradingbotmanual_tsx_src_utils_a0578019["src/utils/version.ts"]
-        src_utils_version_app_version_e39deb8b("APP_VERSION<br/><small>src/utils/version.ts</small>")
-        src_utils_version_b9bf9794("version.ts")
-    end
-    src_pages_tradingbotmanual_sections_manualentrya_2d149fcd("ManualEntryAndRiskSection()<br/><small>TradingBotManual/sections/ManualEntryAndRiskSection.tsx</small>")
-    src_pages_tradingbotmanual_sections_manualexitan_c2b3c8f8("ManualExitAndSizingSection()<br/><small>TradingBotManual/sections/ManualExitAndSizingSection.tsx</small>")
-    src_pages_tradingbotmanual_sections_manualsyncan_20ab8778("ManualSyncAndSpecSection()<br/><small>TradingBotManual/sections/ManualSyncAndSpecSection.tsx</small>")
-    src_pages_tradingbotmanual_index_b63427fc("index.ts")
-    src_pages_tradingbotmanual_tradingbotmanual_trad_036f8135 -->|calls| src_pages_tradingbotmanual_sections_manualentrya_2d149fcd
-    src_pages_tradingbotmanual_tradingbotmanual_trad_036f8135 -->|calls| src_pages_tradingbotmanual_sections_manualexitan_c2b3c8f8
-    src_pages_tradingbotmanual_tradingbotmanual_trad_036f8135 -->|calls| src_pages_tradingbotmanual_sections_manualsyncan_20ab8778
-    src_pages_tradingbotmanual_tradingbotmanual_trad_036f8135 -->|calls| src_pages_tradingbotmanual_sections_botapiusagem_68195628
-    src_pages_tradingbotmanual_tradingbotmanual_trad_036f8135 -->|calls| src_pages_tradingbotmanual_sections_botresearchr_eca17c41
-    src_components_sidebarbotmascotcard_01c46fbf -->|imports| src_utils_version_app_version_e39deb8b
-    src_components_sidebarbotmascotcard_01c46fbf -->|imports| src_utils_version_b9bf9794
-    src_pages_tradingbotmanual_sections_botapiusagem_7d678220 -->|imports| src_utils_version_app_version_e39deb8b
-    src_pages_tradingbotmanual_sections_botapiusagem_7d678220 -->|imports| src_utils_version_b9bf9794
-    src_pages_tradingbotmanual_sections_botresearchr_11a57f96 -->|imports| src_utils_version_app_version_e39deb8b
-    src_pages_tradingbotmanual_sections_botresearchr_11a57f96 -->|imports| src_utils_version_b9bf9794
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_utils_version_app_version_e39deb8b
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_pages_tradingbotmanual_sections_botapiusagem_68195628
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_pages_tradingbotmanual_sections_botresearchr_eca17c41
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_pages_tradingbotmanual_sections_manualentrya_2d149fcd
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_pages_tradingbotmanual_sections_manualexitan_c2b3c8f8
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_pages_tradingbotmanual_sections_manualsyncan_20ab8778
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_utils_version_b9bf9794
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_pages_tradingbotmanual_sections_botapiusagem_7d678220
-    src_pages_tradingbotmanual_tradingbotmanual_32a2528a -->|imports| src_pages_tradingbotmanual_sections_botresearchr_11a57f96
-    %% Omitted for readability: 7 nodes, 0 edges
-    class src_pages_tradingbotmanual_sections_botapiusagem_7d678220 api;
-    class src_pages_tradingbotmanual_sections_botapiusagem_68195628 api;
-    class src_pages_tradingbotmanual_sections_botapiusagem_88d1e852 api;
-    class src_pages_tradingbotmanual_sections_botapiusagem_d8c11eff api;
-    class src_pages_tradingbotmanual_sections_botresearchr_11a57f96 ui;
-    class src_pages_tradingbotmanual_sections_botresearchr_eca17c41 ui;
-    class src_pages_tradingbotmanual_sections_botresearchr_f734e457 ui;
-    class src_components_sidebarbotmascotcard_01c46fbf ui;
-    class src_components_sidebarbotmascotcard_bot_status_e_a216d14a ui;
-    class src_components_sidebarbotmascotcard_bot_status_s_bc89cd69 ui;
-    class src_pages_tradingbotmanual_tradingbotmanual_32a2528a ui;
-    class src_pages_tradingbotmanual_tradingbotmanual_trad_036f8135 ui;
-    class src_utils_version_app_version_e39deb8b klass;
-    class src_utils_version_b9bf9794 module;
-    class src_pages_tradingbotmanual_sections_manualentrya_2d149fcd ui;
-    class src_pages_tradingbotmanual_sections_manualexitan_c2b3c8f8 ui;
-    class src_pages_tradingbotmanual_sections_manualsyncan_20ab8778 test;
-    class src_pages_tradingbotmanual_index_b63427fc klass;
+    src_pages_savedplans_sections_emptyplansalert_em_98080dc6("EmptyPlansAlert()<br/><small>SavedPlans/sections/EmptyPlansAlert.tsx</small>")
+    src_pages_savedplans_sections_portfolioheader_po_1d22378f("PortfolioHeader()<br/><small>SavedPlans/sections/PortfolioHeader.tsx</small>")
+    src_pages_savedplans_sections_timelinefilter_tim_b83314d8("TimelineFilter()<br/><small>SavedPlans/sections/TimelineFilter.tsx</small>")
+    src_pages_savedplans_types_9b0222c5("types.ts")
+    src_routes_approutes_e4ac7cd5("AppRoutes.tsx")
+    src_pages_savedplans_savedplans_savedplans_f51d9af9 -->|calls| src_pages_savedplans_sections_portfolioheader_po_1d22378f
+    src_pages_savedplans_savedplans_savedplans_f51d9af9 -->|calls| src_pages_savedplans_sections_timelinefilter_tim_b83314d8
+    src_pages_savedplans_savedplans_savedplans_f51d9af9 -->|calls| src_pages_savedplans_sections_emptyplansalert_em_98080dc6
+    src_pages_savedplans_savedplans_savedplans_f51d9af9 -->|calls| src_pages_savedplans_sections_savedplansmodals_s_2534426e
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_adjustbasecapital_4a1fed39
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_clearportfolioadjust_9af3b883
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_deleteplan_4757eaf9
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_deleteportfolio_549ed9aa
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_deleteportfolioadjus_10c8629a
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_deleteportfoliogrowt_40cb6824
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_depositportfoliocapi_8fd7a225
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_setactiveplanid_df0575ca
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_store_stockplannerslice_updateportfoliocapit_38ce5a86
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_pages_savedplans_sections_portfolioheader_po_1d22378f
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_pages_savedplans_sections_timelinefilter_tim_b83314d8
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_pages_savedplans_sections_savedplansmodals_s_2534426e
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_pages_savedplans_sections_emptyplansalert_em_98080dc6
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_pages_savedplans_types_9b0222c5
+    src_pages_savedplans_savedplans_0d66ecba -->|imports| src_pages_savedplans_sections_savedplansmodals_92a5aecb
+    src_pages_savedplans_sections_savedplansmodals_92a5aecb -->|imports| src_pages_savedplans_types_9b0222c5
+    src_routes_approutes_e4ac7cd5 -->|imports| src_pages_savedplans_savedplans_savedplans_f51d9af9
+    %% Omitted for readability: 13 nodes, 0 edges
+    class src_store_stockplannerslice_adjustbasecapital_4a1fed39 api;
+    class src_store_stockplannerslice_clearportfolioadjust_9af3b883 ui;
+    class src_store_stockplannerslice_deleteplan_4757eaf9 ui;
+    class src_store_stockplannerslice_deleteportfolio_549ed9aa ui;
+    class src_store_stockplannerslice_deleteportfolioadjus_10c8629a ui;
+    class src_store_stockplannerslice_deleteportfoliogrowt_40cb6824 ui;
+    class src_store_stockplannerslice_depositportfoliocapi_8fd7a225 api;
+    class src_store_stockplannerslice_setactiveplanid_df0575ca ui;
+    class src_store_stockplannerslice_updateportfoliocapit_38ce5a86 api;
+    class src_pages_savedplans_sections_savedplansmodals_92a5aecb ui;
+    class src_pages_savedplans_sections_savedplansmodals_s_2534426e ui;
+    class src_pages_savedplans_savedplans_0d66ecba ui;
+    class src_pages_savedplans_savedplans_savedplans_f51d9af9 ui;
+    class src_pages_savedplans_sections_emptyplansalert_em_98080dc6 ui;
+    class src_pages_savedplans_sections_portfolioheader_po_1d22378f ui;
+    class src_pages_savedplans_sections_timelinefilter_tim_b83314d8 ui;
+    class src_pages_savedplans_types_9b0222c5 klass;
+    class src_routes_approutes_e4ac7cd5 api;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -3881,203 +3870,243 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
-  <td><code>SidebarBotMascotCardProps</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><code>SavedPlansModalsProps</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Organizes documentation pages, navigation, or content lookup.</td>
+  <td>SavedPlansModalsProps node in SavedPlans/sections/SavedPlansModals.tsx.</td>
 </tr>
 <tr>
   <td>2</td>
-  <td><code>ApiUsageRow</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>TimelineFilterProps</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>ApiUsageRow node in TradingBotManual/sections/BotApiUsageModal.tsx.</td>
+  <td>TimelineFilterProps node in SavedPlans/sections/TimelineFilter.tsx.</td>
 </tr>
 <tr>
   <td>3</td>
-  <td><code>BotApiUsageModalProps</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td>External entry / no inbound edge</td>
+  <td><code>PlanToDelete</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlansModals.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
   <td>No direct outbound edge</td>
-  <td>BotApiUsageModalProps node in TradingBotManual/sections/BotApiUsageModal.tsx.</td>
+  <td>PlanToDelete node in pages/SavedPlans/types.ts.</td>
 </tr>
 <tr>
   <td>4</td>
-  <td><code>BotResearchRoadmapModalProps</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotResearchRoadmapModal.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
+  <td><code>CapitalAdjustment</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br><code>types.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
   <td>No direct outbound edge</td>
-  <td>BotResearchRoadmapModalProps node in TradingBotManual/sections/BotResearchRoadmapModal.tsx.</td>
+  <td>CapitalAdjustment node in src/types/portfolio.ts.</td>
 </tr>
 <tr>
   <td>5</td>
-  <td><code>BotApiUsageModal()</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>TradingBotManual()</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small><br><code>TradingBotManual.tsx</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>BotApiUsageModal() node in TradingBotManual/sections/BotApiUsageModal.tsx.</td>
+  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>CapitalManagementModal()</code><br><small style="color:var(--muted)">SavedPlans/sections/CapitalManagementModal.tsx</small><br><code>EmptyPlansAlert()</code><br><small style="color:var(--muted)">SavedPlans/sections/EmptyPlansAlert.tsx</small><br>+12 more</td>
+  <td>SavedPlans() node in pages/SavedPlans/SavedPlans.tsx.</td>
 </tr>
 <tr>
   <td>6</td>
-  <td><code>BotResearchRoadmapModal()</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotResearchRoadmapModal.tsx</small></td>
+  <td><code>EmptyPlansAlert()</code><br><small style="color:var(--muted)">SavedPlans/sections/EmptyPlansAlert.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td><code>TradingBotManual()</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small><br><code>TradingBotManual.tsx</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
+  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
   <td>No direct outbound edge</td>
-  <td>BotResearchRoadmapModal() node in TradingBotManual/sections/BotResearchRoadmapModal.tsx.</td>
+  <td>EmptyPlansAlert() node in SavedPlans/sections/EmptyPlansAlert.tsx.</td>
 </tr>
 <tr>
   <td>7</td>
-  <td><code>ManualEntryAndRiskSection()</code><br><small style="color:var(--muted)">TradingBotManual/sections/ManualEntryAndRiskSection.tsx</small></td>
+  <td><code>PortfolioHeader()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioHeader.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td><code>TradingBotManual()</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small><br><code>TradingBotManual.tsx</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
-  <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
-  <td>ManualEntryAndRiskSection() node in TradingBotManual/sections/ManualEntryAndRiskSection.tsx.</td>
+  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>PortfolioHeader() node in SavedPlans/sections/PortfolioHeader.tsx.</td>
 </tr>
 <tr>
   <td>8</td>
-  <td><code>ManualExitAndSizingSection()</code><br><small style="color:var(--muted)">TradingBotManual/sections/ManualExitAndSizingSection.tsx</small></td>
+  <td><code>SavedPlansModals()</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td><code>TradingBotManual()</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small><br><code>TradingBotManual.tsx</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
-  <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
-  <td>ManualExitAndSizingSection() node in TradingBotManual/sections/ManualExitAndSizingSection.tsx.</td>
+  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>SavedPlansModals() node in SavedPlans/sections/SavedPlansModals.tsx.</td>
 </tr>
 <tr>
   <td>9</td>
-  <td><code>ManualSyncAndSpecSection()</code><br><small style="color:var(--muted)">TradingBotManual/sections/ManualSyncAndSpecSection.tsx</small></td>
-  <td><span class="tag tag-func">Test</span></td>
-  <td><code>TradingBotManual()</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small><br><code>TradingBotManual.tsx</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
-  <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
-  <td>ManualSyncAndSpecSection() node in TradingBotManual/sections/ManualSyncAndSpecSection.tsx.</td>
+  <td><code>TimelineFilter()</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>TimelineFilter() node in SavedPlans/sections/TimelineFilter.tsx.</td>
 </tr>
 <tr>
   <td>10</td>
-  <td><code>TradingBotManual()</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
-  <td><code>BotApiUsageModal()</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small><br><code>BotResearchRoadmapModal()</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotResearchRoadmapModal.tsx</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small><br>+3 more</td>
-  <td>TradingBotManual() node in pages/TradingBotManual/TradingBotManual.tsx.</td>
-</tr>
-<tr>
-  <td>11</td>
-  <td><code>SidebarBotMascotCard.tsx</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>APP_VERSION</code><br><small style="color:var(--muted)">src/utils/version.ts</small><br><code>PATHS</code><br><small style="color:var(--muted)">src/routes/paths.ts</small><br>+4 more</td>
-  <td>Module file in src/components/SidebarBotMascotCard.tsx.</td>
-</tr>
-<tr>
-  <td>12</td>
-  <td><code>auraPulse</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>auraPulse node in src/components/SidebarBotMascotCard.tsx.</td>
-</tr>
-<tr>
-  <td>13</td>
-  <td><code>BOT_STATUS_EVENT</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>BOT_STATUS_EVENT node in src/components/SidebarBotMascotCard.tsx.</td>
-</tr>
-<tr>
-  <td>14</td>
-  <td><code>BOT_STATUS_STORAGE_KEY</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
-</tr>
-<tr>
-  <td>15</td>
-  <td><code>breatheRest</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>breatheRest node in src/components/SidebarBotMascotCard.tsx.</td>
-</tr>
-<tr>
-  <td>16</td>
-  <td><code>floatActive</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>floatActive node in src/components/SidebarBotMascotCard.tsx.</td>
-</tr>
-<tr>
-  <td>17</td>
-  <td><code>sparkRise</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>sparkRise node in src/components/SidebarBotMascotCard.tsx.</td>
-</tr>
-<tr>
-  <td>18</td>
-  <td><code>zzzFloat</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>zzzFloat node in src/components/SidebarBotMascotCard.tsx.</td>
-</tr>
-<tr>
-  <td>19</td>
-  <td><code>pages/TradingBotManual.tsx</code><br><small style="color:var(--muted)">src/pages/TradingBotManual.tsx</small></td>
+  <td><code>pages/InvestmentPlan.tsx</code><br><small style="color:var(--muted)">src/pages/InvestmentPlan.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
   <td>No direct outbound edge</td>
-  <td>Module file in src/pages/TradingBotManual.tsx.</td>
+  <td>Module file in src/pages/InvestmentPlan.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>pages/SavedPlans.tsx</code><br><small style="color:var(--muted)">src/pages/SavedPlans.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/pages/SavedPlans.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>SavedPlans/index.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/index.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in pages/SavedPlans/index.ts.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>SavedPlans/SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>CalculationResult</code><br><small style="color:var(--muted)">src/types/stock.ts</small><br>+50 more</td>
+  <td>Module file in pages/SavedPlans/SavedPlans.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>EmptyPlansAlert.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/EmptyPlansAlert.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in SavedPlans/sections/EmptyPlansAlert.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>SavedPlansModals.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/SavedPlansModals.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br><code>PlanToDelete</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small><br>+2 more</td>
+  <td>Module file in SavedPlans/sections/SavedPlansModals.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>TimelineFilter.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/TimelineFilter.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in SavedPlans/sections/TimelineFilter.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>SavedPlans/types.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>PlanGridView.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PlanGridView.tsx</small><br><code>PlanTableView.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PlanTableView.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+1 more</td>
+  <td><code>CalculationResult</code><br><small style="color:var(--muted)">src/types/stock.ts</small><br><code>CapitalAdjustment</code><br><small style="color:var(--muted)">src/types/portfolio.ts</small><br><code>index.ts</code><br><small style="color:var(--muted)">src/types/index.ts</small><br>+2 more</td>
+  <td>Module file in pages/SavedPlans/types.ts.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">src/pages/InvestmentPlan.tsx</small><br>+14 more</td>
+  <td>Module file in src/routes/AppRoutes.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>src_store_stockplannerslice_adjustbasecapital</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_adjustbasecapital node in project.</td>
 </tr>
 <tr>
   <td>20</td>
-  <td><code>TradingBotManual/index.ts</code><br><small style="color:var(--muted)">pages/TradingBotManual/index.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
+  <td><code>src_store_stockplannerslice_clearportfolioadjustments</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
   <td>No direct outbound edge</td>
-  <td>Module file in pages/TradingBotManual/index.ts.</td>
+  <td>src_store_stockplannerslice_clearportfolioadjustments node in project.</td>
 </tr>
 <tr>
   <td>21</td>
-  <td><code>BotApiUsageModal.tsx</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>TradingBotManual.tsx</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>APP_VERSION</code><br><small style="color:var(--muted)">src/utils/version.ts</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br>+2 more</td>
-  <td>Module file in TradingBotManual/sections/BotApiUsageModal.tsx.</td>
+  <td><code>src_store_stockplannerslice_deleteplan</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_deleteplan node in project.</td>
 </tr>
 <tr>
   <td>22</td>
-  <td><code>BotResearchRoadmapModal.tsx</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotResearchRoadmapModal.tsx</small></td>
+  <td><code>src_store_stockplannerslice_deleteportfolio</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td><code>TradingBotManual.tsx</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>APP_VERSION</code><br><small style="color:var(--muted)">src/utils/version.ts</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br>+2 more</td>
-  <td>Module file in TradingBotManual/sections/BotResearchRoadmapModal.tsx.</td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_deleteportfolio node in project.</td>
 </tr>
 <tr>
   <td>23</td>
-  <td><code>TradingBotManual/TradingBotManual.tsx</code><br><small style="color:var(--muted)">pages/TradingBotManual/TradingBotManual.tsx</small></td>
+  <td><code>src_store_stockplannerslice_deleteportfolioadjustment</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-hook">UI</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>APP_VERSION</code><br><small style="color:var(--muted)">src/utils/version.ts</small><br><code>BotApiUsageModal()</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small><br>+17 more</td>
-  <td>Module file in pages/TradingBotManual/TradingBotManual.tsx.</td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_deleteportfolioadjustment node in project.</td>
 </tr>
 <tr>
   <td>24</td>
-  <td><code>version.ts</code><br><small style="color:var(--muted)">src/utils/version.ts</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td><code>BotApiUsageModal.tsx</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small><br><code>botRemoteSync.ts</code><br><small style="color:var(--muted)">src/utils/botRemoteSync.ts</small><br><code>BotResearchRoadmapModal.tsx</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotResearchRoadmapModal.tsx</small><br>+6 more</td>
+  <td><code>src_store_stockplannerslice_deleteportfoliogrowthplan</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
   <td>No direct outbound edge</td>
-  <td>Module file in src/utils/version.ts.</td>
+  <td>src_store_stockplannerslice_deleteportfoliogrowthplan node in project.</td>
 </tr>
 <tr>
   <td>25</td>
-  <td><code>APP_VERSION</code><br><small style="color:var(--muted)">src/utils/version.ts</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>BotApiUsageModal.tsx</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotApiUsageModal.tsx</small><br><code>botRemoteSync.ts</code><br><small style="color:var(--muted)">src/utils/botRemoteSync.ts</small><br><code>BotResearchRoadmapModal.tsx</code><br><small style="color:var(--muted)">TradingBotManual/sections/BotResearchRoadmapModal.tsx</small><br>+6 more</td>
+  <td><code>src_store_stockplannerslice_depositportfoliocapital</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
   <td>No direct outbound edge</td>
-  <td>APP_VERSION node in src/utils/version.ts.</td>
+  <td>src_store_stockplannerslice_depositportfoliocapital node in project.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>src_store_stockplannerslice_setactiveplanid</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_setactiveplanid node in project.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>src_store_stockplannerslice_updateportfoliocapital</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_updateportfoliocapital node in project.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>src_store_stockplannerslice_updateportfoliofirsttradedate</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_updateportfoliofirsttradedate node in project.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>src_store_stockplannerslice_withdrawportfoliocapital</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_withdrawportfoliocapital node in project.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>src_types_index_calculationresult</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>stockMath.ts</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>stockPlannerSlice.ts</code><br><small style="color:var(--muted)">src/store/stockPlannerSlice.ts</small><br><code>types.ts</code><br><small style="color:var(--muted)">pages/SavedPlans/types.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_types_index_calculationresult node in project.</td>
 </tr>
 </table>
 
@@ -4086,25 +4115,528 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>src/components/SidebarBotMascotCard.tsx</code></td><td>9 nodes</td></tr>
-<tr><td><code>TradingBotManual/sections/BotApiUsageModal.tsx</code></td><td>4 nodes</td></tr>
-<tr><td><code>TradingBotManual/sections/BotResearchRoadmapModal.tsx</code></td><td>3 nodes</td></tr>
-<tr><td><code>pages/TradingBotManual/TradingBotManual.tsx</code></td><td>2 nodes</td></tr>
-<tr><td><code>src/utils/version.ts</code></td><td>2 nodes</td></tr>
-<tr><td><code>src/pages/TradingBotManual.tsx</code></td><td>1 nodes</td></tr>
-<tr><td><code>pages/TradingBotManual/index.ts</code></td><td>1 nodes</td></tr>
-<tr><td><code>TradingBotManual/sections/ManualEntryAndRiskSection.tsx</code></td><td>1 nodes</td></tr>
+      <tr><td><code>SavedPlans/sections/SavedPlansModals.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>SavedPlans/sections/TimelineFilter.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>pages/SavedPlans/SavedPlans.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>SavedPlans/sections/EmptyPlansAlert.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>pages/SavedPlans/types.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/pages/InvestmentPlan.tsx</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/pages/SavedPlans.tsx</code></td><td>1 nodes</td></tr>
+<tr><td><code>pages/SavedPlans/index.ts</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x15, imports x9, imports x6, calls x5. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x21, imports x7, contains x7, re exports x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
-<!-- ====== 13. คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot) ====== -->
-<h2 id="moneylust-paper-trading-bot">13. คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot)</h2>
+<!-- ====== 13. InvestmentPlan/InvestmentPlan.tsx ====== -->
+<h2 id="investmentplan-investmentplan-tsx">13. InvestmentPlan/InvestmentPlan.tsx</h2>
+<p>InvestmentPlan/InvestmentPlan.tsx groups implementation around investmentplan, pages, sections, utils, mostly in pages/InvestmentPlan/InvestmentPlan.tsx, src/utils/growthPlanMath.ts, SavedPlans/sections/PortfolioGrowthPlanCard.tsx. This section covers 18 nodes and 34 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: InvestmentPlan/InvestmentPlan.tsx (18 nodes, 34 edges)
+    subgraph investmentplan_investmentplan_tsx_External_gener_bd1b1825["External / generated"]
+        src_store_stockplannerslice_saveportfoliogrowthp_f350e7dd("store stockplannerslice saveportfoliogr...")
+        src_store_stockplannerslice_updateportfoliogrowt_42ee3889("store stockplannerslice updateportfolio...")
+        src_store_stockplannerslice_resetportfoliogrowth_036dcb3a("store stockplannerslice resetportfoliog...")
+    end
+    subgraph investmentplan_investmentplan_tsx_pages_Investme_51084a74["pages/InvestmentPlan/InvestmentPlan.tsx"]
+        src_pages_investmentplan_investmentplan_26428a99("InvestmentPlan.tsx")
+        src_pages_investmentplan_investmentplan_investme_5adb3358("InvestmentPlan()<br/><small>pages/InvestmentPlan/InvestmentPlan.tsx</small>")
+        src_pages_investmentplan_investmentplan_loadsave_06d92b61("loadSavedConfig()<br/><small>pages/InvestmentPlan/InvestmentPlan.tsx</small>")
+    end
+    subgraph investmentplan_investmentplan_tsx_src_utils_grow_585005d9["src/utils/growthPlanMath.ts"]
+        src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34("calculateDailyGrowthPlan()<br/><small>src/utils/growthPlanMath.ts</small>")
+        src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b("getPortfolioFirstTradeDate()<br/><small>src/utils/growthPlanMath.ts</small>")
+        src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609("findPortfolioBenchmarkPosition()<br/><small>src/utils/growthPlanMath.ts</small>")
+    end
+    subgraph investmentplan_investmentplan_tsx_SavedPlans_sec_bb7bb7d9["SavedPlans/sections/PortfolioGrowthPlanCard.tsx"]
+        src_pages_savedplans_sections_portfoliogrowthpla_a05b99f1("PortfolioGrowthPlanCard.tsx")
+        src_pages_savedplans_sections_portfoliogrowthpla_67e697f7("PortfolioGrowthPlanCard()<br/><small>SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small>")
+    end
+    src_pages_investmentplan_sections_dailygrowthtab_d62fd860("DailyGrowthTable()<br/><small>InvestmentPlan/sections/DailyGrowthTable.tsx</small>")
+    src_pages_investmentplan_sections_growthplanform_2bd7df26("GrowthPlanForm()<br/><small>InvestmentPlan/sections/GrowthPlanForm.tsx</small>")
+    src_pages_investmentplan_sections_portfoliobench_724569ee("PortfolioBenchmarkCard()<br/><small>InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small>")
+    src_pages_investmentplan_index_72cce20e("index.ts")
+    src_store_index_useappdispatch_24a9c1d7("useAppDispatch()<br/><small>src/store/index.ts</small>")
+    src_utils_exchangerate_getcachedexchangerate_94c651a2("getCachedExchangeRate()<br/><small>src/utils/exchangeRate.ts</small>")
+    src_utils_stockmath_calculateportfoliosummary_1b1131c0("calculatePortfolioSummary()<br/><small>src/utils/stockMath.ts</small>")
+    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_stockmath_calculateportfoliosummary_1b1131c0
+    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34
+    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b
+    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609
+    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_pages_investmentplan_sections_growthplanform_2bd7df26
+    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_pages_investmentplan_sections_portfoliobench_724569ee
+    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_pages_investmentplan_sections_dailygrowthtab_d62fd860
+    src_pages_investmentplan_investmentplan_investme_5adb3358 -->|calls| src_store_index_useappdispatch_24a9c1d7
+    src_pages_investmentplan_investmentplan_loadsave_06d92b61 -->|calls| src_utils_exchangerate_getcachedexchangerate_94c651a2
+    src_pages_savedplans_sections_portfoliogrowthpla_67e697f7 -->|calls| src_store_index_useappdispatch_24a9c1d7
+    src_pages_savedplans_sections_portfoliogrowthpla_67e697f7 -->|calls| src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34
+    src_pages_savedplans_sections_portfoliogrowthpla_67e697f7 -->|calls| src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_store_index_useappdispatch_24a9c1d7
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_store_stockplannerslice_saveportfoliogrowthp_f350e7dd
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_store_stockplannerslice_updateportfoliogrowt_42ee3889
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_stockmath_calculateportfoliosummary_1b1131c0
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_utils_exchangerate_getcachedexchangerate_94c651a2
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_pages_investmentplan_sections_growthplanform_2bd7df26
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_pages_investmentplan_sections_portfoliobench_724569ee
+    src_pages_investmentplan_investmentplan_26428a99 -->|imports| src_pages_investmentplan_sections_dailygrowthtab_d62fd860
+    src_pages_savedplans_sections_portfoliogrowthpla_a05b99f1 -->|imports| src_store_index_useappdispatch_24a9c1d7
+    %% Omitted for readability: 0 nodes, 4 edges
+    class src_store_stockplannerslice_saveportfoliogrowthp_f350e7dd ui;
+    class src_store_stockplannerslice_updateportfoliogrowt_42ee3889 ui;
+    class src_store_stockplannerslice_resetportfoliogrowth_036dcb3a ui;
+    class src_pages_investmentplan_investmentplan_26428a99 ui;
+    class src_pages_investmentplan_investmentplan_investme_5adb3358 ui;
+    class src_pages_investmentplan_investmentplan_loadsave_06d92b61 ui;
+    class src_utils_growthplanmath_calculatedailygrowthpla_1ae79d34 function;
+    class src_utils_growthplanmath_getportfoliofirsttraded_6d0c0e7b function;
+    class src_utils_growthplanmath_findportfoliobenchmarkp_90f5d609 function;
+    class src_pages_savedplans_sections_portfoliogrowthpla_a05b99f1 ui;
+    class src_pages_savedplans_sections_portfoliogrowthpla_67e697f7 ui;
+    class src_pages_investmentplan_sections_dailygrowthtab_d62fd860 ui;
+    class src_pages_investmentplan_sections_growthplanform_2bd7df26 ui;
+    class src_pages_investmentplan_sections_portfoliobench_724569ee ui;
+    class src_pages_investmentplan_index_72cce20e klass;
+    class src_store_index_useappdispatch_24a9c1d7 ui;
+    class src_utils_exchangerate_getcachedexchangerate_94c651a2 function;
+    class src_utils_stockmath_calculateportfoliosummary_1b1131c0 function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>convertCurrencyAmount()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br>+9 more</td>
+  <td>InvestmentPlan() node in pages/InvestmentPlan/InvestmentPlan.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>loadSavedConfig()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td><code>getCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>DailyGrowthTable()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/DailyGrowthTable.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
+  <td>DailyGrowthTable() node in InvestmentPlan/sections/DailyGrowthTable.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>GrowthPlanForm()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/GrowthPlanForm.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td><code>CurrencyTextField()</code><br><small style="color:var(--muted)">src/components/CurrencyTextField.tsx</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
+  <td>GrowthPlanForm() node in InvestmentPlan/sections/GrowthPlanForm.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>PortfolioBenchmarkCard()</code><br><small style="color:var(--muted)">InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small></td>
+  <td>PortfolioBenchmarkCard() node in InvestmentPlan/sections/PortfolioBenchmarkCard.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>PortfolioGrowthPlanCard()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>findPortfolioBenchmarkPosition()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>GlassCard()</code><br><small style="color:var(--muted)">src/components/GlassCard.tsx</small><br>+1 more</td>
+  <td>PortfolioGrowthPlanCard() node in SavedPlans/sections/PortfolioGrowthPlanCard.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>useAppDispatch()</code><br><small style="color:var(--muted)">src/store/index.ts</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+17 more</td>
+  <td>No direct outbound edge</td>
+  <td>useAppDispatch() node in src/store/index.ts.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>getCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>fetchLiveExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>loadSavedConfig()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br>+7 more</td>
+  <td>No direct outbound edge</td>
+  <td>Caches analysis results or computes cache keys.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>PortfolioGrowthPlanCard()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>calculateDailyGrowthPlan() node in src/utils/growthPlanMath.ts.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>findPortfolioBenchmarkPosition()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>PortfolioGrowthPlanCard()</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small><br>+1 more</td>
+  <td><code>calculateElapsedTradingDays()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
+  <td>findPortfolioBenchmarkPosition() node in src/utils/growthPlanMath.ts.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>getPortfolioFirstTradeDate()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>getPortfolioFirstTradeDate() node in src/utils/growthPlanMath.ts.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+5 more</td>
+  <td>No direct outbound edge</td>
+  <td>calculatePortfolioSummary() node in src/utils/stockMath.ts.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>InvestmentPlan/index.ts</code><br><small style="color:var(--muted)">pages/InvestmentPlan/index.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in pages/InvestmentPlan/index.ts.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>InvestmentPlan/InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br>+26 more</td>
+  <td>Module file in pages/InvestmentPlan/InvestmentPlan.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>PortfolioGrowthPlanCard.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>calculateDailyGrowthPlan()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br><code>findPortfolioBenchmarkPosition()</code><br><small style="color:var(--muted)">src/utils/growthPlanMath.ts</small><br>+13 more</td>
+  <td>Module file in SavedPlans/sections/PortfolioGrowthPlanCard.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>src_store_stockplannerslice_resetportfoliogrowthplanrecovery</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>PortfolioGrowthPlanCard.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_resetportfoliogrowthplanrecovery node in project.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>src_store_stockplannerslice_saveportfoliogrowthplan</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_saveportfoliogrowthplan node in project.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>src_store_stockplannerslice_updateportfoliogrowthplanrecovery</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>PortfolioGrowthPlanCard.tsx</code><br><small style="color:var(--muted)">SavedPlans/sections/PortfolioGrowthPlanCard.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_updateportfoliogrowthplanrecovery node in project.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>pages/InvestmentPlan/InvestmentPlan.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/utils/growthPlanMath.ts</code></td><td>3 nodes</td></tr>
+<tr><td><code>SavedPlans/sections/PortfolioGrowthPlanCard.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>pages/InvestmentPlan/index.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>InvestmentPlan/sections/DailyGrowthTable.tsx</code></td><td>1 nodes</td></tr>
+<tr><td><code>InvestmentPlan/sections/GrowthPlanForm.tsx</code></td><td>1 nodes</td></tr>
+<tr><td><code>InvestmentPlan/sections/PortfolioBenchmarkCard.tsx</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/store/index.ts</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x16, calls x12, contains x3, re exports x2. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 14. Layout.tsx ====== -->
+<h2 id="layout-tsx">14. Layout.tsx</h2>
+<p>Layout.tsx groups implementation around components, sidebarbotmascotcardtsx, layouttsx, pathsts, mostly in src/components/SidebarBotMascotCard.tsx, src/components/Layout.tsx, src/routes/paths.ts. This section covers 17 nodes and 22 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Layout.tsx (17 nodes, 22 edges)
+    subgraph layout_tsx_src_components_SidebarBotMascotCard_t_78421285["src/components/SidebarBotMascotCard.tsx"]
+        src_components_sidebarbotmascotcard_01c46fbf("SidebarBotMascotCard.tsx")
+        src_components_sidebarbotmascotcard_sidebarbotma_e406c5a3("SidebarBotMascotCard()<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+        src_components_sidebarbotmascotcard_bot_status_e_a216d14a("BOT_STATUS_EVENT<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+        src_components_sidebarbotmascotcard_bot_status_s_bc89cd69("BOT_STATUS_STORAGE_KEY<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+        src_components_sidebarbotmascotcard_sidebarbotma_577cbe74("SidebarBotMascotCardProps<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+        src_components_sidebarbotmascotcard_aurapulse_c46aebb8("auraPulse<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+        src_components_sidebarbotmascotcard_breatherest_bbb29a15("breatheRest<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+        src_components_sidebarbotmascotcard_floatactive_ff3c1a1b("floatActive<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+        src_components_sidebarbotmascotcard_sparkrise_bcf286f1("sparkRise<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+        src_components_sidebarbotmascotcard_zzzfloat_769215a8("zzzFloat<br/><small>src/components/SidebarBotMascotCard.tsx</small>")
+    end
+    subgraph layout_tsx_src_components_Layout_tsx_c9c77e32["src/components/Layout.tsx"]
+        src_components_layout_6a1731c9("Layout.tsx")
+        src_components_layout_layoutprops_3f7e02ec("LayoutProps<br/><small>src/components/Layout.tsx</small>")
+    end
+    subgraph layout_tsx_src_routes_paths_ts_667f4baa["src/routes/paths.ts"]
+        src_routes_paths_paths_92038ab7("PATHS<br/><small>src/routes/paths.ts</small>")
+        src_routes_paths_ff792b63("paths.ts")
+    end
+    src_store_stockplannerslice_reorderportfolios_2da0507b("store stockplannerslice reorderportfolios")
+    src_pages_tradingbot_sections_botheaderbar_4d3b7e79("BotHeaderBar.tsx")
+    ref_react_router_dom_c1b488e2("react-router-dom<br/><small>package.json</small>")
+    src_components_layout_6a1731c9 -->|imports| src_routes_paths_paths_92038ab7
+    src_components_layout_6a1731c9 -->|imports| src_store_stockplannerslice_reorderportfolios_2da0507b
+    src_components_layout_6a1731c9 -->|imports| src_components_sidebarbotmascotcard_sidebarbotma_e406c5a3
+    src_components_layout_6a1731c9 -->|imports| ref_react_router_dom_c1b488e2
+    src_components_layout_6a1731c9 -->|imports| src_components_sidebarbotmascotcard_01c46fbf
+    src_components_sidebarbotmascotcard_01c46fbf -->|imports| src_routes_paths_paths_92038ab7
+    src_components_sidebarbotmascotcard_01c46fbf -->|imports| ref_react_router_dom_c1b488e2
+    src_components_sidebarbotmascotcard_01c46fbf -->|imports| src_routes_paths_ff792b63
+    src_pages_tradingbot_sections_botheaderbar_4d3b7e79 -->|imports| src_routes_paths_paths_92038ab7
+    src_pages_tradingbot_sections_botheaderbar_4d3b7e79 -->|imports| ref_react_router_dom_c1b488e2
+    src_pages_tradingbot_sections_botheaderbar_4d3b7e79 -->|imports| src_routes_paths_ff792b63
+    class src_components_sidebarbotmascotcard_01c46fbf ui;
+    class src_components_sidebarbotmascotcard_sidebarbotma_e406c5a3 ui;
+    class src_components_sidebarbotmascotcard_bot_status_e_a216d14a ui;
+    class src_components_sidebarbotmascotcard_bot_status_s_bc89cd69 ui;
+    class src_components_sidebarbotmascotcard_sidebarbotma_577cbe74 ui;
+    class src_components_sidebarbotmascotcard_aurapulse_c46aebb8 ui;
+    class src_components_sidebarbotmascotcard_breatherest_bbb29a15 ui;
+    class src_components_sidebarbotmascotcard_floatactive_ff3c1a1b ui;
+    class src_components_sidebarbotmascotcard_sparkrise_bcf286f1 ui;
+    class src_components_sidebarbotmascotcard_zzzfloat_769215a8 ui;
+    class src_components_layout_6a1731c9 ui;
+    class src_components_layout_layoutprops_3f7e02ec ui;
+    class src_routes_paths_paths_92038ab7 klass;
+    class src_routes_paths_ff792b63 module;
+    class src_store_stockplannerslice_reorderportfolios_2da0507b ui;
+    class src_pages_tradingbot_sections_botheaderbar_4d3b7e79 ui;
+    class ref_react_router_dom_c1b488e2 api;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>LayoutProps</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>LayoutProps node in src/components/Layout.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>SidebarBotMascotCardProps</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>SidebarBotMascotCard()</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>DataBackupModal.tsx</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br>+17 more</td>
+  <td>Module file in src/components/Layout.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>SidebarBotMascotCard.tsx</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>APP_VERSION</code><br><small style="color:var(--muted)">src/utils/version.ts</small><br><code>PATHS</code><br><small style="color:var(--muted)">src/routes/paths.ts</small><br>+4 more</td>
+  <td>Module file in src/components/SidebarBotMascotCard.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>auraPulse</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>auraPulse node in src/components/SidebarBotMascotCard.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>BOT_STATUS_EVENT</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>BOT_STATUS_EVENT node in src/components/SidebarBotMascotCard.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>BOT_STATUS_STORAGE_KEY</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Supports retrieval-augmented Q&amp;A or streaming chat.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>breatheRest</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>breatheRest node in src/components/SidebarBotMascotCard.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>floatActive</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>floatActive node in src/components/SidebarBotMascotCard.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>sparkRise</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>sparkRise node in src/components/SidebarBotMascotCard.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>zzzFloat</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>zzzFloat node in src/components/SidebarBotMascotCard.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>BotHeaderBar.tsx</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>TradingBot.tsx</code><br><small style="color:var(--muted)">pages/TradingBot/TradingBot.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>index.ts</code><br><small style="color:var(--muted)">src/types/index.ts</small><br><code>lucide-react</code><br><small style="color:var(--muted)">package.json</small><br>+6 more</td>
+  <td>Module file in TradingBot/sections/BotHeaderBar.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>paths.ts</code><br><small style="color:var(--muted)">src/routes/paths.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>BotHeaderBar.tsx</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small><br><code>SidebarBotMascotCard.tsx</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/routes/paths.ts.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>PATHS</code><br><small style="color:var(--muted)">src/routes/paths.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>BotHeaderBar.tsx</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br>+5 more</td>
+  <td>No direct outbound edge</td>
+  <td>PATHS node in src/routes/paths.ts.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>react-router-dom</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>BotHeaderBar.tsx</code><br><small style="color:var(--muted)">TradingBot/sections/BotHeaderBar.tsx</small><br>+8 more</td>
+  <td>No direct outbound edge</td>
+  <td>react-router-dom node in package.json.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>src_store_stockplannerslice_reorderportfolios</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_reorderportfolios node in project.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/SidebarBotMascotCard.tsx</code></td><td>10 nodes</td></tr>
+<tr><td><code>src/components/Layout.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/routes/paths.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>package.json</code></td><td>1 nodes</td></tr>
+<tr><td><code>TradingBot/sections/BotHeaderBar.tsx</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x11, imports x6, imports x5. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 15. คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot) ====== -->
+<h2 id="moneylust-paper-trading-bot">15. คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot)</h2>
 <p>คู่มือการทำงานและเงื่อนไขบอทเทรดจำลอง MoneyLust (Paper Trading Bot) groups implementation around trading, bot, manualmd, docs, mostly in docs/TRADING_BOT_MANUAL.md. This section covers 14 nodes and 13 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -4302,19 +4834,87 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 14. rules/graphify.md ====== -->
-<h2 id="rules-graphify-md">14. rules/graphify.md</h2>
-<p>rules/graphify.md groups implementation around rules, graphifymd, agents, graphify, mostly in .agents/rules/graphify.md. This section covers 2 nodes and 1 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<!-- ====== 16. Other ====== -->
+<h2 id="other">16. Other</h2>
+<p>Other groups implementation around stockplanner, pages, graphifymd, stockplannertsx, mostly in StockPlanner/sections/EmptyPlannerAlert.tsx, pages/StockPlanner/StockPlanner.tsx, src/utils/stockMath.ts. This section covers 27 nodes and 42 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: rules/graphify.md (2 nodes, 1 edges)
-    agents_rules_graphify_8193478b("rules/graphify.md")
-    agents_rules_graphify_graphify_dd1d4f66("graphify<br/><small>.agents/rules/graphify.md</small>")
-    agents_rules_graphify_8193478b -->|contains| agents_rules_graphify_graphify_dd1d4f66
-    class agents_rules_graphify_8193478b concept;
-    class agents_rules_graphify_graphify_dd1d4f66 concept;
+    %% Section: Other (27 nodes, 42 edges)
+    subgraph other_External_generated_9e8859fa["External / generated"]
+        src_store_stockplannerslice_addportfolio_07c6174c("store stockplannerslice addportfolio")
+        src_store_stockplannerslice_saveplan_dcab2d25("store stockplannerslice saveplan")
+    end
+    subgraph other_StockPlanner_sections_EmptyPlannerAlert_ts_9c24029b["StockPlanner/sections/EmptyPlannerAlert.tsx"]
+        src_pages_stockplanner_sections_emptyplanneraler_a9fe225a("EmptyPlannerAlert()<br/><small>StockPlanner/sections/EmptyPlannerAlert.tsx</small>")
+        src_pages_stockplanner_sections_emptyplanneraler_4c250d0c("EmptyPlannerAlert.tsx")
+    end
+    subgraph other_pages_StockPlanner_StockPlanner_tsx_45ca5e04["pages/StockPlanner/StockPlanner.tsx"]
+        src_pages_stockplanner_stockplanner_4ded7674("StockPlanner.tsx")
+        src_pages_stockplanner_stockplanner_stockplanner_47dd9699("StockPlanner()<br/><small>pages/StockPlanner/StockPlanner.tsx</small>")
+    end
+    subgraph other_src_App_tsx_1d96e3ea["src/App.tsx"]
+        src_app_46efd68e("App.tsx")
+        src_app_app_f316b20d("App()<br/><small>src/App.tsx</small>")
+    end
+    subgraph other_src_utils_exchangeRate_ts_ddceb822["src/utils/exchangeRate.ts"]
+        src_utils_exchangerate_fetchliveexchangerate_2602a2c5("fetchLiveExchangeRate()<br/><small>src/utils/exchangeRate.ts</small>")
+        src_utils_exchangerate_9e4bf1c8("exchangeRate.ts")
+    end
+    subgraph other_src_utils_stockMath_ts_14340a36["src/utils/stockMath.ts"]
+        src_utils_stockmath_calculatestocktranches_dfc11304("calculateStockTranches()<br/><small>src/utils/stockMath.ts</small>")
+        src_utils_stockmath_convertcurrencyamount_23965d92("convertCurrencyAmount()<br/><small>src/utils/stockMath.ts</small>")
+    end
+    src_components_layout_layout_9d02fce8("Layout()<br/><small>src/components/Layout.tsx</small>")
+    src_routes_approutes_approutes_b57f1c47("AppRoutes()<br/><small>src/routes/AppRoutes.tsx</small>")
+    src_routes_index_72551c6f("index.ts")
+    src_store_index_useappselector_caada1c4("useAppSelector<br/><small>src/store/index.ts</small>")
+    src_theme_gettheme_b69fd646("getTheme()<br/><small>src/theme.ts</small>")
+    src_utils_stockapi_parsemarketcaptonumber_ac6bed73("parseMarketCapToNumber()<br/><small>src/utils/stockApi.ts</small>")
+    src_pages_stockplanner_stockplanner_stockplanner_47dd9699 -->|calls| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
+    src_pages_stockplanner_stockplanner_stockplanner_47dd9699 -->|calls| src_utils_stockmath_calculatestocktranches_dfc11304
+    src_pages_stockplanner_stockplanner_stockplanner_47dd9699 -->|calls| src_store_index_useappselector_caada1c4
+    src_pages_stockplanner_stockplanner_stockplanner_47dd9699 -->|calls| src_utils_stockapi_parsemarketcaptonumber_ac6bed73
+    src_pages_stockplanner_stockplanner_stockplanner_47dd9699 -->|calls| src_utils_stockmath_convertcurrencyamount_23965d92
+    src_pages_stockplanner_stockplanner_stockplanner_47dd9699 -->|calls| src_pages_stockplanner_sections_emptyplanneraler_a9fe225a
+    src_app_app_f316b20d -->|calls| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
+    src_app_app_f316b20d -->|calls| src_theme_gettheme_b69fd646
+    src_app_app_f316b20d -->|calls| src_components_layout_layout_9d02fce8
+    src_app_app_f316b20d -->|calls| src_routes_approutes_approutes_b57f1c47
+    src_components_layout_layout_9d02fce8 -->|calls| src_store_index_useappselector_caada1c4
+    src_routes_approutes_approutes_b57f1c47 -->|calls| src_pages_stockplanner_stockplanner_stockplanner_47dd9699
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_store_index_useappselector_caada1c4
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_store_stockplannerslice_addportfolio_07c6174c
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_store_stockplannerslice_saveplan_dcab2d25
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_utils_stockmath_calculatestocktranches_dfc11304
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_utils_stockmath_convertcurrencyamount_23965d92
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_utils_stockapi_parsemarketcaptonumber_ac6bed73
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_pages_stockplanner_sections_emptyplanneraler_a9fe225a
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_routes_index_72551c6f
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_utils_exchangerate_9e4bf1c8
+    src_pages_stockplanner_stockplanner_4ded7674 -->|imports| src_pages_stockplanner_sections_emptyplanneraler_4c250d0c
+    src_app_46efd68e -->|imports| src_utils_exchangerate_fetchliveexchangerate_2602a2c5
+    %% Omitted for readability: 9 nodes, 5 edges
+    class src_store_stockplannerslice_addportfolio_07c6174c ui;
+    class src_store_stockplannerslice_saveplan_dcab2d25 ui;
+    class src_pages_stockplanner_sections_emptyplanneraler_a9fe225a ui;
+    class src_pages_stockplanner_sections_emptyplanneraler_4c250d0c ui;
+    class src_pages_stockplanner_stockplanner_4ded7674 ui;
+    class src_pages_stockplanner_stockplanner_stockplanner_47dd9699 ui;
+    class src_app_46efd68e ui;
+    class src_app_app_f316b20d ui;
+    class src_utils_exchangerate_fetchliveexchangerate_2602a2c5 function;
+    class src_utils_exchangerate_9e4bf1c8 module;
+    class src_utils_stockmath_calculatestocktranches_dfc11304 function;
+    class src_utils_stockmath_convertcurrencyamount_23965d92 function;
+    class src_components_layout_layout_9d02fce8 ui;
+    class src_routes_approutes_approutes_b57f1c47 api;
+    class src_routes_index_72551c6f api;
+    class src_store_index_useappselector_caada1c4 ui;
+    class src_theme_gettheme_b69fd646 function;
+    class src_utils_stockapi_parsemarketcaptonumber_ac6bed73 function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -4338,6 +4938,174 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
+  <td><code>EmptyPlannerAlert()</code><br><small style="color:var(--muted)">StockPlanner/sections/EmptyPlannerAlert.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>EmptyPlannerAlert() node in StockPlanner/sections/EmptyPlannerAlert.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>calculateStockTranches()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>convertCurrencyAmount()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br>+11 more</td>
+  <td>StockPlanner() node in pages/StockPlanner/StockPlanner.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>parseMarketCapToNumber()</code><br><small style="color:var(--muted)">src/utils/stockApi.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>parseMarketCapToNumber() node in src/utils/stockApi.ts.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>calculateStockTranches()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Verifies imports, entry points, or version behavior.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>convertCurrencyAmount()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>StockPlanner()</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small><br>+1 more</td>
+  <td>No direct outbound edge</td>
+  <td>convertCurrencyAmount() node in src/utils/stockMath.ts.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>pages/StockPlanner.tsx</code><br><small style="color:var(--muted)">src/pages/StockPlanner.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>AppRoutes.tsx</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/pages/StockPlanner.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>StockPlanner/index.ts</code><br><small style="color:var(--muted)">pages/StockPlanner/index.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in pages/StockPlanner/index.ts.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>EmptyPlannerAlert.tsx</code><br><small style="color:var(--muted)">StockPlanner/sections/EmptyPlannerAlert.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in StockPlanner/sections/EmptyPlannerAlert.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>StockPlanner/StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>calculatePortfolioSummary()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br><code>calculateStockTranches()</code><br><small style="color:var(--muted)">src/utils/stockMath.ts</small><br>+37 more</td>
+  <td>Module file in pages/StockPlanner/StockPlanner.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>useAppSelector</code><br><small style="color:var(--muted)">src/store/index.ts</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br>+9 more</td>
+  <td>No direct outbound edge</td>
+  <td>useAppSelector node in src/store/index.ts.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>src_store_stockplannerslice_addportfolio</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_addportfolio node in project.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>src_store_stockplannerslice_saveplan</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>StockPlanner.tsx</code><br><small style="color:var(--muted)">pages/StockPlanner/StockPlanner.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>src_store_stockplannerslice_saveplan node in project.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>main.tsx</code><br><small style="color:var(--muted)">src/main.tsx</small></td>
+  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>fetchLiveExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br><code>getTheme()</code><br><small style="color:var(--muted)">src/theme.ts</small><br>+3 more</td>
+  <td>App() node in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>Layout()</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>DataBackupModal()</code><br><small style="color:var(--muted)">src/components/DataBackupModal.tsx</small><br><code>SidebarBotMascotCard()</code><br><small style="color:var(--muted)">src/components/SidebarBotMascotCard.tsx</small><br><code>TradingNoteHeaderWidget()</code><br><small style="color:var(--muted)">src/components/TradingNoteHeaderWidget.tsx</small><br>+3 more</td>
+  <td>Layout() node in src/components/Layout.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>Market()</code><br><small style="color:var(--muted)">pages/Market/Market.tsx</small><br><code>SavedPlans()</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+3 more</td>
+  <td>AppRoutes() node in src/routes/AppRoutes.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>getTheme()</code><br><small style="color:var(--muted)">src/theme.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>getTheme() node in src/theme.ts.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>fetchLiveExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App()</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>InvestmentPlan()</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br>+5 more</td>
+  <td><code>getCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br><code>saveCachedExchangeRate()</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
+  <td>fetchLiveExchangeRate() node in src/utils/exchangeRate.ts.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>main.tsx</code><br><small style="color:var(--muted)">src/main.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small><br><code>AppRoutes()</code><br><small style="color:var(--muted)">src/routes/AppRoutes.tsx</small><br><code>exchangeRate.ts</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small><br>+14 more</td>
+  <td>Module file in src/App.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>routes/index.ts</code><br><small style="color:var(--muted)">src/routes/index.ts</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>Layout.tsx</code><br><small style="color:var(--muted)">src/components/Layout.tsx</small><br><code>MarketTable.tsx</code><br><small style="color:var(--muted)">Market/sections/MarketTable.tsx</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/routes/index.ts.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>theme.ts</code><br><small style="color:var(--muted)">src/theme.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small></td>
+  <td><code>@mui/material</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>Module file in src/theme.ts.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>exchangeRate.ts</code><br><small style="color:var(--muted)">src/utils/exchangeRate.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">src/App.tsx</small><br><code>InvestmentPlan.tsx</code><br><small style="color:var(--muted)">pages/InvestmentPlan/InvestmentPlan.tsx</small><br><code>SavedPlans.tsx</code><br><small style="color:var(--muted)">pages/SavedPlans/SavedPlans.tsx</small><br>+3 more</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/utils/exchangeRate.ts.</td>
+</tr>
+<tr>
+  <td>22</td>
   <td><code>rules/graphify.md</code><br><small style="color:var(--muted)">.agents/rules/graphify.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -4345,66 +5113,15 @@ flowchart LR
   <td>Documentation node describing rules/graphify.md.</td>
 </tr>
 <tr>
-  <td>2</td>
+  <td>23</td>
   <td><code>graphify</code><br><small style="color:var(--muted)">.agents/rules/graphify.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
   <td>Documentation node describing graphify.</td>
 </tr>
-</table>
-
-<div class="grid">
-  <div class="card">
-    <h4>Key Files</h4>
-    <table style="width:100%;font-size:0.85rem;">
-      <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>.agents/rules/graphify.md</code></td><td>2 nodes</td></tr>
-    </table>
-  </div>
-  <div class="card">
-    <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
-  </div>
-</div>
-<hr>
-
-<!-- ====== 15. workflows/graphify.md ====== -->
-<h2 id="workflows-graphify-md">15. workflows/graphify.md</h2>
-<p>workflows/graphify.md groups implementation around workflows, graphifymd, agents, workflow, mostly in .agents/workflows/graphify.md. This section covers 2 nodes and 1 internal edges; the diagram shows only representative relationships to stay readable.</p>
-
-<div class="mermaid">
-%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
-flowchart LR
-    %% Section: workflows/graphify.md (2 nodes, 1 edges)
-    agents_workflows_graphify_08a1cc26("workflows/graphify.md")
-    agents_workflows_graphify_workflow_graphify_87f5fa2b("Workflow: graphify<br/><small>.agents/workflows/graphify.md</small>")
-    agents_workflows_graphify_08a1cc26 -->|contains| agents_workflows_graphify_workflow_graphify_87f5fa2b
-    class agents_workflows_graphify_08a1cc26 concept;
-    class agents_workflows_graphify_workflow_graphify_87f5fa2b concept;
-    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
-    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
-    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
-    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
-    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
-    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
-    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
-    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
-    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
-</div>
-
-<h3>Call Details</h3>
-<table class="call-table">
 <tr>
-  <th style="width:5%">#</th>
-  <th style="width:28%">Node</th>
-  <th style="width:10%">Type</th>
-  <th style="width:17%">Caller</th>
-  <th style="width:20%">Callees</th>
-  <th style="width:20%">Description</th>
-</tr>
-<tr>
-  <td>1</td>
+  <td>24</td>
   <td><code>workflows/graphify.md</code><br><small style="color:var(--muted)">.agents/workflows/graphify.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -4412,65 +5129,15 @@ flowchart LR
   <td>Documentation node describing workflows/graphify.md.</td>
 </tr>
 <tr>
-  <td>2</td>
+  <td>25</td>
   <td><code>Workflow: graphify</code><br><small style="color:var(--muted)">.agents/workflows/graphify.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
   <td>Documentation node describing Workflow: graphify.</td>
 </tr>
-</table>
-
-<div class="grid">
-  <div class="card">
-    <h4>Key Files</h4>
-    <table style="width:100%;font-size:0.85rem;">
-      <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>.agents/workflows/graphify.md</code></td><td>2 nodes</td></tr>
-    </table>
-  </div>
-  <div class="card">
-    <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
-  </div>
-</div>
-<hr>
-
-<!-- ====== 16. Other ====== -->
-<h2 id="other">16. Other</h2>
-<p>Other groups implementation around vite, envdts, ref, child, mostly in src/vite-env.d.ts. This section covers 2 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
-
-<div class="mermaid">
-%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
-flowchart LR
-    %% Section: Other (2 nodes, 0 edges)
-    ref_child_process_a097a181("ref_child_process")
-    src_vite_env_d_695f3f8f("vite-env.d.ts")
-    class ref_child_process_a097a181 function;
-    class src_vite_env_d_695f3f8f module;
-    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
-    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
-    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
-    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
-    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
-    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
-    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
-    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
-    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
-</div>
-
-<h3>Call Details</h3>
-<table class="call-table">
 <tr>
-  <th style="width:5%">#</th>
-  <th style="width:28%">Node</th>
-  <th style="width:10%">Type</th>
-  <th style="width:17%">Caller</th>
-  <th style="width:20%">Callees</th>
-  <th style="width:20%">Description</th>
-</tr>
-<tr>
-  <td>1</td>
+  <td>26</td>
   <td><code>vite-env.d.ts</code><br><small style="color:var(--muted)">src/vite-env.d.ts</small></td>
   <td><span class="tag tag-class">Module</span></td>
   <td>External entry / no inbound edge</td>
@@ -4478,7 +5145,7 @@ flowchart LR
   <td>Module file in src/vite-env.d.ts.</td>
 </tr>
 <tr>
-  <td>2</td>
+  <td>27</td>
   <td><code>ref_child_process</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -4492,12 +5159,19 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>src/vite-env.d.ts</code></td><td>1 nodes</td></tr>
+      <tr><td><code>.agents/rules/graphify.md</code></td><td>2 nodes</td></tr>
+<tr><td><code>.agents/workflows/graphify.md</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/App.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>pages/StockPlanner/StockPlanner.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>StockPlanner/sections/EmptyPlannerAlert.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/theme.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/utils/exchangeRate.ts</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/utils/stockMath.ts</code></td><td>2 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: No high-confidence call edges detected. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x12, imports x12, contains x7, imports x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -4509,16 +5183,16 @@ flowchart LR
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><td>Nodes</td><td>839</td></tr>
-      <tr><td>Edges</td><td>2152</td></tr>
+      <tr><td>Edges</td><td>2153</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
-      <tr><td>Communities</td><td>34</td></tr>
+      <tr><td>Communities</td><td>38</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>2128</td></tr>
+      <tr><td>EXTRACTED</td><td>2129</td></tr>
       <tr><td>INFERRED</td><td>24</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -4527,7 +5201,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>MoneyLust — Architecture Documentation</p>
-  <p>Generated: 2026-12-19 09:07 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-12-19 09:09 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Box } from '@mui/material';
 import StockPlanner from '../pages/StockPlanner';
 import SavedPlans from '../pages/SavedPlans';
 import InvestmentPlan from '../pages/InvestmentPlan';
@@ -11,36 +12,47 @@ import { PATHS } from './paths';
 /**
  * คอมโพเนนต์หลักในการจัดการเส้นทางหน้าจอ (Routing) ทั้งหมดของระบบ
  * เชื่อมโยง URL Path กับ Page Components ที่เกี่ยวข้อง
+ * พร้อมคงสถานะ TradingBot แบบ Keep-Alive เพื่อให้บอทและท่อ MQTT ทำงานต่อเนื่องไม่หยุดแม้เปลี่ยนไปดูหน้าอื่น
  * 
  * @returns JSX Element สำหรับระบบ Routing ของ React Router
  */
 export const AppRoutes: React.FC = () => {
+  const location = useLocation();
+  const isBotRoute = location.pathname === PATHS.BOT;
+
   return (
-    <Routes>
-      {/* เมื่อเข้าสู่เว็บครั้งแรกที่ Root URL (/) ให้ Redirect เข้าสู่หน้าตลาดหุ้นทันที */}
-      <Route path="/" element={<Navigate to={PATHS.MARKET} replace />} />
+    <>
+      {/* Keep-Alive: คง TradingBot ไว้ตลอดเวลาเพื่อให้บอท ท่อ MQTT และ Gist Sync ทำงานต่อเนื่องแม้สลับไปหน้าอื่น */}
+      <Box sx={{ display: isBotRoute ? 'block' : 'none' }}>
+        <TradingBot />
+      </Box>
 
-      {/* หน้าภาพรวมตลาดหุ้นสหรัฐฯ สไตล์ Webull (Top Gainers / Losers) */}
-      <Route path={PATHS.MARKET} element={<Market />} />
+      <Routes>
+        {/* เมื่อเข้าสู่เว็บครั้งแรกที่ Root URL (/) ให้ Redirect เข้าสู่หน้าตลาดหุ้นทันที */}
+        <Route path="/" element={<Navigate to={PATHS.MARKET} replace />} />
 
-      {/* หน้าคำนวณและวางแผนการซื้อหุ้น */}
-      <Route path={PATHS.PLANNER} element={<StockPlanner />} />
+        {/* หน้าภาพรวมตลาดหุ้นสหรัฐฯ สไตล์ Webull (Top Gainers / Losers) */}
+        <Route path={PATHS.MARKET} element={<Market />} />
 
-      {/* หน้าสร้างแผนการลงทุนทบต้นรายวัน */}
-      <Route path={PATHS.INVESTMENT_PLAN} element={<InvestmentPlan />} />
+        {/* หน้าคำนวณและวางแผนการซื้อหุ้น */}
+        <Route path={PATHS.PLANNER} element={<StockPlanner />} />
 
-      {/* หน้าบอทเทรดจำลองและพอร์ตจำลอง */}
-      <Route path={PATHS.BOT} element={<TradingBot />} />
+        {/* หน้าสร้างแผนการลงทุนทบต้นรายวัน */}
+        <Route path={PATHS.INVESTMENT_PLAN} element={<InvestmentPlan />} />
 
-      {/* หน้าคู่มือการทำงานของบอทเทรดจำลองพร้อมเคสตัวอย่าง */}
-      <Route path={PATHS.BOT_MANUAL} element={<TradingBotManual />} />
+        {/* หน้าบอทเทรด (เรนเดอร์แบบ Keep-Alive ด้านบนแล้ว) */}
+        <Route path={PATHS.BOT} element={null} />
 
-      {/* หน้ารายละเอียดพอร์ตและแผนการลงทุนที่บันทึกไว้ */}
-      <Route path={PATHS.PORTFOLIO(':id')} element={<SavedPlans />} />
+        {/* หน้าคู่มือการทำงานของบอทพร้อมเคสตัวอย่าง */}
+        <Route path={PATHS.BOT_MANUAL} element={<TradingBotManual />} />
 
-      {/* เส้นทาง Fallback สำหรับกรณีไม่พบหน้า (Redirect กลับหน้าตลาดหุ้น) */}
-      <Route path="*" element={<Navigate to={PATHS.MARKET} replace />} />
-    </Routes>
+        {/* หน้ารายละเอียดพอร์ตและแผนการลงทุนที่บันทึกไว้ */}
+        <Route path={PATHS.PORTFOLIO(':id')} element={<SavedPlans />} />
+
+        {/* เส้นทาง Fallback สำหรับกรณีไม่พบหน้า (Redirect กลับหน้าตลาดหุ้น) */}
+        <Route path="*" element={<Navigate to={PATHS.MARKET} replace />} />
+      </Routes>
+    </>
   );
 };
 
