@@ -1493,10 +1493,15 @@ export const TradingBot: React.FC = () => {
           const currentTotalEquity =
             nextCash + nextPositions.reduce((sum, p) => sum + p.shares * p.currentPrice, 0);
           const topList = res.data.slice(0, config.topRankLimit);
-          // บันทึกประวัติราคารายวินาที (เก็บย้อนหลัง 60 วินาทีต่อหุ้น) เพื่อตรวจเกณฑ์ดิ่งลงต่อเนื่อง 10 วินาที
+          // บันทึกประวัติราคารายวินาที (เก็บย้อนหลัง 60 วินาทีต่อหุ้น) เพื่อตรวจเกณฑ์ดิ่งลงต่อเนื่อง 15 วินาที
+          // หาก MQTT เพิ่งป้อน Tick ให้หุ้นตัวนั้นภายใน 1.5 วินาทีล่าสุด ให้ข้ามเพื่อไม่เก็บจุดซ้ำซ้อน
           const nowTickMs = Date.now();
           for (const item of topList) {
             if (item.price > 0) {
+              const latestMqtt = mqttLatestPricesRef.current[item.symbol];
+              if (latestMqtt && nowTickMs - latestMqtt.timestampMs < 1_500) {
+                continue;
+              }
               const prevTicks = priceTickHistoryRef.current[item.symbol] || [];
               const pruned = prevTicks.filter((pt) => nowTickMs - pt.ts <= 60_000);
               pruned.push({ ts: nowTickMs, price: item.price });
@@ -1521,14 +1526,27 @@ export const TradingBot: React.FC = () => {
             news?: NewsCatalystResult;
           }> = [];
 
-          // ดึงแท่งเทียน 1m ของ Top N แบบแบ่งชุดทีละ 4 ตัว (คุม Burst ≤ 5 req/วิ กัน Webull 429 และไม่หน่วงถ้าติดแคช 55 วิ)
-          if (config.enablePullbackGuard || config.enableFreshNewsBreakout) {
+          // ดึงแท่งเทียน 1m เฉพาะหุ้นที่ "ผ่านด่านฟรี" แล้วเท่านั้น (ไม่ติด Halt / ไม่ติด SL Cooldown / ผ่าน Volume & เพดาน +150% / งบพอ)
+          // และข้ามการดึงทั้งหมดหากพอร์ตเต็มโควต้าและไม่มีตัวพร้อมสลับพอร์ต -> ประหยัดการยิง /api/webull/bars ลงได้อีก 40-70%
+          const hasOpenSlotOrRotation =
+            nextPositions.length < config.maxOpenPositions ||
+            (config.enableFreshNewsBreakout && Boolean(findStaleProfitablePositionToRotate(nextPositions, config)));
+
+          if ((config.enablePullbackGuard || config.enableFreshNewsBreakout) && hasOpenSlotOrRotation) {
             const symbolsToPrefetch = topList
-              .filter(
-                (c) =>
-                  !nextPositions.some((p) => p.symbol === c.symbol) &&
-                  !soldSymbolsThisCycle.has(c.symbol)
-              )
+              .filter((c) => {
+                if (nextPositions.some((p) => p.symbol === c.symbol) || soldSymbolsThisCycle.has(c.symbol)) {
+                  return false;
+                }
+                if (activeHaltsMap.has(c.symbol)) return false;
+                const cdUntil = slCooldownMapRef.current[c.symbol] || 0;
+                if (config.enableSlCooldown && cdUntil > Date.now()) return false;
+                if (nextPositions.length < config.maxOpenPositions) {
+                  const preCheck = evaluateCandidateEligibility(c, config, nextCash, currentTotalEquity);
+                  return preCheck.eligible;
+                }
+                return c.volume >= config.minVolume && c.changePercent <= config.pennyMaxSpikePercent;
+              })
               .map((c) => c.symbol);
             const BATCH_SIZE = 4;
             for (let i = 0; i < symbolsToPrefetch.length; i += BATCH_SIZE) {
@@ -1542,6 +1560,7 @@ export const TradingBot: React.FC = () => {
           }
 
           for (let rankIdx = 0; rankIdx < topList.length; rankIdx++) {
+            if (!hasOpenSlotOrRotation) break;
             const candidate = topList[rankIdx];
             const candidateRank = rankIdx + 1;
             const rankPrefix = `[สแกน #${candidateRank}] ${candidate.symbol} (+${candidate.changePercent.toFixed(1)}% | $${candidate.price.toFixed(3)})`;

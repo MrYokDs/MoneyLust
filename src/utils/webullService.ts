@@ -17,6 +17,8 @@ export interface WebullQuoteData {
 /** แคช Quote รายตัวไว้ 10 วินาที เพื่อป้องกันการยิง API ถี่เกินไปเมื่อตั้งรอบสแกนทุก 2 วินาที */
 const QUOTE_CACHE_TTL_MS = 10_000;
 const stockQuoteCache = new Map<string, { expiresAt: number; data: WebullQuoteData }>();
+/** ป้องกันการยิง Quote ซ้ำซ้อนเมื่อมีหลายจุดเรียกหุ้นตัวเดียวกันพร้อมกัน (In-Flight Deduplication) */
+const inFlightQuoteRequests = new Map<string, Promise<WebullQuoteData>>();
 
 /** เพดานเตือนล่วงหน้า (Soft Rate Limit) สำหรับการยิง Webull API จริงในรอบ 60 วินาที (เว้นโควตาสำรองไว้ป้องกัน 429) */
 export const WEBULL_SOFT_RATE_LIMIT_PER_MIN = 50;
@@ -95,47 +97,59 @@ export const fetchWebullStockQuote = async (symbol: string): Promise<WebullQuote
     return cached.data;
   }
 
-  try {
-    recordOutboundWebullCall();
-    const response = await fetch(`/api/webull/quote?symbol=${encodeURIComponent(cleanSymbol)}`);
-    if (response.status === 401) {
-      emitTokenExpiredEvent();
-      return {
-        success: false,
-        data: null,
-        message: 'Webull Access Token หมดอายุ กรุณาขอ Token ใหม่',
-      };
-    }
-    if (response.status === 429) {
-      return {
-        success: false,
-        data: null,
-        isRateLimited: true,
-        message: 'ถึงขีดจำกัด Rate Limit (429) ของ Webull API',
-      };
-    }
-    if (!response.ok) {
-      return {
-        success: false,
-        data: null,
-        message: `HTTP Error ${response.status}`,
-      };
-    }
-    const result: WebullQuoteData = await response.json();
-    if (!result.success && result.message && result.message.toLowerCase().includes('token')) {
-      emitTokenExpiredEvent(result.message);
-    }
-    if (result.success && result.data) {
-      stockQuoteCache.set(cleanSymbol, { expiresAt: Date.now() + QUOTE_CACHE_TTL_MS, data: result });
-    }
-    return result;
-  } catch (error: any) {
-    return {
-      success: false,
-      data: null,
-      message: error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ Webull Proxy',
-    };
+  const existingInFlight = inFlightQuoteRequests.get(cleanSymbol);
+  if (existingInFlight) {
+    return existingInFlight;
   }
+
+  const requestPromise = (async (): Promise<WebullQuoteData> => {
+    try {
+      recordOutboundWebullCall();
+      const response = await fetch(`/api/webull/quote?symbol=${encodeURIComponent(cleanSymbol)}`);
+      if (response.status === 401) {
+        emitTokenExpiredEvent();
+        return {
+          success: false,
+          data: null,
+          message: 'Webull Access Token หมดอายุ กรุณาขอ Token ใหม่',
+        };
+      }
+      if (response.status === 429) {
+        return {
+          success: false,
+          data: null,
+          isRateLimited: true,
+          message: 'ถึงขีดจำกัด Rate Limit (429) ของ Webull API',
+        };
+      }
+      if (!response.ok) {
+        return {
+          success: false,
+          data: null,
+          message: `HTTP Error ${response.status}`,
+        };
+      }
+      const result: WebullQuoteData = await response.json();
+      if (!result.success && result.message && result.message.toLowerCase().includes('token')) {
+        emitTokenExpiredEvent(result.message);
+      }
+      if (result.success && result.data) {
+        stockQuoteCache.set(cleanSymbol, { expiresAt: Date.now() + QUOTE_CACHE_TTL_MS, data: result });
+      }
+      return result;
+    } catch (error: any) {
+      return {
+        success: false,
+        data: null,
+        message: error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ Webull Proxy',
+      };
+    } finally {
+      inFlightQuoteRequests.delete(cleanSymbol);
+    }
+  })();
+
+  inFlightQuoteRequests.set(cleanSymbol, requestPromise);
+  return requestPromise;
 };
 
 export interface ScreenerStockItem {
@@ -256,6 +270,8 @@ const intradayBarsCache = new Map<
   string,
   { expiresAt: number; lastMqttTickMs?: number; data: WebullBarsResponse }
 >();
+/** ป้องกันการยิง Bars ซ้ำซ้อนเมื่อมีหลายจุดเรียกหุ้นตัวเดียวกันพร้อมกัน (In-Flight Deduplication) */
+const inFlightBarsRequests = new Map<string, Promise<WebullBarsResponse>>();
 
 /**
  * อัปเดตแท่งเทียน 1 นาที (OHLC) ในแคชแบบสดๆ ระดับเสี้ยววินาทีจากท่อ Webull MQTT Streaming
@@ -343,36 +359,48 @@ export const fetchWebullIntradayBars = async (
     }
   }
 
-  try {
-    recordOutboundWebullCall();
-    const res = await fetch(
-      `/api/webull/bars?symbol=${encodeURIComponent(cleanSymbol)}&count=${count}`
-    );
-    if (res.status === 401) {
-      emitTokenExpiredEvent();
-      return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: 'Webull Token หมดอายุ' };
-    }
-    if (res.status === 429) {
-      return {
-        success: false,
-        symbol: cleanSymbol,
-        count: 0,
-        bars: [],
-        isRateLimited: true,
-        message: 'ถึงขีดจำกัด Rate Limit (429) ของ Webull API',
-      };
-    }
-    if (!res.ok) {
-      return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: `HTTP Error ${res.status}` };
-    }
-    const parsed = (await res.json()) as WebullBarsResponse;
-    if (parsed.success && Array.isArray(parsed.bars) && parsed.bars.length > 0) {
-      intradayBarsCache.set(cleanSymbol, { expiresAt: Date.now() + BARS_CACHE_TTL_MS, data: parsed });
-    }
-    return parsed;
-  } catch (err: any) {
-    return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: err.message || 'Network error' };
+  const existingInFlight = inFlightBarsRequests.get(cleanSymbol);
+  if (existingInFlight) {
+    return existingInFlight;
   }
+
+  const requestPromise = (async (): Promise<WebullBarsResponse> => {
+    try {
+      recordOutboundWebullCall();
+      const res = await fetch(
+        `/api/webull/bars?symbol=${encodeURIComponent(cleanSymbol)}&count=${count}`
+      );
+      if (res.status === 401) {
+        emitTokenExpiredEvent();
+        return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: 'Webull Token หมดอายุ' };
+      }
+      if (res.status === 429) {
+        return {
+          success: false,
+          symbol: cleanSymbol,
+          count: 0,
+          bars: [],
+          isRateLimited: true,
+          message: 'ถึงขีดจำกัด Rate Limit (429) ของ Webull API',
+        };
+      }
+      if (!res.ok) {
+        return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: `HTTP Error ${res.status}` };
+      }
+      const parsed = (await res.json()) as WebullBarsResponse;
+      if (parsed.success && Array.isArray(parsed.bars) && parsed.bars.length > 0) {
+        intradayBarsCache.set(cleanSymbol, { expiresAt: Date.now() + BARS_CACHE_TTL_MS, data: parsed });
+      }
+      return parsed;
+    } catch (err: any) {
+      return { success: false, symbol: cleanSymbol, count: 0, bars: [], message: err.message || 'Network error' };
+    } finally {
+      inFlightBarsRequests.delete(cleanSymbol);
+    }
+  })();
+
+  inFlightBarsRequests.set(cleanSymbol, requestPromise);
+  return requestPromise;
 };
 
 export interface WebullNewsItem {
