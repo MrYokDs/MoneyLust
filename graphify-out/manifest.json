@@ -6,15 +6,15 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797676269.6632788,
-    "seen": 1797676296.7233484,
-    "ast_hash": "ed2956d3b2239ad7448eef59868050c7",
+    "mtime": 1797678736.9238403,
+    "seen": 1797678769.882762,
+    "ast_hash": "c29f8f005bb651a650c216e6b88b8798",
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1795808595.200747,
-    "seen": 1795808925.1805208,
-    "ast_hash": "a83d87ed001d7df8e057f7a8617e4a11",
+    "mtime": 1797678736.8981938,
+    "seen": 1797678769.8827662,
+    "ast_hash": "bb77e336871ecf6efea7f3e07d28c438",
     "semantic_hash": ""
   },
   "src/components/CurrencyTextField.tsx": {
@@ -132,10 +132,10 @@
     "semantic_hash": "a5879408ed89985c092ad7f6858720d2"
   },
   "src/main.tsx": {
-    "mtime": 1781138831.1128862,
-    "seen": 1790805532.8378556,
-    "ast_hash": "81517d4e86cb5b11779e6b77cc7769d4",
-    "semantic_hash": "81517d4e86cb5b11779e6b77cc7769d4"
+    "mtime": 1797678735.2523057,
+    "seen": 1797678769.8827932,
+    "ast_hash": "1fb509cfcfcc1dddc69da1e8a60dc426",
+    "semantic_hash": ""
   },
   "src/pages/InvestmentPlan.tsx": {
     "mtime": 1789878684.1024854,
@@ -1014,9 +1014,15 @@
     "semantic_hash": ""
   },
   "src/components/FloatingBotMascot.tsx": {
-    "mtime": 1797676269.650073,
-    "seen": 1797676296.7233574,
-    "ast_hash": "a80df31949c056d93c4d76c79a70fa12",
+    "mtime": 1797678735.23727,
+    "seen": 1797678769.88277,
+    "ast_hash": "2f239dd865b5ea1cc5fd5adf8be65b0d",
+    "semantic_hash": ""
+  },
+  "src/components/MascotAwareSnackbar.tsx": {
+    "mtime": 1797678735.2207973,
+    "seen": 1797678769.8827813,
+    "ast_hash": "e05a7bd0ccf8a02520914b9394d8f0de",
     "semantic_hash": ""
   }
 }

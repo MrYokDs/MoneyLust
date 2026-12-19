@@ -2,16 +2,23 @@
  * Component: FloatingBotMascot
  * มาสคอตน้อง LustBot แบบลอยมุมขวาล่าง (Desktop เท่านั้น) ปรับขนาดได้ (64px–184px, ค่าเริ่มต้น 104px)
  * พร้อมแถบปุ่มแคปซูล ลดขนาด / เพิ่มขนาด / ย่อซ่อน ไม่บังข้อมูลสำคัญและจำค่าขนาดไว้ใน localStorage
+ * รองรับช่องข้อความบทสนทนาแบบการ์ตูน (Comic Speech Bubble) เมื่อมีแจ้งเตือนระบบส่งเข้ามา
  * - เปิดบอท (Active): น้องลอยตัว (Levitation) + ออร่ามรกตเรืองแสง + ประกายแสงลอยขึ้นรอบตัว
  * - ปิดบอท (Resting): น้องนั่งพักผ่อนหายใจเบาๆ + ตัวอักษร z / Z ลอยขึ้นช้าๆ
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, IconButton, Typography, keyframes, useTheme } from '@mui/material';
 import { Bot, ChevronUp, Minus, Plus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../routes/paths';
 import { BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY } from './SidebarBotMascotCard';
+import {
+  MASCOT_SPEECH_EVENT,
+  MascotSpeechPayload,
+  getSpeechVariantMeta,
+  setFloatingMascotVisible,
+} from './MascotAwareSnackbar';
 
 const MASCOT_MINIMIZED_STORAGE_KEY = 'moneylust_floating_mascot_minimized';
 const MASCOT_SIZE_STORAGE_KEY = 'moneylust_floating_mascot_size';
@@ -19,6 +26,7 @@ const DEFAULT_MASCOT_SIZE = 104;
 const MIN_MASCOT_SIZE = 64;
 const MAX_MASCOT_SIZE = 184;
 const MASCOT_SIZE_STEP = 16;
+const MAX_SPEECH_BUBBLES = 2;
 
 const floatActive = keyframes`
   0%, 100% { transform: translateY(0px); }
@@ -47,6 +55,12 @@ const sparkRise = keyframes`
   100% { opacity: 0; transform: translateY(-14px) scale(1.1); }
 `;
 
+const comicBubbleIn = keyframes`
+  0% { opacity: 0; transform: translateY(8px) scale(0.82); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+`;
+
 /**
  * บีบค่าขนาดมาสคอตให้อยู่ในช่วงที่กำหนด
  *
@@ -64,7 +78,7 @@ interface FloatingBotMascotProps {
 }
 
 /**
- * มาสคอตน้อง LustBot แบบลอยมุมขวาล่าง ปรับขนาดเพิ่ม-ลดและย่อ/ขยายได้ (แสดงเฉพาะ Desktop)
+ * มาสคอตน้อง LustBot แบบลอยมุมขวาล่าง ปรับขนาดเพิ่ม-ลด ย่อ/ขยาย และแสดงช่องข้อความการ์ตูน (Desktop)
  *
  * @param props - สถานะหน้าจอมือถือ
  * @returns JSX Element มาสคอตลอยหรือ null เมื่ออยู่บนมือถือ
@@ -98,6 +112,82 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
       return DEFAULT_MASCOT_SIZE;
     }
   });
+
+  const [speechQueue, setSpeechQueue] = useState<MascotSpeechPayload[]>([]);
+  const speechTimersRef = useRef<Map<string, number>>(new Map());
+
+  /**
+   * ลบข้อความออกจากคิวช่องสนทนาพร้อมยกเลิกตัวจับเวลาที่ผูกอยู่
+   *
+   * @param speechId - รหัสข้อความแจ้งเตือนที่ต้องการปิด
+   * @returns void
+   */
+  const dismissSpeech = useCallback((speechId: string): void => {
+    const timer = speechTimersRef.current.get(speechId);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      speechTimersRef.current.delete(speechId);
+    }
+    setSpeechQueue((prev) => prev.filter((item) => item.id !== speechId));
+  }, []);
+
+  // เคลียร์ช่องข้อความและ timer ทั้งหมด
+  const clearAllSpeeches = useCallback((): void => {
+    speechTimersRef.current.forEach((timer) => window.clearTimeout(timer));
+    speechTimersRef.current.clear();
+    setSpeechQueue([]);
+  }, []);
+
+  // แจ้งสถานะการแสดงผลจริงของน้องให้ระบบแจ้งเตือน MascotAwareSnackbar ทราบ
+  useEffect(() => {
+    const visible = !isMobile && !isMinimized;
+    setFloatingMascotVisible(visible);
+    if (!visible) {
+      clearAllSpeeches();
+    }
+    return () => {
+      setFloatingMascotVisible(false);
+    };
+  }, [isMobile, isMinimized, clearAllSpeeches]);
+
+  // รับข้อความแจ้งเตือนให้แสดงเป็นช่องบทสนทนาการ์ตูนเหนือน้อง (กันซ้ำด้วย id)
+  useEffect(() => {
+    const handleSpeechEvent = (ev: Event) => {
+      const customEv = ev as CustomEvent<MascotSpeechPayload>;
+      const detail = customEv.detail;
+      if (!detail || !detail.id || !detail.message) return;
+
+      setSpeechQueue((prev) => {
+        if (prev.some((item) => item.id === detail.id)) return prev;
+        const next = [...prev, detail];
+        if (next.length > MAX_SPEECH_BUBBLES) {
+          const dropped = next.shift();
+          if (dropped) {
+            const droppedTimer = speechTimersRef.current.get(dropped.id);
+            if (droppedTimer !== undefined) {
+              window.clearTimeout(droppedTimer);
+              speechTimersRef.current.delete(dropped.id);
+            }
+          }
+        }
+        return next;
+      });
+
+      if (!speechTimersRef.current.has(detail.id)) {
+        const duration = Math.max(2600, detail.autoHideDuration || 3200);
+        const timerId = window.setTimeout(() => {
+          dismissSpeech(detail.id);
+        }, duration);
+        speechTimersRef.current.set(detail.id, timerId);
+      }
+    };
+
+    window.addEventListener(MASCOT_SPEECH_EVENT, handleSpeechEvent);
+    return () => {
+      window.removeEventListener(MASCOT_SPEECH_EVENT, handleSpeechEvent);
+      clearAllSpeeches();
+    };
+  }, [dismissSpeech, clearAllSpeeches]);
 
   // ซิงก์สถานะเปิด/ปิดบอท สถานะย่อ และขนาดมาสคอตข้ามแท็บ
   useEffect(() => {
@@ -225,6 +315,7 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
   }
 
   const sizeScale = mascotSize / 104;
+  const bubbleBg = isLight ? 'rgba(255, 255, 255, 0.97)' : 'rgba(15, 23, 42, 0.94)';
   const controlBtnSx = {
     width: 20,
     height: 20,
@@ -244,7 +335,7 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
     },
   };
 
-  // โหมดขยาย: มาสคอตน้อง LustBot ลอยไร้ขอบมุมขวาล่าง พร้อมแถบปุ่มแคปซูล ลด / เพิ่ม / ย่อซ่อน
+  // โหมดขยาย: มาสคอตน้อง LustBot ลอยไร้ขอบมุมขวาล่าง พร้อมช่องข้อความบทสนทนาการ์ตูนและแถบปุ่มควบคุม
   return (
     <Box
       sx={{
@@ -269,6 +360,107 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
         },
       }}
     >
+      {/* ช่องข้อความบทสนทนาแบบการ์ตูน (Comic Speech Bubble) ลอยขึ้นเหนือหัวน้อง */}
+      {speechQueue.length > 0 && (
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: 'calc(100% + 12px)',
+            right: 4,
+            zIndex: 3,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-end',
+            gap: 0.75,
+            pointerEvents: 'none',
+          }}
+        >
+          {speechQueue.map((item, idx) => {
+            const isBottomBubble = idx === speechQueue.length - 1;
+            const meta = getSpeechVariantMeta(item.variant);
+            return (
+              <Box
+                key={item.id}
+                role="status"
+                aria-live="polite"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  dismissSpeech(item.id);
+                }}
+                sx={{
+                  position: 'relative',
+                  pointerEvents: 'auto',
+                  cursor: 'pointer',
+                  minWidth: 150,
+                  maxWidth: 268,
+                  px: 1.5,
+                  py: 1,
+                  borderRadius: '16px 16px 4px 16px',
+                  backgroundColor: bubbleBg,
+                  backdropFilter: 'blur(12px)',
+                  border: `1.5px solid ${meta.color}`,
+                  boxShadow: isLight
+                    ? `0 8px 22px rgba(15, 23, 42, 0.14), 0 0 0 1px ${meta.glow}`
+                    : `0 10px 26px rgba(0, 0, 0, 0.48), 0 0 16px ${meta.glow}`,
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 0.85,
+                  transformOrigin: 'bottom right',
+                  animation: `${comicBubbleIn} 0.28s cubic-bezier(0.22, 1, 0.36, 1) both`,
+                  transition: 'opacity 0.15s ease, transform 0.15s ease',
+                  '&:hover': {
+                    transform: 'translateY(-1px)',
+                  },
+                }}
+              >
+                <Box
+                  sx={{
+                    color: meta.color,
+                    display: 'flex',
+                    alignItems: 'center',
+                    mt: '2px',
+                    flexShrink: 0,
+                  }}
+                >
+                  {meta.icon}
+                </Box>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontFamily: 'Prompt',
+                    fontSize: '0.78rem',
+                    fontWeight: 500,
+                    lineHeight: 1.42,
+                    color: isLight ? '#0f172a' : '#f1f5f9',
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {item.message}
+                </Typography>
+
+                {/* หางช่องข้อความการ์ตูนชี้ลงมาที่ตัวน้อง LustBot */}
+                {isBottomBubble && (
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      bottom: -6,
+                      right: 22,
+                      width: 10,
+                      height: 10,
+                      backgroundColor: bubbleBg,
+                      borderRight: `1.5px solid ${meta.color}`,
+                      borderBottom: `1.5px solid ${meta.color}`,
+                      transform: 'rotate(45deg)',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                )}
+              </Box>
+            );
+          })}
+        </Box>
+      )}
+
       {/* แถบปุ่มควบคุมแคปซูลขนาดเล็ก: ลดขนาด / เพิ่มขนาด / ย่อซ่อน */}
       <Box
         className="mascot-controls"
