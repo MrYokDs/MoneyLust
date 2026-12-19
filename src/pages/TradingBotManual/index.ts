@@ -4,3 +4,4 @@
  */
 
 export { TradingBotManual, default } from './TradingBotManual';
+

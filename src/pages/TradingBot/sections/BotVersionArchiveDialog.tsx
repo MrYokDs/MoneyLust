@@ -154,6 +154,9 @@ export const BotVersionArchiveDialog: React.FC<BotVersionArchiveDialogProps> = (
       'ค่าธรรมเนียม (USD)',
       'กำไร/ขาดทุน (USD)',
       'กำไร/ขาดทุน (%)',
+      'ช่วงเวลาตลาดตอนเข้าซื้อ',
+      'ที่มาการเข้าซื้อ',
+      'กฎที่ขาด (โหมดบังคับซื้อ)',
       'เหตุผล',
     ];
     const rows = snap.trades.map((t) => [
@@ -169,6 +172,9 @@ export const BotVersionArchiveDialog: React.FC<BotVersionArchiveDialogProps> = (
       t.fee.toFixed(4),
       t.realizedPL !== undefined ? t.realizedPL.toFixed(2) : '',
       t.realizedPLPercent !== undefined ? `${t.realizedPLPercent.toFixed(2)}%` : '',
+      `"${(t.marketSessionLabel || '').replace(/"/g, '""')}"`,
+      `"${(t.entrySourceLabel || '').replace(/"/g, '""')}"`,
+      `"${(t.missedRules || '').replace(/"/g, '""')}"`,
       `"${(t.reason || '').replace(/"/g, '""')}"`,
     ]);
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');

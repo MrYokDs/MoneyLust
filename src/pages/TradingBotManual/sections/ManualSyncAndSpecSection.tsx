@@ -117,3 +117,4 @@ export const ManualSyncAndSpecSection: React.FC = () => {
 };
 
 export default ManualSyncAndSpecSection;
+

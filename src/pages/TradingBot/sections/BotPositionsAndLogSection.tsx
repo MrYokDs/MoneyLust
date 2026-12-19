@@ -149,6 +149,9 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
       'กำไร/ขาดทุน ($)',
       'กำไร/ขาดทุน (%)',
       'เวอร์ชันกฎบอท',
+      'ช่วงเวลาตลาดตอนเข้าซื้อ',
+      'ที่มาการเข้าซื้อ',
+      'กฎที่ขาด (โหมดบังคับซื้อ)',
       'เหตุผล',
     ];
     const rows = trades.map((t) => [
@@ -168,6 +171,9 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
       t.realizedPL !== undefined ? t.realizedPL.toFixed(2) : '-',
       t.realizedPLPercent !== undefined ? `${t.realizedPLPercent.toFixed(2)}%` : '-',
       t.botVersion || '-',
+      `"${(t.marketSessionLabel || '-').replace(/"/g, '""')}"`,
+      `"${(t.entrySourceLabel || '-').replace(/"/g, '""')}"`,
+      `"${(t.missedRules || '-').replace(/"/g, '""')}"`,
       `"${(t.reason || '').replace(/"/g, '""')}"`,
     ]);
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
@@ -656,25 +662,55 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                             '-'
                           )}
                         </TableCell>
-                        <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', color: 'text.secondary', minWidth: 180 }}>
-                          {trade.side === 'BUY' && trade.entrySourceLabel && (
-                            <Box mb={0.4}>
-                              <Chip
-                                size="small"
-                                label={trade.entrySourceLabel}
-                                color={
-                                  trade.entrySourceLabel.includes('บังคับซื้อ')
-                                    ? 'warning'
-                                    : trade.entrySourceLabel.includes('ตรงกฎ 100%')
-                                      ? 'success'
-                                      : trade.entrySourceLabel.includes('เคสพิเศษ')
-                                        ? 'secondary'
-                                        : 'info'
-                                }
-                                variant="outlined"
-                                sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700, fontFamily: 'Prompt' }}
-                              />
-                            </Box>
+                        <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', color: 'text.secondary', minWidth: 200 }}>
+                          {(trade.entrySourceLabel || trade.marketSessionLabel) && (
+                            <Stack direction="row" flexWrap="wrap" gap={0.45} mb={0.4}>
+                              {trade.side === 'BUY' && trade.entrySourceLabel && (
+                                <Chip
+                                  size="small"
+                                  label={trade.entrySourceLabel}
+                                  color={
+                                    trade.entrySourceLabel.includes('บังคับซื้อ')
+                                      ? 'warning'
+                                      : trade.entrySourceLabel.includes('ตรงกฎ 100%')
+                                        ? 'success'
+                                        : trade.entrySourceLabel.includes('เคสพิเศษ')
+                                          ? 'secondary'
+                                          : 'info'
+                                  }
+                                  variant="outlined"
+                                  sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700, fontFamily: 'Prompt' }}
+                                />
+                              )}
+                              {trade.marketSessionLabel && (
+                                <Chip
+                                  size="small"
+                                  label={trade.marketSessionLabel}
+                                  variant="outlined"
+                                  sx={{
+                                    height: 18,
+                                    fontSize: '0.6rem',
+                                    fontFamily: 'Prompt',
+                                    borderColor,
+                                    color: 'text.secondary',
+                                  }}
+                                />
+                              )}
+                            </Stack>
+                          )}
+                          {trade.side === 'BUY' && trade.missedRules && (
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                display: 'block',
+                                fontSize: '0.66rem',
+                                fontWeight: 600,
+                                color: 'warning.main',
+                                mb: 0.25,
+                              }}
+                            >
+                              ขาดกฎ: {trade.missedRules}
+                            </Typography>
                           )}
                           {trade.reason}
                         </TableCell>

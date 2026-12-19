@@ -245,3 +245,4 @@ export const TradingBotManual: React.FC = () => {
 };
 
 export default TradingBotManual;
+

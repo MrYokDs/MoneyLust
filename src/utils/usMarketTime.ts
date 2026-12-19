@@ -230,6 +230,54 @@ export const getLiveUsMarketScanPeriod = (date: Date = new Date()): 'preMarket' 
 };
 
 /**
+ * ระบุช่วงเวลาย่อยของตลาดหุ้นสหรัฐฯ ณ จังหวะเข้าซื้อ (อิงเวลา New York ET)
+ * สำหรับบันทึกในประวัติเทรดและ CSV เพื่อใช้วิเคราะห์ว่าช่วงเวลาใดมีโอกาสชนะหรือแพ้สูงกว่าปกติ
+ * เช่น ช่วงเพิ่งเปิด PM, PM ใกล้เปิดตลาด, ตลาดปกติเพิ่งเปิด, ตลาดปกติใกล้ปิด, หรือ AF เพิ่งเปิด
+ * 
+ * @param date - วันที่และเวลาที่ต้องการจำแนก (ค่าเริ่มต้นคือเวลาปัจจุบัน)
+ * @returns ป้ายชื่อช่วงเวลาย่อยของตลาดภาษาไทยพร้อมกรอบเวลา ET
+ */
+export const getUsMarketDetailedTimeBucket = (date: Date = new Date()): string => {
+  const status = getUsMarket23hSessionStatus(date);
+  const nyDateStr = date.toLocaleString('en-US', { timeZone: 'America/New_York' });
+  const nyDate = new Date(nyDateStr);
+  const mins = nyDate.getHours() * 60 + nyDate.getMinutes();
+
+  if (status.session === 'PRE_MARKET') {
+    if (mins < 5 * 60) return 'PM เปิดใหม่ (04:00–05:00 ET)';
+    if (mins < 8 * 60 + 30) return 'PM กลางช่วง (05:00–08:30 ET)';
+    return 'PM ใกล้เปิดตลาด (08:30–09:30 ET)';
+  }
+
+  if (status.session === 'REGULAR') {
+    const nyDateIso = getUsNyDateIso(date);
+    const holiday = getMarketHolidayForUsDate(nyDateIso);
+    const isEarlyClose = Boolean(holiday && holiday.isEarlyClose && !holiday.isBankHolidayOnly);
+    const closeMins = isEarlyClose ? 13 * 60 : 16 * 60;
+
+    if (mins < 10 * 60 + 30) return '1D เปิดตลาด (09:30–10:30 ET)';
+    if (mins >= closeMins - 60) {
+      return isEarlyClose ? '1D ใกล้ปิดครึ่งวัน (12:00–13:00 ET)' : '1D ใกล้ปิดตลาด (15:00–16:00 ET)';
+    }
+    return '1D กลางวัน (10:30–15:00 ET)';
+  }
+
+  if (status.session === 'AFTER_HOURS') {
+    const nyDateIso = getUsNyDateIso(date);
+    const holiday = getMarketHolidayForUsDate(nyDateIso);
+    const isEarlyClose = Boolean(holiday && holiday.isEarlyClose && !holiday.isBankHolidayOnly);
+    const afStart = isEarlyClose ? 13 * 60 : 16 * 60;
+    const afEnd = isEarlyClose ? 17 * 60 : 20 * 60;
+
+    if (mins < afStart + 60) return isEarlyClose ? 'AF ครึ่งวันเปิดใหม่ (13:00–14:00 ET)' : 'AF เปิดใหม่ (16:00–17:00 ET)';
+    if (mins >= afEnd - 60) return isEarlyClose ? 'AF ครึ่งวันใกล้ปิด (16:00–17:00 ET)' : 'AF ใกล้ปิด (19:00–20:00 ET)';
+    return isEarlyClose ? 'AF ครึ่งวันกลางช่วง (14:00–16:00 ET)' : 'AF กลางช่วง (17:00–19:00 ET)';
+  }
+
+  return status.session;
+};
+
+/**
  * คำนวณระยะเวลาถือครองจริงเฉพาะช่วงที่ตลาดเปิดทำการ (จันทร์–ศุกร์ 04:00–20:00 ET: Pre-Market + Regular + After-Hours)
  * โดยไม่นับรวมช่วง Overnight (20:00–04:00 ET) และวันหยุดเสาร์–อาทิตย์ ที่บอทพักการทำงาน
  * 

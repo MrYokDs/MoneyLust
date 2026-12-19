@@ -11,7 +11,7 @@
 
 import dayjs from 'dayjs';
 import { calculateStopLossLevels } from './stockMath';
-import { calculateActiveTradingMs, isWithinPreCloseWindow } from './usMarketTime';
+import { calculateActiveTradingMs, getUsMarketDetailedTimeBucket, isWithinPreCloseWindow } from './usMarketTime';
 import { APP_VERSION } from './version';
 import { fetchWebullStockNews, ScreenerStockItem, WebullBarItem } from './webullService';
 import { BotConfig, PaperPosition, PaperTradeRecord } from '../pages/TradingBot/types';
@@ -1386,6 +1386,38 @@ export const findStaleProfitablePositionToRotate = (
 };
 
 /**
+ * สรุปรายการกฎที่ขาดไปสำหรับไม้ที่ถูกเข้าซื้อด้วยโหมดบังคับซื้อ (ไม่ตรงกฎ 100%)
+ * เพื่อให้สามารถนำไปวิเคราะห์ในภายหลังได้ว่าการขาดกฎข้อไหนมีผลต่ออัตราแพ้ชนะมากที่สุด
+ * 
+ * @param pullback - ผลวิเคราะห์การย่อตัวและราคารายวินาทีของหุ้นตัวนั้น
+ * @param config - ค่าตั้งค่าบอทปัจจุบัน
+ * @returns สตริงสรุปกฎที่ขาด (เช่น "ย่อ 30น. -4.2% (ต้อง -15%) | ไหลลง 15 วิ")
+ */
+export const summarizeMissedEntryRules = (
+  pullback: PullbackAnalysisResult,
+  config: BotConfig
+): string => {
+  const minPullbackPct = Math.max(1, config.minPullbackFromHighPercent || 15);
+  const windowMin = Math.max(5, config.peakAvoidWindowMinutes || 30);
+  const missed: string[] = [];
+
+  if (pullback.pullbackFromSessionHighPct < minPullbackPct) {
+    missed.push(`ย่อจากยอดวัน -${pullback.pullbackFromSessionHighPct.toFixed(1)}% (ต้อง ≥-${minPullbackPct}%)`);
+  }
+  if (pullback.pullbackFromWindowHighPct < minPullbackPct) {
+    missed.push(`ย่อรอบ ${windowMin}น. -${pullback.pullbackFromWindowHighPct.toFixed(1)}% (ต้อง ≥-${minPullbackPct}%)`);
+  }
+  if (
+    missed.length === 0 &&
+    config.enableBounceConfirmation &&
+    (pullback.reason.includes('วินาที') || pullback.reason.includes('ดิ่งลงต่อเนื่อง'))
+  ) {
+    missed.push(pullback.reason);
+  }
+  return missed.length > 0 ? missed.join(' + ') : pullback.reason;
+};
+
+/**
  * จำลองการเข้าซื้อหุ้น (ไม้แรกหรือไม้ถัวเฉลี่ย) ตามกฎ Webull จริง (หุ้น < $1 ซื้อครบทีละ 100 หุ้น)
  * พร้อมคำนวณ Slippage, ค่าธรรมเนียม, TP และ Auto Stop Loss
  * 
@@ -1397,6 +1429,7 @@ export const findStaleProfitablePositionToRotate = (
  * @param existingPosition - สถานะหุ้นเดิม (กรณีเป็นการซื้อไม้ถัวเฉลี่ยเพิ่ม)
  * @param entryRank - อันดับ Top Gainer (1-based) ณ จังหวะเข้าซื้อ
  * @param entrySourceLabel - ป้ายระบุที่มาของการเข้าซื้อ (เช่น ตรงกฎ 100%, บังคับซื้อ (โหมดสำรอง 1 น.), จับคู่ตั้งรอ)
+ * @param missedRules - รายละเอียดกฎที่ขาดไป (เฉพาะกรณีโหมดบังคับซื้อ/ไม่ตรงกฎ 100%)
  * @returns ผลลัพธ์ Position ใหม่, ประวัติ Trade และยอดเงินสดที่ถูกหัก หรือ null หากงบไม่พอซื้อตามขั้นต่ำ
  */
 export const simulateBuyExecution = (
@@ -1407,7 +1440,8 @@ export const simulateBuyExecution = (
   config: BotConfig,
   existingPosition?: PaperPosition,
   entryRank?: number,
-  entrySourceLabel?: string
+  entrySourceLabel?: string,
+  missedRules?: string
 ): { position: PaperPosition; trade: PaperTradeRecord; totalSpent: number } | null => {
   if (stock.price <= 0 || trancheBudget <= 0) return null;
 
@@ -1490,13 +1524,15 @@ export const simulateBuyExecution = (
     initialTakeProfitPercent: initialTpPct,
     tpHalvedAfterTimeout: false,
     tpHalvedAtMs: undefined,
+    marketSessionLabel: existingPosition?.marketSessionLabel || getUsMarketDetailedTimeBucket(),
   };
 
   const resolvedSourceLabel = entrySourceLabel || (existingPosition ? 'ไม้ถัวเฉลี่ย' : 'ตรงกฎ 100%');
   const largeCapNote = isLargeCapNonTop3 ? ` | หุ้นใหญ่อันดับ #${resolvedRank} เป้า ${effectiveTpPct}%` : '';
+  const missedRulesNote = missedRules ? ` | ขาดกฎ: ${missedRules}` : '';
   const reason = existingPosition
     ? `[${resolvedSourceLabel}] Buy Limit ไม้ถัว ${nextTrancheNumber}/${maxTranches} (รับที่ $${fillPrice.toFixed(3)})${largeCapNote}`
-    : `[${resolvedSourceLabel}] Buy Limit ไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)${largeCapNote}`;
+    : `[${resolvedSourceLabel}] Buy Limit ไม้ 1/${maxTranches} (Top Gainer +${stock.changePercent.toFixed(1)}%)${largeCapNote}${missedRulesNote}`;
 
   const trade: PaperTradeRecord = {
     id: `buy-${stock.symbol}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1511,6 +1547,8 @@ export const simulateBuyExecution = (
     slippageCost,
     trancheLabel: `ไม้ ${nextTrancheNumber}/${maxTranches}`,
     entrySourceLabel: resolvedSourceLabel,
+    missedRules: missedRules || undefined,
+    marketSessionLabel: position.marketSessionLabel,
     entryChangePercent: position.entryChangePercent,
     reason,
     executedAt: dayjs().format('DD/MM HH:mm:ss'),
@@ -1564,6 +1602,7 @@ export const simulateSellExecution = (
     slippageCost,
     trancheLabel: `ปิด ${position.tranchesFilled}/${position.maxTranches} ไม้`,
     entryChangePercent: position.entryChangePercent,
+    marketSessionLabel: position.marketSessionLabel,
     boughtAt: position.openedAt,
     avgCostAtSell: position.avgCost,
     heldMinutes,
