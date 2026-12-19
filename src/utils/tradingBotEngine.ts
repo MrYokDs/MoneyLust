@@ -667,6 +667,7 @@ export const replayPositionWithBars = (
   let inLossRecoveryWait = Boolean(position.inLossRecoveryWait);
   let tpHalvedAfterTimeout = Boolean(position.tpHalvedAfterTimeout);
   let tpHalvedAtMs = position.tpHalvedAtMs;
+  let justHalvedTpNow = false;
   let activeTakeProfitPrice = position.takeProfitPrice;
   let latestBarMs = afterMs;
 
@@ -845,16 +846,21 @@ export const replayPositionWithBars = (
     if (hitTP) {
       runningHighest = Math.max(runningHighest, bar.high);
       if (!config.useTrailingStop) {
+        // หากราคาเปิดแท่งนั้นสูงกว่าครึ่งเป้าอยู่แล้ว ณ จังหวะปรับลดคำสั่ง -> จับคู่ขายตามราคาจริง (NBBO) ที่ bar.open
+        const fillTpPrice =
+          isUsingHalvedTpOnThisBar && bar.open > tpPriceForThisBar
+            ? Number(bar.open.toFixed(4))
+            : tpPriceForThisBar;
         const halfNote = isUsingHalvedTpOnThisBar
           ? ` [ลดเป้าครึ่งหนึ่ง ${halvedTpPct}% หลังปรับเมื่อ ${dayjs(tpHalvedAtMs).format('HH:mm:ss')}]`
           : '';
         return {
           decision: {
             action: 'SELL',
-            limitPrice: tpPriceForThisBar,
-            reason: `Sell Limit ทำกำไรสำเร็จ (ทะลุ TP $${tpPriceForThisBar.toFixed(3)}${timeSuffix})${halfNote}${partialNote}`,
+            limitPrice: fillTpPrice,
+            reason: `Sell Limit ทำกำไรสำเร็จ (ทะลุ TP $${tpPriceForThisBar.toFixed(3)} ขายจริงที่ $${fillTpPrice.toFixed(3)}${timeSuffix})${halfNote}${partialNote}`,
           },
-          updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, tpHalvedAtMs, currentPrice: tpPriceForThisBar, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
+          updatedPosition: { ...position, takeProfitPrice: activeTakeProfitPrice, tpHalvedAfterTimeout, tpHalvedAtMs, currentPrice: fillTpPrice, highestPrice: runningHighest, lastEvaluatedAtMs: latestBarMs },
         };
       }
       const trailingLimitPrice = Number((runningHighest * (1 - config.trailingStopPercent / 100)).toFixed(3));
@@ -884,7 +890,7 @@ export const replayPositionWithBars = (
     }
   }
 
-  // ตรวจเกณฑ์ลดเป้ากำไรครึ่งหนึ่ง ณ เวลาปัจจุบัน (กรณีไม้ล่าสุดเปิดมานานเกิน 15 นาทีทำการแล้วแต่ยังไม่มีแท่งใหม่)
+  // ตรวจเกณฑ์ลดเป้ากำไรครึ่งหนึ่ง ณ เวลาปัจจุบัน (กรณีไม้ล่าสุดเปิดมานานเกิน 12 นาทีทำการแล้วแต่ยังไม่มีแท่งใหม่)
   if (
     tpHalfMs > 0 &&
     !tpHalvedAfterTimeout &&
@@ -893,6 +899,7 @@ export const replayPositionWithBars = (
   ) {
     tpHalvedAfterTimeout = true;
     tpHalvedAtMs = Date.now();
+    justHalvedTpNow = true;
     activeTakeProfitPrice = halvedTakeProfitPrice;
   }
 
@@ -908,7 +915,7 @@ export const replayPositionWithBars = (
     pendingStopLossBreached: pendingBreach && livePrice <= position.stopLossPrice,
     inLossRecoveryWait,
   };
-  const fallbackDecision = evaluatePositionAction(updatedPosition, config);
+  const fallbackDecision = evaluatePositionAction(updatedPosition, config, justHalvedTpNow);
   return { decision: fallbackDecision, updatedPosition };
 };
 
@@ -1580,11 +1587,13 @@ export type PositionEvaluationDecision =
  * 
  * @param position - สถานะหุ้นที่ถืออยู่ (อัปเดต currentPrice & highestPrice แล้ว)
  * @param config - ค่าตั้งค่าบอท
+ * @param justHalvedTpNow - true หากเพิ่งปรับลดเป้ากำไรลงครึ่งหนึ่งในจังหวะนี้ (ใช้ราคาตลาดจริงหากสูงกว่าครึ่งเป้าอยู่แล้วตาม NBBO)
  * @returns คำตัดสินใจของบอท (HOLD | BUY_NEXT_TRANCHE | SELL พร้อมราคาลิมิตที่ล็อกไว้)
  */
 export const evaluatePositionAction = (
   position: PaperPosition,
-  config: BotConfig
+  config: BotConfig,
+  justHalvedTpNow: boolean = false
 ): PositionEvaluationDecision => {
   const { currentPrice, highestPrice, lastEntryPrice, takeProfitPrice, stopLossPrice, tranchesFilled, maxTranches } = position;
 
@@ -1617,6 +1626,14 @@ export const evaluatePositionAction = (
       }
     }
   } else if (currentPrice > takeProfitPrice) {
+    // หากเพิ่งปรับลดเป้าครึ่งหนึ่ง ณ จังหวะนี้และราคาตลาดจริงสูงกว่าครึ่งเป้าอยู่แล้ว -> จับคู่ขายตามราคาตลาดจริง (NBBO Price Improvement)
+    if (justHalvedTpNow) {
+      return {
+        action: 'SELL',
+        limitPrice: currentPrice,
+        reason: `Sell Limit ลดเป้าครบ ${config.tpHalfAfterMinutes ?? 12} น. — ขายจริง ณ ราคาตลาด $${currentPrice.toFixed(3)} (สูงกว่าครึ่งเป้า $${takeProfitPrice.toFixed(3)})${partialNote}`,
+      };
+    }
     return {
       action: 'SELL',
       limitPrice: takeProfitPrice,
