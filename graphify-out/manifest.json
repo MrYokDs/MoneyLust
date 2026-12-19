@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797668270.883599,
-    "seen": 1797668290.0714092,
-    "ast_hash": "7381dcb76261bc0311162c40f4b79844",
+    "mtime": 1797668387.1827312,
+    "seen": 1797668406.360946,
+    "ast_hash": "332e73138b6d4b63ed6e248f853fa00d",
     "semantic_hash": ""
   },
   "src/App.tsx": {
