@@ -1,24 +1,24 @@
 # Graph Report - MoneyLust  (2026-12-19)
 
 ## Corpus Check
-- 151 files · ~240,476 words
+- 151 files · ~240,564 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 2, .bat 2, .example 1)
 
 ## Summary
-- 882 nodes · 2275 edges · 48 communities (39 shown, 9 thin omitted)
+- 883 nodes · 2277 edges · 51 communities (42 shown, 9 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 26 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `56958bc3`
+- Built from commit: `a9e58842`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - halts.ts
 - react
-- WebullRealPortfolio/WebullRealPortfolio.tsx
+- botRemoteSync.ts
 - TradingNoteHeaderWidget.tsx
 - dependencies
 - package.json
@@ -46,13 +46,13 @@
 - Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)
 - TradingBot/TradingBot.tsx
 - TradingBot/types.ts
-- StockPlanner/StockPlanner.tsx
+- MarketTable.tsx
 - usMarketTime.ts
 - vite.config.ts
 - WebullTokenModal.tsx
 - SavedPlans/SavedPlans.tsx
 - analyzePullbackFromBars
-- TradingBotManual/TradingBotManual.tsx
+- AppRoutes.tsx
 - _webullCore.js
 - webullClient.ts
 - marketHaltsService.ts
@@ -61,6 +61,9 @@
 - account.ts
 - news.ts
 - quote.ts
+- stockPlannerSlice.ts
+- StockPlanner/StockPlanner.tsx
+- stockApi.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 69 edges
@@ -79,12 +82,12 @@
   .agents/skills/common-skills/SKILL.md → src/store/index.ts
 - `ด่านที่ 1: เงื่อนไขพื้นฐานและความปลอดภัย (`evaluateCandidateEligibility`)` --references--> `evaluateCandidateEligibility()`  [INFERRED]
   docs/TRADING_BOT_MANUAL.md → src/utils/tradingBotEngine.ts
-- `5. มาตรฐานการตั้งชื่อ (Naming Conventions)` --references--> `StockOption`  [INFERRED]
-  .agents/skills/common-skills/SKILL.md → src/pages/StockPlanner/types.ts
+- `5. กฎพิเศษ: หุ้นเพิ่งพุ่ง + สลับพอร์ต + ตั้งคำสั่งรอ + โหมดสำรอง 6 นาที` --references--> `PendingBuyOrder`  [INFERRED]
+  docs/TRADING_BOT_MANUAL.md → src/pages/TradingBot/types.ts
 - `ด่านที่ 2: กฎห้ามซื้อบนยอดดอย, กันความเสี่ยง Pre-T12 และย่อตัวทั้ง 2 จุด (`analyzePullbackFromBars` — เปิดเป็นค่าเริ่มต้น)` --references--> `analyzePullbackFromBars()`  [INFERRED]
   docs/TRADING_BOT_MANUAL.md → src/utils/tradingBotEngine.ts
-- `5. กฎพิเศษ: หุ้นเพิ่งพุ่ง + สลับพอร์ต + ตั้งคำสั่งรอ + โหมดสำรอง 6 นาที` --references--> `selectSafestFallbackCandidate()`  [INFERRED]
-  docs/TRADING_BOT_MANUAL.md → src/utils/tradingBotEngine.ts
+- `3. Naming Conventions (มาตรฐานการตั้งชื่อ)` --references--> `StockPlannerForm()`  [INFERRED]
+  AGENTS.md → src/pages/StockPlanner/sections/StockPlannerForm.tsx
 
 ## Import Cycles
 - 2-file cycle: `src/components/trading-note/TradingNoteContent.tsx -> src/components/trading-note/index.ts -> src/components/trading-note/TradingNoteContent.tsx`
@@ -92,7 +95,7 @@
 - 4-file cycle: `src/pages/StockPlanner.tsx -> src/pages/StockPlanner/StockPlanner.tsx -> src/routes/index.ts -> src/routes/AppRoutes.tsx -> src/pages/StockPlanner.tsx`
 - 5-file cycle: `src/pages/Market.tsx -> src/pages/Market/Market.tsx -> src/pages/Market/sections/MarketTable.tsx -> src/routes/index.ts -> src/routes/AppRoutes.tsx -> src/pages/Market.tsx`
 
-## Communities (48 total, 9 thin omitted)
+## Communities (51 total, 9 thin omitted)
 
 ### Community 0 - "halts.ts"
 Cohesion: 0.53
@@ -100,11 +103,11 @@ Nodes (5): ActiveMarketHalt, extractXmlTag(), getCurrentNyComparableNumber(), ha
 
 ### Community 1 - "react"
 Cohesion: 0.06
-Nodes (71): 3. Naming Conventions (มาตรฐานการตั้งชื่อ), 5. มาตรฐานการตั้งชื่อ (Naming Conventions), lucide-react, @mui/material, react, CurrencyTextField(), CurrencyTextFieldProps, formatNumberWithCommas() (+63 more)
+Nodes (76): 3. Naming Conventions (มาตรฐานการตั้งชื่อ), 5. มาตรฐานการตั้งชื่อ (Naming Conventions), lucide-react, @mui/material, react, CurrencyTextField(), CurrencyTextFieldProps, formatNumberWithCommas() (+68 more)
 
-### Community 2 - "WebullRealPortfolio/WebullRealPortfolio.tsx"
-Cohesion: 0.13
-Nodes (28): dayjs, BotVersionArchiveDialog(), BotVersionArchiveDialogProps, PaperPortfolioCardsProps, PaperAccountState, CapitalLedgerModal(), CapitalLedgerModalProps, convertCapitalEntryAmount() (+20 more)
+### Community 2 - "botRemoteSync.ts"
+Cohesion: 0.24
+Nodes (18): dayjs, BotVersionArchiveDialog(), BotVersionArchiveDialogProps, PaperPortfolioCardsProps, BotConfig, PaperAccountState, PendingBuyOrder, BotRemoteSyncState (+10 more)
 
 ### Community 3 - "TradingNoteHeaderWidget.tsx"
 Cohesion: 0.16
@@ -140,7 +143,7 @@ Nodes (13): devDependencies, eslint, @eslint/js, eslint-plugin-react-hooks, esli
 
 ### Community 11 - "tradingBotEngine.ts"
 Cohesion: 0.12
-Nodes (27): 8. สูตรคำนวณค่าธรรมเนียมจริง Webull Thailand และกำไรสุทธิ, ตารางแบ่งไม้และระยะแนวรับ (`calculateDynamicTranches` + `getTrancheStepDropPercent`), buildDynamicTranchePrices(), calculateAffordableShares(), calculateAllowedBudget(), calculateDynamicTranches(), calculateNetTakeProfitPrice(), calculateWebullThailandFee() (+19 more)
+Nodes (29): 8. สูตรคำนวณค่าธรรมเนียมจริง Webull Thailand และกำไรสุทธิ, ตารางแบ่งไม้และระยะแนวรับ (`calculateDynamicTranches` + `getTrancheStepDropPercent`), buildDynamicTranchePrices(), calculateAffordableShares(), calculateAllowedBudget(), calculateDynamicTranches(), calculateEffectiveStopLossPercent(), calculateNetTakeProfitPrice() (+21 more)
 
 ### Community 12 - "compilerOptions"
 Cohesion: 0.18
@@ -183,20 +186,20 @@ Cohesion: 0.25
 Nodes (7): 1. ที่มาและบริบท (Context & Origin), 2. เหตุผลและความสำคัญ (Rationale), 3. ระเบียบปฏิบัติมาตรฐาน (Standard Procedure), 4. รายการตรวจสอบ (Checklist), Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ), ลำดับขั้นตอนการทำงาน (Workflow Sequence):, โครงสร้างเลขเวอร์ชัน 3 ตำแหน่ง (MAJOR.MINOR.PATCH):
 
 ### Community 31 - "TradingBot/TradingBot.tsx"
-Cohesion: 0.17
-Nodes (20): BotHeaderBar(), BotPositionsAndLogSection(), PaperPortfolioCards(), loadSavedBotConfig(), loadSavedBotLogs(), loadSavedPaperAccount(), loadSavedPendingBuyOrder(), persistPendingBuyOrder() (+12 more)
+Cohesion: 0.16
+Nodes (22): 5. กฎพิเศษ: หุ้นเพิ่งพุ่ง + สลับพอร์ต + ตั้งคำสั่งรอ + โหมดสำรอง 6 นาที, BotHeaderBar(), BotPositionsAndLogSection(), PaperAccountSettingsModal(), PaperPortfolioCards(), loadSavedBotConfig(), loadSavedBotLogs(), loadSavedPaperAccount() (+14 more)
 
 ### Community 32 - "TradingBot/types.ts"
-Cohesion: 0.18
-Nodes (16): 5. กฎพิเศษ: หุ้นเพิ่งพุ่ง + สลับพอร์ต + ตั้งคำสั่งรอ + โหมดสำรอง 6 นาที, BotConfigPanel(), BotConfigPanelProps, BotPositionsAndLogSectionProps, BotConfig, BotLogEntry, BotScanPeriod, BotStrategyMode (+8 more)
+Cohesion: 0.57
+Nodes (5): BotPositionsAndLogSectionProps, BotLogEntry, DEFAULT_BOT_CONFIG, PaperPosition, PaperTradeRecord
 
-### Community 33 - "StockPlanner/StockPlanner.tsx"
-Cohesion: 0.06
-Nodes (54): InfoTooltipLabel(), InfoTooltipLabelProps, Market(), MarketHeader(), MarketHeaderProps, MarketSparkline(), MarketSparklineProps, formatVolume() (+46 more)
+### Community 33 - "MarketTable.tsx"
+Cohesion: 0.19
+Nodes (16): Market(), MarketHeader(), MarketHeaderProps, MarketSparkline(), MarketSparklineProps, formatVolume(), MarketTable(), MarketTableProps (+8 more)
 
 ### Community 34 - "usMarketTime.ts"
-Cohesion: 0.32
-Nodes (12): getMarketHolidayForUsDate(), calculateActiveTradingMs(), getLiveUsMarketScanPeriod(), getUsMarket23hSessionStatus(), getUsMarketDetailedTimeBucket(), getUsMarketSeasonInfo(), getUsNyDateIso(), isUsDaylightSavingTime() (+4 more)
+Cohesion: 0.23
+Nodes (15): BotConfigPanel(), BotConfigPanelProps, BotScanPeriod, BotStrategyMode, getMarketHolidayForUsDate(), getLiveUsMarketScanPeriod(), getUsMarket23hSessionStatus(), getUsMarketDetailedTimeBucket() (+7 more)
 
 ### Community 35 - "vite.config.ts"
 Cohesion: 0.20
@@ -207,16 +210,16 @@ Cohesion: 0.45
 Nodes (8): WebullTokenBadge(), WebullTokenModal(), WebullTokenModalProps, createWebullToken(), fetchWebullTokenStatus(), refreshWebullToken(), verifyWebullToken(), WebullTokenInfo
 
 ### Community 37 - "SavedPlans/SavedPlans.tsx"
-Cohesion: 0.06
-Nodes (32): InvestmentPlan(), loadSavedConfig(), DailyGrowthTable(), GrowthPlanForm(), PortfolioBenchmarkCard(), SavedPlans(), EmptyPlansAlert(), PlanTableView() (+24 more)
+Cohesion: 0.07
+Nodes (27): SavedPlans(), EmptyPlansAlert(), PortfolioHeader(), SavedPlansModals(), SavedPlansModalsProps, TimelineFilter(), TimelineFilterProps, PlanToDelete (+19 more)
 
 ### Community 38 - "analyzePullbackFromBars"
 Cohesion: 0.40
 Nodes (6): 3. เกณฑ์คัดกรองหุ้นเข้าซื้อ (Entry Rules), ด่านที่ 1: เงื่อนไขพื้นฐานและความปลอดภัย (`evaluateCandidateEligibility`), ด่านที่ 2: กฎห้ามซื้อบนยอดดอย, กันความเสี่ยง Pre-T12 และย่อตัวทั้ง 2 จุด (`analyzePullbackFromBars` — เปิดเป็นค่าเริ่มต้น), ด่านที่ 3: เช็กรายวินาที — รอดิ่งลงต่อเนื่อง 15 วินาที (`evaluateContinuousDropSeconds` — เปิดเป็นค่าเริ่มต้น), analyzePullbackFromBars(), evaluateContinuousDropSeconds()
 
-### Community 39 - "TradingBotManual/TradingBotManual.tsx"
-Cohesion: 0.12
-Nodes (21): react-router-dom, auraPulse, BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY, breatheRest, floatActive, SidebarBotMascotCardProps, sparkRise (+13 more)
+### Community 39 - "AppRoutes.tsx"
+Cohesion: 0.15
+Nodes (11): react-router-dom, auraPulse, BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY, breatheRest, floatActive, SidebarBotMascotCardProps, sparkRise (+3 more)
 
 ### Community 40 - "_webullCore.js"
 Cohesion: 0.35
@@ -250,6 +253,18 @@ Nodes (5): fetchWebullNewsDirect(), handler(), normalizeSentiment(), parsePublis
 Cohesion: 0.47
 Nodes (5): fetchStockQuoteDirect(), formatMarketCap(), handler(), WebullQuoteApiResponse, WebullStockQuote
 
+### Community 48 - "stockPlannerSlice.ts"
+Cohesion: 0.08
+Nodes (36): InvestmentPlan(), loadSavedConfig(), DailyGrowthTable(), DailyGrowthTableProps, GrowthPlanForm(), GrowthPlanFormProps, PortfolioBenchmarkCard(), PortfolioBenchmarkCardProps (+28 more)
+
+### Community 49 - "StockPlanner/StockPlanner.tsx"
+Cohesion: 0.15
+Nodes (15): EmptyPlannerAlert(), StockPlanner(), isLocalhostRunnerHost(), parseMarketCapToNumber(), cleanupSharedEventSourceIfIdle(), ensureSharedEventSource(), isWebullMqttConnected(), lastSentScopeKeys (+7 more)
+
+### Community 50 - "stockApi.ts"
+Cohesion: 0.22
+Nodes (12): CompanyFinancials, FinancialMetricTrend, FinancialTrendStatus, fetchCompanyFinancials(), fetchCompanyProfile(), fetchCompleteStockDetail(), fetchPeRatio(), fetchStockSummary() (+4 more)
+
 ## Knowledge Gaps
 - **279 isolated node(s):** `WebullCredentials`, `WebullRequestOptions`, `RFC-3986`, `scopedDesiredSymbols`, `desiredSymbols` (+274 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 322 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
@@ -258,9 +273,9 @@ Nodes (5): fetchStockQuoteDirect(), formatMarketCap(), handler(), WebullQuoteApi
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `TradingBot/types.ts`, `StockPlanner/StockPlanner.tsx`, `WebullRealPortfolio/WebullRealPortfolio.tsx`, `TradingNoteHeaderWidget.tsx`, `WebullTokenModal.tsx`, `package.json`, `SavedPlans/SavedPlans.tsx`, `TradingBotManual/TradingBotManual.tsx`, `githubGistSync.ts`, `TradingBot/TradingBot.tsx`?**
+- **Why does `react` connect `react` to `TradingBot/types.ts`, `MarketTable.tsx`, `usMarketTime.ts`, `TradingNoteHeaderWidget.tsx`, `WebullTokenModal.tsx`, `package.json`, `SavedPlans/SavedPlans.tsx`, `AppRoutes.tsx`, `botRemoteSync.ts`, `githubGistSync.ts`, `stockPlannerSlice.ts`, `StockPlanner/StockPlanner.tsx`, `TradingBot/TradingBot.tsx`?**
   _High betweenness centrality (0.134) - this node is a cross-community bridge._
-- **Why does `@mui/material` connect `react` to `TradingBot/types.ts`, `StockPlanner/StockPlanner.tsx`, `WebullRealPortfolio/WebullRealPortfolio.tsx`, `TradingNoteHeaderWidget.tsx`, `WebullTokenModal.tsx`, `package.json`, `SavedPlans/SavedPlans.tsx`, `TradingBotManual/TradingBotManual.tsx`, `githubGistSync.ts`, `TradingBot/TradingBot.tsx`?**
+- **Why does `@mui/material` connect `react` to `TradingBot/types.ts`, `MarketTable.tsx`, `usMarketTime.ts`, `TradingNoteHeaderWidget.tsx`, `WebullTokenModal.tsx`, `package.json`, `SavedPlans/SavedPlans.tsx`, `AppRoutes.tsx`, `botRemoteSync.ts`, `githubGistSync.ts`, `stockPlannerSlice.ts`, `StockPlanner/StockPlanner.tsx`, `TradingBot/TradingBot.tsx`?**
   _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `package.json`?**
   _High betweenness centrality (0.069) - this node is a cross-community bridge._
@@ -269,6 +284,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `WebullCredentials`, `WebullRequestOptions`, `RFC-3986` to the rest of the system?**
   _279 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.05909224874742116 - nodes in this community are weakly interconnected._
-- **Should `WebullRealPortfolio/WebullRealPortfolio.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.13277310924369748 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05751122700275243 - nodes in this community are weakly interconnected._
+- **Should `dependencies` be split into smaller, more focused modules?**
+  _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._

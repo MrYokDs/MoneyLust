@@ -1,7 +1,7 @@
 {
   "0": "halts.ts",
   "1": "react",
-  "2": "WebullRealPortfolio/WebullRealPortfolio.tsx",
+  "2": "botRemoteSync.ts",
   "3": "TradingNoteHeaderWidget.tsx",
   "4": "dependencies",
   "5": "package.json",
@@ -32,13 +32,13 @@
   "30": "Autonomous Git Commit & Push Standard (การทำ Git Commit & Push อัตโนมัติหลังทำงานเสร็จ)",
   "31": "TradingBot/TradingBot.tsx",
   "32": "TradingBot/types.ts",
-  "33": "StockPlanner/StockPlanner.tsx",
+  "33": "MarketTable.tsx",
   "34": "usMarketTime.ts",
   "35": "vite.config.ts",
   "36": "WebullTokenModal.tsx",
   "37": "SavedPlans/SavedPlans.tsx",
   "38": "analyzePullbackFromBars",
-  "39": "TradingBotManual/TradingBotManual.tsx",
+  "39": "AppRoutes.tsx",
   "40": "_webullCore.js",
   "41": "webullClient.ts",
   "42": "marketHaltsService.ts",
@@ -46,5 +46,8 @@
   "44": "bars.ts",
   "45": "account.ts",
   "46": "news.ts",
-  "47": "quote.ts"
+  "47": "quote.ts",
+  "48": "stockPlannerSlice.ts",
+  "49": "StockPlanner/StockPlanner.tsx",
+  "50": "stockApi.ts"
 }

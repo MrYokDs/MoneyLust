@@ -7,6 +7,7 @@ import { DataBackupModal } from './DataBackupModal';
 import { TradingNoteHeaderWidget } from './TradingNoteHeaderWidget';
 import { WebullTokenBadge } from './WebullTokenBadge';
 import SidebarBotMascotCard from './SidebarBotMascotCard';
+import FloatingBotMascot from './FloatingBotMascot';
 import {
   Box,
   Drawer,
@@ -1263,6 +1264,7 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
         sx={{
           flexGrow: 1,
           p: { xs: 1.25, sm: 2.5, md: 4 },
+          pb: { xs: 2, sm: 3, md: 11 },
           width: { xs: '100%', md: `calc(100% - ${currentDrawerWidth}px)` },
           mt: { xs: '56px', sm: '64px' },
           minHeight: { xs: 'calc(100vh - 56px)', sm: 'calc(100vh - 64px)' },
@@ -1276,6 +1278,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
       >
         {children}
       </Box>
+
+      {/* มาสคอตน้อง LustBot แบบลอยมุมขวาล่างขนาดกะทัดรัด (Desktop เท่านั้น) */}
+      <FloatingBotMascot isMobile={isMobile} />
     </Box>
   );
 };

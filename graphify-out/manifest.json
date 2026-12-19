@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797675918.8746455,
-    "seen": 1797675940.180214,
-    "ast_hash": "15bb1dcdb966618fd15f57d2a251fa05",
+    "mtime": 1797676135.2271516,
+    "seen": 1797676167.4874904,
+    "ast_hash": "569d75b5a50e7ace42275c657e64ec02",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,9 +90,9 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797675573.398654,
-    "seen": 1797675697.49073,
-    "ast_hash": "6ffd33c382e1b47615512340f2b17584",
+    "mtime": 1797676135.2135253,
+    "seen": 1797676167.4875293,
+    "ast_hash": "53d10b4b5b099b425d3686b3a6e08fef",
     "semantic_hash": ""
   },
   "src/components/TradingNoteHeaderWidget.tsx": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "src/components/SidebarBotMascotCard.tsx": {
-    "mtime": 1797675918.8617852,
-    "seen": 1797675940.180232,
-    "ast_hash": "708458689bd097ff938963d3f22150ff",
+    "mtime": 1797676135.2015698,
+    "seen": 1797676167.487531,
+    "ast_hash": "d3f93b5339a07eb74a7714aeca22f9bd",
     "semantic_hash": ""
   },
   "public/bot-avatar-rest.jpg": {
@@ -1011,6 +1011,12 @@
     "mtime": 1797674360.3188064,
     "seen": 1797674445.6945274,
     "ast_hash": "7314d5d04d0321a36bf1b43fb3baa6f1",
+    "semantic_hash": ""
+  },
+  "src/components/FloatingBotMascot.tsx": {
+    "mtime": 1797676135.19027,
+    "seen": 1797676167.4875093,
+    "ast_hash": "0ca2bee9bc2dc64e369d77642533d447",
     "semantic_hash": ""
   }
 }
