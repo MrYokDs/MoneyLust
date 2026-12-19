@@ -7,6 +7,7 @@ import InvestmentPlan from '../pages/InvestmentPlan';
 import Market from '../pages/Market';
 import TradingBot from '../pages/TradingBot';
 import TradingBotManual from '../pages/TradingBotManual';
+import WebullRealPortfolio from '../pages/WebullRealPortfolio';
 import { PATHS } from './paths';
 
 /**
@@ -45,6 +46,9 @@ export const AppRoutes: React.FC = () => {
 
         {/* หน้าคู่มือการทำงานของบอทพร้อมเคสตัวอย่าง */}
         <Route path={PATHS.BOT_MANUAL} element={<TradingBotManual />} />
+
+        {/* หน้าพอร์ตจริง Webull Real (Read-Only เชื่อมข้อมูลบัญชีจริงจาก Webull Thailand OpenAPI) */}
+        <Route path={PATHS.WEBULL_REAL} element={<WebullRealPortfolio />} />
 
         {/* หน้ารายละเอียดพอร์ตและแผนการลงทุนที่บันทึกไว้ */}
         <Route path={PATHS.PORTFOLIO(':id')} element={<SavedPlans />} />

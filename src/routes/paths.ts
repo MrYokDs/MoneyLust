@@ -21,6 +21,9 @@ export const PATHS = {
   /** หน้าคู่มือการทำงานและเคสตัวอย่างของบอทเทรดจำลอง (เปิดในแท็บใหม่) */
   BOT_MANUAL: '/bot/manual',
 
+  /** หน้าพอร์ตจริง Webull Real (Read-Only เชื่อมข้อมูลบัญชีจริงจาก Webull Thailand OpenAPI) */
+  WEBULL_REAL: '/webull-real',
+
   /**
    * สร้าง Path สำหรับหน้ารายละเอียดพอร์ตการลงทุน
    * 

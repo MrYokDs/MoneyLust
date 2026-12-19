@@ -554,6 +554,64 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
 
           <Collapse in={portfoliosOpen && !sidebarCollapsed} timeout="auto" unmountOnExit>
             <List component="div" disablePadding sx={{ pl: 2 }}>
+              {/* พอร์ตจริง Webull Real (Read-Only API) */}
+              <ListItem disablePadding sx={{ display: 'block', mb: 0.5 }}>
+                <ListItemButton
+                  onClick={() => {
+                    navigate(PATHS.WEBULL_REAL);
+                    if (isMobile) setMobileOpen(false);
+                  }}
+                  sx={{
+                    minHeight: 40,
+                    px: 2,
+                    borderRadius: 3,
+                    transition: 'all 0.2s',
+                    ...(location.pathname === PATHS.WEBULL_REAL
+                      ? {
+                          backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                          color: theme.palette.mode === 'light' ? 'success.dark' : '#34d399',
+                          borderLeft: '3px solid #10b981',
+                        }
+                      : {
+                          color: 'text.secondary',
+                          '&:hover': {
+                            backgroundColor:
+                              theme.palette.mode === 'light'
+                                ? 'rgba(0, 0, 0, 0.04)'
+                                : 'rgba(255, 255, 255, 0.03)',
+                            color: 'text.primary',
+                          },
+                        }),
+                  }}
+                >
+                  <ListItemText
+                    primary="Webull Real"
+                    primaryTypographyProps={{
+                      fontSize: '0.86rem',
+                      fontWeight: location.pathname === PATHS.WEBULL_REAL ? 700 : 600,
+                      fontFamily: 'Prompt',
+                    }}
+                  />
+                  <Box
+                    component="span"
+                    sx={{
+                      px: 0.75,
+                      py: 0.15,
+                      borderRadius: '6px',
+                      fontSize: '0.6rem',
+                      fontFamily: 'monospace',
+                      fontWeight: 800,
+                      letterSpacing: '0.04em',
+                      color: '#10b981',
+                      backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                      border: '1px solid rgba(16, 185, 129, 0.35)',
+                    }}
+                  >
+                    LIVE
+                  </Box>
+                </ListItemButton>
+              </ListItem>
+
               {portfolios.map((portfolio) => {
                 const pPath = PATHS.PORTFOLIO(portfolio.id);
                 const isActive = location.pathname === pPath;

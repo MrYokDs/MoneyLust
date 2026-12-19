@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797672710.1889608,
-    "seen": 1797672737.9166625,
-    "ast_hash": "e5760827f9941188ae425c4314462ea9",
+    "mtime": 1797673707.9011395,
+    "seen": 1797673748.662624,
+    "ast_hash": "e880537d1d9a4e317aab7f2cb1bb4815",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,9 +90,9 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797664015.7810514,
-    "seen": 1797664204.740603,
-    "ast_hash": "a8ff42f63805c06c6fcef5dbfc2149a3",
+    "mtime": 1797673697.5247827,
+    "seen": 1797673748.6626415,
+    "ast_hash": "2e1ed066cdf73d14855fa498866d8822",
     "semantic_hash": ""
   },
   "src/components/TradingNoteHeaderWidget.tsx": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "src/routes/AppRoutes.tsx": {
-    "mtime": 1797671415.491082,
-    "seen": 1797671703.1168578,
-    "ast_hash": "2b739d7badf870e079b5e86885940688",
+    "mtime": 1797673697.474089,
+    "seen": 1797673748.662709,
+    "ast_hash": "0287ad471277f3450aa1948f6c58be00",
     "semantic_hash": ""
   },
   "src/routes/index.ts": {
@@ -354,9 +354,9 @@
     "semantic_hash": "e1bf1e92e21dfeb14bcc08f7bfbd9ef4"
   },
   "src/routes/paths.ts": {
-    "mtime": 1797660131.8764436,
-    "seen": 1797660174.435207,
-    "ast_hash": "75d7664ed3fd03a52c4f0cfd891a5018",
+    "mtime": 1797673697.4283755,
+    "seen": 1797673748.6627107,
+    "ast_hash": "4bc0575fb0415a267bc473e67f88c59c",
     "semantic_hash": ""
   },
   "src/store/index.ts": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1797672593.255551,
-    "seen": 1797672737.916757,
-    "ast_hash": "352df8df1e42ce60b6796808db25ef39",
+    "mtime": 1797673641.5051851,
+    "seen": 1797673748.6627498,
+    "ast_hash": "64f3fbcfeeb28b8fa1f8697d62e7c70d",
     "semantic_hash": ""
   },
   ".agents/rules/graphify.md": {
@@ -798,8 +798,8 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797672710.1320171,
-    "seen": 1797672737.9167285,
+    "mtime": 1797672771.3820124,
+    "seen": 1797673748.662697,
     "ast_hash": "acaf81093e7841a0f537e50bc0cacc08",
     "semantic_hash": ""
   },
@@ -975,6 +975,42 @@
     "mtime": 1797672204.4416904,
     "seen": 1797672375.3169098,
     "ast_hash": "1a91fc0e96ca72c948160fbfd01d0385",
+    "semantic_hash": ""
+  },
+  "api/webull/account.ts": {
+    "mtime": 1797673641.4632525,
+    "seen": 1797673748.662614,
+    "ast_hash": "357384fe5de56cb025aacbe6b2769ddb",
+    "semantic_hash": ""
+  },
+  "src/pages/WebullRealPortfolio.tsx": {
+    "mtime": 1797673682.6545935,
+    "seen": 1797673748.6627047,
+    "ast_hash": "d328489b41a9be3dbe2fa31d09c40869",
+    "semantic_hash": ""
+  },
+  "src/pages/WebullRealPortfolio/WebullRealPortfolio.tsx": {
+    "mtime": 1797673721.8715303,
+    "seen": 1797673748.662706,
+    "ast_hash": "e526e04066885aaf4743788079b6cdbd",
+    "semantic_hash": ""
+  },
+  "src/pages/WebullRealPortfolio/index.ts": {
+    "mtime": 1797673682.599949,
+    "seen": 1797673748.6627066,
+    "ast_hash": "80cac9a78fcf2188a2b748dd13c06948",
+    "semantic_hash": ""
+  },
+  "src/pages/WebullRealPortfolio/sections/CapitalLedgerModal.tsx": {
+    "mtime": 1797673682.5119722,
+    "seen": 1797673748.662707,
+    "ast_hash": "25b1943deda2f8835a7d439135566ff9",
+    "semantic_hash": ""
+  },
+  "src/pages/WebullRealPortfolio/types.ts": {
+    "mtime": 1797673682.1634355,
+    "seen": 1797673748.662708,
+    "ast_hash": "b8b00505a4ab6bf927035201d97142aa",
     "semantic_hash": ""
   }
 }

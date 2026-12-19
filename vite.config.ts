@@ -173,6 +173,33 @@ export default defineConfig(({ mode }) => {
               }
             }
 
+            if (url.pathname === '/api/webull/account') {
+              process.env.WEBULL_APP_KEY = env.WEBULL_APP_KEY || process.env.WEBULL_APP_KEY;
+              process.env.WEBULL_APP_SECRET = env.WEBULL_APP_SECRET || process.env.WEBULL_APP_SECRET;
+              process.env.WEBULL_API_HOST = env.WEBULL_API_HOST || process.env.WEBULL_API_HOST;
+              process.env.WEBULL_ACCESS_TOKEN = env.WEBULL_ACCESS_TOKEN || process.env.WEBULL_ACCESS_TOKEN;
+
+              (req as any).query = Object.fromEntries(url.searchParams);
+              (res as any).status = (code: number) => {
+                res.statusCode = code;
+                return res;
+              };
+              (res as any).json = (data: any) => {
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify(data));
+                return res;
+              };
+
+              try {
+                const { default: handler } = await import('./api/webull/account');
+                return await handler(req, res);
+              } catch (err: any) {
+                res.statusCode = 500;
+                res.setHeader('Content-Type', 'application/json');
+                return res.end(JSON.stringify({ success: false, message: err.message }));
+              }
+            }
+
             if (
               url.pathname === '/api/webull/stream' ||
               url.pathname === '/api/webull/stream/subscribe' ||
