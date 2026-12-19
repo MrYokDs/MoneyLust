@@ -97,3 +97,15 @@ Whenever the user uses phrases like **"คราวหลัง..."** หรื�
   - **ตำแหน่งที่ 2 (MINOR)**: เพิ่มฟีเจอร์ใหม่ หรือการต่อเติมฟังก์ชันการใช้งาน (Minor Feature / New Capabilities)
   - **ตำแหน่งที่ 3 (PATCH)**: แก้ไขบั๊ก, ปรับแต่ง UI เล็กน้อย, ปรับคำ หรือ Refactor ย่อย (Bug Fix / UI Polish / Maintenance)
 - **Pre-authorized Execution**: ได้รับอนุญาตจากผู้ใช้ล่วงหน้าให้อัปเดตเลขเวอร์ชันตามความเหมาะสมได้ทันทีโดยไม่ต้องขออนุญาต
+
+## 16. Mandatory Trading Bot Manual Sync Standard (การอัปเดตหน้าคู่มือบอทให้ตรงกับโค้ดทุกครั้ง)
+- **อัปเดตคู่มือบอทเสมอเมื่อมีการเปลี่ยนแปลงระบบบอท**: ทุกครั้งที่มีการแก้ไขกฎการเทรด, ค่าเริ่มต้น (`DEFAULT_BOT_CONFIG`), เงื่อนไขเข้า/ออกออเดอร์, ระบบแบ่งไม้, กฎป้องกันความเสี่ยง (Halt/Pre-T12/Cooldown), ระบบ API/MQTT/Rate Limit, กฎเครื่องหลัก/รีโมต หรือหัวข้องานวิจัยของบอท จะต้องตรวจสอบและอัปเดตหน้าคู่มือบอท (`/bot/manual` ใน `src/pages/TradingBotManual/`) รวมถึง `docs/TRADING_BOT_MANUAL.md` (หากเกี่ยวข้อง) ให้สอดคล้องกับโค้ดล่าสุด **100% ทุกครั้งในรอบงานเดียวกัน** โดยไม่ต้องรอให้ผู้ใช้เตือน
+- **Checklist ไฟล์ที่ต้องตรวจอัปเดต**:
+  - `src/pages/TradingBotManual/TradingBotManual.tsx`
+  - `src/pages/TradingBotManual/sections/ManualEntryAndRiskSection.tsx`
+  - `src/pages/TradingBotManual/sections/ManualExitAndSizingSection.tsx`
+  - `src/pages/TradingBotManual/sections/ManualSyncAndSpecSection.tsx`
+  - `src/pages/TradingBotManual/sections/BotApiUsageModal.tsx`
+  - `src/pages/TradingBotManual/sections/BotResearchRoadmapModal.tsx`
+- ดูมาตรฐานและรายละเอียดเพิ่มเติมได้ที่:
+  - [trading-bot-manual-sync SKILL.md](file:///f:/All_Works/Programming/React_Programming/MoneyLust/.agents/skills/trading-bot-manual-sync/SKILL.md)
