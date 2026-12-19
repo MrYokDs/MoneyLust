@@ -29,7 +29,9 @@ export default defineConfig(({ mode }) => {
               if (restartTimer) clearTimeout(restartTimer);
               restartTimer = setTimeout(() => {
                 server.ws.send({ type: 'full-reload' });
-                void server.restart();
+                setTimeout(() => {
+                  void server.restart();
+                }, 150);
               }, 400);
             }
           });

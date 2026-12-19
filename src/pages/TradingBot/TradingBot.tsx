@@ -378,6 +378,31 @@ export const TradingBot: React.FC = () => {
     })()
   );
 
+  // ซิงก์การอัปเกรดค่าเริ่มต้น (v1.49.2: รอบสแกน 1.5 วิ, % บวกขั้นต่ำ 20%) เข้า State ทันทีแม้ผ่าน HMR โดยไม่ต้องกด F5
+  useEffect(() => {
+    const applyFlag = 'moneylust_bot_v1492_sync_defaults_v1';
+    try {
+      if (localStorage.getItem(applyFlag)) return;
+      localStorage.setItem(applyFlag, '1');
+    } catch {
+      return;
+    }
+    setConfig((prev) => {
+      const next: BotConfig = {
+        ...prev,
+        scanIntervalSeconds: 1.5,
+        minChangePercent: 20,
+      };
+      configRef.current = next;
+      try {
+        localStorage.setItem(STORAGE_BOT_CONFIG_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
   // นับถอยหลังสถานะ Rate Limit Cooldown บนหน้าเว็บ
   useEffect(() => {
     rateLimitUntilRef.current = rateLimitUntilMs;
