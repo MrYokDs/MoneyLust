@@ -8,7 +8,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Stack, Tooltip, Typography, keyframes, useTheme } from '@mui/material';
+import { Box, Stack, Typography, keyframes, useTheme } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../routes/paths';
 import { APP_VERSION } from '../utils/version';
@@ -142,31 +142,26 @@ export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMo
             overflow: 'hidden',
           }}
         >
-          <Tooltip
-            title={isBotRunning ? 'LustBot กำลังเฝ้าตลาด — คลิกเพื่อไปหน้าบอท' : 'LustBot กำลังพักผ่อน — คลิกเพื่อไปเปิดบอท'}
-            arrow
-            placement="right"
+          <Box
+            onClick={() => navigate(PATHS.BOT)}
+            sx={{
+              position: 'relative',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              mx: 'auto',
+              width: dynamicSize + 12,
+              height: dynamicSize,
+              cursor: 'pointer',
+              userSelect: 'none',
+              transition: 'width 0.25s ease, height 0.25s ease',
+              '&:hover .lustbot-img': {
+                filter: isBotRunning
+                  ? 'brightness(1.08) saturate(1.12)'
+                  : 'brightness(1.02) saturate(1.02)',
+              },
+            }}
           >
-            <Box
-              onClick={() => navigate(PATHS.BOT)}
-              sx={{
-                position: 'relative',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                mx: 'auto',
-                width: dynamicSize + 12,
-                height: dynamicSize,
-                cursor: 'pointer',
-                userSelect: 'none',
-                transition: 'width 0.25s ease, height 0.25s ease',
-                '&:hover .lustbot-img': {
-                  filter: isBotRunning
-                    ? 'brightness(1.08) saturate(1.12)'
-                    : 'brightness(1.02) saturate(1.02)',
-                },
-              }}
-            >
               {/* ออร่าบรรยากาศด้านหลัง — ปรับขนาดตามอวาตาร์อัตโนมัติ */}
               <Box
                 sx={{
@@ -330,7 +325,6 @@ export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMo
               </>
             )}
           </Box>
-        </Tooltip>
         </Box>
       )}
 
