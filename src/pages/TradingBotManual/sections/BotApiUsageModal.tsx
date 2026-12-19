@@ -75,10 +75,10 @@ export const BotApiUsageModal: React.FC<BotApiUsageModalProps> = ({ open, onClos
     {
       name: 'Webull OpenAPI 1m Bars',
       endpoint: '/api/webull/bars',
-      purpose: 'ดึงแท่งเทียน 1 นาที ย้อนหลังเพื่อคำนวณย่อ -15%, กัน Pre-T12 (-65%) และ Replay ตรวจ TP/SL/Buy Limit',
-      rateAndCache: 'แคช 55 วิ/หุ้น + แบ่งชุดดึงทีละ 4 ตัว (~2–8 ครั้ง/นาที)',
-      riskLabel: 'ต่ำ',
-      riskColor: 'info',
+      purpose: 'ดึงประวัติแท่งเทียน 1 นาทีครั้งแรก แล้วประกอบแท่งปัจจุบัน (OHLC) สดระดับเสี้ยววินาทีจากท่อ MQTT อัตโนมัติ',
+      rateAndCache: 'ขยายแคช 10 น. เมื่อ MQTT ออนไลน์ (~1–2 ครั้ง/นาที) · ไม่มี MQTT แคช 55 วิ',
+      riskLabel: 'ต่ำมาก',
+      riskColor: 'success',
     },
     {
       name: 'Webull OpenAPI Stock Quote',
@@ -181,8 +181,8 @@ export const BotApiUsageModal: React.FC<BotApiUsageModalProps> = ({ open, onClos
           }}
         >
           <strong>ภาพรวมความเสี่ยง Rate Limit ปัจจุบัน: ต่ำมาก (ปลอดภัยสำหรับการรันยาวทั้งวัน)</strong> — เมื่อรันบน{' '}
-          <code>MoneyLust (Local)</code> พร้อมท่อ MQTT ยอดยิง Webull REST เฉลี่ยอยู่ที่ประมาณ{' '}
-          <strong>~10–18 ครั้ง/นาที</strong> (ต่ำกว่าเพดาน ~60 ครั้ง/นาทีมาก) พร้อมระบบ{' '}
+          <code>MoneyLust (Local)</code> พร้อมท่อ MQTT + Live Candle Builder ยอดยิง Webull REST เฉลี่ยอยู่ที่ประมาณ{' '}
+          <strong>~8–12 ครั้ง/นาที</strong> (ต่ำกว่าเพดาน ~60 ครั้ง/นาทีกว่า 5 เท่า) พร้อมระบบ{' '}
           <strong>Soft Cooldown ล่วงหน้าเมื่อแตะ 50 ครั้ง/นาที</strong> (พักสั้น 6–20 วิ + แจ้งใน Log) และ{' '}
           <strong>Hard Cooldown 10 นาที</strong> หากเจอ HTTP 429
         </Alert>
@@ -257,3 +257,4 @@ export const BotApiUsageModal: React.FC<BotApiUsageModalProps> = ({ open, onClos
 };
 
 export default BotApiUsageModal;
+

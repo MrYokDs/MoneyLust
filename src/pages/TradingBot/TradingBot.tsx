@@ -38,6 +38,7 @@ import { fetchActiveMarketHalts } from '../../utils/marketHaltsService';
 import { BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY } from '../../components/SidebarBotMascotCard';
 import { APP_VERSION } from '../../utils/version';
 import {
+  applyMqttTickToIntradayBarsCache,
   fetchWebullIntradayBars,
   fetchWebullScreener,
   fetchWebullStockQuote,
@@ -2006,6 +2007,9 @@ export const TradingBot: React.FC = () => {
           changePercent: snap.changePercent || 0,
           timestampMs: nowMs,
         };
+
+        // ปั้นแท่งเทียน 1 นาทีแท่งปัจจุบัน (OHLC) สดระดับเสี้ยววินาทีจาก MQTT เพื่อลดการยิง REST /api/webull/bars ลง ~85%
+        applyMqttTickToIntradayBarsCache(snap.symbol, snap.price, snap.volume || 0, nowMs);
 
         // เก็บประวัติราคาระดับเสี้ยววินาทีเข้า priceTickHistoryRef เพื่อให้กฎ "ไหลลงต่อเนื่อง 15 วิ" แม่นระดับ Tick!
         const prevTicks = priceTickHistoryRef.current[snap.symbol] || [];

@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797669558.9639597,
-    "seen": 1797669583.4848256,
-    "ast_hash": "8edb924132e34a348e8e456f17ab28e1",
+    "mtime": 1797669809.9683263,
+    "seen": 1797669832.2434478,
+    "ast_hash": "5c6788dcb694f0c6504e63d3c57b8009",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -486,8 +486,8 @@
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1797669558.9382446,
-    "seen": 1797669583.484934,
+    "mtime": 1797669614.4207497,
+    "seen": 1797669832.243541,
     "ast_hash": "67ad9ed5bf7541420a980213a2b0d52f",
     "semantic_hash": ""
   },
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBotManual/TradingBotManual.tsx": {
-    "mtime": 1797664538.4264836,
-    "seen": 1797666030.8754566,
-    "ast_hash": "a83ba8ccce5fea2ecdc18074110cbcf9",
+    "mtime": 1797669809.946574,
+    "seen": 1797669832.2435067,
+    "ast_hash": "2251c5822637dbdba7f96f391aece7b1",
     "semantic_hash": ""
   },
   "src/pages/TradingBotManual/index.ts": {
@@ -957,6 +957,12 @@
     "mtime": 1797668044.2878237,
     "seen": 1797668290.0713944,
     "ast_hash": "b29632a1359b1c55a1ce0ffb90b09333",
+    "semantic_hash": ""
+  },
+  "src/pages/TradingBotManual/sections/BotApiUsageModal.tsx": {
+    "mtime": 1797669779.0313277,
+    "seen": 1797669832.2435086,
+    "ast_hash": "b4f41faecf155346a683758c04b2f255",
     "semantic_hash": ""
   }
 }

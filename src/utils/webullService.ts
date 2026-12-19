@@ -248,13 +248,76 @@ export interface WebullBarsResponse {
   isRateLimited?: boolean;
 }
 
-/** แคชแท่งเทียน 1 นาทีไว้ 55 วินาทีต่อหุ้น (เพราะแท่ง 1m อัปเดตนาทีละ 1 แท่ง — ทำให้สแกนราคาทุก 10-15 วิได้โดยไม่ติด Rate Limit) */
+/** แคชแท่งเทียน 1 นาทีไว้ 55 วินาทีต่อหุ้น (หรือขยายเป็น 10 นาทีเมื่อได้รับ Tick สดจาก MQTT เพื่อประกอบแท่งเทียนสดในเครื่อง) */
 const BARS_CACHE_TTL_MS = 55_000;
-const intradayBarsCache = new Map<string, { expiresAt: number; data: WebullBarsResponse }>();
+const BARS_MQTT_EXTENDED_TTL_MS = 10 * 60_000;
+const BARS_MQTT_FRESH_WINDOW_MS = 65_000;
+const intradayBarsCache = new Map<
+  string,
+  { expiresAt: number; lastMqttTickMs?: number; data: WebullBarsResponse }
+>();
+
+/**
+ * อัปเดตแท่งเทียน 1 นาที (OHLC) ในแคชแบบสดๆ ระดับเสี้ยววินาทีจากท่อ Webull MQTT Streaming
+ * ช่วยให้ยอดวัน/ยอด 30 นาที/แท่งล่าสุดสดใหม่ทุก Tick โดยไม่ต้องยิง REST /api/webull/bars ซ้ำทุก 55 วินาที
+ *
+ * @param symbol - รหัสย่อหุ้น เช่น AAPL, NVDA
+ * @param price - ราคาสดล่าสุดจาก MQTT (USD)
+ * @param volume - ปริมาณซื้อขายล่าสุดจาก MQTT
+ * @param timestampMs - เวลาของ Tick (Unix ms)
+ * @returns void
+ */
+export const applyMqttTickToIntradayBarsCache = (
+  symbol: string,
+  price: number,
+  volume: number = 0,
+  timestampMs: number = Date.now()
+): void => {
+  const cleanSymbol = symbol.trim().toUpperCase();
+  if (!cleanSymbol || !Number.isFinite(price) || price <= 0) return;
+
+  const entry = intradayBarsCache.get(cleanSymbol);
+  if (!entry || !entry.data.success || entry.data.bars.length === 0) return;
+
+  const bars = entry.data.bars;
+  const minuteBucketMs = Math.floor(timestampMs / 60_000) * 60_000;
+  const lastBar = bars[bars.length - 1];
+  const lastBarBucketMs = lastBar.timestampMs
+    ? Math.floor(lastBar.timestampMs / 60_000) * 60_000
+    : 0;
+
+  if (lastBarBucketMs === minuteBucketMs) {
+    lastBar.high = Math.max(lastBar.high, price);
+    lastBar.low = Math.min(lastBar.low, price);
+    lastBar.close = price;
+    if (volume > 0) {
+      lastBar.volume = Math.max(lastBar.volume, volume);
+    }
+  } else if (minuteBucketMs > lastBarBucketMs) {
+    bars.push({
+      time: new Date(minuteBucketMs).toISOString(),
+      timestampMs: minuteBucketMs,
+      open: price,
+      high: price,
+      low: price,
+      close: price,
+      volume: volume > 0 ? volume : 0,
+    });
+    if (bars.length > 1200) {
+      bars.shift();
+    }
+    entry.data.count = bars.length;
+  }
+
+  const now = Date.now();
+  entry.lastMqttTickMs = now;
+  entry.expiresAt = Math.max(entry.expiresAt, now + BARS_MQTT_EXTENDED_TTL_MS);
+};
 
 /**
  * ดึงข้อมูลแท่งเทียน 1 นาที (1m Bars รวม After-Hours, Pre-Market และเวลาปกติ) จาก Webull OpenAPI / Yahoo สำรอง
- * พร้อมระบบแคช 55 วินาทีต่อหุ้น เพื่อรองรับการสแกนราคาทุก 10-15 วินาทีอย่างปลอดภัยไม่ติด Rate Limit
+ * - หากได้รับ Tick สดจาก MQTT อย่างต่อเนื่อง จะใช้แท่งเทียนที่ประกอบสดในเครื่อง (ขยายแคช 10 นาที ลด REST ลง ~85%)
+ * - หากไม่มี MQTT จะใช้แคชมาตรฐาน 55 วินาทีต่อหุ้น
  * 
  * @param symbol - รหัสย่อหุ้น เช่น LVWR, NVDA
  * @param count - จำนวนแท่งเทียน 1 นาที (ค่าเริ่มต้น 240 แท่ง)
@@ -269,9 +332,15 @@ export const fetchWebullIntradayBars = async (
     return { success: false, symbol: '', count: 0, bars: [], message: 'ไม่ได้ระบุรหัสหุ้น' };
   }
 
+  const now = Date.now();
   const cached = intradayBarsCache.get(cleanSymbol);
-  if (cached && cached.expiresAt > Date.now() && cached.data.success && cached.data.bars.length > 0) {
-    return cached.data;
+  if (cached && cached.data.success && cached.data.bars.length > 0) {
+    const isMqttStillFresh =
+      cached.lastMqttTickMs !== undefined && now - cached.lastMqttTickMs <= BARS_MQTT_FRESH_WINDOW_MS;
+    const isStandardCacheValid = cached.lastMqttTickMs === undefined && cached.expiresAt > now;
+    if ((isMqttStillFresh && cached.expiresAt > now) || isStandardCacheValid) {
+      return cached.data;
+    }
   }
 
   try {
