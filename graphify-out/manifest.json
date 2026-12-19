@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797663866.475921,
-    "seen": 1797663967.4764836,
-    "ast_hash": "725e14af6d9042183f7a6e1727918338",
+    "mtime": 1797664169.6672652,
+    "seen": 1797664204.7405846,
+    "ast_hash": "92f1833136aa9b90ecd18c0c5fa4aaba",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,8 +90,8 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797663938.6297758,
-    "seen": 1797663967.4765034,
+    "mtime": 1797664015.7810514,
+    "seen": 1797664204.740603,
     "ast_hash": "a8ff42f63805c06c6fcef5dbfc2149a3",
     "semantic_hash": ""
   },
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "src/components/SidebarBotMascotCard.tsx": {
-    "mtime": 1797663866.3477707,
-    "seen": 1797663967.4765048,
-    "ast_hash": "fc2057163a00c0b25c03624e5744ee4a",
+    "mtime": 1797664161.663998,
+    "seen": 1797664204.7406044,
+    "ast_hash": "a668e00822a84e53c743c0a14b7ac652",
     "semantic_hash": ""
   },
   "public/bot-avatar-rest.jpg": {

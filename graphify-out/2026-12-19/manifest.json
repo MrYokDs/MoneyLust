@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797663567.9403267,
-    "seen": 1797663604.1989727,
-    "ast_hash": "64c7a264e6bd9a8a6c7c50f8040803a3",
+    "mtime": 1797663866.475921,
+    "seen": 1797663967.4764836,
+    "ast_hash": "725e14af6d9042183f7a6e1727918338",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,9 +90,9 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797506023.6932058,
-    "seen": 1797506221.1098177,
-    "ast_hash": "5eefc56d3bf25dfd4a523b6d8b71eedc",
+    "mtime": 1797663938.6297758,
+    "seen": 1797663967.4765034,
+    "ast_hash": "a8ff42f63805c06c6fcef5dbfc2149a3",
     "semantic_hash": ""
   },
   "src/components/TradingNoteHeaderWidget.tsx": {
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797663424.7196631,
-    "seen": 1797663604.199033,
-    "ast_hash": "79e04687e5f285a013155ea9cfc6f159",
+    "mtime": 1797663866.4311292,
+    "seen": 1797663967.4765666,
+    "ast_hash": "404302ea96be7e38e758cbff0a7c22a3",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBotManual/TradingBotManual.tsx": {
-    "mtime": 1797663567.8840349,
-    "seen": 1797663604.1990283,
+    "mtime": 1797663624.3482208,
+    "seen": 1797663967.4765606,
     "ast_hash": "0138a7d9228b0648a7f60d9380a404b1",
     "semantic_hash": ""
   },
@@ -936,9 +936,21 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBotManual/sections/BotResearchRoadmapModal.tsx": {
-    "mtime": 1797663567.8338778,
-    "seen": 1797663604.19903,
-    "ast_hash": "bda548e60bdbea4f987d8a6520797768",
+    "mtime": 1797663624.3974688,
+    "seen": 1797663967.4765627,
+    "ast_hash": "8fc8a59f6e6fb4f36efe405b5421338f",
+    "semantic_hash": ""
+  },
+  "src/components/SidebarBotMascotCard.tsx": {
+    "mtime": 1797663866.3477707,
+    "seen": 1797663967.4765048,
+    "ast_hash": "fc2057163a00c0b25c03624e5744ee4a",
+    "semantic_hash": ""
+  },
+  "public/bot-avatar-rest.jpg": {
+    "mtime": 1797663828.857372,
+    "seen": 1797663967.476626,
+    "ast_hash": "a571b6e3a1d689ecfddd50cebbdd2880",
     "semantic_hash": ""
   }
 }

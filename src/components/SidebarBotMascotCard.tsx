@@ -1,13 +1,14 @@
 /**
  * Component: SidebarBotMascotCard
- * การ์ดส่วนท้าย Sidebar แสดงน้องมาสคอต LustBot พร้อมแอนิเมชันตามสถานะการทำงานจริงของบอท
- * - เปิดบอท (Active): น้องลอยตัวพร้อมออร่าสีเขียวมรกต + ประกายแสง + ป้าย "กำลังเฝ้าตลาด..."
- * - ปิดบอท (Resting): น้องนั่ง/นอนพักผ่อนพร้อมฟองตัวอักษร Zzz ลอยเบาๆ + ป้าย "กำลังพักผ่อน"
- * - แสดงเฉพาะบนหน้าจอคอมพิวเตอร์ (!isMobile) เพื่อคงความลื่นไหลและประหยัดแบนด์วิดท์บนมือถือ
+ * ส่วนท้าย Sidebar แสดงน้องมาสคอต LustBot แบบกลมกลืนไร้ขอบเข้ากับพื้นหลัง Sidebar
+ * พร้อมแอนิเมชันสื่ออารมณ์ตามสถานะจริงของบอทโดยไม่ต้องใช้ข้อความบอกสถานะ:
+ * - เปิดบอท (Active): น้องลอยตัว (Levitation) + ออร่ามรกตเรืองแสง + ประกายแสงลอยขึ้นรอบตัว
+ * - ปิดบอท (Resting): น้องนั่งพักผ่อนหายใจเบาๆ + ตัวอักษร z / Z ลอยขึ้นช้าๆ
+ * - แสดงมาสคอตเฉพาะหน้าจอ Desktop (!isMobile) เพื่อคงความลื่นไหลบนมือถือ
  */
 
 import React, { useEffect, useState } from 'react';
-import { Box, Chip, Stack, Tooltip, Typography, keyframes, useTheme } from '@mui/material';
+import { Box, Stack, Tooltip, Typography, keyframes, useTheme } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../routes/paths';
 import { APP_VERSION } from '../utils/version';
@@ -17,28 +18,29 @@ export const BOT_STATUS_EVENT = 'moneylust-bot-status-changed';
 
 const floatActive = keyframes`
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-7px); }
 `;
 
 const breatheRest = keyframes`
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.025); }
+  0%, 100% { transform: scale(1) translateY(0px); }
+  50% { transform: scale(1.022) translateY(-1.5px); }
 `;
 
-const glowPulse = keyframes`
-  0%, 100% { opacity: 0.45; transform: scale(0.98); }
-  50% { opacity: 0.9; transform: scale(1.04); }
+const auraPulse = keyframes`
+  0%, 100% { opacity: 0.42; transform: scale(0.94); }
+  50% { opacity: 0.85; transform: scale(1.06); }
 `;
 
 const zzzFloat = keyframes`
-  0% { opacity: 0; transform: translate(0px, 4px) scale(0.75); }
-  35% { opacity: 0.95; }
-  100% { opacity: 0; transform: translate(8px, -16px) scale(1.1); }
+  0% { opacity: 0; transform: translate(0px, 6px) scale(0.7); }
+  30% { opacity: 0.88; }
+  100% { opacity: 0; transform: translate(11px, -22px) scale(1.12); }
 `;
 
-const dotPulse = keyframes`
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.85); }
+const sparkRise = keyframes`
+  0% { opacity: 0; transform: translateY(8px) scale(0.5); }
+  40% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-20px) scale(1.1); }
 `;
 
 interface SidebarBotMascotCardProps {
@@ -47,16 +49,15 @@ interface SidebarBotMascotCardProps {
 }
 
 /**
- * การ์ดส่วนท้าย Sidebar รวมมาสคอต LustBot (เฉพาะ Desktop) และป้ายเวอร์ชัน MoneyLust
- * 
+ * ส่วนท้าย Sidebar รวมมาสคอต LustBot แบบไร้ขอบกลมกลืนพื้นหลัง (เฉพาะ Desktop) และแถบเวอร์ชัน MoneyLust
+ *
  * @param props - สถานะหน้าจอมือถือ
- * @returns JSX Element การ์ดส่วนท้าย Sidebar
+ * @returns JSX Element ส่วนท้าย Sidebar
  */
 export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMobile }) => {
   const theme = useTheme();
   const navigate = useNavigate();
   const isLight = theme.palette.mode === 'light';
-  const borderColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)';
 
   const [isBotRunning, setIsBotRunning] = useState<boolean>(() => {
     try {
@@ -87,221 +88,270 @@ export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMo
   }, []);
 
   return (
-    <Box sx={{ px: 2, pb: 2, pt: 1 }}>
-      <Box
-        sx={{
-          p: isMobile ? 1.5 : 1.75,
-          borderRadius: '16px',
-          position: 'relative',
-          overflow: 'hidden',
-          background: isLight
-            ? 'linear-gradient(160deg, rgba(16,185,129,0.06) 0%, rgba(15,23,42,0.02) 100%)'
-            : isBotRunning
-              ? 'linear-gradient(160deg, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.55) 60%, rgba(56,189,248,0.08) 100%)'
-              : 'linear-gradient(160deg, rgba(30,41,59,0.45) 0%, rgba(15,23,42,0.65) 100%)',
-          border: `1px solid ${isBotRunning && !isMobile ? 'rgba(16, 185, 129, 0.32)' : borderColor}`,
-          transition: 'border-color 0.25s ease, background 0.25s ease',
-        }}
-      >
-        {/* แสดงมาสคอต LustBot + แอนิเมชันเฉพาะบนคอมพิวเตอร์ (!isMobile) */}
-        {!isMobile && (
-          <Tooltip
-            title={isBotRunning ? 'LustBot กำลังเฝ้าตลาดให้คุณ — คลิกไปหน้าบอท' : 'LustBot กำลังพักผ่อน — คลิกเพื่อไปเปิดบอท'}
-            arrow
-            placement="right"
-          >
-            <Stack
-              alignItems="center"
-              onClick={() => navigate(PATHS.BOT)}
-              sx={{ cursor: 'pointer', mb: 1.5, position: 'relative' }}
-            >
-              {/* กรอบรูปน้องบอท + ออร่าเรืองแสง */}
-              <Box sx={{ position: 'relative', width: 96, height: 96, mb: 1 }}>
-                {/* วงแหวนออร่าด้านหลังตอนกำลังทำงาน */}
-                {isBotRunning && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      inset: -4,
-                      borderRadius: '24px',
-                      background: 'radial-gradient(circle, rgba(16,185,129,0.45) 0%, rgba(56,189,248,0.18) 55%, transparent 75%)',
-                      filter: 'blur(6px)',
-                      animation: `${glowPulse} 2.4s ease-in-out infinite`,
-                      willChange: 'transform, opacity',
-                      pointerEvents: 'none',
-                    }}
-                  />
-                )}
-
-                {/* ตัวรูปน้อง LustBot */}
-                <Box
-                  sx={{
-                    position: 'relative',
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: '22px',
-                    p: '2.5px',
-                    background: isBotRunning
-                      ? 'linear-gradient(135deg, #10b981 0%, #38bdf8 55%, #f59e0b 100%)'
-                      : isLight
-                        ? 'linear-gradient(135deg, rgba(100,116,139,0.35), rgba(148,163,184,0.2))'
-                        : 'linear-gradient(135deg, rgba(148,163,184,0.3), rgba(56,189,248,0.15))',
-                    animation: isBotRunning
-                      ? `${floatActive} 2.8s ease-in-out infinite`
-                      : `${breatheRest} 4.2s ease-in-out infinite`,
-                    willChange: 'transform',
-                    boxShadow: isBotRunning
-                      ? '0 8px 22px rgba(16, 185, 129, 0.28)'
-                      : '0 6px 16px rgba(0, 0, 0, 0.25)',
-                  }}
-                >
-                  <Box
-                    component="img"
-                    src={isBotRunning ? '/bot-avatar.jpg' : '/bot-avatar-rest.jpg'}
-                    alt={isBotRunning ? 'LustBot Active' : 'LustBot Resting'}
-                    loading="lazy"
-                    sx={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      borderRadius: '19.5px',
-                      display: 'block',
-                      filter: isBotRunning ? 'none' : 'brightness(0.92) saturate(0.9)',
-                      transition: 'filter 0.3s ease',
-                    }}
-                  />
-                </Box>
-
-                {/* ฟองตัวอักษร Zzz ลอยขึ้นเบาๆ ตอนน้องพักผ่อน */}
-                {!isBotRunning && (
-                  <>
-                    <Typography
-                      component="span"
-                      sx={{
-                        position: 'absolute',
-                        top: 2,
-                        right: -4,
-                        fontSize: '0.72rem',
-                        fontWeight: 800,
-                        fontFamily: 'Prompt',
-                        color: '#38bdf8',
-                        animation: `${zzzFloat} 2.6s ease-out infinite`,
-                        pointerEvents: 'none',
-                      }}
-                    >
-                      z
-                    </Typography>
-                    <Typography
-                      component="span"
-                      sx={{
-                        position: 'absolute',
-                        top: -6,
-                        right: 4,
-                        fontSize: '0.86rem',
-                        fontWeight: 800,
-                        fontFamily: 'Prompt',
-                        color: '#10b981',
-                        animation: `${zzzFloat} 2.6s ease-out 1.1s infinite`,
-                        opacity: 0,
-                        pointerEvents: 'none',
-                      }}
-                    >
-                      Z
-                    </Typography>
-                  </>
-                )}
-              </Box>
-
-              {/* ป้ายสถานะสดของน้องบอท */}
-              <Stack
-                direction="row"
-                alignItems="center"
-                spacing={0.65}
-                sx={{
-                  px: 1.15,
-                  py: 0.3,
-                  borderRadius: '999px',
-                  backgroundColor: isBotRunning
-                    ? 'rgba(16, 185, 129, 0.16)'
-                    : isLight
-                      ? 'rgba(100, 116, 139, 0.1)'
-                      : 'rgba(148, 163, 184, 0.12)',
-                  border: `1px solid ${isBotRunning ? 'rgba(16, 185, 129, 0.4)' : borderColor}`,
-                }}
-              >
-                <Box
-                  sx={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    bgcolor: isBotRunning ? '#10b981' : '#94a3b8',
-                    boxShadow: isBotRunning ? '0 0 8px #10b981' : 'none',
-                    animation: isBotRunning ? `${dotPulse} 1.4s ease-in-out infinite` : 'none',
-                  }}
-                />
-                <Typography
-                  variant="caption"
-                  fontFamily="Prompt"
-                  sx={{
-                    fontSize: '0.67rem',
-                    fontWeight: 700,
-                    color: isBotRunning ? '#10b981' : 'text.secondary',
-                    lineHeight: 1.1,
-                  }}
-                >
-                  {isBotRunning ? 'LustBot เฝ้าตลาดอยู่' : 'LustBot กำลังพักผ่อน'}
-                </Typography>
-              </Stack>
-            </Stack>
-          </Tooltip>
-        )}
-
-        {/* แถบชื่อแอป & เลขเวอร์ชันดีไซน์ใหม่ */}
-        <Box
-          sx={{
-            pt: isMobile ? 0 : 1.1,
-            borderTop: isMobile ? 'none' : `1px solid ${borderColor}`,
-          }}
+    <Box sx={{ px: 2, pb: 2, pt: isMobile ? 1 : 0.5 }}>
+      {/* มาสคอต LustBot แบบกลมกลืนไร้กรอบ — แสดงเฉพาะ Desktop (!isMobile) */}
+      {!isMobile && (
+        <Tooltip
+          title={isBotRunning ? 'LustBot กำลังเฝ้าตลาด — คลิกเพื่อไปหน้าบอท' : 'LustBot กำลังพักผ่อน — คลิกเพื่อไปเปิดบอท'}
+          arrow
+          placement="right"
         >
-          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={0.75} mb={0.35}>
-            <Typography
-              variant="caption"
-              fontWeight={700}
-              fontFamily="Prompt"
+          <Box
+            onClick={() => navigate(PATHS.BOT)}
+            sx={{
+              position: 'relative',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              mx: 'auto',
+              width: 148,
+              height: 132,
+              mb: 0.5,
+              cursor: 'pointer',
+              userSelect: 'none',
+              '&:hover .lustbot-img': {
+                filter: isBotRunning
+                  ? 'brightness(1.08) saturate(1.12)'
+                  : 'brightness(1.02) saturate(1.02)',
+              },
+            }}
+          >
+            {/* ออร่าบรรยากาศด้านหลัง — กลมกลืนเป็นแสงฟุ้งไปกับพื้นหลัง */}
+            <Box
               sx={{
-                fontSize: '0.78rem',
-                background: 'linear-gradient(90deg, #10b981 0%, #38bdf8 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              MoneyLust
-            </Typography>
-            <Chip
-              size="small"
-              label={`v${APP_VERSION}`}
-              sx={{
-                height: 19,
-                fontSize: '0.64rem',
-                fontFamily: 'monospace',
-                fontWeight: 700,
-                bgcolor: isLight ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.16)',
-                color: '#10b981',
-                border: '1px solid rgba(16, 185, 129, 0.3)',
-                '& .MuiChip-label': { px: 0.75 },
+                position: 'absolute',
+                width: 122,
+                height: 122,
+                borderRadius: '50%',
+                background: isBotRunning
+                  ? 'radial-gradient(circle, rgba(16,185,129,0.34) 0%, rgba(56,189,248,0.14) 48%, transparent 72%)'
+                  : 'radial-gradient(circle, rgba(56,189,248,0.12) 0%, rgba(16,185,129,0.05) 52%, transparent 74%)',
+                filter: 'blur(12px)',
+                animation: isBotRunning ? `${auraPulse} 2.6s ease-in-out infinite` : 'none',
+                willChange: 'transform, opacity',
+                pointerEvents: 'none',
               }}
             />
-          </Stack>
+
+            {/* รูปน้อง LustBot ใช้ Radial Mask เบลอขอบให้ละลายกลมกลืนกับพื้นหลัง Sidebar */}
+            <Box
+              sx={{
+                position: 'relative',
+                width: 136,
+                height: 136,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                animation: isBotRunning
+                  ? `${floatActive} 2.8s ease-in-out infinite`
+                  : `${breatheRest} 4.4s ease-in-out infinite`,
+                willChange: 'transform',
+              }}
+            >
+              <Box
+                component="img"
+                className="lustbot-img"
+                src={isBotRunning ? '/bot-avatar.jpg' : '/bot-avatar-rest.jpg'}
+                alt={isBotRunning ? 'LustBot Active' : 'LustBot Resting'}
+                loading="lazy"
+                sx={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  borderRadius: '50%',
+                  display: 'block',
+                  maskImage: 'radial-gradient(circle at 50% 48%, rgba(0,0,0,1) 46%, rgba(0,0,0,0.82) 58%, rgba(0,0,0,0) 73%)',
+                  WebkitMaskImage:
+                    'radial-gradient(circle at 50% 48%, rgba(0,0,0,1) 46%, rgba(0,0,0,0.82) 58%, rgba(0,0,0,0) 73%)',
+                  filter: isBotRunning
+                    ? 'brightness(1.02) saturate(1.08)'
+                    : 'brightness(0.9) saturate(0.88)',
+                  transition: 'filter 0.3s ease',
+                }}
+              />
+            </Box>
+
+            {/* แอนิเมชันประกายพลังงานลอยขึ้นรอบตัวตอนกำลังทำงาน */}
+            {isBotRunning && (
+              <>
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    left: 22,
+                    bottom: 34,
+                    width: 5,
+                    height: 5,
+                    borderRadius: '50%',
+                    bgcolor: '#34d399',
+                    boxShadow: '0 0 8px #10b981',
+                    animation: `${sparkRise} 2.2s ease-out infinite`,
+                    pointerEvents: 'none',
+                  }}
+                />
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    right: 24,
+                    bottom: 42,
+                    width: 4,
+                    height: 4,
+                    borderRadius: '50%',
+                    bgcolor: '#38bdf8',
+                    boxShadow: '0 0 8px #38bdf8',
+                    animation: `${sparkRise} 2.5s ease-out 0.8s infinite`,
+                    opacity: 0,
+                    pointerEvents: 'none',
+                  }}
+                />
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    right: 34,
+                    top: 32,
+                    width: 3.5,
+                    height: 3.5,
+                    borderRadius: '50%',
+                    bgcolor: '#fbbf24',
+                    boxShadow: '0 0 7px #f59e0b',
+                    animation: `${sparkRise} 2.8s ease-out 1.4s infinite`,
+                    opacity: 0,
+                    pointerEvents: 'none',
+                  }}
+                />
+              </>
+            )}
+
+            {/* แอนิเมชัน Zzz ลอยขึ้นเบาๆ สื่อว่าน้องกำลังพักผ่อน (ไม่ใช้ข้อความป้าย) */}
+            {!isBotRunning && (
+              <>
+                <Typography
+                  component="span"
+                  sx={{
+                    position: 'absolute',
+                    top: 22,
+                    right: 24,
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    fontFamily: 'Prompt',
+                    color: 'rgba(148, 163, 184, 0.85)',
+                    animation: `${zzzFloat} 3.2s ease-out infinite`,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  z
+                </Typography>
+                <Typography
+                  component="span"
+                  sx={{
+                    position: 'absolute',
+                    top: 14,
+                    right: 16,
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    fontFamily: 'Prompt',
+                    color: 'rgba(56, 189, 248, 0.78)',
+                    animation: `${zzzFloat} 3.2s ease-out 1.05s infinite`,
+                    opacity: 0,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  z
+                </Typography>
+                <Typography
+                  component="span"
+                  sx={{
+                    position: 'absolute',
+                    top: 6,
+                    right: 10,
+                    fontSize: '0.96rem',
+                    fontWeight: 800,
+                    fontFamily: 'Prompt',
+                    color: 'rgba(16, 185, 129, 0.75)',
+                    animation: `${zzzFloat} 3.2s ease-out 2.1s infinite`,
+                    opacity: 0,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  Z
+                </Typography>
+              </>
+            )}
+          </Box>
+        </Tooltip>
+      )}
+
+      {/* เส้นคั่นบางเฉียบแบบจางหัวท้ายให้กลมกลืนกับพื้นหลัง */}
+      <Box
+        sx={{
+          height: '1px',
+          mb: 1.25,
+          background: isLight
+            ? 'linear-gradient(90deg, transparent 0%, rgba(15,23,42,0.1) 50%, transparent 100%)'
+            : 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.09) 50%, transparent 100%)',
+        }}
+      />
+
+      {/* แถบชื่อแอป & เวอร์ชันดีไซน์มินิมอลไร้กรอบ */}
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={1}
+        sx={{ px: 0.5 }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            variant="caption"
+            fontWeight={700}
+            fontFamily="Prompt"
+            sx={{
+              display: 'block',
+              fontSize: '0.78rem',
+              lineHeight: 1.2,
+              background: 'linear-gradient(90deg, #10b981 0%, #38bdf8 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
+            MoneyLust
+          </Typography>
           <Typography
             variant="caption"
             color="text.secondary"
             fontFamily="Prompt"
-            sx={{ display: 'block', fontSize: '0.68rem', opacity: 0.85 }}
+            sx={{
+              display: 'block',
+              fontSize: '0.66rem',
+              opacity: 0.65,
+              mt: 0.2,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
           >
             ระบบแบ่งไม้ซื้อถัวเฉลี่ยหุ้น
           </Typography>
         </Box>
-      </Box>
+
+        <Typography
+          component="span"
+          sx={{
+            px: 0.85,
+            py: 0.25,
+            borderRadius: '8px',
+            fontSize: '0.64rem',
+            fontFamily: 'monospace',
+            fontWeight: 700,
+            letterSpacing: '0.02em',
+            color: isBotRunning && !isMobile ? '#34d399' : '#10b981',
+            backgroundColor: isLight ? 'rgba(16, 185, 129, 0.08)' : 'rgba(16, 185, 129, 0.1)',
+            border: `1px solid ${isLight ? 'rgba(16, 185, 129, 0.2)' : 'rgba(16, 185, 129, 0.22)'}`,
+            flexShrink: 0,
+          }}
+        >
+          v{APP_VERSION}
+        </Typography>
+      </Stack>
     </Box>
   );
 };

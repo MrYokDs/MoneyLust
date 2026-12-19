@@ -1,7 +1,7 @@
 # Graph Report - MoneyLust  (2026-12-19)
 
 ## Corpus Check
-- 141 files · ~227,456 words
+- 141 files · ~227,502 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: .example 1, (none) 1, .ico 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5ae6909c`
+- Built from commit: `f89cfc36`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -195,7 +195,7 @@ Nodes (6): EmptyPlannerAlert(), StockPlanner(), fetchLiveExchangeRate(), getCach
 
 ### Community 36 - "SidebarBotMascotCard.tsx"
 Cohesion: 0.20
-Nodes (9): react-router-dom, BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY, breatheRest, dotPulse, floatActive, glowPulse, SidebarBotMascotCardProps (+1 more)
+Nodes (9): react-router-dom, auraPulse, BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY, breatheRest, floatActive, SidebarBotMascotCardProps, sparkRise (+1 more)
 
 ### Community 37 - "WebullTokenModal.tsx"
 Cohesion: 0.45
