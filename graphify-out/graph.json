@@ -11393,54 +11393,6 @@
     },
     {
       "source": "src_components_layout_layout",
-      "target": "src_components_sidebarbotmascotcard_sidebarbotmascotcard",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/components/Layout.tsx",
-      "source_location": "L814",
-      "weight": 1.0
-    },
-    {
-      "source": "src_components_layout_layout",
-      "target": "src_components_webulltokenbadge_webulltokenbadge",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/components/Layout.tsx",
-      "source_location": "L884",
-      "weight": 1.0
-    },
-    {
-      "source": "src_components_layout_layout",
-      "target": "src_components_tradingnoteheaderwidget_tradingnoteheaderwidget",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/components/Layout.tsx",
-      "source_location": "L885",
-      "weight": 1.0
-    },
-    {
-      "source": "src_components_layout_layout",
-      "target": "src_components_databackupmodal_databackupmodal",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/components/Layout.tsx",
-      "source_location": "L886",
-      "weight": 1.0
-    },
-    {
-      "source": "src_components_layout_layout",
       "target": "src_store_index_useappdispatch",
       "relation": "calls",
       "_origin": "ast",
@@ -11448,7 +11400,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L97",
+      "source_location": "L108",
       "weight": 1.0
     },
     {
@@ -11460,7 +11412,55 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/Layout.tsx",
-      "source_location": "L98",
+      "source_location": "L109",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_layout_layout",
+      "target": "src_components_sidebarbotmascotcard_sidebarbotmascotcard",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/Layout.tsx",
+      "source_location": "L896",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_layout_layout",
+      "target": "src_components_webulltokenbadge_webulltokenbadge",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/Layout.tsx",
+      "source_location": "L966",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_layout_layout",
+      "target": "src_components_tradingnoteheaderwidget_tradingnoteheaderwidget",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/Layout.tsx",
+      "source_location": "L967",
+      "weight": 1.0
+    },
+    {
+      "source": "src_components_layout_layout",
+      "target": "src_components_databackupmodal_databackupmodal",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/components/Layout.tsx",
+      "source_location": "L968",
       "weight": 1.0
     },
     {
@@ -36927,5 +36927,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "5f7ee1832f3d121639a110043a577e1362f15dbd"
+  "built_at_commit": "f8853c6043b156c666194dfa8e63a1264ee028e3"
 }

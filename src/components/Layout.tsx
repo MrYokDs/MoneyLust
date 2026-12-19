@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { PATHS } from '../routes';
 import { useAppSelector, useAppDispatch } from '../store';
@@ -73,7 +73,18 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [portfoliosOpen, setPortfoliosOpen] = useState(true);
+  const [portfolioTab, setPortfolioTab] = useState<'real' | 'sim'>(() =>
+    location.pathname === PATHS.WEBULL_REAL ? 'real' : 'sim'
+  );
   const [draggedPortfolioId, setDraggedPortfolioId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (location.pathname === PATHS.WEBULL_REAL) {
+      setPortfolioTab('real');
+    } else if (location.pathname.startsWith('/portfolio/')) {
+      setPortfolioTab('sim');
+    }
+  }, [location.pathname]);
 
   // สมอและสถานะเมนูดรอปดาวน์โลโก้บนจอมือถือ
   const [logoMenuAnchor, setLogoMenuAnchor] = useState<null | HTMLElement>(null);
@@ -554,258 +565,329 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
           </ListItem>
 
           <Collapse in={portfoliosOpen && !sidebarCollapsed} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding sx={{ pl: 2, pt: 0.5 }}>
-              {/* หมวด 1: พอร์ตจริง (Real Portfolios) */}
-              <Stack direction="row" alignItems="center" spacing={0.75} sx={{ px: 2, pt: 0.5, pb: 0.5 }}>
-                <Box
-                  sx={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    bgcolor: '#10b981',
-                    boxShadow: '0 0 6px rgba(16, 185, 129, 0.7)',
-                    flexShrink: 0,
-                  }}
-                />
-                <Typography
-                  variant="caption"
-                  sx={{
-                    fontFamily: 'Prompt',
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.02em',
-                    color: '#10b981',
-                    opacity: 0.9,
-                  }}
-                >
-                  พอร์ตจริง
-                </Typography>
-              </Stack>
-
-              <ListItem disablePadding sx={{ display: 'block', mb: 0.75 }}>
-                <ListItemButton
-                  onClick={() => {
-                    navigate(PATHS.WEBULL_REAL);
-                    if (isMobile) setMobileOpen(false);
-                  }}
-                  sx={{
-                    minHeight: 40,
-                    px: 2,
-                    borderRadius: 3,
-                    transition: 'all 0.2s',
-                    ...(location.pathname === PATHS.WEBULL_REAL
-                      ? {
-                          backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                          color: theme.palette.mode === 'light' ? 'success.dark' : '#34d399',
-                          borderLeft: '3px solid #10b981',
-                          '& .MuiListItemIcon-root': {
-                            color: theme.palette.mode === 'light' ? 'success.dark' : '#34d399',
-                          },
-                        }
-                      : {
-                          color: 'text.secondary',
-                          '&:hover': {
-                            backgroundColor:
-                              theme.palette.mode === 'light'
-                                ? 'rgba(0, 0, 0, 0.04)'
-                                : 'rgba(255, 255, 255, 0.03)',
-                            color: 'text.primary',
-                            '& .MuiListItemIcon-root': {
-                              color: '#10b981',
-                            },
-                          },
-                        }),
-                  }}
-                >
-                  <ListItemIcon
-                    sx={{
-                      minWidth: 0,
-                      mr: 1.5,
-                      justifyContent: 'center',
-                      color: '#10b981',
-                      transition: 'color 0.2s',
-                    }}
-                  >
-                    <Wallet size={15} />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary="Webull Real"
-                    primaryTypographyProps={{
-                      fontSize: '0.86rem',
-                      fontWeight: location.pathname === PATHS.WEBULL_REAL ? 700 : 600,
-                      fontFamily: 'Prompt',
-                    }}
-                  />
-                  <Box
-                    component="span"
-                    sx={{
-                      px: 0.7,
-                      py: 0.15,
-                      borderRadius: '6px',
-                      fontSize: '0.58rem',
-                      fontFamily: 'monospace',
-                      fontWeight: 800,
-                      letterSpacing: '0.04em',
-                      color: '#10b981',
-                      backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                      border: '1px solid rgba(16, 185, 129, 0.3)',
-                      lineHeight: 1.1,
-                    }}
-                  >
-                    LIVE
-                  </Box>
-                </ListItemButton>
-              </ListItem>
-
-              {/* เส้นคั่นบางๆ แบบจางหัวท้าย */}
+            <Box sx={{ px: 1.5, pt: 0.75, pb: 0.5 }}>
+              {/* แถบ Segmented Tab Switcher: พอร์ตจริง | พอร์ตจำลอง */}
               <Box
                 sx={{
-                  height: '1px',
-                  mx: 1.5,
-                  my: 0.75,
-                  background:
+                  display: 'flex',
+                  gap: '4px',
+                  p: '3px',
+                  mb: 1,
+                  borderRadius: '10px',
+                  backgroundColor:
                     theme.palette.mode === 'light'
-                      ? 'linear-gradient(90deg, transparent 0%, rgba(15,23,42,0.12) 50%, transparent 100%)'
-                      : 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%)',
+                      ? 'rgba(15, 23, 42, 0.05)'
+                      : 'rgba(255, 255, 255, 0.04)',
+                  border: `1px solid ${
+                    theme.palette.mode === 'light'
+                      ? 'rgba(15, 23, 42, 0.06)'
+                      : 'rgba(255, 255, 255, 0.06)'
+                  }`,
                 }}
-              />
-
-              {/* หมวด 2: พอร์ตจำลอง (Simulated / Planner Portfolios) */}
-              <Stack direction="row" alignItems="center" spacing={0.75} sx={{ px: 2, pt: 0.25, pb: 0.5 }}>
-                <Box
+              >
+                <ButtonBase
+                  onClick={() => setPortfolioTab('real')}
                   sx={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    bgcolor: theme.palette.mode === 'light' ? '#64748b' : '#38bdf8',
-                    opacity: 0.75,
-                    flexShrink: 0,
-                  }}
-                />
-                <Typography
-                  variant="caption"
-                  sx={{
-                    fontFamily: 'Prompt',
-                    fontSize: '0.68rem',
-                    fontWeight: 600,
-                    letterSpacing: '0.02em',
-                    color: 'text.secondary',
-                    opacity: 0.8,
+                    flex: 1,
+                    py: 0.65,
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 0.65,
+                    transition: 'all 0.2s ease',
+                    backgroundColor:
+                      portfolioTab === 'real'
+                        ? theme.palette.mode === 'light'
+                          ? 'rgba(16, 185, 129, 0.14)'
+                          : 'rgba(16, 185, 129, 0.16)'
+                        : 'transparent',
+                    color:
+                      portfolioTab === 'real'
+                        ? '#10b981'
+                        : 'text.secondary',
+                    border:
+                      portfolioTab === 'real'
+                        ? '1px solid rgba(16, 185, 129, 0.28)'
+                        : '1px solid transparent',
                   }}
                 >
-                  พอร์ตจำลอง
-                </Typography>
-              </Stack>
+                  <Box
+                    sx={{
+                      width: 5,
+                      height: 5,
+                      borderRadius: '50%',
+                      bgcolor: portfolioTab === 'real' ? '#10b981' : 'text.disabled',
+                      boxShadow: portfolioTab === 'real' ? '0 0 6px #10b981' : 'none',
+                    }}
+                  />
+                  <Typography
+                    sx={{
+                      fontFamily: 'Prompt',
+                      fontSize: '0.72rem',
+                      fontWeight: portfolioTab === 'real' ? 700 : 500,
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    พอร์ตจริง
+                  </Typography>
+                </ButtonBase>
 
-              {portfolios.map((portfolio) => {
-                const pPath = PATHS.PORTFOLIO(portfolio.id);
-                const isActive = location.pathname === pPath;
+                <ButtonBase
+                  onClick={() => setPortfolioTab('sim')}
+                  sx={{
+                    flex: 1,
+                    py: 0.65,
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 0.65,
+                    transition: 'all 0.2s ease',
+                    backgroundColor:
+                      portfolioTab === 'sim'
+                        ? theme.palette.mode === 'light'
+                          ? 'rgba(6, 182, 212, 0.14)'
+                          : 'rgba(56, 189, 248, 0.16)'
+                        : 'transparent',
+                    color:
+                      portfolioTab === 'sim'
+                        ? theme.palette.mode === 'light'
+                          ? '#0284c7'
+                          : '#38bdf8'
+                        : 'text.secondary',
+                    border:
+                      portfolioTab === 'sim'
+                        ? theme.palette.mode === 'light'
+                          ? '1px solid rgba(2, 132, 199, 0.24)'
+                          : '1px solid rgba(56, 189, 248, 0.28)'
+                        : '1px solid transparent',
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: 'Prompt',
+                      fontSize: '0.72rem',
+                      fontWeight: portfolioTab === 'sim' ? 700 : 500,
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    พอร์ตจำลอง
+                  </Typography>
+                </ButtonBase>
+              </Box>
 
-                /**
-                 * เริ่มต้นการลากรายการพอร์ตโฟลิโอเพื่อสลับลำดับ
-                 * 
-                 * @param e - DragEvent ของ HTML5
-                 * @returns void
-                 */
-                const handleDragStart = (e: React.DragEvent<HTMLElement>): void => {
-                  setDraggedPortfolioId(portfolio.id);
-                  e.dataTransfer.effectAllowed = 'move';
-                  setTimeout(() => {
-                    (e.target as HTMLElement).style.opacity = '0.5';
-                  }, 0);
-                };
-
-                /**
-                 * สิ้นสุดการลากรายการพอร์ตโฟลิโอ คืนค่าความโปร่งใสปกติ
-                 * 
-                 * @param e - DragEvent ของ HTML5
-                 * @returns void
-                 */
-                const handleDragEnd = (e: React.DragEvent<HTMLElement>): void => {
-                  (e.target as HTMLElement).style.opacity = '1';
-                  setDraggedPortfolioId(null);
-                };
-
-                /**
-                 * จัดการเหตุการณ์ลากผ่าน เพื่อเปิดให้สามารถ Drop ได้
-                 * 
-                 * @param e - DragEvent ของ HTML5
-                 * @returns void
-                 */
-                const handleDragOver = (e: React.DragEvent<HTMLElement>): void => {
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = 'move';
-                };
-
-                /**
-                 * ปล่อย (Drop) รายการพอร์ตเพื่อสลับลำดับและอัปเดตลง Redux Store
-                 * 
-                 * @param e - DragEvent ของ HTML5
-                 * @returns void
-                 */
-                const handleDrop = (e: React.DragEvent<HTMLElement>): void => {
-                  e.preventDefault();
-                  if (draggedPortfolioId && draggedPortfolioId !== portfolio.id) {
-                    const oldIndex = portfolios.findIndex((p) => p.id === draggedPortfolioId);
-                    const newIndex = portfolios.findIndex((p) => p.id === portfolio.id);
-                    const newOrder = [...portfolios];
-                    const [movedItem] = newOrder.splice(oldIndex, 1);
-                    newOrder.splice(newIndex, 0, movedItem);
-                    dispatch(reorderPortfolios(newOrder));
-                  }
-                };
-
-                return (
+              {/* รายการแท็บ: พอร์ตจริง */}
+              {portfolioTab === 'real' ? (
+                <List component="div" disablePadding>
                   <ListItemButton
-                    key={portfolio.id}
-                    draggable
-                    onDragStart={handleDragStart}
-                    onDragEnd={handleDragEnd}
-                    onDragOver={handleDragOver}
-                    onDrop={handleDrop}
                     onClick={() => {
-                      navigate(pPath);
+                      navigate(PATHS.WEBULL_REAL);
                       if (isMobile) setMobileOpen(false);
                     }}
                     sx={{
                       minHeight: 40,
-                      pl: 3,
-                      borderRadius: 3,
-                      mb: 0.5,
-                      cursor: 'grab',
-                      '&:active': { cursor: 'grabbing' },
-                      ...(isActive ? {
-                        backgroundColor: 'rgba(6, 182, 212, 0.12)',
-                        color: theme.palette.mode === 'light' ? 'info.dark' : 'info.light',
-                        borderLeft: '4px solid',
-                        borderColor: 'info.main',
-                      } : {
-                        color: 'text.secondary',
-                        '&:hover': {
-                          backgroundColor: theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.03)',
-                          color: 'text.primary',
-                        }
-                      })
+                      px: 1.5,
+                      borderRadius: '10px',
+                      transition: 'all 0.2s ease',
+                      ...(location.pathname === PATHS.WEBULL_REAL
+                        ? {
+                            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                            color: theme.palette.mode === 'light' ? 'success.dark' : '#34d399',
+                            border: '1px solid rgba(16, 185, 129, 0.28)',
+                          }
+                        : {
+                            color: 'text.secondary',
+                            border: '1px solid transparent',
+                            '&:hover': {
+                              backgroundColor:
+                                theme.palette.mode === 'light'
+                                  ? 'rgba(0, 0, 0, 0.04)'
+                                  : 'rgba(255, 255, 255, 0.04)',
+                              color: 'text.primary',
+                            },
+                          }),
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', marginRight: '6px', opacity: 0.5 }}>
-                      <GripVertical size={14} />
-                    </div>
-                    <ListItemIcon sx={{ minWidth: 0, mr: 1.5, color: isActive ? 'inherit' : 'text.secondary' }}>
-                      <FolderHeart size={16} />
+                    <ListItemIcon
+                      sx={{
+                        minWidth: 0,
+                        mr: 1.25,
+                        justifyContent: 'center',
+                        color: '#10b981',
+                      }}
+                    >
+                      <Wallet size={16} />
                     </ListItemIcon>
                     <ListItemText
-                      primary={portfolio.name}
+                      primary="Webull"
                       primaryTypographyProps={{
                         fontSize: '0.85rem',
-                        fontWeight: isActive ? 600 : 400,
-                        fontFamily: 'Prompt'
+                        fontWeight: location.pathname === PATHS.WEBULL_REAL ? 700 : 500,
+                        fontFamily: 'Prompt',
                       }}
                     />
+                    <Box
+                      component="span"
+                      sx={{
+                        px: 0.7,
+                        py: 0.18,
+                        borderRadius: '6px',
+                        fontSize: '0.58rem',
+                        fontFamily: 'monospace',
+                        fontWeight: 800,
+                        letterSpacing: '0.04em',
+                        color: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                        border: '1px solid rgba(16, 185, 129, 0.3)',
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      LIVE
+                    </Box>
                   </ListItemButton>
-                );
-              })}
-            </List>
+                </List>
+              ) : (
+                /* รายการแท็บ: พอร์ตจำลอง (Drag & Drop ได้เหมือนเดิม) */
+                <List component="div" disablePadding>
+                  {portfolios.map((portfolio) => {
+                    const pPath = PATHS.PORTFOLIO(portfolio.id);
+                    const isActive = location.pathname === pPath;
+
+                    /**
+                     * เริ่มต้นการลากรายการพอร์ตโฟลิโอเพื่อสลับลำดับ
+                     * 
+                     * @param e - DragEvent ของ HTML5
+                     * @returns void
+                     */
+                    const handleDragStart = (e: React.DragEvent<HTMLElement>): void => {
+                      setDraggedPortfolioId(portfolio.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                      setTimeout(() => {
+                        (e.target as HTMLElement).style.opacity = '0.5';
+                      }, 0);
+                    };
+
+                    /**
+                     * สิ้นสุดการลากรายการพอร์ตโฟลิโอ คืนค่าความโปร่งใสปกติ
+                     * 
+                     * @param e - DragEvent ของ HTML5
+                     * @returns void
+                     */
+                    const handleDragEnd = (e: React.DragEvent<HTMLElement>): void => {
+                      (e.target as HTMLElement).style.opacity = '1';
+                      setDraggedPortfolioId(null);
+                    };
+
+                    /**
+                     * จัดการเหตุการณ์ลากผ่าน เพื่อเปิดให้สามารถ Drop ได้
+                     * 
+                     * @param e - DragEvent ของ HTML5
+                     * @returns void
+                     */
+                    const handleDragOver = (e: React.DragEvent<HTMLElement>): void => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                    };
+
+                    /**
+                     * ปล่อย (Drop) รายการพอร์ตเพื่อสลับลำดับและอัปเดตลง Redux Store
+                     * 
+                     * @param e - DragEvent ของ HTML5
+                     * @returns void
+                     */
+                    const handleDrop = (e: React.DragEvent<HTMLElement>): void => {
+                      e.preventDefault();
+                      if (draggedPortfolioId && draggedPortfolioId !== portfolio.id) {
+                        const oldIndex = portfolios.findIndex((p) => p.id === draggedPortfolioId);
+                        const newIndex = portfolios.findIndex((p) => p.id === portfolio.id);
+                        const newOrder = [...portfolios];
+                        const [movedItem] = newOrder.splice(oldIndex, 1);
+                        newOrder.splice(newIndex, 0, movedItem);
+                        dispatch(reorderPortfolios(newOrder));
+                      }
+                    };
+
+                    return (
+                      <ListItemButton
+                        key={portfolio.id}
+                        draggable
+                        onDragStart={handleDragStart}
+                        onDragEnd={handleDragEnd}
+                        onDragOver={handleDragOver}
+                        onDrop={handleDrop}
+                        onClick={() => {
+                          navigate(pPath);
+                          if (isMobile) setMobileOpen(false);
+                        }}
+                        sx={{
+                          minHeight: 38,
+                          px: 1.5,
+                          borderRadius: '10px',
+                          mb: 0.4,
+                          cursor: 'grab',
+                          border: '1px solid transparent',
+                          transition: 'all 0.2s ease',
+                          '&:active': { cursor: 'grabbing' },
+                          '&:hover .drag-grip': { opacity: 0.85 },
+                          ...(isActive
+                            ? {
+                                backgroundColor:
+                                  theme.palette.mode === 'light'
+                                    ? 'rgba(2, 132, 199, 0.1)'
+                                    : 'rgba(56, 189, 248, 0.13)',
+                                color: theme.palette.mode === 'light' ? 'info.dark' : '#38bdf8',
+                                borderColor:
+                                  theme.palette.mode === 'light'
+                                    ? 'rgba(2, 132, 199, 0.24)'
+                                    : 'rgba(56, 189, 248, 0.26)',
+                              }
+                            : {
+                                color: 'text.secondary',
+                                '&:hover': {
+                                  backgroundColor:
+                                    theme.palette.mode === 'light'
+                                      ? 'rgba(0, 0, 0, 0.04)'
+                                      : 'rgba(255, 255, 255, 0.04)',
+                                  color: 'text.primary',
+                                },
+                              }),
+                        }}
+                      >
+                        <ListItemIcon
+                          sx={{
+                            minWidth: 0,
+                            mr: 1.25,
+                            color: isActive ? 'inherit' : 'text.secondary',
+                          }}
+                        >
+                          <FolderHeart size={16} />
+                        </ListItemIcon>
+                        <ListItemText
+                          primary={portfolio.name}
+                          primaryTypographyProps={{
+                            fontSize: '0.84rem',
+                            fontWeight: isActive ? 600 : 400,
+                            fontFamily: 'Prompt',
+                          }}
+                        />
+                        <Box
+                          className="drag-grip"
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            opacity: 0.2,
+                            transition: 'opacity 0.15s ease',
+                          }}
+                        >
+                          <GripVertical size={13} />
+                        </Box>
+                      </ListItemButton>
+                    );
+                  })}
+                </List>
+              )}
+            </Box>
           </Collapse>
         </List>
       </Box>
