@@ -34,48 +34,50 @@ export const ManualSyncAndSpecSection: React.FC = () => {
   const subtleBg = isLight ? 'rgba(15, 23, 42, 0.03)' : 'rgba(255, 255, 255, 0.03)';
 
   const defaultSpecs: [string, string, string][] = [
-    ['รอบเช็กตลาด (Scan Interval)', `ทุก ${DEFAULT_BOT_CONFIG.scanIntervalSeconds} วินาที`, 'แบ่งชุดดึง Bars/News ทีละ 4 ตัว + แคชกัน Rate Limit'],
+    ['ราคาสด & รอบสแกนตลาด', `MQTT เสี้ยววินาที / สแกน ${DEFAULT_BOT_CONFIG.scanIntervalSeconds} วิ`, 'บน Localhost รับราคาสดระดับเสี้ยววินาทีผ่าน Webull TH MQTT (ฟรี) + แคชรายชื่อ Top 10 ไว้ 8 วิ ลด REST ลง >4 เท่า'],
+    ['ป้องกัน Rate Limit ล่วงหน้า', 'Soft Cooldown ที่ 50 ครั้ง/นาที', 'นับการยิง API จริงใน 60 วิ หากใกล้เพดานจะพักสั้น 6–20 วิพร้อมแจ้งใน Log ก่อนชน 429 (พัก 10 น.)'],
     ['โฟกัสหุ้น (Top Gainers)', `Top ${DEFAULT_BOT_CONFIG.topRankLimit} ตัว`, 'ไล่สแกนจากอันดับ #1 ลงไป #10 อัตโนมัติตามช่วงตลาด'],
     ['Volume ขั้นต่ำ / เพดานพุ่งเกิน', `${DEFAULT_BOT_CONFIG.minVolume.toLocaleString()} หุ้น / +${DEFAULT_BOT_CONFIG.pennyMaxSpikePercent}%`, 'จับหุ้นช่วงตลาดเปิดใหม่ได้ไว และไม่ไล่ซื้อเกิน +150%'],
     ['เกณฑ์ย่อตัวขั้นต่ำ (2 จุด)', `≥ -${DEFAULT_BOT_CONFIG.minPullbackFromHighPercent}%`, 'ต้องย่อ ≥ -15% จากทั้งยอดวันและยอด 30 นาทีล่าสุด'],
-    ['เช็กรายวินาที (Continuous Drop)', 'ไหลลงต่อเนื่อง ≥ 15 วินาที', 'ย้อนตรวจราคารายวินาทีก่อนส่งคำสั่งซื้อเพื่อกันรับมีด'],
+    ['เช็กรายวินาที (Continuous Drop)', 'ไหลลงต่อเนื่อง ≥ 15 วินาที', 'เก็บ Tick สดระดับเสี้ยววินาทีจาก MQTT เพื่อย้อนตรวจก่อนส่งคำสั่งซื้อกันรับมีด'],
     ['ถือพร้อมกันสูงสุด / แบ่งไม้', `สูงสุด ${DEFAULT_BOT_CONFIG.maxOpenPositions} ตัว / ≤ 2 ไม้`, '< 80% เข้า 1 ไม้เต็ม | ≥ 80% แบ่ง 2 ไม้เท่ากัน (รับไม้ 2 ที่ -10%)'],
-    ['เป้ากำไร (TP) & ลดครึ่งหลังครบเวลา', `+${DEFAULT_BOT_CONFIG.takeProfitPercent}% → +${(DEFAULT_BOT_CONFIG.takeProfitPercent / 2).toFixed(1)}% (เกิน ${DEFAULT_BOT_CONFIG.tpHalfAfterMinutes} น.)`, 'กำไรสุทธิหลังหักค่าธรรมเนียม Webull TH + ขายจริงตาม NBBO'],
+    ['เป้ากำไร (TP) & ลดครึ่งหลังครบเวลา', `+${DEFAULT_BOT_CONFIG.takeProfitPercent}% → +${(DEFAULT_BOT_CONFIG.takeProfitPercent / 2).toFixed(1)}% (เกิน ${DEFAULT_BOT_CONFIG.tpHalfAfterMinutes} น.)`, 'กำไรสุทธิหลังหักค่าธรรมเนียม Webull TH + ขายจริงตาม NBBO (MQTT ทริกเกอร์ใน ~0.5 วิ)'],
     ['ตัดขาดทุน (SL) & Time-Stop', `-${DEFAULT_BOT_CONFIG.stopLossPercent}% / 1 ชม. & 3 ชม.`, '1 ชม. ไม่ขาดทุนขายเลย | ขาดทุนรอฟื้น 3 ชม. (เด้ง +2% ขายทันที)'],
-    ['โหมดบังคับซื้อ 1 นาที', 'เปิด (สลับปิดได้)', 'รีเซ็ตนาฬิกา 1 นาทีใหม่ทุกครั้งหลังขาย/พอร์ตเต็ม เลือกตัวปลอดภัยสุดสดๆ'],
+    ['โหมดบังคับซื้อ 1 นาที', 'เปิด (สลับปิดได้)', 'รีเซ็ตนาฬิกา 1 นาทีใหม่ทุกครั้งหลังขาย/พอร์ตเต็ม เลือกตัวปลอดภัยสุดสดๆ + บันทึกกฎที่ขาด'],
+    ['กฎเครื่องหลัก (Runner)', 'Localhost เท่านั้น (Strict)', 'รันบนคอมที่บ้านเท่านั้น หากเครื่องหลักดับ บอทหยุดทันทีและล็อกไม่ให้สั่งเปิดจากภายนอก'],
   ];
 
   return (
     <Stack spacing={3}>
-      {/* 8. ซิงก์ข้ามเครื่อง & Auto EOD Git Archive */}
+      {/* 8. ซิงก์ข้ามเครื่อง, MQTT เสี้ยววินาที & Auto EOD Git Archive */}
       <GlassCard id="sec-sync" sx={{ p: { xs: 2.25, sm: 3 }, borderRadius: '18px' }}>
         <Stack direction="row" alignItems="center" spacing={1.25} mb={1.5}>
           <Cloud size={20} color="#38bdf8" />
           <Typography variant="h6" fontWeight={700} fontFamily="Prompt">
-            8. ซิงก์ข้ามอุปกรณ์ &amp; บันทึกประวัติรายเวอร์ชันลง Git อัตโนมัติ
+            8. ระบบ MQTT ระดับเสี้ยววินาที, กฎเครื่องหลัก Localhost &amp; Git Archive
           </Typography>
         </Stack>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ p: 2, borderRadius: '14px', border: `1px solid ${borderColor}`, backgroundColor: subtleBg, height: '100%' }}>
               <Typography variant="subtitle2" fontWeight={700} fontFamily="Prompt" mb={0.75}>
-                ซิงก์ข้ามคอมฯ ↔ มือถือ (Single-Runner Lock)
+                กฎเครื่องหลัก Localhost-Only &amp; MQTT สด (ฟรี 0 บาท)
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.73rem', lineHeight: 1.6, display: 'block' }}>
-                • เชื่อมต่อผ่าน GitHub Gist เดียวกัน (<code>moneylust_bot_state.json</code> — แยกจากพอร์ตจริง)<br />
-                • <strong>มีเครื่องหลักยิง API แค่ 1 เครื่อง:</strong> เครื่องรอง (เช่น มือถือ) อัปเดตทุก 15 วิ ดูพอร์ตและกดสั่งหยุด/เปิดระยะไกลได้ทันทีโดยไม่ยิง API ซ้ำซ้อน<br />
-                • <strong>Auto-Failover:</strong> หากเครื่องหลักดับเกิน 90 วิ เครื่องรองที่เปิดอยู่จะรับช่วงต่อเป็นเครื่องหลักอัตโนมัติพร้อมแจ้งเตือน
+                • <strong>Localhost เท่านั้นที่เป็นเครื่องหลัก:</strong> รันผ่าน <code>MoneyLust (Local)</code> บนคอมที่บ้านเพื่อเชื่อมต่อ <strong>Webull TH MQTT Streaming (Level 1 ฟรี)</strong> รับราคาสดระดับเสี้ยววินาทีโดยไม่กิน REST Rate Limit<br />
+                • <strong>โหมดรีโมตผ่านเว็บ Vercel / มือถือ:</strong> ซิงก์ผ่าน GitHub Gist (<code>moneylust_bot_state.json</code>) ทุก 15 วิ ดูพอร์ตและกดสั่งเปิด/หยุดระยะไกลได้เมื่อเครื่องหลักออนไลน์อยู่<br />
+                • <strong>หากเครื่องหลักดับเกิน 90 วิ:</strong> บอทจะหยุดทำงานทันที <strong>ไม่รับช่วงต่อบนเว็บภายนอก</strong> และล็อกปุ่มสั่งเปิดจนกว่าเครื่องหลักที่บ้านจะกลับมาเปิด
               </Typography>
             </Box>
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ p: 2, borderRadius: '14px', border: `1px solid ${borderColor}`, backgroundColor: subtleBg, height: '100%' }}>
               <Typography variant="subtitle2" fontWeight={700} fontFamily="Prompt" mb={0.75}>
-                บันทึกประวัติรายเวอร์ชัน &amp; Auto EOD Archive
+                บันทึก/ลบประวัติรายเวอร์ชัน &amp; Auto EOD Archive
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.73rem', lineHeight: 1.6, display: 'block' }}>
-                • ทุกออเดอร์และ Log ประทับตรา <strong>เวอร์ชันกฎบอท (`vX.Y.Z`)</strong> เพื่อเปรียบเทียบประสิทธิภาพได้ชัดเจน<br />
-                • กดปุ่ม <strong>บันทึก/เทียบเวอร์ชัน (Git)</strong> เพื่อเซฟและดูตารางเทียบผลข้ามเวอร์ชัน + โหลด CSV ย้อนหลังได้สูงสุด 50 รอบ<br />
+                • ทุกออเดอร์และ Log ประทับตรา <strong>เวอร์ชันกฎบอท (`vX.Y.Z`)</strong> + แท็กช่วงเวลาตลาด + กฎที่ขาด (กรณีบังคับซื้อ) และ Log เตือนหากเงินไม่พอซื้อหรือใกล้ Rate Limit<br />
+                • กดปุ่ม <strong>บันทึก/เทียบเวอร์ชัน (Git)</strong> เพื่อเซฟตารางเทียบผลข้ามเวอร์ชัน, โหลด CSV ย้อนหลัง หรือ <strong>ลบรายการเก่าที่ไม่ต้องการออก</strong> (ยืนยัน 2 ขั้นตอน)<br />
                 • <strong>Auto EOD:</strong> เมื่อตลาดปิดประจำวัน บอทจะบันทึกสรุปผลวันนั้นลง <code>moneylust_bot_version_history.json</code> ให้อัตโนมัติวันละ 1 ครั้ง
               </Typography>
             </Box>

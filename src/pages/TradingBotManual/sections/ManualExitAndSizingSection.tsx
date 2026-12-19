@@ -140,7 +140,7 @@ export const ManualExitAndSizingSection: React.FC = () => {
         </Grid>
 
         <Alert severity="success" sx={{ borderRadius: '10px', fontFamily: 'Prompt', fontSize: '0.76rem' }}>
-          <strong>ความเข้มงวดในการแมตช์คิว (Strict Execution):</strong> ฝั่งขาย TP ต้องมีราคาตลาด <strong>สูงกว่า (&gt;)</strong> ราคา Limit จริงจึงจะถือว่าขายออก และฝั่ง Buy Limit ต้องลงไป <strong>ต่ำกว่า (&lt;)</strong> ราคาตั้งซื้อจริงเท่านั้น — พร้อมกัน Lookahead ไม่นับแท่งนาทีเดียวกับที่เพิ่งส่งคำสั่ง
+          <strong>ความเข้มงวดในการแมตช์คิว (Strict Execution) &amp; ปุ่มขายมือแบบสมจริง:</strong> ฝั่งขาย TP และปุ่ม <strong>"ขายทันที" (Manual Sell Limit)</strong> ต้องมีราคาตลาดจริงหลังจุดส่งคำสั่ง <strong>สูงกว่า (&gt;)</strong> ราคา Limit จึงจะถือว่าขายออก และฝั่ง Buy Limit ต้องลงไป <strong>ต่ำกว่า (&lt;)</strong> ราคาตั้งซื้อจริงเท่านั้น — หากกดขายมือแล้วราคาไม่จับคู่สักที สามารถกดปุ่ม <strong>"ให้บอทจัดการต่อ"</strong> เพื่อยกเลิกและคืนให้บอทบริหาร TP/SL ตามกฎเดิมได้ทันที
         </Alert>
       </GlassCard>
 

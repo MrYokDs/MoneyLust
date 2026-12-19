@@ -1,9 +1,9 @@
 # Graph Report - MoneyLust  (2026-12-19)
 
 ## Corpus Check
-- 142 files · ~230,964 words
+- 142 files · ~231,071 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 6 file(s) not represented in the graph (top: .example 1, (none) 1, .ico 1)
+- Unclassified: 8 file(s) not represented in the graph (top: (none) 2, .bat 2, .example 1)
 
 ## Summary
 - 832 nodes · 2135 edges · 34 communities (25 shown, 9 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `563b1e5e`
+- Built from commit: `d0d20de3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
