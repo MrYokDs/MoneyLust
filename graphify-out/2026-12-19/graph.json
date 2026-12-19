@@ -12884,7 +12884,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/pages/TradingBotManual/sections/ManualSyncAndSpecSection.tsx",
-      "source_location": "L51",
+      "source_location": "L53",
       "weight": 1.0
     },
     {
@@ -34840,5 +34840,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "d0d20de334816a695745f38957575feb4ebd8c80"
+  "built_at_commit": "680ffe07553954504b1060ba5423a96ee853da20"
 }

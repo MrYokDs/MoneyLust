@@ -18,6 +18,22 @@ export default defineConfig(({ mode }) => {
       {
         name: 'webull-dev-proxy',
         configureServer(server) {
+          // เฝ้าดูการเปลี่ยนแปลงของ package.json (เลขเวอร์ชัน) และโฟลเดอร์ api/ เพื่อรีสตาร์ต Local Server และรีโหลดหน้าเว็บอัตโนมัติ
+          const pkgPath = path.resolve(__dirname, 'package.json');
+          const apiDir = path.resolve(__dirname, 'api');
+          server.watcher.add([pkgPath, apiDir]);
+          let restartTimer: ReturnType<typeof setTimeout> | null = null;
+          server.watcher.on('change', (changedFile) => {
+            const normalized = path.resolve(changedFile);
+            if (normalized === pkgPath || normalized.startsWith(apiDir + path.sep)) {
+              if (restartTimer) clearTimeout(restartTimer);
+              restartTimer = setTimeout(() => {
+                server.ws.send({ type: 'full-reload' });
+                void server.restart();
+              }, 400);
+            }
+          });
+
           server.middlewares.use(async (req, res, next) => {
             const url = new URL(req.url || '', 'http://localhost');
             if (url.pathname === '/api/webull/quote') {
