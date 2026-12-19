@@ -40,6 +40,7 @@ import {
   fetchWebullIntradayBars,
   fetchWebullScreener,
   fetchWebullStockQuote,
+  getWebullApiRateStatus,
   ScreenerStockItem,
 } from '../../utils/webullService';
 import {
@@ -331,6 +332,8 @@ export const TradingBot: React.FC = () => {
   const isInitialRemotePullRef = useRef<boolean>(true);
   const lastWindowNoticeRef = useRef<number>(0);
   const rateLimitUntilRef = useRef<number | null>(null);
+  const softRateLimitUntilRef = useRef<number | null>(null);
+  const wasInHardCooldownRef = useRef<boolean>(false);
   const noPickSinceRef = useRef<number>(Date.now());
   const fallbackTimerRef = useRef<number | null>(null);
   const pendingBuyOrderRef = useRef<PendingBuyOrder | null>(loadSavedPendingBuyOrder());
@@ -914,6 +917,7 @@ export const TradingBot: React.FC = () => {
       const cooldownMs = 10 * 60_000; // พัก 10 นาทีอัตโนมัติ
       const until = Date.now() + cooldownMs;
       rateLimitUntilRef.current = until;
+      wasInHardCooldownRef.current = true;
       setRateLimitUntilMs(until);
       appendLog('error', `⚠️ ถึงขีดจำกัด Rate Limit ของ Webull API (${reasonMsg || '429'}) — พักการยิง API อัตโนมัติ 10 นาที`);
       enqueueSnackbar('ถึงขีดจำกัด Rate Limit ของ Webull API — พักบอทอัตโนมัติ 10 นาที', {
@@ -925,6 +929,34 @@ export const TradingBot: React.FC = () => {
     const runBotCycle = async (forceFallbackCheck: boolean = false): Promise<void> => {
       if (scanInFlightRef.current) return;
       if (rateLimitUntilRef.current && Date.now() < rateLimitUntilRef.current) return;
+      if (wasInHardCooldownRef.current) {
+        wasInHardCooldownRef.current = false;
+        rateLimitUntilRef.current = null;
+        appendLog('info', '✅ พ้นช่วงพัก Rate Limit (429) 10 นาทีแล้ว — กลับมาสแกนตลาดต่อตามปกติ');
+      }
+
+      // ตรวจสอบช่วงพักคูลดาวน์สั้น (Near Rate Limit Soft Cooldown)
+      if (softRateLimitUntilRef.current) {
+        if (Date.now() < softRateLimitUntilRef.current) return;
+        softRateLimitUntilRef.current = null;
+        const resumedRate = getWebullApiRateStatus();
+        appendLog(
+          'info',
+          `✅ พ้นช่วงคูลดาวน์สั้นแล้ว — กลับมาสแกนตลาดต่อตามปกติ (ความถี่ API ล่าสุด ${resumedRate.callsLast60s}/${resumedRate.softLimitPerMin} ครั้ง/นาที)`
+        );
+      }
+
+      // หากจำนวนการยิง Webull API จริงในรอบ 60 วินาทีล่าสุดเข้าใกล้เพดาน -> ชะลอสั้นอัตโนมัติและแจ้งเตือนใน Log ก่อนชน 429
+      const currentRateStatus = getWebullApiRateStatus();
+      if (currentRateStatus.isNearLimit && !forceFallbackCheck) {
+        const pauseSec = currentRateStatus.suggestedPauseSec;
+        softRateLimitUntilRef.current = Date.now() + pauseSec * 1000;
+        appendLog(
+          'warning',
+          `⏳ พักคูลดาวน์สั้น ${pauseSec} วินาที — ยิง Webull API ไปแล้ว ${currentRateStatus.callsLast60s}/${currentRateStatus.softLimitPerMin} ครั้งใน 1 นาที (ใกล้ขีดจำกัด Rate Limit ชะลอเพื่อป้องกัน 429)`
+        );
+        return;
+      }
 
       // ตรวจสอบตารางตลาดหุ้นสหรัฐฯ แบบ 23 ชม. (23/5): พักอัตโนมัติช่วงสุดสัปดาห์ (ศุกร์ 20:00 - อาทิตย์ 21:00 ET) และช่วงพักเคลียร์ระบบ 1 ชม. (20:00 - 21:00 ET)
       const market23h = getUsMarket23hSessionStatus();

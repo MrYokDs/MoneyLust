@@ -18,6 +18,61 @@ export interface WebullQuoteData {
 const QUOTE_CACHE_TTL_MS = 10_000;
 const stockQuoteCache = new Map<string, { expiresAt: number; data: WebullQuoteData }>();
 
+/** เพดานเตือนล่วงหน้า (Soft Rate Limit) สำหรับการยิง Webull API จริงในรอบ 60 วินาที (เว้นโควตาสำรองไว้ป้องกัน 429) */
+export const WEBULL_SOFT_RATE_LIMIT_PER_MIN = 50;
+const RATE_WINDOW_MS = 60_000;
+const recentWebullCallTimestamps: number[] = [];
+
+/**
+ * บันทึกเวลาการยิง Webull API จริง 1 ครั้ง (ไม่นับรอบที่ได้จากแคช) เพื่อใช้คำนวณความหนาแน่นต่อนาที
+ *
+ * @returns void
+ */
+const recordOutboundWebullCall = (): void => {
+  const now = Date.now();
+  recentWebullCallTimestamps.push(now);
+  while (recentWebullCallTimestamps.length > 0 && now - recentWebullCallTimestamps[0] > RATE_WINDOW_MS) {
+    recentWebullCallTimestamps.shift();
+  }
+};
+
+export interface WebullApiRateStatus {
+  /** จำนวนครั้งที่ยิง Webull API จริงในรอบ 60 วินาทีล่าสุด */
+  callsLast60s: number;
+  /** เพดานเตือนล่วงหน้าต่อนาทีก่อนชะลออัตโนมัติ */
+  softLimitPerMin: number;
+  /** true หากจำนวนการยิงเข้าใกล้ขีดจำกัดและควรพักคูลดาวน์สั้น */
+  isNearLimit: boolean;
+  /** จำนวนวินาทีที่แนะนำให้พักคูลดาวน์สั้นเพื่อให้โควตาในรอบ 60 วินาทีคลายตัว */
+  suggestedPauseSec: number;
+}
+
+/**
+ * ตรวจสอบสถานะความถี่การยิง Webull API จริงในรอบ 60 วินาทีล่าสุด
+ * เพื่อแจ้งเตือนใน Log และชะลอการทำงานชั่วคราวก่อนชน HTTP 429
+ *
+ * @returns WebullApiRateStatus สถานะจำนวนการยิงและเวลาพักที่แนะนำ
+ */
+export const getWebullApiRateStatus = (): WebullApiRateStatus => {
+  const now = Date.now();
+  while (recentWebullCallTimestamps.length > 0 && now - recentWebullCallTimestamps[0] > RATE_WINDOW_MS) {
+    recentWebullCallTimestamps.shift();
+  }
+  const callsLast60s = recentWebullCallTimestamps.length;
+  const isNearLimit = callsLast60s >= WEBULL_SOFT_RATE_LIMIT_PER_MIN;
+  let suggestedPauseSec = 0;
+  if (isNearLimit && recentWebullCallTimestamps.length > 0) {
+    const oldestRemainMs = Math.max(0, RATE_WINDOW_MS - (now - recentWebullCallTimestamps[0]));
+    suggestedPauseSec = Math.min(20, Math.max(6, Math.ceil(oldestRemainMs / 1000)));
+  }
+  return {
+    callsLast60s,
+    softLimitPerMin: WEBULL_SOFT_RATE_LIMIT_PER_MIN,
+    isNearLimit,
+    suggestedPauseSec,
+  };
+};
+
 /**
  * ดึงข้อมูลราคาหุ้น Real-time และสถานะตลาดจาก Webull Open API ผ่าน Serverless Proxy
  * พร้อมแคช 10 วินาทีต่อหุ้นเพื่อคุมโควตา API และ Vercel Serverless Invocations
@@ -41,6 +96,7 @@ export const fetchWebullStockQuote = async (symbol: string): Promise<WebullQuote
   }
 
   try {
+    recordOutboundWebullCall();
     const response = await fetch(`/api/webull/quote?symbol=${encodeURIComponent(cleanSymbol)}`);
     if (response.status === 401) {
       emitTokenExpiredEvent();
@@ -118,6 +174,7 @@ export const fetchWebullScreener = async (
   const dirParam = direction === 'gainers' ? 'DESC' : 'ASC';
 
   try {
+    recordOutboundWebullCall();
     const res = await fetch(`/api/webull/screener?direction=${dirParam}&period=${encodeURIComponent(period)}`);
     if (res.status === 401) {
       emitTokenExpiredEvent();
@@ -218,6 +275,7 @@ export const fetchWebullIntradayBars = async (
   }
 
   try {
+    recordOutboundWebullCall();
     const res = await fetch(
       `/api/webull/bars?symbol=${encodeURIComponent(cleanSymbol)}&count=${count}`
     );
@@ -280,6 +338,7 @@ export const fetchWebullStockNews = async (symbol: string): Promise<WebullNewsRe
   }
 
   try {
+    recordOutboundWebullCall();
     const res = await fetch(`/api/webull/news?symbol=${encodeURIComponent(cleanSymbol)}`);
     if (res.status === 401) {
       emitTokenExpiredEvent();
