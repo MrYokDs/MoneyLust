@@ -1,0 +1,14 @@
+# ซ่อนไฟล์ความลับ รหัสผ่าน และ API Keys ออกจากบริบทของ AI (Google Antigravity)
+.env
+.env.*
+!.env.example
+*.local
+conf/
+conf/*.txt
+*.key
+*.pem
+*.p12
+*.pfx
+*.secret
+*credentials*.json
+*secrets*.json
