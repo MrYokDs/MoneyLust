@@ -5,6 +5,7 @@ import SavedPlans from '../pages/SavedPlans';
 import InvestmentPlan from '../pages/InvestmentPlan';
 import Market from '../pages/Market';
 import TradingBot from '../pages/TradingBot';
+import TradingBotManual from '../pages/TradingBotManual';
 import { PATHS } from './paths';
 
 /**
@@ -30,6 +31,9 @@ export const AppRoutes: React.FC = () => {
 
       {/* หน้าบอทเทรดจำลองและพอร์ตจำลอง */}
       <Route path={PATHS.BOT} element={<TradingBot />} />
+
+      {/* หน้าคู่มือการทำงานของบอทเทรดจำลองพร้อมเคสตัวอย่าง */}
+      <Route path={PATHS.BOT_MANUAL} element={<TradingBotManual />} />
 
       {/* หน้ารายละเอียดพอร์ตและแผนการลงทุนที่บันทึกไว้ */}
       <Route path={PATHS.PORTFOLIO(':id')} element={<SavedPlans />} />

@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797658144.4433138,
-    "seen": 1797658200.1361585,
-    "ast_hash": "5de6d0dd4e33869075299bd293f1fa79",
+    "mtime": 1797660131.988572,
+    "seen": 1797660174.4351418,
+    "ast_hash": "0c5188a01435ba152b7da5038beb97a5",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "src/routes/AppRoutes.tsx": {
-    "mtime": 1797505956.34504,
-    "seen": 1797505988.8894866,
-    "ast_hash": "1deae27a0817686c436c031629b7c6fe",
+    "mtime": 1797660131.9151409,
+    "seen": 1797660174.4352057,
+    "ast_hash": "cfa60562b869381092f566b7af927d26",
     "semantic_hash": ""
   },
   "src/routes/index.ts": {
@@ -354,9 +354,9 @@
     "semantic_hash": "e1bf1e92e21dfeb14bcc08f7bfbd9ef4"
   },
   "src/routes/paths.ts": {
-    "mtime": 1797505956.2883966,
-    "seen": 1797505988.8894887,
-    "ast_hash": "f2502c6de720eafb6f3ae87ae9f102be",
+    "mtime": 1797660131.8764436,
+    "seen": 1797660174.435207,
+    "ast_hash": "75d7664ed3fd03a52c4f0cfd891a5018",
     "semantic_hash": ""
   },
   "src/store/index.ts": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotHeaderBar.tsx": {
-    "mtime": 1797550346.5961592,
-    "seen": 1797550802.4830165,
-    "ast_hash": "5970d268836d6615fb2634f54d2c0f5d",
+    "mtime": 1797660131.953828,
+    "seen": 1797660174.4352012,
+    "ast_hash": "035692b542c54d8ed516096665ee95f5",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotPositionsAndLogSection.tsx": {
@@ -846,8 +846,8 @@
     "semantic_hash": ""
   },
   "src/utils/tradingBotEngine.ts": {
-    "mtime": 1797658144.401671,
-    "seen": 1797658200.1362455,
+    "mtime": 1797658236.997856,
+    "seen": 1797660174.4352193,
     "ast_hash": "0d3c915b67531cf24f4a533335f1985b",
     "semantic_hash": ""
   },
@@ -891,6 +891,48 @@
     "mtime": 1797607129.1346197,
     "seen": 1797626172.4091823,
     "ast_hash": "d252f33862edb714bcca3359d37c2e3a",
+    "semantic_hash": ""
+  },
+  "src/pages/TradingBotManual.tsx": {
+    "mtime": 1797660131.8333871,
+    "seen": 1797660174.4351952,
+    "ast_hash": "b65cad3fbf28afd1ee26c060ce0398e0",
+    "semantic_hash": ""
+  },
+  "src/pages/TradingBotManual/TradingBotManual.tsx": {
+    "mtime": 1797660131.7392004,
+    "seen": 1797660174.4351962,
+    "ast_hash": "470f1de517ed2dcd14be203f7b2c5984",
+    "semantic_hash": ""
+  },
+  "src/pages/TradingBotManual/index.ts": {
+    "mtime": 1797660131.7735472,
+    "seen": 1797660174.4351969,
+    "ast_hash": "4ee8e57e5ee9430ddfecde7c07972541",
+    "semantic_hash": ""
+  },
+  "src/pages/TradingBotManual/sections/ManualEntryAndRiskSection.tsx": {
+    "mtime": 1797660079.520517,
+    "seen": 1797660174.435197,
+    "ast_hash": "a162d9499130483fa0a050a21aee389d",
+    "semantic_hash": ""
+  },
+  "src/pages/TradingBotManual/sections/ManualExitAndSizingSection.tsx": {
+    "mtime": 1797660079.5633588,
+    "seen": 1797660174.4351976,
+    "ast_hash": "c0d1b1ad539dd2548c182c28029138aa",
+    "semantic_hash": ""
+  },
+  "src/pages/TradingBotManual/sections/ManualSyncAndSpecSection.tsx": {
+    "mtime": 1797660079.6076052,
+    "seen": 1797660174.4351983,
+    "ast_hash": "549ffdce5ac5df936fb949aed4aa8d59",
+    "semantic_hash": ""
+  },
+  "public/bot-avatar.jpg": {
+    "mtime": 1797660011.1072378,
+    "seen": 1797660174.4352424,
+    "ast_hash": "2101b51fbf2ce8a1bee0a14b30c02ac0",
     "semantic_hash": ""
   }
 }

@@ -12,9 +12,11 @@ import {
   FormControl,
   Select,
   MenuItem,
+  Tooltip,
   useTheme,
 } from '@mui/material';
-import { Bot, Monitor, Power, RotateCcw, Smartphone, Wallet } from 'lucide-react';
+import { BookOpen, Bot, Monitor, Power, RotateCcw, Smartphone, Wallet } from 'lucide-react';
+import { PATHS } from '../../../routes/paths';
 import { Portfolio } from '../../../types';
 
 interface BotHeaderBarProps {
@@ -246,6 +248,26 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
             สลับมารันเครื่องนี้
           </Button>
         )}
+
+        {/* ปุ่มเปิดคู่มือการทำงานของบอทในแท็บใหม่ */}
+        <Tooltip title="เปิดคู่มือการทำงานและเคสตัวอย่างของบอท (แท็บใหม่)" arrow>
+          <Button
+            component="a"
+            href={PATHS.BOT_MANUAL}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="outlined"
+            color="info"
+            size="small"
+            startIcon={<BookOpen size={15} />}
+            sx={{
+              ...flatBtnSx,
+              px: 1.4,
+            }}
+          >
+            คู่มือบอท
+          </Button>
+        </Tooltip>
 
         {/* ปุ่มรีเซ็ตพอร์ตจำลอง */}
         <Button
