@@ -18,7 +18,9 @@ let totalTicksReceived = 0;
 let lastTickAtMs = 0;
 let lastErrorMsg = null;
 
-/** รายชื่อหุ้นที่ต้องการ Subscribe ปัจจุบัน */
+/** รายชื่อหุ้นที่ต้องการ Subscribe แยกตามหน้า (bot / market / planner) เพื่อไม่ให้หน้าอื่นมาทับรายชื่อของบอท */
+const scopedDesiredSymbols = new Map();
+/** รวมรายชื่อหุ้นทั้งหมดจากทุก Scope ที่ต้องการ Subscribe ปัจจุบัน */
 let desiredSymbols = new Set();
 /** รายชื่อหุ้นที่ Subscribe สำเร็จแล้วบน Session ปัจจุบัน */
 let activeSubscribedSymbols = new Set();
@@ -341,7 +343,8 @@ export function handleWebullStreamSse(req, res) {
 
 /**
  * HTTP Handler: POST /api/webull/stream/subscribe
- * อัปเดตรายชื่อหุ้นที่ต้องการให้ MQTT Streaming ติดตามราคาสด (สูงสุด 20 ตัวพร้อมกัน)
+ * อัปเดตรายชื่อหุ้นที่ต้องการให้ MQTT Streaming ติดตามราคาสดแยกตาม Scope ('bot' | 'market' | 'planner')
+ * เพื่อไม่ให้หน้า /market หรือ /planner ไปลบรายชื่อหุ้นที่หน้า /bot กำลังติดตามอยู่ (รวมสูงสุด 50 ตัวพร้อมกัน)
  *
  * @param {object} req - Node IncomingMessage
  * @param {object} res - Node ServerResponse
@@ -356,14 +359,27 @@ export async function handleWebullStreamSubscribe(req, res) {
 
   try {
     const parsed = rawBody ? JSON.parse(rawBody) : {};
+    const scope = typeof parsed.scope === 'string' && parsed.scope.trim() ? parsed.scope.trim().toLowerCase() : 'bot';
     const list = Array.isArray(parsed.symbols)
       ? parsed.symbols
           .map((s) => String(s || '').trim().toUpperCase())
           .filter(Boolean)
-          .slice(0, 20)
+          .slice(0, 25)
       : [];
 
-    desiredSymbols = new Set(list);
+    if (list.length > 0) {
+      scopedDesiredSymbols.set(scope, list);
+    } else {
+      scopedDesiredSymbols.delete(scope);
+    }
+
+    const merged = new Set();
+    for (const syms of scopedDesiredSymbols.values()) {
+      for (const s of syms) {
+        if (merged.size < 50) merged.add(s);
+      }
+    }
+    desiredSymbols = merged;
     await syncSubscriptionsWithWebull();
 
     res.statusCode = 200;

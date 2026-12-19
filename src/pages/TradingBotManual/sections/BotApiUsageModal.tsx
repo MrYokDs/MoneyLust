@@ -59,8 +59,8 @@ export const BotApiUsageModal: React.FC<BotApiUsageModalProps> = ({ open, onClos
     {
       name: 'Webull TH MQTT Streaming',
       endpoint: 'mqtts://data-api.webull.co.th:1883',
-      purpose: 'รับราคาสด (SNAPSHOT Level 1 ฟรี) ระดับเสี้ยววินาทีของหุ้น Top 10 และหุ้นที่ถืออยู่ เพื่อทริกเกอร์ TP/SL และเก็บ Tick ไหลลง 15 วิ',
-      rateAndCache: '0 REST/นาที (Push สดผ่านท่อ Localhost · โควตาสูงสุด 5 Connections)',
+      purpose: 'รับราคาสด (SNAPSHOT Level 1 ฟรี) ระดับเสี้ยววินาที ใช้ร่วมกันทั้งหน้า /bot, /market และ /planner (แยก Scope ไม่ทับกัน)',
+      rateAndCache: '0 REST/นาที (1 Connection เดียวรวมสูงสุด 50 หุ้น · โควตาสูงสุด 5 Connections)',
       riskLabel: 'ต่ำมาก (0% REST)',
       riskColor: 'success',
     },

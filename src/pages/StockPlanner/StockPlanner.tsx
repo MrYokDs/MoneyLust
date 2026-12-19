@@ -24,6 +24,11 @@ import {
 import { fetchCompleteStockDetail, parseMarketCapToNumber } from '../../utils/stockApi';
 import { fetchLiveExchangeRate, getCachedExchangeRate } from '../../utils/exchangeRate';
 import { fetchWebullStockQuote } from '../../utils/webullService';
+import {
+  isWebullMqttConnected,
+  listenWebullMqttSnapshots,
+  subscribeMqttScope,
+} from '../../utils/webullMqttClient';
 import GridVisualizer from '../../components/GridVisualizer';
 import { StockOption, StockDetail } from './types';
 import StockPlannerForm from './sections/StockPlannerForm';
@@ -125,13 +130,68 @@ export const StockPlanner: React.FC = () => {
     return () => clearTimeout(timeoutId);
   }, [currentParams.stockSymbol, isEditingSavedPlan]);
 
-  // ดึงข้อมูลราคา Real-Time Snapshot จาก Webull OpenAPI ทุกๆ 2.5 วินาที สำหรับหุ้นที่กำลังเลือกเปิดดูอยู่
+  // รับราคาสดระดับเสี้ยววินาทีผ่านท่อ Webull TH MQTT (เฉพาะ Localhost) สำหรับหุ้นรายตัวที่เปิดดูในหน้า /planner
+  useEffect(() => {
+    const cleanSym = (currentParams.stockSymbol || '').trim().toUpperCase();
+    if (!cleanSym) {
+      void subscribeMqttScope('planner', []);
+      return;
+    }
+
+    void subscribeMqttScope('planner', [cleanSym]);
+    const unsubscribe = listenWebullMqttSnapshots((tick) => {
+      if (tick.symbol !== cleanSym) return;
+      setStockDetail((prev) => {
+        if (!prev) return prev;
+        const prevQuote = prev.realTimeQuote;
+        const preClose = tick.preClose > 0 ? tick.preClose : prevQuote?.preClose || 0;
+        const nextChange = preClose > 0 ? Number((tick.price - preClose).toFixed(4)) : prevQuote?.change || 0;
+        return {
+          ...prev,
+          realTimeQuote: {
+            ...(prevQuote || {
+              symbol: cleanSym,
+              preClose,
+              tradeStatus: 'REG',
+              sessionLabel: 'Real-Time MQTT',
+              marketCap: prev.marketCap || '-',
+              rawMarketCap: prev.rawMarketCap || 0,
+              peRatio: prev.peRatio || '-',
+              pbRatio: prev.pbRatio || '-',
+              fiftyTwoWeekRange: prev.fiftyTwoWeekRange || '-',
+              yield: prev.yield || '0.00%',
+              open: tick.price,
+              high: tick.high || tick.price,
+              low: tick.low || tick.price,
+              source: 'Webull MQTT',
+            }),
+            currentPrice: tick.price,
+            preClose,
+            change: nextChange,
+            changePercent: tick.changePercent || prevQuote?.changePercent || 0,
+            volume: tick.volume > 0 ? tick.volume : prevQuote?.volume || 0,
+            high: tick.high > 0 ? tick.high : Math.max(prevQuote?.high || 0, tick.price),
+            low: tick.low > 0 ? tick.low : prevQuote?.low ? Math.min(prevQuote.low, tick.price) : tick.price,
+            lastUpdated: new Date(tick.timestampMs || Date.now()).toLocaleTimeString('th-TH'),
+            source: 'Webull MQTT (Real-Time)',
+          },
+        };
+      });
+    });
+
+    return () => {
+      unsubscribe();
+      void subscribeMqttScope('planner', []);
+    };
+  }, [currentParams.stockSymbol]);
+
+  // ดึงข้อมูลราคา Real-Time Snapshot จาก Webull OpenAPI ทุกๆ 2.5 วินาที (ข้ามอัตโนมัติเมื่อ MQTT ออนไลน์บน Localhost)
   useEffect(() => {
     if (!currentParams.stockSymbol || currentParams.stockSymbol.trim().length === 0) return;
 
     let isPolling = false;
     const interval = setInterval(async () => {
-      if (isPolling) return;
+      if (isPolling || isWebullMqttConnected()) return;
       isPolling = true;
       try {
         const res = await fetchWebullStockQuote(currentParams.stockSymbol);

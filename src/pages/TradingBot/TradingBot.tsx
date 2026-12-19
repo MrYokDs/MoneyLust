@@ -1145,7 +1145,7 @@ export const TradingBot: React.FC = () => {
             void fetch('/api/webull/stream/subscribe', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ symbols: sortedWatch }),
+              body: JSON.stringify({ scope: 'bot', symbols: sortedWatch }),
             }).catch(() => {
               // ignore if local stream bridge is reconnecting
             });

@@ -17,6 +17,11 @@ import {
   getDefaultMarketPeriodByTime,
 } from './types';
 import { fetchWebullScreener } from '../../utils/webullService';
+import {
+  isWebullMqttConnected,
+  listenWebullMqttSnapshots,
+  subscribeMqttScope,
+} from '../../utils/webullMqttClient';
 
 /**
  * คอมโพเนนต์หน้าภาพรวมตลาดหุ้น (US Stock Market Overview)
@@ -32,6 +37,7 @@ export const Market: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [source, setSource] = useState<string>('Webull');
+  const [isMqttLive, setIsMqttLive] = useState<boolean>(false);
 
   // ตัวนับลำดับ Request เพื่อป้องกันข้อมูลจากคำขอเก่ามาทับคำขอล่าสุดเมื่อผู้ใช้สลับหมวดเร็วๆ
   const reqSequenceRef = useRef<number>(0);
@@ -107,17 +113,75 @@ export const Market: React.FC = () => {
     loadMarketData();
   }, [loadMarketData]);
 
-  // Auto-refresh ดึงข้อมูลสดจาก Webull API ทุกๆ 2 วินาที (2000ms) พร้อม In-Flight Guard ป้องกัน Request ทับซ้อน
+  // Auto-refresh ดึงรายชื่อ Screener จาก Webull API (8 วิเมื่อ MQTT ออนไลน์บน Localhost เพื่อลด REST / 2 วิกรณีไม่มี MQTT)
   useEffect(() => {
+    const refreshMs = isMqttLive ? 8000 : 2000;
     const fetchInterval = setInterval(() => {
       loadMarketData(true);
-    }, 2000);
+    }, refreshMs);
 
     return () => clearInterval(fetchInterval);
-  }, [loadMarketData]);
+  }, [loadMarketData, isMqttLive]);
 
-  // ระบบ Live Ticking ทุกๆ 1 วินาที (1000ms) จำลองการเคาะซื้อขายหุ้น (Live Trades) ให้ตารางมีตัวเลขขยับและไฟกระพริบแบบ Real-Time สูงสุด
+  // เชื่อมท่อ Webull TH MQTT ระดับเสี้ยววินาที (เฉพาะ Localhost) อัปเดตราคาจริงบนตาราง /market ทันที
   useEffect(() => {
+    const unsubscribe = listenWebullMqttSnapshots(
+      (tick) => {
+        setItems((prevItems) => {
+          if (!prevItems || prevItems.length === 0) return prevItems;
+          let changed = false;
+          const next = prevItems.map((item) => {
+            if (item.symbol !== tick.symbol) return item;
+            changed = true;
+            const nextChange =
+              tick.preClose > 0
+                ? Number((tick.price - tick.preClose).toFixed(tick.price > 10 ? 2 : 4))
+                : item.change;
+            const nextSparkline = [...item.sparkline];
+            if (nextSparkline.length > 0) {
+              nextSparkline[nextSparkline.length - 1] = tick.price;
+            }
+            return {
+              ...item,
+              price: tick.price,
+              change: nextChange,
+              changePercent: tick.changePercent || item.changePercent,
+              volume: tick.volume > 0 ? Math.max(item.volume, tick.volume) : item.volume,
+              sparkline: nextSparkline,
+            };
+          });
+          return changed ? next : prevItems;
+        });
+        setLastUpdated(dayjs().format('HH:mm:ss'));
+      },
+      (connected) => {
+        setIsMqttLive(connected);
+        if (connected) {
+          setSource('Webull MQTT (Real-Time)');
+        }
+      }
+    );
+
+    return () => {
+      unsubscribe();
+      void subscribeMqttScope('market', []);
+    };
+  }, []);
+
+  // ซิงก์รายชื่อหุ้นที่แสดงในตาราง /market เข้า Scope 'market' ของท่อ MQTT (ไม่กระทบ Scope 'bot')
+  const visibleSymbolsKey = items
+    .slice(0, 25)
+    .map((i) => i.symbol)
+    .sort()
+    .join(',');
+  useEffect(() => {
+    if (!visibleSymbolsKey) return;
+    void subscribeMqttScope('market', visibleSymbolsKey.split(','));
+  }, [visibleSymbolsKey]);
+
+  // ระบบ Live Ticking จำลอง (ทำงานเฉพาะกรณีไม่ได้เชื่อม MQTT สด เช่น เปิดผ่าน Vercel)
+  useEffect(() => {
+    if (isMqttLive || isWebullMqttConnected()) return;
     const tickInterval = setInterval(() => {
       setItems((prevItems) => {
         if (!prevItems || prevItems.length === 0) return prevItems;
@@ -162,7 +226,7 @@ export const Market: React.FC = () => {
     }, 1000);
 
     return () => clearInterval(tickInterval);
-  }, []);
+  }, [isMqttLive]);
 
   return (
     <Box sx={{ py: 3, px: { xs: 1.5, sm: 3 }, minHeight: '100vh' }}>
