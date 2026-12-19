@@ -34,6 +34,7 @@ import {
 } from '../../utils/botRemoteSync';
 import { GIST_CONFIG_CHANGED_EVENT } from '../../utils/githubGistSync';
 import { fetchActiveMarketHalts } from '../../utils/marketHaltsService';
+import { BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY } from '../../components/SidebarBotMascotCard';
 import { APP_VERSION } from '../../utils/version';
 import {
   fetchWebullIntradayBars,
@@ -400,7 +401,25 @@ export const TradingBot: React.FC = () => {
 
   useEffect(() => {
     isRunningRef.current = isRunning;
+    try {
+      localStorage.setItem(BOT_STATUS_STORAGE_KEY, isRunning ? '1' : '0');
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent(BOT_STATUS_EVENT, { detail: { isRunning } }));
   }, [isRunning]);
+
+  // เมื่อออกจากหน้า /bot ให้แจ้ง Sidebar ว่าบอทไม่ได้ทำงานอยู่บนหน้านี้แล้ว (น้องกลับมานอนพัก)
+  useEffect(() => {
+    return () => {
+      try {
+        localStorage.setItem(BOT_STATUS_STORAGE_KEY, '0');
+      } catch {
+        // ignore storage errors
+      }
+      window.dispatchEvent(new CustomEvent(BOT_STATUS_EVENT, { detail: { isRunning: false } }));
+    };
+  }, []);
 
   useEffect(() => {
     isRemoteModeRef.current = isRemoteMode;

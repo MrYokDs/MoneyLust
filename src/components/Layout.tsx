@@ -6,7 +6,7 @@ import { reorderPortfolios } from '../store/stockPlannerSlice';
 import { DataBackupModal } from './DataBackupModal';
 import { TradingNoteHeaderWidget } from './TradingNoteHeaderWidget';
 import { WebullTokenBadge } from './WebullTokenBadge';
-import { APP_VERSION } from '../utils/version';
+import SidebarBotMascotCard from './SidebarBotMascotCard';
 import {
   Box,
   Drawer,
@@ -667,26 +667,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
         </List>
       </Box>
 
-      {/* Footer / User info */}
-      {!sidebarCollapsed && (
-        <Box sx={{ p: 2, mb: 1 }}>
-          <Box
-            sx={{
-              p: 2,
-              borderRadius: 3,
-              background: theme.palette.mode === 'light' ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.02)',
-              border: theme.palette.mode === 'light' ? '1px solid rgba(0,0,0,0.06)' : '1px solid rgba(255,255,255,0.05)',
-            }}
-          >
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5, fontFamily: 'Prompt' }}>
-              MoneyLust v{APP_VERSION}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontFamily: 'Prompt' }}>
-              ระบบแบ่งไม้ซื้อถัวเฉลี่ยหุ้น
-            </Typography>
-          </Box>
-        </Box>
-      )}
+      {/* Footer / LustBot Mascot (Desktop only) & App Version */}
+      {!sidebarCollapsed && <SidebarBotMascotCard isMobile={isMobile} />}
     </Box>
   );
 

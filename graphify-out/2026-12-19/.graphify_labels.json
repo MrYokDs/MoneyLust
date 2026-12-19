@@ -1,7 +1,7 @@
 {
   "0": "halts.ts",
   "1": "react",
-  "2": "SavedPlans/SavedPlans.tsx",
+  "2": "botRemoteSync.ts",
   "3": "TradingNoteHeaderWidget.tsx",
   "4": "dependencies",
   "5": "package.json",
@@ -23,7 +23,7 @@
   "21": "Autonomous Workspace Terminal Execution (มาตรฐานการรันคำสั่ง Terminal อัตโนมัติภายใน Workspace)",
   "22": "rules/graphify.md",
   "23": "workflows/graphify.md",
-  "24": "stockPlannerSlice.ts",
+  "24": "lucide-react",
   "25": "scripts",
   "26": "stock-search.js",
   "27": "ref_child_process",
@@ -33,14 +33,10 @@
   "31": "TradingBot/TradingBot.tsx",
   "32": "StockPlanner/StockPlanner.tsx",
   "33": "MoneyLust Project Guidelines & Standards",
-  "34": "InvestmentPlan/InvestmentPlan.tsx",
   "35": "usMarketTime.ts",
   "36": "webullService.ts",
   "37": "WebullTokenModal.tsx",
-  "38": "DailyGrowthTable.tsx",
   "39": "TradingBot/types.ts",
-  "40": "PortfolioGrowthPlanCard.tsx",
-  "41": "InvestmentPlan/types.ts",
   "42": "analyzePullbackFromBars",
   "43": "marketHaltsService.ts"
 }
