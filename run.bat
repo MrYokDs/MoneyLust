@@ -1,23 +1,31 @@
 @echo off
-title WealthFlow Dev Server Launcher
+chcp 65001 >nul
+title MoneyLust Local Launcher (MQTT Real-Time)
 echo ===================================================
-echo   🟢 Starting WealthFlow Dev Server...
+echo   MoneyLust Local Server (Webull MQTT Real-Time)
 echo ===================================================
-cd /d "f:\All_Works\Programming\React_Programming\MoneyLust"
+cd /d "%~dp0"
 
-:: Start Vite dev server in a minimized window
-start /min cmd /c "yarn dev || npm run dev"
+:: Check if port 9999 is already listening
+netstat -ano | findstr ":9999 " | findstr "LISTENING" >nul
+if %errorlevel%==0 (
+  echo [OK] MoneyLust Local is already running on port 9999!
+  start "" "http://localhost:9999/bot"
+  timeout /t 2 /nobreak >nul
+  exit
+)
 
-echo Waiting for the server to spin up...
+echo Starting MoneyLust Local Dev Server (port 9999)...
+start "MoneyLust Local Server" /min cmd /c "yarn dev || npm run dev"
+
+echo Waiting for server to spin up...
+timeout /t 3 /nobreak >nul
+
+echo Opening MoneyLust Local in browser...
+start "" "http://localhost:9999/bot"
+
+echo ===================================================
+echo   MoneyLust Local is ready! (http://localhost:9999)
+echo ===================================================
 timeout /t 2 /nobreak >nul
-
-:: Open browser at port 9999
-echo 🚀 Opening WealthFlow in default browser...
-start http://localhost:9999
-
-echo ===================================================
-echo   🟢 WealthFlow is running successfully!
-echo   You can close this window now.
-echo ===================================================
-timeout /t 3 >nul
 exit
