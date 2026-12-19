@@ -53,6 +53,10 @@ export interface WebullRealAccountPayload {
     currency: string;
   };
   summary?: {
+    /** สกุลเงินหลักที่ Webull OpenAPI ส่งกลับมา (สำหรับ Webull Thailand คือ THB) */
+    baseCurrency?: string;
+    /** อัตราแลกเปลี่ยนอ้างอิงจริงจาก Webull (THB ต่อ 1 USD) */
+    impliedFxRate?: number;
     totalNetEquity: number;
     totalMarketValue: number;
     totalCashBalance: number;
@@ -67,7 +71,13 @@ export interface WebullRealAccountPayload {
 export interface CapitalTransferEntry {
   id: string;
   type: 'DEPOSIT' | 'WITHDRAW';
+  /** จำนวนเงินที่บันทึก (หากไม่มี currency ให้ตีความเป็น USD เพื่อรองรับข้อมูลเดิม) */
+  amount?: number;
+  /** สกุลเงินของรายการที่บันทึก */
+  currency?: 'THB' | 'USD';
+  /** ฟิลด์เดิมสำหรับความเข้ากันได้ย้อนหลัง (หน่วย USD) */
   amountUsd: number;
   note: string;
   date: string;
 }
+

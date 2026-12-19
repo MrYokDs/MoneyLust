@@ -2,12 +2,13 @@
 /**
  * Page: WebullRealPortfolio.tsx
  * หน้าแสดงข้อมูลพอร์ตจริงจาก Webull Thailand OpenAPI แบบอ่านอย่างเดียว (100% Read-Only):
- * - มูลค่าพอร์ตรวม (Net Equity), เงินสดคงเหลือ / Buying Power, กำไรขาดทุนลอยตัว
+ * - หน่วยเงินเริ่มต้นเป็น THB (฿) ตรงกับแอป Webull Thailand พร้อมปุ่มสลับ THB ฿ ↔ USD $ ทั้งหน้า
+ * - อัปเดตราคาสด Real-Time 2 ชั้น: MQTT ระดับเสี้ยววินาที (บน Localhost) + Auto-Refresh ยอดเงิน/ออเดอร์ทุก 30 วินาที
  * - รายการหุ้นที่ถือจริง (Positions), คำสั่งตั้งรอ (Open Orders), ประวัติซื้อขาย (Order History)
  * - ระบบบันทึกฝาก/ถอนเงินต้น (Capital Ledger) สำหรับคำนวณกำไร/ขาดทุนรวมจริงตั้งแต่เริ่ม
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Box,
   Container,
@@ -26,12 +27,16 @@ import {
   TableRow,
   Tabs,
   Tab,
+  ToggleButtonGroup,
+  ToggleButton,
+  Tooltip,
   useTheme,
 } from '@mui/material';
 import {
   Briefcase,
   Clock,
   History,
+  Radio,
   RefreshCw,
   ShieldCheck,
   TrendingUp,
@@ -41,10 +46,12 @@ import dayjs from 'dayjs';
 import GlassCard from '../../components/GlassCard';
 import { formatCurrency } from '../../utils/stockMath';
 import { fetchLiveExchangeRate, getCachedExchangeRate } from '../../utils/exchangeRate';
+import { listenWebullMqttSnapshots, subscribeMqttScope } from '../../utils/webullMqttClient';
 import { CapitalTransferEntry, WebullRealAccountPayload } from './types';
-import CapitalLedgerModal from './sections/CapitalLedgerModal';
+import CapitalLedgerModal, { convertCapitalEntryAmount } from './sections/CapitalLedgerModal';
 
 const CAPITAL_LEDGER_STORAGE_KEY = 'moneylust_webull_real_capital_ledger';
+const DISPLAY_CURRENCY_STORAGE_KEY = 'moneylust_webull_real_display_currency';
 
 /**
  * โหลดรายการฝาก/ถอนเงินต้นจาก LocalStorage
@@ -63,6 +70,39 @@ const loadSavedCapitalLedger = (): CapitalTransferEntry[] => {
 };
 
 /**
+ * โหลดหน่วยเงินแสดงผลที่ผู้ใช้เลือกล่าสุด (ค่าเริ่มต้น THB ให้ตรงกับแอป Webull Thailand)
+ *
+ * @returns 'THB' | 'USD' สกุลเงินแสดงผล
+ */
+const loadSavedDisplayCurrency = (): 'THB' | 'USD' => {
+  try {
+    return localStorage.getItem(DISPLAY_CURRENCY_STORAGE_KEY) === 'USD' ? 'USD' : 'THB';
+  } catch {
+    return 'THB';
+  }
+};
+
+/**
+ * แปลงยอดเงินระหว่างสกุลเงิน THB และ USD โดยใช้อัตราแลกเปลี่ยนที่กำหนด
+ *
+ * @param amount - จำนวนเงินต้นทาง
+ * @param fromCur - สกุลเงินต้นทาง ('THB' | 'USD')
+ * @param toCur - สกุลเงินปลายทาง ('THB' | 'USD')
+ * @param fxRate - อัตราแลกเปลี่ยน THB ต่อ 1 USD
+ * @returns number ยอดเงินหลังแปลง
+ */
+const convertMoney = (
+  amount: number,
+  fromCur: 'THB' | 'USD',
+  toCur: 'THB' | 'USD',
+  fxRate: number
+): number => {
+  if (fromCur === toCur) return amount;
+  const safeFx = fxRate > 0 ? fxRate : 34.5;
+  return fromCur === 'USD' ? amount * safeFx : amount / safeFx;
+};
+
+/**
  * หน้าพอร์ตจริง Webull Real เชื่อมข้อมูลสดจาก Webull Thailand OpenAPI (Read-Only 100%)
  *
  * @returns JSX Element หน้าพอร์ตจริง Webull Real
@@ -77,34 +117,138 @@ export const WebullRealPortfolio: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<number>(0);
   const [exchangeRate, setExchangeRate] = useState<number>(() => getCachedExchangeRate());
+  const [displayCurrency, setDisplayCurrency] = useState<'THB' | 'USD'>(loadSavedDisplayCurrency);
+  const [isMqttLive, setIsMqttLive] = useState<boolean>(false);
   const [capitalEntries, setCapitalEntries] = useState<CapitalTransferEntry[]>(loadSavedCapitalLedger);
   const [openLedgerModal, setOpenLedgerModal] = useState<boolean>(false);
 
   /**
    * ดึงข้อมูลพอร์ตจริงล่าสุดจาก /api/webull/account (Read-Only GET)
+   *
+   * @param silent - true หากเป็นการรีเฟรชอัตโนมัติเบื้องหลัง (ไม่ขึ้น Spinner ทับตาราง)
    */
-  const fetchRealAccount = useCallback(async () => {
-    setLoading(true);
+  const fetchRealAccount = useCallback(async (silent: boolean = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await fetch('/api/webull/account', { cache: 'no-store' });
       const data = (await res.json()) as WebullRealAccountPayload;
       setPayload(data);
     } catch (err: any) {
-      setPayload({
-        success: false,
-        message: err?.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ดึงข้อมูลพอร์ต Webull จริงได้',
-      });
+      if (!silent) {
+        setPayload({
+          success: false,
+          message: err?.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ดึงข้อมูลพอร์ต Webull จริงได้',
+        });
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
+  // โหลดครั้งแรก + ดึงเรตแลกเปลี่ยน + Auto-Refresh เบื้องหลังทุก 30 วินาทีเมื่อแท็บเปิดอยู่
   useEffect(() => {
-    void fetchRealAccount();
+    void fetchRealAccount(false);
     void fetchLiveExchangeRate().then((rate) => {
       if (rate && rate > 0) setExchangeRate(rate);
     });
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void fetchRealAccount(true);
+      }
+    }, 30_000);
+
+    return () => window.clearInterval(timer);
   }, [fetchRealAccount]);
+
+  const positionSymbolsKey = useMemo(
+    () =>
+      (payload?.positions || [])
+        .map((p) => p.symbol)
+        .sort()
+        .join(','),
+    [payload?.positions]
+  );
+
+  // ซิงก์รายชื่อหุ้นที่ถือจริงเข้า Scope 'webull-real' ของท่อ MQTT (เฉพาะ Localhost)
+  useEffect(() => {
+    if (!positionSymbolsKey) {
+      void subscribeMqttScope('webull-real', []);
+      return;
+    }
+    void subscribeMqttScope('webull-real', positionSymbolsKey.split(','));
+    return () => {
+      void subscribeMqttScope('webull-real', []);
+    };
+  }, [positionSymbolsKey]);
+
+  // รับราคาสดระดับเสี้ยววินาทีจากท่อ MQTT และคำนวณ P/L กับมูลค่าพอร์ตรวมสดๆ ทันที (0 REST Call!)
+  useEffect(() => {
+    const unsubscribe = listenWebullMqttSnapshots(
+      (tick) => {
+        setPayload((prev) => {
+          if (!prev?.success || !prev.summary || !prev.positions?.length) return prev;
+          const idx = prev.positions.findIndex((p) => p.symbol === tick.symbol);
+          if (idx === -1) return prev;
+
+          const target = prev.positions[idx];
+          if (Math.abs(target.lastPrice - tick.price) < 0.00001) return prev;
+
+          const baseCur: 'THB' | 'USD' = prev.summary.baseCurrency === 'USD' ? 'USD' : 'THB';
+          const fx = prev.summary.impliedFxRate || exchangeRate || 34.5;
+          const prevMarketValInBase = convertMoney(target.marketValue, target.currency === 'THB' ? 'THB' : 'USD', baseCur, fx);
+
+          const nextMarketValue = target.quantity * tick.price;
+          const nextUnrealizedPL = nextMarketValue - target.totalCost;
+          const nextUnrealizedPLPct = target.totalCost > 0 ? (nextUnrealizedPL / target.totalCost) * 100 : 0;
+          const nextMarketValInBase = convertMoney(nextMarketValue, target.currency === 'THB' ? 'THB' : 'USD', baseCur, fx);
+          const deltaInBase = nextMarketValInBase - prevMarketValInBase;
+
+          const nextPositions = [...prev.positions];
+          nextPositions[idx] = {
+            ...target,
+            lastPrice: tick.price,
+            marketValue: nextMarketValue,
+            unrealizedPL: nextUnrealizedPL,
+            unrealizedPLPercent: nextUnrealizedPLPct,
+          };
+
+          const nextTotalMarketValue = Number((prev.summary.totalMarketValue + deltaInBase).toFixed(2));
+          const nextTotalNetEquity = Number((nextTotalMarketValue + prev.summary.totalCashBalance).toFixed(2));
+          const nextTotalUnrealizedPL = Number((prev.summary.totalUnrealizedPL + deltaInBase).toFixed(2));
+
+          return {
+            ...prev,
+            fetchedAt: new Date().toISOString(),
+            summary: {
+              ...prev.summary,
+              totalMarketValue: nextTotalMarketValue,
+              totalNetEquity: nextTotalNetEquity,
+              totalUnrealizedPL: nextTotalUnrealizedPL,
+            },
+            positions: nextPositions,
+          };
+        });
+      },
+      (connected) => setIsMqttLive(connected)
+    );
+
+    return unsubscribe;
+  }, [exchangeRate]);
+
+  /**
+   * สลับหน่วยเงินแสดงผล THB ฿ ↔ USD $ และจดจำไว้ใน LocalStorage
+   *
+   * @param next - หน่วยเงินใหม่ที่ผู้ใช้เลือก
+   */
+  const handleChangeDisplayCurrency = (next: 'THB' | 'USD'): void => {
+    setDisplayCurrency(next);
+    try {
+      localStorage.setItem(DISPLAY_CURRENCY_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   /**
    * บันทึกการเปลี่ยนแปลงรายการฝาก/ถอนเงินต้นลง LocalStorage
@@ -121,19 +265,30 @@ export const WebullRealPortfolio: React.FC = () => {
   };
 
   const summary = payload?.summary;
+  const baseCurrency: 'THB' | 'USD' = summary?.baseCurrency === 'USD' ? 'USD' : 'THB';
+  const effectiveFxRate = summary?.impliedFxRate || exchangeRate || 34.5;
+  const altCurrency: 'THB' | 'USD' = displayCurrency === 'THB' ? 'USD' : 'THB';
+
+  const formatInDisplay = (amount: number, sourceCur: 'THB' | 'USD' = baseCurrency, decimals: number = 2): string =>
+    formatCurrency(convertMoney(amount, sourceCur, displayCurrency, effectiveFxRate), displayCurrency, false, effectiveFxRate, decimals);
+
+  const formatInAlt = (amount: number, sourceCur: 'THB' | 'USD' = baseCurrency): string =>
+    formatCurrency(convertMoney(amount, sourceCur, altCurrency, effectiveFxRate), altCurrency, false, effectiveFxRate, 2);
+
   const positions = payload?.positions || [];
   const openOrders = payload?.openOrders || [];
   const historyOrders = payload?.historyOrders || [];
 
   const totalDeposit = capitalEntries
     .filter((e) => e.type === 'DEPOSIT')
-    .reduce((sum, e) => sum + e.amountUsd, 0);
+    .reduce((sum, e) => sum + convertCapitalEntryAmount(e, displayCurrency, effectiveFxRate), 0);
   const totalWithdraw = capitalEntries
     .filter((e) => e.type === 'WITHDRAW')
-    .reduce((sum, e) => sum + e.amountUsd, 0);
+    .reduce((sum, e) => sum + convertCapitalEntryAmount(e, displayCurrency, effectiveFxRate), 0);
   const netPrincipal = totalDeposit - totalWithdraw;
   const hasPrincipal = netPrincipal > 0 && summary !== undefined;
-  const totalRealizedAndUnrealizedPL = hasPrincipal ? summary.totalNetEquity - netPrincipal : 0;
+  const netEquityInDisplay = summary ? convertMoney(summary.totalNetEquity, baseCurrency, displayCurrency, effectiveFxRate) : 0;
+  const totalRealizedAndUnrealizedPL = hasPrincipal ? netEquityInDisplay - netPrincipal : 0;
   const totalReturnPercent = hasPrincipal ? (totalRealizedAndUnrealizedPL / netPrincipal) * 100 : 0;
 
   return (
@@ -141,9 +296,9 @@ export const WebullRealPortfolio: React.FC = () => {
       <Container maxWidth="xl" disableGutters>
         {/* แถบหัวข้อพอร์ตจริง */}
         <Stack
-          direction={{ xs: 'column', sm: 'row' }}
+          direction={{ xs: 'column', md: 'row' }}
           justifyContent="space-between"
-          alignItems={{ xs: 'stretch', sm: 'center' }}
+          alignItems={{ xs: 'stretch', md: 'center' }}
           gap={2}
           mb={3}
         >
@@ -184,15 +339,55 @@ export const WebullRealPortfolio: React.FC = () => {
                     sx={{ height: 22, fontSize: '0.68rem', fontFamily: 'monospace', fontWeight: 700 }}
                   />
                 )}
+                {isMqttLive && (
+                  <Tooltip title="ราคาหุ้นที่ถือและมูลค่าพอร์ตอัปเดตสดระดับเสี้ยววินาทีผ่าน Webull TH MQTT (และรีเฟรชยอดเงิน/ออเดอร์ทุก 30 วิ)" arrow>
+                    <Chip
+                      size="small"
+                      icon={<Radio size={12} />}
+                      label="MQTT สด"
+                      color="success"
+                      sx={{ height: 22, fontSize: '0.68rem', fontFamily: 'Prompt', fontWeight: 700 }}
+                    />
+                  </Tooltip>
+                )}
               </Stack>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                เชื่อมต่อข้อมูลบัญชีจริงจาก Webull Thailand OpenAPI (อ่านอย่างเดียว ไม่ส่งคำสั่งซื้อขายหรือโอนเงิน)
+                เชื่อมต่อข้อมูลบัญชีจริงจาก Webull Thailand (รีเฟรชยอดเงิน/ออเดอร์อัตโนมัติทุก 30 วิ)
                 {payload?.fetchedAt ? ` · อัปเดตเมื่อ ${dayjs(payload.fetchedAt).format('HH:mm:ss')}` : ''}
+                {` · เรต 1 USD = ${effectiveFxRate.toFixed(2)} THB`}
               </Typography>
             </Box>
           </Stack>
 
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+            {/* ปุ่มสลับหน่วยเงิน THB ฿ / USD $ เหมือนแอป Webull */}
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={displayCurrency}
+              onChange={(_, next) => {
+                if (next) handleChangeDisplayCurrency(next);
+              }}
+              sx={{
+                height: 38,
+                borderRadius: '10px',
+                '& .MuiToggleButton-root': {
+                  fontFamily: 'Prompt',
+                  fontWeight: 700,
+                  fontSize: '0.78rem',
+                  px: 1.5,
+                  textTransform: 'none',
+                },
+              }}
+            >
+              <ToggleButton value="THB" color="success">
+                THB ฿
+              </ToggleButton>
+              <ToggleButton value="USD" color="info">
+                USD $
+              </ToggleButton>
+            </ToggleButtonGroup>
+
             <Button
               size="small"
               variant="outlined"
@@ -217,7 +412,7 @@ export const WebullRealPortfolio: React.FC = () => {
               variant="contained"
               color="success"
               startIcon={loading ? <CircularProgress size={14} color="inherit" /> : <RefreshCw size={15} />}
-              onClick={() => void fetchRealAccount()}
+              onClick={() => void fetchRealAccount(false)}
               disabled={loading}
               sx={{
                 fontFamily: 'Prompt',
@@ -248,13 +443,13 @@ export const WebullRealPortfolio: React.FC = () => {
           <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
             <GlassCard sx={{ p: 2, borderRadius: '16px', height: '100%' }}>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                มูลค่าพอร์ตรวม (Net Equity)
+                มูลค่าพอร์ตรวม (Net Equity · {displayCurrency})
               </Typography>
               <Typography variant="h5" fontWeight={800} fontFamily="Prompt" sx={{ mt: 0.5 }}>
-                {summary ? formatCurrency(summary.totalNetEquity, 'USD', false) : '-'}
+                {summary ? formatInDisplay(summary.totalNetEquity) : '-'}
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                {summary ? `≈ ${formatCurrency(summary.totalNetEquity * exchangeRate, 'THB', false)}` : 'รอโหลดข้อมูล'}
+                {summary ? `≈ ${formatInAlt(summary.totalNetEquity)}` : 'รอโหลดข้อมูล'}
               </Typography>
             </GlassCard>
           </Grid>
@@ -267,7 +462,7 @@ export const WebullRealPortfolio: React.FC = () => {
               {hasPrincipal ? (
                 <>
                   <Typography variant="h5" fontWeight={800} fontFamily="Prompt" sx={{ mt: 0.5 }}>
-                    {formatCurrency(netPrincipal, 'USD', false)}
+                    {formatCurrency(netPrincipal, displayCurrency, false)}
                   </Typography>
                   <Typography
                     variant="caption"
@@ -276,7 +471,7 @@ export const WebullRealPortfolio: React.FC = () => {
                     sx={{ color: totalRealizedAndUnrealizedPL >= 0 ? 'success.main' : 'error.main' }}
                   >
                     {totalRealizedAndUnrealizedPL >= 0 ? '+' : ''}
-                    {formatCurrency(totalRealizedAndUnrealizedPL, 'USD', false)} ({totalReturnPercent >= 0 ? '+' : ''}
+                    {formatCurrency(totalRealizedAndUnrealizedPL, displayCurrency, false)} ({totalReturnPercent >= 0 ? '+' : ''}
                     {totalReturnPercent.toFixed(2)}%)
                   </Typography>
                 </>
@@ -302,15 +497,15 @@ export const WebullRealPortfolio: React.FC = () => {
           <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
             <GlassCard sx={{ p: 2, borderRadius: '16px', height: '100%' }}>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                เงินสดคงเหลือ / Buying Power
+                เงินสดคงเหลือ ({displayCurrency})
               </Typography>
               <Typography variant="h5" fontWeight={800} fontFamily="Prompt" sx={{ mt: 0.5 }}>
-                {summary ? formatCurrency(summary.totalCashBalance, 'USD', false) : '-'}
+                {summary ? formatInDisplay(summary.totalCashBalance) : '-'}
               </Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" mt={0.25}>
                 {(summary?.currencyAssets || []).map((a) => (
                   <Typography key={a.currency} variant="caption" color="text.secondary" fontFamily="monospace" sx={{ fontSize: '0.68rem' }}>
-                    {a.currency}: {a.cashBalance.toFixed(2)} (BP {a.buyingPower.toFixed(2)})
+                    {a.currency}: {a.cashBalance.toFixed(2)}
                   </Typography>
                 ))}
               </Stack>
@@ -320,7 +515,7 @@ export const WebullRealPortfolio: React.FC = () => {
           <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
             <GlassCard sx={{ p: 2, borderRadius: '16px', height: '100%' }}>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                กำไร/ขาดทุนลอยตัว (Unrealized P/L)
+                กำไร/ขาดทุนลอยตัว (Open P&amp;L · {displayCurrency})
               </Typography>
               <Typography
                 variant="h5"
@@ -332,11 +527,11 @@ export const WebullRealPortfolio: React.FC = () => {
                 }}
               >
                 {summary
-                  ? `${summary.totalUnrealizedPL >= 0 ? '+' : ''}${formatCurrency(summary.totalUnrealizedPL, 'USD', false)}`
+                  ? `${summary.totalUnrealizedPL >= 0 ? '+' : ''}${formatInDisplay(summary.totalUnrealizedPL)}`
                   : '-'}
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                มูลค่าหุ้นที่ถือ: {summary ? formatCurrency(summary.totalMarketValue, 'USD', false) : '-'}
+                มูลค่าหุ้นที่ถือ: {summary ? formatInDisplay(summary.totalMarketValue) : '-'}
               </Typography>
             </GlassCard>
           </Grid>
@@ -392,51 +587,54 @@ export const WebullRealPortfolio: React.FC = () => {
                       <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>จำนวน</TableCell>
                       <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>ทุนเฉลี่ย (รวมค่าธรรมเนียม)</TableCell>
                       <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>ราคาล่าสุด</TableCell>
-                      <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>มูลค่าตลาด</TableCell>
-                      <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>กำไร/ขาดทุน</TableCell>
+                      <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>มูลค่าตลาด ({displayCurrency})</TableCell>
+                      <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.75rem' }}>กำไร/ขาดทุน ({displayCurrency})</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {positions.map((pos) => (
-                      <TableRow key={pos.positionId}>
-                        <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700 }}>
-                          {pos.symbol}
-                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.66rem' }}>
-                            {pos.instrumentType} · {pos.currency}
-                          </Typography>
-                        </TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
-                          {pos.quantity.toLocaleString()}
-                        </TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
-                          {formatCurrency(pos.costPriceWithFees, 'USD', false, exchangeRate, 4)}
-                        </TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem', fontWeight: 600, color: 'info.main' }}>
-                          {formatCurrency(pos.lastPrice, 'USD', false, exchangeRate, 4)}
-                        </TableCell>
-                        <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
-                          {formatCurrency(pos.marketValue, 'USD', false)}
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          sx={{
-                            fontFamily: 'Prompt',
-                            fontWeight: 700,
-                            fontSize: '0.8rem',
-                            color: pos.unrealizedPL >= 0 ? 'success.main' : 'error.main',
-                          }}
-                        >
-                          <Box>
-                            {pos.unrealizedPL >= 0 ? '+' : ''}
-                            {formatCurrency(pos.unrealizedPL, 'USD', false)}
-                          </Box>
-                          <Box sx={{ fontSize: '0.68rem' }}>
-                            ({pos.unrealizedPLPercent >= 0 ? '+' : ''}
-                            {pos.unrealizedPLPercent.toFixed(2)}%)
-                          </Box>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {positions.map((pos) => {
+                      const posCur: 'THB' | 'USD' = pos.currency === 'THB' ? 'THB' : 'USD';
+                      return (
+                        <TableRow key={pos.positionId}>
+                          <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700 }}>
+                            {pos.symbol}
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.66rem' }}>
+                              {pos.instrumentType} · {posCur}
+                            </Typography>
+                          </TableCell>
+                          <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
+                            {pos.quantity.toLocaleString()}
+                          </TableCell>
+                          <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
+                            {formatCurrency(pos.costPriceWithFees, posCur, false, effectiveFxRate, 4)}
+                          </TableCell>
+                          <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem', fontWeight: 600, color: 'info.main' }}>
+                            {formatCurrency(pos.lastPrice, posCur, false, effectiveFxRate, 4)}
+                          </TableCell>
+                          <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
+                            {formatInDisplay(pos.marketValue, posCur)}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            sx={{
+                              fontFamily: 'Prompt',
+                              fontWeight: 700,
+                              fontSize: '0.8rem',
+                              color: pos.unrealizedPL >= 0 ? 'success.main' : 'error.main',
+                            }}
+                          >
+                            <Box>
+                              {pos.unrealizedPL >= 0 ? '+' : ''}
+                              {formatInDisplay(pos.unrealizedPL, posCur)}
+                            </Box>
+                            <Box sx={{ fontSize: '0.68rem' }}>
+                              ({pos.unrealizedPLPercent >= 0 ? '+' : ''}
+                              {pos.unrealizedPLPercent.toFixed(2)}%)
+                            </Box>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </TableContainer>
@@ -481,7 +679,7 @@ export const WebullRealPortfolio: React.FC = () => {
                           {ord.filledQuantity}/{ord.totalQuantity}
                         </TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', fontWeight: 600 }}>
-                          {ord.limitPrice ? formatCurrency(ord.limitPrice, 'USD', false, exchangeRate, 4) : '-'}
+                          {ord.limitPrice ? formatCurrency(ord.limitPrice, 'USD', false, effectiveFxRate, 4) : '-'}
                         </TableCell>
                         <TableCell align="center">
                           <Chip size="small" variant="outlined" label={ord.status} sx={{ height: 20, fontSize: '0.65rem', fontFamily: 'monospace' }} />
@@ -539,9 +737,9 @@ export const WebullRealPortfolio: React.FC = () => {
                       </TableCell>
                       <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', fontWeight: 600 }}>
                         {ord.filledPrice
-                          ? formatCurrency(ord.filledPrice, 'USD', false, exchangeRate, 4)
+                          ? formatCurrency(ord.filledPrice, 'USD', false, effectiveFxRate, 4)
                           : ord.limitPrice
-                            ? formatCurrency(ord.limitPrice, 'USD', false, exchangeRate, 4)
+                            ? formatCurrency(ord.limitPrice, 'USD', false, effectiveFxRate, 4)
                             : '-'}
                       </TableCell>
                     </TableRow>
@@ -558,6 +756,8 @@ export const WebullRealPortfolio: React.FC = () => {
           onClose={() => setOpenLedgerModal(false)}
           entries={capitalEntries}
           onChangeEntries={handleChangeCapitalEntries}
+          displayCurrency={displayCurrency}
+          fxRate={effectiveFxRate}
         />
       </Container>
     </Box>

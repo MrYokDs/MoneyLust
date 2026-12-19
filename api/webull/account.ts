@@ -136,6 +136,7 @@ export default async function handler(req: any, res: any) {
     ]);
 
     const balanceRaw = balanceRes.status === 'fulfilled' ? balanceRes.value : null;
+    const baseCurrency = String(balanceRaw?.total_asset_currency || 'THB').toUpperCase();
     const totalMarketValue = parseFloat(balanceRaw?.total_market_value || '0') || 0;
     const totalCashBalance = parseFloat(balanceRaw?.total_cash_balance || '0') || 0;
     const totalUnrealizedPL = parseFloat(balanceRaw?.total_unrealized_profit_loss || '0') || 0;
@@ -143,7 +144,7 @@ export default async function handler(req: any, res: any) {
 
     const currencyAssets: WebullRealCurrencyAsset[] = Array.isArray(balanceRaw?.account_currency_assets)
       ? balanceRaw.account_currency_assets.map((a: any) => ({
-          currency: String(a.currency || 'USD'),
+          currency: String(a.currency || 'USD').toUpperCase(),
           marketValue: parseFloat(a.market_value || '0') || 0,
           cashBalance: parseFloat(a.cash_balance || '0') || 0,
           buyingPower: parseFloat(a.buying_power || '0') || 0,
@@ -169,7 +170,7 @@ export default async function handler(req: any, res: any) {
         positionId: String(p.position_id || p.symbol),
         symbol: String(p.symbol || '').toUpperCase(),
         instrumentType: String(p.instrument_type || 'EQUITY'),
-        currency: String(p.currency || 'USD'),
+        currency: String(p.currency || 'USD').toUpperCase(),
         quantity: qty,
         costPrice,
         costPriceWithFees,
@@ -180,6 +181,24 @@ export default async function handler(req: any, res: any) {
         unrealizedPLPercent,
       };
     });
+
+    // คำนวณอัตราแลกเปลี่ยนอ้างอิงจริงจาก Webull Thailand (THB ต่อ 1 USD) เพื่อให้การสลับ THB <-> USD ตรงกับแอปจริง
+    let impliedFxRate = 0;
+    if (baseCurrency === 'THB') {
+      const usdPositionsValue = positions
+        .filter((p) => p.currency === 'USD')
+        .reduce((sum, p) => sum + p.marketValue, 0);
+      const usdAsset = currencyAssets.find((a) => a.currency === 'USD');
+      if (usdPositionsValue > 0 && totalMarketValue > 0) {
+        impliedFxRate = Number((totalMarketValue / usdPositionsValue).toFixed(4));
+      } else if (usdAsset && usdAsset.cashBalance > 0 && totalCashBalance > 0) {
+        impliedFxRate = Number((totalCashBalance / usdAsset.cashBalance).toFixed(4));
+      }
+      // ตรวจสอบความสมเหตุสมผลของเรต (กันกรณีมีหุ้นหลายสกุลเงินปนกัน)
+      if (impliedFxRate < 20 || impliedFxRate > 60) {
+        impliedFxRate = 0;
+      }
+    }
 
     const openOrders =
       openOrdersRes.status === 'fulfilled' ? flattenWebullOrders(openOrdersRes.value) : [];
@@ -193,9 +212,11 @@ export default async function handler(req: any, res: any) {
         accountType: String(primary.account_type || 'CASH'),
         accountLabel: String(primary.account_label || 'Webull Thailand'),
         maskedAccountNumber,
-        currency: String(balanceRaw?.total_asset_currency || 'USD'),
+        currency: baseCurrency,
       },
       summary: {
+        baseCurrency,
+        impliedFxRate: impliedFxRate > 0 ? impliedFxRate : undefined,
         totalNetEquity,
         totalMarketValue,
         totalCashBalance,
@@ -214,3 +235,4 @@ export default async function handler(req: any, res: any) {
     });
   }
 }
+
