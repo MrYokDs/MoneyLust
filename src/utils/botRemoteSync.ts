@@ -433,3 +433,79 @@ export const saveBotVersionSnapshotToGit = async (
   }
 };
 
+/**
+ * ลบรายการ Snapshot ประวัติการเทรดรายเวอร์ชันที่เลือกออกจากไฟล์ moneylust_bot_version_history.json บน GitHub Gist
+ * และอัปเดตแคชในเครื่องให้ตรงกัน
+ *
+ * @param snapshotId - รหัส id ของ Snapshot ที่ต้องการลบ
+ * @returns Promise<{ success: boolean; snapshots: BotVersionSnapshot[]; message?: string }>
+ */
+export const deleteBotVersionSnapshotFromGit = async (
+  snapshotId: string
+): Promise<{
+  success: boolean;
+  snapshots: BotVersionSnapshot[];
+  message?: string;
+}> => {
+  const { token, gistId } = getGistSyncConfig();
+  if (!token || !gistId) {
+    return {
+      success: false,
+      snapshots: [],
+      message: 'กรุณาเชื่อมต่อ GitHub Gist Sync ก่อนลบประวัติบน Git',
+    };
+  }
+
+  try {
+    const existingRes = await fetchBotVersionHistory();
+    if (!existingRes.success) {
+      return {
+        success: false,
+        snapshots: existingRes.snapshots,
+        message: existingRes.message || 'ไม่สามารถดึงรายการล่าสุดจาก GitHub Gist ได้',
+      };
+    }
+
+    const nextList = existingRes.snapshots.filter((item) => item.id !== snapshotId);
+
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+      method: 'PATCH',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        files: {
+          [BOT_VERSION_HISTORY_FILENAME]: {
+            content: JSON.stringify(nextList, null, 2),
+          },
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      return {
+        success: false,
+        snapshots: existingRes.snapshots,
+        message: `ลบรายการไม่สำเร็จ (HTTP ${res.status})`,
+      };
+    }
+
+    try {
+      localStorage.setItem(STORAGE_VERSION_HISTORY_CACHE_KEY, JSON.stringify(nextList));
+    } catch {
+      // ignore storage quota errors
+    }
+
+    return { success: true, snapshots: nextList };
+  } catch (err: any) {
+    return {
+      success: false,
+      snapshots: [],
+      message: err?.message || 'เกิดข้อผิดพลาดในการลบประวัติบน GitHub Gist',
+    };
+  }
+};
+

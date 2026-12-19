@@ -26,12 +26,13 @@ import {
   IconButton,
   useTheme,
 } from '@mui/material';
-import { GitCommitHorizontal, Download, RefreshCw, X, Save } from 'lucide-react';
+import { GitCommitHorizontal, Download, RefreshCw, X, Save, Trash2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import { useSnackbar } from 'notistack';
 import {
   BotVersionSnapshot,
   buildBotVersionSnapshot,
+  deleteBotVersionSnapshotFromGit,
   fetchBotVersionHistory,
   saveBotVersionSnapshotToGit,
 } from '../../../utils/botRemoteSync';
@@ -81,6 +82,8 @@ export const BotVersionArchiveDialog: React.FC<BotVersionArchiveDialogProps> = (
   const [snapshots, setSnapshots] = useState<BotVersionSnapshot[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [note, setNote] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -100,9 +103,38 @@ export const BotVersionArchiveDialog: React.FC<BotVersionArchiveDialogProps> = (
 
   useEffect(() => {
     if (open) {
+      setConfirmDeleteId(null);
       void loadSnapshots();
     }
   }, [open]);
+
+  /**
+   * ลบรายการ Snapshot ประวัติการเทรดเก่าออกจาก GitHub Gist และอัปเดตตารางทันที
+   *
+   * @param snap - ข้อมูล Snapshot ที่ต้องการลบ
+   */
+  const handleDeleteSnapshot = async (snap: BotVersionSnapshot) => {
+    if (!isRemoteSyncConnected) {
+      enqueueSnackbar('กรุณาเชื่อมต่อ GitHub Gist Sync ก่อนลบประวัติบน Git', { variant: 'warning' });
+      return;
+    }
+
+    setDeletingId(snap.id);
+    setErrorMsg(null);
+    const res = await deleteBotVersionSnapshotFromGit(snap.id);
+    setDeletingId(null);
+    setConfirmDeleteId(null);
+
+    if (res.success) {
+      setSnapshots(res.snapshots);
+      const msg = `ลบประวัติรอบ ${snap.botVersion} (${snap.savedAt}) ออกจาก Git สำเร็จ`;
+      enqueueSnackbar(msg, { variant: 'info' });
+      onSavedLog?.(msg);
+    } else {
+      setErrorMsg(res.message || 'ไม่สามารถลบประวัติบน Git ได้');
+      enqueueSnackbar(res.message || 'ไม่สามารถลบประวัติบน Git ได้', { variant: 'error' });
+    }
+  };
 
   /**
    * สร้าง Snapshot ของพอร์ตจำลองและกฎบอทปัจจุบันแล้วบันทึกลง GitHub Gist
@@ -309,12 +341,14 @@ export const BotVersionArchiveDialog: React.FC<BotVersionArchiveDialogProps> = (
                   <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>พอร์ต / กำไรสุทธิ</TableCell>
                   <TableCell align="right" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>Win Rate / ค่าธรรมเนียม</TableCell>
                   <TableCell sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>สรุปกฎที่ใช้</TableCell>
-                  <TableCell align="center" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>CSV</TableCell>
+                  <TableCell align="center" sx={{ fontFamily: 'Prompt', fontWeight: 700, fontSize: '0.74rem' }}>จัดการ</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {snapshots.map((snap) => {
                   const isProfit = snap.summary.netPL >= 0;
+                  const isConfirmingDelete = confirmDeleteId === snap.id;
+                  const isDeletingThis = deletingId === snap.id;
                   return (
                     <TableRow key={snap.id}>
                       <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.74rem', whiteSpace: 'nowrap' }}>
@@ -360,16 +394,60 @@ export const BotVersionArchiveDialog: React.FC<BotVersionArchiveDialogProps> = (
                       <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.7rem', color: 'text.secondary', minWidth: 210 }}>
                         TP {snap.config.takeProfitPercent}% (½ หลัง {snap.config.tpHalfAfterMinutes ?? 15}น.) · SL {snap.config.stopLossPercent}% · ย่อ {snap.config.minPullbackFromHighPercent}% · ถือ {snap.config.maxOpenPositions} ตัว · สแกน {snap.config.scanIntervalSeconds}วิ
                       </TableCell>
-                      <TableCell align="center">
-                        <IconButton
-                          size="small"
-                          color="success"
-                          onClick={() => handleExportSnapshotCsv(snap)}
-                          disabled={snap.trades.length === 0}
-                          title="ดาวน์โหลด CSV ของรอบนี้"
-                        >
-                          <Download size={15} />
-                        </IconButton>
+                      <TableCell align="center" sx={{ whiteSpace: 'nowrap' }}>
+                        {isConfirmingDelete ? (
+                          <Stack direction="row" spacing={0.5} justifyContent="center" alignItems="center">
+                            <Button
+                              size="small"
+                              variant="contained"
+                              color="error"
+                              disabled={isDeletingThis}
+                              onClick={() => void handleDeleteSnapshot(snap)}
+                              sx={{
+                                minWidth: 'auto',
+                                px: 1,
+                                py: 0.25,
+                                fontSize: '0.68rem',
+                                fontFamily: 'Prompt',
+                                fontWeight: 700,
+                                textTransform: 'none',
+                                borderRadius: '6px',
+                              }}
+                            >
+                              {isDeletingThis ? <CircularProgress size={12} color="inherit" /> : 'ยืนยันลบ'}
+                            </Button>
+                            <IconButton
+                              size="small"
+                              disabled={isDeletingThis}
+                              onClick={() => setConfirmDeleteId(null)}
+                              title="ยกเลิก"
+                            >
+                              <X size={13} />
+                            </IconButton>
+                          </Stack>
+                        ) : (
+                          <Stack direction="row" spacing={0.25} justifyContent="center" alignItems="center">
+                            <IconButton
+                              size="small"
+                              color="success"
+                              onClick={() => handleExportSnapshotCsv(snap)}
+                              disabled={snap.trades.length === 0 || Boolean(deletingId)}
+                              title="ดาวน์โหลด CSV ของรอบนี้"
+                            >
+                              <Download size={15} />
+                            </IconButton>
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() => setConfirmDeleteId(snap.id)}
+                              disabled={!isRemoteSyncConnected || Boolean(deletingId)}
+                              title="ลบรายการบันทึกนี้"
+                              sx={{ opacity: 0.75, '&:hover': { opacity: 1 } }}
+                            >
+                              <Trash2 size={15} />
+                            </IconButton>
+                          </Stack>
+                        )}
                       </TableCell>
                     </TableRow>
                   );
