@@ -16,6 +16,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { BookOpen, Bot, Monitor, Power, Radio, RotateCcw, Smartphone, Wallet } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../../../routes/paths';
 import { Portfolio } from '../../../types';
 
@@ -76,6 +77,7 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
   mqttConnected = false,
 }) => {
   const theme = useTheme();
+  const navigate = useNavigate();
   const isLight = theme.palette.mode === 'light';
   const borderColor = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.09)';
 
@@ -316,17 +318,14 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
           </Button>
         )}
 
-        {/* ปุ่มเปิดคู่มือการทำงานของบอทในแท็บใหม่ */}
-        <Tooltip title="เปิดคู่มือการทำงานและเคสตัวอย่างของบอท (แท็บใหม่)" arrow>
+        {/* ปุ่มเปิดคู่มือการทำงานของบอทในแท็บเดิม */}
+        <Tooltip title="เปิดคู่มือการทำงานและเคสตัวอย่างของบอท" arrow>
           <Button
-            component="a"
-            href={PATHS.BOT_MANUAL}
-            target="_blank"
-            rel="noopener noreferrer"
             variant="outlined"
             color="info"
             size="small"
             startIcon={<BookOpen size={15} />}
+            onClick={() => navigate(PATHS.BOT_MANUAL)}
             sx={{
               ...flatBtnSx,
               px: 1.4,

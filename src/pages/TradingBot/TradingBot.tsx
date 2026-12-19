@@ -247,6 +247,11 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.tpHalfAfterMinutes = 12;
       localStorage.setItem(v1361TpHalfFlag, '1');
     }
+    const v1472Scan15Flag = 'moneylust_bot_v1472_scan15_v1';
+    if (!localStorage.getItem(v1472Scan15Flag)) {
+      parsed.scanIntervalSeconds = 1.5;
+      localStorage.setItem(v1472Scan15Flag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
@@ -1971,7 +1976,7 @@ export const TradingBot: React.FC = () => {
 
     runBotCycleRef.current = runBotCycle;
     void runBotCycle(false);
-    const intervalMs = Math.max(2, config.scanIntervalSeconds || 2) * 1000;
+    const intervalMs = Math.max(1.5, config.scanIntervalSeconds || 1.5) * 1000;
     const intervalId = window.setInterval(() => {
       void runBotCycle(false);
     }, intervalMs);

@@ -243,11 +243,12 @@ export const BotConfigPanel: React.FC<BotConfigPanelProps> = ({
                 <InputLabel sx={{ fontFamily: 'Prompt', fontSize: '0.82rem' }}>รอบเช็กตลาด</InputLabel>
                 <Select
                   label="รอบเช็กตลาด"
-                  value={config.scanIntervalSeconds || 2}
+                  value={config.scanIntervalSeconds || 1.5}
                   onChange={(e) => onChangeConfig('scanIntervalSeconds', Number(e.target.value))}
                   sx={{ borderRadius: '10px', fontFamily: 'Prompt', fontSize: '0.84rem' }}
                 >
-                  <MenuItem value={2} sx={{ fontFamily: 'Prompt' }}>ทุก 2 วินาที (ไวสุด)</MenuItem>
+                  <MenuItem value={1.5} sx={{ fontFamily: 'Prompt' }}>ทุก 1.5 วินาที (ไวสุด)</MenuItem>
+                  <MenuItem value={2} sx={{ fontFamily: 'Prompt' }}>ทุก 2 วินาที</MenuItem>
                   <MenuItem value={5} sx={{ fontFamily: 'Prompt' }}>ทุก 5 วินาที (แนะนำ)</MenuItem>
                   <MenuItem value={10} sx={{ fontFamily: 'Prompt' }}>ทุก 10 วินาที</MenuItem>
                   <MenuItem value={15} sx={{ fontFamily: 'Prompt' }}>ทุก 15 วินาที</MenuItem>

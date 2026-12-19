@@ -249,7 +249,7 @@ export interface PaperAccountState {
 export const DEFAULT_BOT_CONFIG: BotConfig = {
   strategyMode: 'hybrid',
   scanPeriod: 'auto',
-  scanIntervalSeconds: 2,
+  scanIntervalSeconds: 1.5,
   scanIntervalMinutes: 5,
   topRankLimit: 10,
   useTradingNoteWindow: false,

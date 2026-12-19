@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797670921.402467,
-    "seen": 1797671008.7697368,
-    "ast_hash": "c18ed21831a479e8dcdbdaf29c3d4d55",
+    "mtime": 1797671227.801339,
+    "seen": 1797671254.7685604,
+    "ast_hash": "0d229ea5cca4b435db2ff4ea6957aaa6",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -564,8 +564,8 @@
     "semantic_hash": ""
   },
   "src/utils/webullService.ts": {
-    "mtime": 1797670921.336046,
-    "seen": 1797671008.7699316,
+    "mtime": 1797671118.2299047,
+    "seen": 1797671254.768662,
     "ast_hash": "aaaf418d08b54ad69597b1291600a736",
     "semantic_hash": ""
   },
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797670983.6315224,
-    "seen": 1797671008.7698772,
-    "ast_hash": "f2151011387b38cef114a1ad9ef129e8",
+    "mtime": 1797671227.7268507,
+    "seen": 1797671254.7686346,
+    "ast_hash": "d79bac306510a7918077a200127fd772",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -810,15 +810,15 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotConfigPanel.tsx": {
-    "mtime": 1797626932.6348271,
-    "seen": 1797627238.797691,
-    "ast_hash": "2bd0a56d3615ec038c2506a89760113a",
+    "mtime": 1797671227.6814244,
+    "seen": 1797671254.7686365,
+    "ast_hash": "918ff5f707bced5f8dd420794241d626",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotHeaderBar.tsx": {
-    "mtime": 1797668044.8059087,
-    "seen": 1797668290.0714839,
-    "ast_hash": "c90129f6a45feb5f2e75f93d96125280",
+    "mtime": 1797671227.7626927,
+    "seen": 1797671254.7686372,
+    "ast_hash": "9edf30618752b5c90e9347b9c29ff84e",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/BotPositionsAndLogSection.tsx": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/types.ts": {
-    "mtime": 1797666244.0232074,
-    "seen": 1797666341.9707775,
-    "ast_hash": "cbc0349647b34e90fd9c4746a6254c6a",
+    "mtime": 1797671227.645042,
+    "seen": 1797671254.7686412,
+    "ast_hash": "9d06c8b80366574b2dbe3416d84790b3",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/sections/PaperAccountSettingsModal.tsx": {
