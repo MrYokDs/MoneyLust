@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797676135.2271516,
-    "seen": 1797676167.4874904,
-    "ast_hash": "569d75b5a50e7ace42275c657e64ec02",
+    "mtime": 1797676269.6632788,
+    "seen": 1797676296.7233484,
+    "ast_hash": "ed2956d3b2239ad7448eef59868050c7",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,8 +90,8 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797676135.2135253,
-    "seen": 1797676167.4875293,
+    "mtime": 1797676185.7215836,
+    "seen": 1797676296.7233675,
     "ast_hash": "53d10b4b5b099b425d3686b3a6e08fef",
     "semantic_hash": ""
   },
@@ -942,8 +942,8 @@
     "semantic_hash": ""
   },
   "src/components/SidebarBotMascotCard.tsx": {
-    "mtime": 1797676135.2015698,
-    "seen": 1797676167.487531,
+    "mtime": 1797676185.7705605,
+    "seen": 1797676296.7233684,
     "ast_hash": "d3f93b5339a07eb74a7714aeca22f9bd",
     "semantic_hash": ""
   },
@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "src/components/FloatingBotMascot.tsx": {
-    "mtime": 1797676135.19027,
-    "seen": 1797676167.4875093,
-    "ast_hash": "0ca2bee9bc2dc64e369d77642533d447",
+    "mtime": 1797676269.650073,
+    "seen": 1797676296.7233574,
+    "ast_hash": "a80df31949c056d93c4d76c79a70fa12",
     "semantic_hash": ""
   }
 }

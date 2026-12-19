@@ -35,7 +35,10 @@
   "33": "WebullRealPortfolio/WebullRealPortfolio.tsx",
   "34": "usMarketTime.ts",
   "35": "vite.config.ts",
+  "36": "Layout.tsx",
   "37": "SavedPlans/SavedPlans.tsx",
+  "38": "InvestmentPlan/InvestmentPlan.tsx",
+  "39": "StockPlanner/StockPlanner.tsx",
   "40": "_webullCore.js",
   "41": "webullClient.ts",
   "42": "marketHaltsService.ts",
@@ -44,6 +47,9 @@
   "45": "account.ts",
   "46": "news.ts",
   "47": "quote.ts",
-  "48": "stockPlannerSlice.ts",
-  "50": "stockApi.ts"
+  "48": "stockMath.ts",
+  "49": "store/index.ts",
+  "50": "StockPlannerForm.tsx",
+  "51": "App.tsx",
+  "52": "analyzePullbackFromBars"
 }

@@ -1,20 +1,24 @@
 /**
  * Component: FloatingBotMascot
- * มาสคอตน้อง LustBot แบบลอยมุมขวาล่าง (Desktop เท่านั้น) ขนาดกะทัดรัด 76px
- * พร้อมปุ่มย่อ/ซ่อน (Minimize) ให้เป็นแท็บแคปซูลเล็กๆ ไม่บังข้อมูลสำคัญ
+ * มาสคอตน้อง LustBot แบบลอยมุมขวาล่าง (Desktop เท่านั้น) ปรับขนาดได้ (64px–184px, ค่าเริ่มต้น 104px)
+ * พร้อมแถบปุ่มแคปซูล ลดขนาด / เพิ่มขนาด / ย่อซ่อน ไม่บังข้อมูลสำคัญและจำค่าขนาดไว้ใน localStorage
  * - เปิดบอท (Active): น้องลอยตัว (Levitation) + ออร่ามรกตเรืองแสง + ประกายแสงลอยขึ้นรอบตัว
  * - ปิดบอท (Resting): น้องนั่งพักผ่อนหายใจเบาๆ + ตัวอักษร z / Z ลอยขึ้นช้าๆ
  */
 
 import React, { useEffect, useState } from 'react';
 import { Box, IconButton, Typography, keyframes, useTheme } from '@mui/material';
-import { Bot, ChevronUp, Minus } from 'lucide-react';
+import { Bot, ChevronUp, Minus, Plus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../routes/paths';
 import { BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY } from './SidebarBotMascotCard';
 
 const MASCOT_MINIMIZED_STORAGE_KEY = 'moneylust_floating_mascot_minimized';
-const MASCOT_SIZE = 76;
+const MASCOT_SIZE_STORAGE_KEY = 'moneylust_floating_mascot_size';
+const DEFAULT_MASCOT_SIZE = 104;
+const MIN_MASCOT_SIZE = 64;
+const MAX_MASCOT_SIZE = 184;
+const MASCOT_SIZE_STEP = 16;
 
 const floatActive = keyframes`
   0%, 100% { transform: translateY(0px); }
@@ -43,13 +47,24 @@ const sparkRise = keyframes`
   100% { opacity: 0; transform: translateY(-14px) scale(1.1); }
 `;
 
+/**
+ * บีบค่าขนาดมาสคอตให้อยู่ในช่วงที่กำหนด
+ *
+ * @param rawValue - ค่าขนาดที่อ่านได้หรือคำนวณใหม่ (พิกเซล)
+ * @returns ค่าขนาดที่ถูก clamp ให้อยู่ระหว่าง MIN_MASCOT_SIZE และ MAX_MASCOT_SIZE
+ */
+const clampMascotSize = (rawValue: number): number => {
+  if (!Number.isFinite(rawValue)) return DEFAULT_MASCOT_SIZE;
+  return Math.max(MIN_MASCOT_SIZE, Math.min(MAX_MASCOT_SIZE, Math.round(rawValue)));
+};
+
 interface FloatingBotMascotProps {
   /** true หากเป็นหน้าจอมือถือ (จะไม่แสดงมาสคอตลอยเพื่อลดภาระเครื่องและไม่บังพื้นที่จอเล็ก) */
   isMobile: boolean;
 }
 
 /**
- * มาสคอตน้อง LustBot แบบลอยมุมขวาล่างขนาดกะทัดรัดพร้อมปุ่มย่อ/ขยาย (แสดงเฉพาะ Desktop)
+ * มาสคอตน้อง LustBot แบบลอยมุมขวาล่าง ปรับขนาดเพิ่ม-ลดและย่อ/ขยายได้ (แสดงเฉพาะ Desktop)
  *
  * @param props - สถานะหน้าจอมือถือ
  * @returns JSX Element มาสคอตลอยหรือ null เมื่ออยู่บนมือถือ
@@ -75,7 +90,16 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
     }
   });
 
-  // ซิงก์สถานะเปิด/ปิดบอทแบบเรียลไทม์จาก Custom Event และข้ามแท็บผ่าน storage event
+  const [mascotSize, setMascotSize] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem(MASCOT_SIZE_STORAGE_KEY);
+      return saved ? clampMascotSize(Number(saved)) : DEFAULT_MASCOT_SIZE;
+    } catch {
+      return DEFAULT_MASCOT_SIZE;
+    }
+  });
+
+  // ซิงก์สถานะเปิด/ปิดบอท สถานะย่อ และขนาดมาสคอตข้ามแท็บ
   useEffect(() => {
     const handleStatusEvent = (ev: Event) => {
       const customEv = ev as CustomEvent<{ isRunning?: boolean }>;
@@ -88,6 +112,8 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
         setIsBotRunning(ev.newValue === '1');
       } else if (ev.key === MASCOT_MINIMIZED_STORAGE_KEY) {
         setIsMinimized(ev.newValue === '1');
+      } else if (ev.key === MASCOT_SIZE_STORAGE_KEY && ev.newValue !== null) {
+        setMascotSize(clampMascotSize(Number(ev.newValue)));
       }
     };
     window.addEventListener(BOT_STATUS_EVENT, handleStatusEvent);
@@ -111,6 +137,24 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
     } catch {
       // ข้ามกรณี localStorage ใช้งานไม่ได้
     }
+  };
+
+  /**
+   * ปรับขนาดน้องมาสคอตเพิ่มหรือลดทีละ delta พิกเซล พร้อมบันทึกค่าลง localStorage
+   *
+   * @param delta - ค่าการเปลี่ยนแปลงขนาด (เช่น +16 หรือ -16)
+   * @returns void
+   */
+  const handleResizeMascot = (delta: number): void => {
+    setMascotSize((prev) => {
+      const next = clampMascotSize(prev + delta);
+      try {
+        localStorage.setItem(MASCOT_SIZE_STORAGE_KEY, String(next));
+      } catch {
+        // ข้ามกรณี localStorage ใช้งานไม่ได้
+      }
+      return next;
+    });
   };
 
   if (isMobile) return null;
@@ -180,7 +224,27 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
     );
   }
 
-  // โหมดขยาย: มาสคอตน้อง LustBot ขนาด 76px ลอยไร้ขอบมุมขวาล่าง พร้อมปุ่มย่อขนาดเล็ก
+  const sizeScale = mascotSize / 104;
+  const controlBtnSx = {
+    width: 20,
+    height: 20,
+    p: 0,
+    color: 'text.secondary',
+    transition: 'background-color 0.15s ease, color 0.15s ease, transform 0.15s ease',
+    '&:hover': {
+      color: 'text.primary',
+      backgroundColor: isLight
+        ? 'rgba(15, 23, 42, 0.08)'
+        : 'rgba(255, 255, 255, 0.12)',
+      transform: 'scale(1.06)',
+    },
+    '&.Mui-disabled': {
+      opacity: 0.35,
+      color: 'text.disabled',
+    },
+  };
+
+  // โหมดขยาย: มาสคอตน้อง LustBot ลอยไร้ขอบมุมขวาล่าง พร้อมแถบปุ่มแคปซูล ลด / เพิ่ม / ย่อซ่อน
   return (
     <Box
       sx={{
@@ -188,13 +252,14 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
         right: 20,
         bottom: 20,
         zIndex: 1150,
-        width: MASCOT_SIZE + 6,
-        height: MASCOT_SIZE + 6,
+        width: mascotSize + 8,
+        height: mascotSize + 8,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         userSelect: 'none',
-        '&:hover .mascot-minimize-btn': {
+        transition: 'width 0.2s ease, height 0.2s ease',
+        '&:hover .mascot-controls': {
           opacity: 1,
         },
         '&:hover .lustbot-floating-img': {
@@ -204,71 +269,109 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
         },
       }}
     >
-      {/* ปุ่มย่อ/ซ่อนมุมบนขวา — ปกติโปร่งแสงเบาๆ และชัดขึ้นเมื่อเอาเมาส์วาง */}
-      <IconButton
-        className="mascot-minimize-btn"
-        size="small"
-        aria-label="ย่อน้อง LustBot"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleToggleMinimized(true);
-        }}
+      {/* แถบปุ่มควบคุมแคปซูลขนาดเล็ก: ลดขนาด / เพิ่มขนาด / ย่อซ่อน */}
+      <Box
+        className="mascot-controls"
+        onClick={(e) => e.stopPropagation()}
         sx={{
           position: 'absolute',
-          top: -2,
-          right: -2,
+          top: -6,
+          right: -4,
           zIndex: 2,
-          width: 20,
-          height: 20,
-          p: 0,
-          opacity: 0.38,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '2px',
+          px: '3px',
+          py: '2px',
+          borderRadius: '999px',
+          opacity: 0.28,
           backgroundColor: isLight
-            ? 'rgba(255, 255, 255, 0.9)'
-            : 'rgba(15, 23, 42, 0.88)',
+            ? 'rgba(255, 255, 255, 0.88)'
+            : 'rgba(15, 23, 42, 0.84)',
+          backdropFilter: 'blur(10px)',
           border: `1px solid ${
-            isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.18)'
+            isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.16)'
           }`,
-          color: 'text.secondary',
-          transition: 'opacity 0.2s ease, transform 0.15s ease, color 0.15s ease',
-          '&:hover': {
-            opacity: 1,
-            color: 'text.primary',
-            backgroundColor: isLight
-              ? 'rgba(241, 245, 249, 0.98)'
-              : 'rgba(30, 41, 59, 0.98)',
-            transform: 'scale(1.08)',
-          },
+          boxShadow: isLight
+            ? '0 2px 8px rgba(15, 23, 42, 0.1)'
+            : '0 2px 10px rgba(0, 0, 0, 0.35)',
+          transition: 'opacity 0.2s ease',
         }}
       >
-        <Minus size={11} />
-      </IconButton>
+        <IconButton
+          size="small"
+          aria-label="ลดขนาดน้อง LustBot"
+          disabled={mascotSize <= MIN_MASCOT_SIZE}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleResizeMascot(-MASCOT_SIZE_STEP);
+          }}
+          sx={controlBtnSx}
+        >
+          <Minus size={11} />
+        </IconButton>
+
+        <IconButton
+          size="small"
+          aria-label="เพิ่มขนาดน้อง LustBot"
+          disabled={mascotSize >= MAX_MASCOT_SIZE}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleResizeMascot(MASCOT_SIZE_STEP);
+          }}
+          sx={controlBtnSx}
+        >
+          <Plus size={11} />
+        </IconButton>
+
+        <IconButton
+          size="small"
+          aria-label="ย่อซ่อนน้อง LustBot"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleToggleMinimized(true);
+          }}
+          sx={{
+            ...controlBtnSx,
+            '&:hover': {
+              color: '#f87171',
+              backgroundColor: 'rgba(248, 113, 113, 0.14)',
+              transform: 'scale(1.06)',
+            },
+          }}
+        >
+          <X size={11} />
+        </IconButton>
+      </Box>
 
       {/* พื้นที่คลิกตัวน้อง LustBot เพื่อไปหน้าบอท (ไม่ใส่ Tooltip ตามความต้องการผู้ใช้) */}
       <Box
         onClick={() => navigate(PATHS.BOT)}
         sx={{
           position: 'relative',
-          width: MASCOT_SIZE + 6,
-          height: MASCOT_SIZE,
+          width: mascotSize + 8,
+          height: mascotSize,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           cursor: 'pointer',
+          transition: 'width 0.2s ease, height 0.2s ease',
         }}
       >
         {/* ออร่าบรรยากาศด้านหลัง */}
         <Box
           sx={{
             position: 'absolute',
-            width: Math.round(MASCOT_SIZE * 0.92),
-            height: Math.round(MASCOT_SIZE * 0.92),
+            width: Math.round(mascotSize * 0.92),
+            height: Math.round(mascotSize * 0.92),
             borderRadius: '50%',
             background: isBotRunning
               ? 'radial-gradient(circle, rgba(16,185,129,0.36) 0%, rgba(56,189,248,0.16) 50%, transparent 74%)'
               : 'radial-gradient(circle, rgba(56,189,248,0.14) 0%, rgba(16,185,129,0.06) 54%, transparent 74%)',
-            filter: 'blur(9px)',
+            filter: `blur(${Math.round(9 * sizeScale)}px)`,
             animation: isBotRunning ? `${auraPulse} 2.6s ease-in-out infinite` : 'none',
             willChange: 'transform, opacity',
+            transition: 'width 0.2s ease, height 0.2s ease',
             pointerEvents: 'none',
           }}
         />
@@ -277,11 +380,12 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
         <Box
           sx={{
             position: 'relative',
-            width: MASCOT_SIZE,
-            height: MASCOT_SIZE,
+            width: mascotSize,
+            height: mascotSize,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            transition: 'width 0.2s ease, height 0.2s ease',
             animation: isBotRunning
               ? `${floatActive} 2.8s ease-in-out infinite`
               : `${breatheRest} 4.4s ease-in-out infinite`,
@@ -318,10 +422,10 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
             <Box
               sx={{
                 position: 'absolute',
-                left: 8,
-                bottom: 14,
-                width: 4,
-                height: 4,
+                left: Math.round(mascotSize * 0.12),
+                bottom: Math.round(mascotSize * 0.19),
+                width: Math.max(3, Math.round(4.5 * sizeScale)),
+                height: Math.max(3, Math.round(4.5 * sizeScale)),
                 borderRadius: '50%',
                 bgcolor: '#34d399',
                 boxShadow: '0 0 7px #10b981',
@@ -332,10 +436,10 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
             <Box
               sx={{
                 position: 'absolute',
-                right: 10,
-                bottom: 20,
-                width: 3.5,
-                height: 3.5,
+                right: Math.round(mascotSize * 0.14),
+                bottom: Math.round(mascotSize * 0.27),
+                width: Math.max(3, Math.round(4 * sizeScale)),
+                height: Math.max(3, Math.round(4 * sizeScale)),
                 borderRadius: '50%',
                 bgcolor: '#38bdf8',
                 boxShadow: '0 0 7px #38bdf8',
@@ -347,10 +451,10 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
             <Box
               sx={{
                 position: 'absolute',
-                right: 16,
-                top: 12,
-                width: 3,
-                height: 3,
+                right: Math.round(mascotSize * 0.22),
+                top: Math.round(mascotSize * 0.18),
+                width: Math.max(2.5, Math.round(3.5 * sizeScale)),
+                height: Math.max(2.5, Math.round(3.5 * sizeScale)),
                 borderRadius: '50%',
                 bgcolor: '#fbbf24',
                 boxShadow: '0 0 6px #f59e0b',
@@ -369,9 +473,9 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
               component="span"
               sx={{
                 position: 'absolute',
-                top: 12,
-                right: 14,
-                fontSize: '0.58rem',
+                top: Math.round(mascotSize * 0.18),
+                right: Math.round(mascotSize * 0.18),
+                fontSize: `${Math.max(0.55, 0.66 * sizeScale).toFixed(2)}rem`,
                 fontWeight: 700,
                 fontFamily: 'Prompt',
                 color: 'rgba(148, 163, 184, 0.85)',
@@ -385,9 +489,9 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
               component="span"
               sx={{
                 position: 'absolute',
-                top: 6,
-                right: 8,
-                fontSize: '0.68rem',
+                top: Math.round(mascotSize * 0.1),
+                right: Math.round(mascotSize * 0.11),
+                fontSize: `${Math.max(0.64, 0.78 * sizeScale).toFixed(2)}rem`,
                 fontWeight: 700,
                 fontFamily: 'Prompt',
                 color: 'rgba(56, 189, 248, 0.78)',
@@ -402,9 +506,9 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
               component="span"
               sx={{
                 position: 'absolute',
-                top: 1,
-                right: 4,
-                fontSize: '0.78rem',
+                top: Math.round(mascotSize * 0.03),
+                right: Math.round(mascotSize * 0.05),
+                fontSize: `${Math.max(0.72, 0.9 * sizeScale).toFixed(2)}rem`,
                 fontWeight: 800,
                 fontFamily: 'Prompt',
                 color: 'rgba(16, 185, 129, 0.75)',
