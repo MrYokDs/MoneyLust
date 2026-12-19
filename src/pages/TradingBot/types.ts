@@ -254,7 +254,7 @@ export const DEFAULT_BOT_CONFIG: BotConfig = {
   topRankLimit: 10,
   useTradingNoteWindow: false,
   holdUntilEndOfDay: true,
-  minChangePercent: 10,
+  minChangePercent: 20,
   minVolume: 10_000,
   pennyPrevCloseThreshold: 0.5,
   pennyMaxSpikePercent: 150,

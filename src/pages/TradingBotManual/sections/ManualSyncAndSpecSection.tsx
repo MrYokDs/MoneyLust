@@ -37,7 +37,7 @@ export const ManualSyncAndSpecSection: React.FC = () => {
     ['ราคาสด & รอบสแกนตลาด', `MQTT เสี้ยววินาที / สแกน ${DEFAULT_BOT_CONFIG.scanIntervalSeconds} วิ`, 'บน Localhost รับราคาสดระดับเสี้ยววินาทีผ่าน Webull TH MQTT (ฟรี) + แคชรายชื่อ Top 10 ไว้ 8 วิ ลด REST ลง >4 เท่า'],
     ['ป้องกัน Rate Limit ล่วงหน้า', 'Soft Cooldown ที่ 50 ครั้ง/นาที', 'นับการยิง API จริงใน 60 วิ หากใกล้เพดานจะพักสั้น 6–20 วิพร้อมแจ้งใน Log ก่อนชน 429 (พัก 10 น.)'],
     ['โฟกัสหุ้น (Top Gainers)', `Top ${DEFAULT_BOT_CONFIG.topRankLimit} ตัว`, 'ไล่สแกนจากอันดับ #1 ลงไป #10 อัตโนมัติตามช่วงตลาด'],
-    ['Volume ขั้นต่ำ / เพดานพุ่งเกิน', `${DEFAULT_BOT_CONFIG.minVolume.toLocaleString()} หุ้น / +${DEFAULT_BOT_CONFIG.pennyMaxSpikePercent}%`, 'จับหุ้นช่วงตลาดเปิดใหม่ได้ไว และไม่ไล่ซื้อเกิน +150%'],
+    ['ช่วง % บวก / Volume ขั้นต่ำ', `+${DEFAULT_BOT_CONFIG.minChangePercent}% ถึง +${DEFAULT_BOT_CONFIG.pennyMaxSpikePercent}% / ${DEFAULT_BOT_CONFIG.minVolume.toLocaleString()} หุ้น`, 'คัดเฉพาะหุ้นที่พุ่งมาแล้ว ≥ +20% (ไม่เกิน +150%) และมี Volume ≥ 10k'],
     ['เกณฑ์ย่อตัวขั้นต่ำ (2 จุด)', `≥ -${DEFAULT_BOT_CONFIG.minPullbackFromHighPercent}%`, 'ต้องย่อ ≥ -15% จากทั้งยอดวันและยอด 30 นาทีล่าสุด'],
     ['เช็กรายวินาที (Continuous Drop)', 'ไหลลงต่อเนื่อง ≥ 15 วินาที', 'เก็บ Tick สดระดับเสี้ยววินาทีจาก MQTT เพื่อย้อนตรวจก่อนส่งคำสั่งซื้อกันรับมีด'],
     ['ถือพร้อมกันสูงสุด / แบ่งไม้', `สูงสุด ${DEFAULT_BOT_CONFIG.maxOpenPositions} ตัว / ≤ 2 ไม้`, '< 80% เข้า 1 ไม้เต็ม | ≥ 80% แบ่ง 2 ไม้เท่ากัน (รับไม้ 2 ที่ -10%)'],

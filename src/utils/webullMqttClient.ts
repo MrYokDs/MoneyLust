@@ -143,3 +143,4 @@ export const listenWebullMqttSnapshots = (
  * @returns boolean true หากเชื่อมต่ออยู่
  */
 export const isWebullMqttConnected = (): boolean => sharedConnected;
+

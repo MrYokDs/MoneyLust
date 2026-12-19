@@ -252,6 +252,11 @@ const loadSavedBotConfig = (): BotConfig => {
       parsed.scanIntervalSeconds = 1.5;
       localStorage.setItem(v1472Scan15Flag, '1');
     }
+    const v1491MinChg20Flag = 'moneylust_bot_v1491_minchg20_v1';
+    if (!localStorage.getItem(v1491MinChg20Flag)) {
+      parsed.minChangePercent = 20;
+      localStorage.setItem(v1491MinChg20Flag, '1');
+    }
     return { ...DEFAULT_BOT_CONFIG, ...parsed };
   } catch {
     return DEFAULT_BOT_CONFIG;
