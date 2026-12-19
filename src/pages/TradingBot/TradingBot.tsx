@@ -29,6 +29,7 @@ import {
   getOrCreateDeviceId,
   isAnotherRunnerOnline,
   isBotRemoteSyncConfigured,
+  isLocalhostRunnerHost,
   pushBotRemoteState,
   saveBotVersionSnapshotToGit,
 } from '../../utils/botRemoteSync';
@@ -307,8 +308,11 @@ export const TradingBot: React.FC = () => {
   const [rateLimitRemainSec, setRateLimitRemainSec] = useState<number>(0);
 
   // สถานะการเชื่อมบอทข้ามเครื่อง (GitHub Gist Sync + Remote Control)
+  const isLocalHost = isLocalhostRunnerHost();
   const [isRemoteSyncConnected, setIsRemoteSyncConnected] = useState<boolean>(isBotRemoteSyncConfigured);
-  const [isRemoteMode, setIsRemoteMode] = useState<boolean>(false);
+  const [isRemoteMode, setIsRemoteMode] = useState<boolean>(() => !isLocalHost);
+  const [isPrimaryRunnerOnline, setIsPrimaryRunnerOnline] = useState<boolean>(() => isLocalHost);
+  const [mqttConnected, setMqttConnected] = useState<boolean>(false);
   const [remoteRunnerLabel, setRemoteRunnerLabel] = useState<string | null>(null);
   const [runnerAlertNotice, setRunnerAlertNotice] = useState<{
     severity: 'warning' | 'info';
@@ -334,6 +338,12 @@ export const TradingBot: React.FC = () => {
   const rateLimitUntilRef = useRef<number | null>(null);
   const softRateLimitUntilRef = useRef<number | null>(null);
   const wasInHardCooldownRef = useRef<boolean>(false);
+  const mqttLatestPricesRef = useRef<
+    Record<string, { price: number; volume: number; changePercent: number; timestampMs: number }>
+  >({});
+  const mqttSubscribedKeyRef = useRef<string>('');
+  const runBotCycleRef = useRef<((forceFallbackCheck?: boolean) => Promise<void>) | null>(null);
+  const lastMqttTriggerMsRef = useRef<number>(0);
   const noPickSinceRef = useRef<number>(Date.now());
   const fallbackTimerRef = useRef<number | null>(null);
   const pendingBuyOrderRef = useRef<PendingBuyOrder | null>(loadSavedPendingBuyOrder());
@@ -702,6 +712,32 @@ export const TradingBot: React.FC = () => {
     const nowMs = Date.now();
     lastControlAppliedAtRef.current = nowMs;
 
+    // กฎเครื่องหลัก Localhost-Only: หากเปิดจากภายนอก (Vercel / มือถือ) และเครื่องหลัก Localhost ดับอยู่ ห้ามสั่งเปิดบอทเด็ดขาด!
+    if (!isLocalHost) {
+      if (!isPrimaryRunnerOnline) {
+        enqueueSnackbar(
+          'ไม่สามารถสั่งเปิดบอทได้ เนื่องจากเครื่องหลัก (Localhost) ปิดอยู่ — กรุณาเปิดเครื่องหลักที่บ้านก่อน',
+          { variant: 'error', autoHideDuration: 6000 }
+        );
+        return;
+      }
+      if (remoteStateRef.current) {
+        setIsRunning(next);
+        isRunningRef.current = next;
+        const targetLabel = remoteStateRef.current.runnerDeviceLabel || 'เครื่องหลัก (Localhost)';
+        enqueueSnackbar(
+          `ส่งคำสั่ง "${next ? 'เปิดบอท' : 'หยุดบอท'}" ไปยัง ${targetLabel} แล้ว (มีผลภายใน ~15 วิ)`,
+          { variant: next ? 'success' : 'info' }
+        );
+        void pushBotStateToCloud({
+          desiredRunning: next,
+          controlUpdatedAtMs: nowMs,
+          controlUpdatedBy: myDeviceLabelRef.current,
+        });
+      }
+      return;
+    }
+
     if (isRemoteModeRef.current && remoteStateRef.current) {
       setIsRunning(next);
       isRunningRef.current = next;
@@ -767,6 +803,7 @@ export const TradingBot: React.FC = () => {
 
           if (otherOnline) {
             // มีเครื่องหลักอีกเครื่องออนไลน์อยู่ -> เครื่องนี้เข้าสู่ "โหมดรีโมต" (0 Webull API calls!)
+            setIsPrimaryRunnerOnline(true);
             if (!isRemoteModeRef.current) {
               setIsRemoteMode(true);
               isRemoteModeRef.current = true;
@@ -800,7 +837,32 @@ export const TradingBot: React.FC = () => {
             return;
           }
 
-          // ไม่มีเครื่องอื่นออนไลน์เป็นเครื่องหลัก -> เครื่องนี้คือ "เครื่องหลัก (Primary Runner)"
+          // กรณีเปิดจากภายนอก (ไม่ใช่ Localhost) และเครื่องหลัก Localhost ขาดการติดต่อไปแล้ว -> ห้ามรับช่วงต่อเป็นเครื่องหลัก!
+          if (!isLocalHost) {
+            setIsPrimaryRunnerOnline(false);
+            setIsRemoteMode(true);
+            isRemoteModeRef.current = true;
+            setRemoteRunnerLabel(remote.runnerDeviceLabel || 'Localhost');
+            setPaperAccount(remote.account);
+            setConfig(remote.config);
+            if (Array.isArray(remote.logs) && remote.logs.length > 0) {
+              setLogs(remote.logs);
+            }
+            setLastScanTime(remote.lastScanTime);
+            setIsRunning(false);
+            isRunningRef.current = false;
+            setRunnerAlertNotice({
+              severity: 'warning',
+              title: 'เครื่องหลัก (Localhost) ออฟไลน์ — บอทหยุดทำงานแล้ว',
+              detail:
+                'ตามกฎเครื่องหลัก บอทจะรันบนเครื่อง Localhost ที่บ้านเท่านั้น และไม่สามารถสั่งเปิดจากภายนอกได้จนกว่าเครื่องหลักจะกลับมาเปิด',
+            });
+            isInitialRemotePullRef.current = false;
+            return;
+          }
+
+          // เครื่องนี้คือ Localhost และไม่มีเครื่องหลักอื่นออนไลน์ -> เป็น "เครื่องหลัก (Primary Runner)"
+          setIsPrimaryRunnerOnline(true);
           if (isRemoteModeRef.current) {
             const prevRunner = remote.runnerDeviceLabel || 'เครื่องหลักเดิม';
             setIsRemoteMode(false);
@@ -900,9 +962,10 @@ export const TradingBot: React.FC = () => {
     };
   }, [appendLog, enqueueSnackbar, pushBotStateToCloud]);
 
-  // ลูปทำงานหลักของบอทจำลองตามรอบที่ตั้งไว้ (รันเฉพาะเมื่อเปิดบอท และไม่ได้อยู่ในโหมดรีโมต -> เครื่องรองยิง Webull API 0 ครั้ง!)
+  // ลูปทำงานหลักของบอทจำลองตามรอบที่ตั้งไว้ (รันเฉพาะบน Localhost เมื่อเปิดบอทและไม่ได้อยู่ในโหมดรีโมต)
   useEffect(() => {
-    if (!isRunning || isRemoteMode) {
+    if (!isLocalHost || !isRunning || isRemoteMode) {
+      runBotCycleRef.current = null;
       if (fallbackTimerRef.current) {
         window.clearTimeout(fallbackTimerRef.current);
         fallbackTimerRef.current = null;
@@ -1023,7 +1086,39 @@ export const TradingBot: React.FC = () => {
         }
 
         const screenerMap = new Map<string, ScreenerStockItem>();
-        res.data.forEach((item) => screenerMap.set(item.symbol, item));
+        res.data.forEach((item) => {
+          // หากมีราคาสดระดับเสี้ยววินาทีจากท่อ MQTT ล่าสุด (< 10 วินาที) ให้ใช้ราคาสดจาก MQTT ทับทันที
+          const mqttTick = mqttLatestPricesRef.current[item.symbol];
+          if (mqttTick && Date.now() - mqttTick.timestampMs < 10_000 && mqttTick.price > 0) {
+            screenerMap.set(item.symbol, {
+              ...item,
+              price: mqttTick.price,
+              volume: mqttTick.volume > 0 ? mqttTick.volume : item.volume,
+              changePercent: mqttTick.changePercent || item.changePercent,
+            });
+          } else {
+            screenerMap.set(item.symbol, item);
+          }
+        });
+
+        // ซิงก์รายชื่อหุ้นที่ถืออยู่ + Top Rank ให้ท่อ Local MQTT Subscribe รับราคาสดระดับเสี้ยววินาทีอัตโนมัติ
+        if (isLocalHost) {
+          const watchSet = new Set<string>();
+          accountRef.current.positions.forEach((p) => watchSet.add(p.symbol));
+          res.data.slice(0, Math.max(10, config.topRankLimit || 10)).forEach((item) => watchSet.add(item.symbol));
+          const sortedWatch = Array.from(watchSet).sort();
+          const watchKey = sortedWatch.join(',');
+          if (watchKey && watchKey !== mqttSubscribedKeyRef.current) {
+            mqttSubscribedKeyRef.current = watchKey;
+            void fetch('/api/webull/stream/subscribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ symbols: sortedWatch }),
+            }).catch(() => {
+              // ignore if local stream bridge is reconnecting
+            });
+          }
+        }
 
         // ดึงสถานะหุ้นที่กำลังติด Halt / Suspended สดจาก Nasdaq Trader RSS (แคช 20 วินาที ครอบคลุมทุกรหัส LUDP/M/T1/T2/T12/H10 ฯลฯ)
         const activeHaltsMap = await fetchActiveMarketHalts();
@@ -1076,8 +1171,12 @@ export const TradingBot: React.FC = () => {
           let livePrice = workingPos.currentPrice;
           let liveVolume = config.minVolume;
           const fromScreener = screenerMap.get(workingPos.symbol);
+          const mqttPosTick = mqttLatestPricesRef.current[workingPos.symbol];
 
-          if (fromScreener && fromScreener.price > 0) {
+          if (mqttPosTick && Date.now() - mqttPosTick.timestampMs < 10_000 && mqttPosTick.price > 0) {
+            livePrice = mqttPosTick.price;
+            liveVolume = mqttPosTick.volume > 0 ? mqttPosTick.volume : fromScreener?.volume || liveVolume;
+          } else if (fromScreener && fromScreener.price > 0) {
             livePrice = fromScreener.price;
             liveVolume = fromScreener.volume;
           } else {
@@ -1824,6 +1923,7 @@ export const TradingBot: React.FC = () => {
       }
     };
 
+    runBotCycleRef.current = runBotCycle;
     void runBotCycle(false);
     const intervalMs = Math.max(2, config.scanIntervalSeconds || 2) * 1000;
     const intervalId = window.setInterval(() => {
@@ -1831,13 +1931,97 @@ export const TradingBot: React.FC = () => {
     }, intervalMs);
 
     return () => {
+      runBotCycleRef.current = null;
       window.clearInterval(intervalId);
       if (fallbackTimerRef.current) {
         window.clearTimeout(fallbackTimerRef.current);
         fallbackTimerRef.current = null;
       }
     };
-  }, [isRunning, isRemoteMode, config, appendLog, enqueueSnackbar, pushBotStateToCloud]);
+  }, [isLocalHost, isRunning, isRemoteMode, config, appendLog, enqueueSnackbar, pushBotStateToCloud]);
+
+  // ลูปเชื่อมท่อ Webull TH MQTT Streaming ระดับเสี้ยววินาที (ทำงานเฉพาะบน Localhost เครื่องหลักเท่านั้น)
+  useEffect(() => {
+    if (!isLocalHost || !isRunning || isRemoteMode) {
+      setMqttConnected(false);
+      mqttSubscribedKeyRef.current = '';
+      return;
+    }
+
+    const es = new EventSource('/api/webull/stream');
+
+    es.addEventListener('status', (ev) => {
+      try {
+        const st = JSON.parse((ev as MessageEvent).data) as { connected?: boolean };
+        setMqttConnected(Boolean(st.connected));
+      } catch {
+        // ignore parse error
+      }
+    });
+
+    es.addEventListener('snapshot', (ev) => {
+      try {
+        const snap = JSON.parse((ev as MessageEvent).data) as {
+          symbol: string;
+          price: number;
+          volume: number;
+          changePercent: number;
+          timestampMs: number;
+        };
+        if (!snap?.symbol || !snap.price || snap.price <= 0) return;
+
+        const nowMs = Date.now();
+        mqttLatestPricesRef.current[snap.symbol] = {
+          price: snap.price,
+          volume: snap.volume || 0,
+          changePercent: snap.changePercent || 0,
+          timestampMs: nowMs,
+        };
+
+        // เก็บประวัติราคาระดับเสี้ยววินาทีเข้า priceTickHistoryRef เพื่อให้กฎ "ไหลลงต่อเนื่อง 15 วิ" แม่นระดับ Tick!
+        const prevTicks = priceTickHistoryRef.current[snap.symbol] || [];
+        const trimmed = prevTicks.filter((pt) => nowMs - pt.ts <= 60_000);
+        trimmed.push({ ts: nowMs, price: snap.price });
+        priceTickHistoryRef.current[snap.symbol] = trimmed;
+
+        // หากเป็นหุ้นที่บอทกำลังถืออยู่ -> อัปเดตราคาหน้าจอทันที และสั่งเช็กปิดออเดอร์ระดับเสี้ยววินาทีเมื่อทะลุ TP/SL/Manual Limit
+        const heldPos = accountRef.current.positions.find((p) => p.symbol === snap.symbol && !p.haltStatus);
+        if (heldPos) {
+          if (Math.abs(heldPos.currentPrice - snap.price) > 0.00001) {
+            setPaperAccount((prev) => ({
+              ...prev,
+              positions: prev.positions.map((p) =>
+                p.symbol === snap.symbol ? { ...p, currentPrice: snap.price } : p
+              ),
+            }));
+          }
+
+          const hitManualSell =
+            Boolean(heldPos.manualSellLimitPrice && heldPos.manualSellLimitPrice > 0) &&
+            snap.price > (heldPos.manualSellLimitPrice || Infinity);
+          const hitAutoExit =
+            !heldPos.manualSellLimitPrice &&
+            (snap.price > heldPos.takeProfitPrice || snap.price <= heldPos.stopLossPrice);
+
+          if ((hitManualSell || hitAutoExit) && nowMs - lastMqttTriggerMsRef.current > 500) {
+            lastMqttTriggerMsRef.current = nowMs;
+            void runBotCycleRef.current?.(false);
+          }
+        }
+      } catch {
+        // ignore malformed frame
+      }
+    });
+
+    es.onerror = () => {
+      setMqttConnected(false);
+    };
+
+    return () => {
+      es.close();
+      setMqttConnected(false);
+    };
+  }, [isLocalHost, isRunning, isRemoteMode]);
 
   return (
     <Box sx={{ py: 3, px: { xs: 1.5, sm: 3 }, minHeight: '100vh' }}>
@@ -1879,6 +2063,9 @@ export const TradingBot: React.FC = () => {
           remoteRunnerLabel={remoteRunnerLabel}
           currentDeviceLabel={myDeviceLabelRef.current}
           onClaimRunner={handleClaimRunner}
+          isLocalHost={isLocalHost}
+          isPrimaryRunnerOnline={isPrimaryRunnerOnline}
+          mqttConnected={mqttConnected}
         />
 
         {/* 2. การ์ดสรุปพอร์ตจำลอง + แถบเป้าหมาย */}

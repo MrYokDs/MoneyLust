@@ -48,6 +48,19 @@ export interface BotRemoteSyncState {
 }
 
 /**
+ * ตรวจสอบว่าอุปกรณ์นี้กำลังรันอยู่บน Localhost (คอมพิวเตอร์เครื่องหลักที่บ้าน) หรือไม่
+ * กฎเครื่องหลัก: เฉพาะเครื่องที่รัน localhost / 127.0.0.1 เท่านั้นที่เป็นเครื่องหลัก (Runner) และเชื่อมต่อ MQTT ระดับเสี้ยววินาทีได้
+ * ส่วนการเปิดผ่านเว็บภายนอก (Vercel / มือถือ) จะเป็นโหมดรีโมตเท่านั้นและไม่สามารถสั่งเปิดบอทได้หากเครื่องหลักดับอยู่
+ *
+ * @returns boolean true หากเป็น Localhost
+ */
+export const isLocalhostRunnerHost = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+};
+
+/**
  * สร้างหรือดึงรหัสประจำอุปกรณ์ (Device ID) ถาวรจาก LocalStorage
  * 
  * @returns string รหัสประจำอุปกรณ์นี้

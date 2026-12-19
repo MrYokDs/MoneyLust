@@ -15,7 +15,7 @@ import {
   Tooltip,
   useTheme,
 } from '@mui/material';
-import { BookOpen, Bot, Monitor, Power, RotateCcw, Smartphone, Wallet } from 'lucide-react';
+import { BookOpen, Bot, Monitor, Power, Radio, RotateCcw, Smartphone, Wallet } from 'lucide-react';
 import { PATHS } from '../../../routes/paths';
 import { Portfolio } from '../../../types';
 
@@ -44,6 +44,12 @@ interface BotHeaderBarProps {
   currentDeviceLabel?: string;
   /** ฟังก์ชันย้ายสิทธิ์เครื่องหลักมารันบนเครื่องนี้ */
   onClaimRunner?: () => void;
+  /** true หากเปิดอยู่บน Localhost (เครื่องหลักที่บ้านเท่านั้นที่รันบอทได้) */
+  isLocalHost?: boolean;
+  /** true หากเครื่องหลัก Localhost กำลังออนไลน์อยู่ (สำหรับโหมดรีโมตจากภายนอก) */
+  isPrimaryRunnerOnline?: boolean;
+  /** true หากท่อ Webull MQTT Streaming ระดับเสี้ยววินาทีกำลังเชื่อมต่ออยู่ */
+  mqttConnected?: boolean;
 }
 
 /**
@@ -65,6 +71,9 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
   remoteRunnerLabel = null,
   currentDeviceLabel = 'Desktop',
   onClaimRunner,
+  isLocalHost = true,
+  isPrimaryRunnerOnline = true,
+  mqttConnected = false,
 }) => {
   const theme = useTheme();
   const isLight = theme.palette.mode === 'light';
@@ -157,7 +166,7 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
                 {isRunning ? 'กำลังทำงาน (Active)' : 'ปิดอยู่ (Stopped)'}
               </Typography>
             </Stack>
-            {isRemoteSyncConnected && (
+            {(isRemoteSyncConnected || !isLocalHost) && (
               <Stack
                 direction="row"
                 alignItems="center"
@@ -166,26 +175,84 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
                   px: 1.05,
                   py: 0.3,
                   borderRadius: '999px',
-                  backgroundColor: isRemoteMode ? 'rgba(56, 189, 248, 0.14)' : 'rgba(139, 92, 246, 0.14)',
-                  border: `1px solid ${isRemoteMode ? 'rgba(56, 189, 248, 0.35)' : 'rgba(139, 92, 246, 0.35)'}`,
+                  backgroundColor: !isLocalHost
+                    ? isPrimaryRunnerOnline
+                      ? 'rgba(56, 189, 248, 0.14)'
+                      : 'rgba(239, 68, 68, 0.14)'
+                    : isRemoteMode
+                      ? 'rgba(56, 189, 248, 0.14)'
+                      : 'rgba(139, 92, 246, 0.14)',
+                  border: `1px solid ${
+                    !isLocalHost
+                      ? isPrimaryRunnerOnline
+                        ? 'rgba(56, 189, 248, 0.35)'
+                        : 'rgba(239, 68, 68, 0.4)'
+                      : isRemoteMode
+                        ? 'rgba(56, 189, 248, 0.35)'
+                        : 'rgba(139, 92, 246, 0.35)'
+                  }`,
                 }}
               >
-                {isRemoteMode ? <Smartphone size={12} color="#38bdf8" /> : <Monitor size={12} color="#a78bfa" />}
+                {!isLocalHost || isRemoteMode ? (
+                  <Smartphone size={12} color={!isLocalHost && !isPrimaryRunnerOnline ? '#f87171' : '#38bdf8'} />
+                ) : (
+                  <Monitor size={12} color="#a78bfa" />
+                )}
                 <Typography
                   variant="caption"
                   sx={{
                     fontFamily: 'Prompt',
                     fontSize: '0.7rem',
                     fontWeight: 600,
-                    color: isRemoteMode ? '#38bdf8' : '#a78bfa',
+                    color: !isLocalHost
+                      ? isPrimaryRunnerOnline
+                        ? '#38bdf8'
+                        : '#f87171'
+                      : isRemoteMode
+                        ? '#38bdf8'
+                        : '#a78bfa',
                     lineHeight: 1,
                   }}
                 >
-                  {isRemoteMode
-                    ? `โหมดรีโมต (คุม ${remoteRunnerLabel || 'เครื่องหลัก'})`
-                    : `เครื่องหลัก (${currentDeviceLabel})`}
+                  {!isLocalHost
+                    ? isPrimaryRunnerOnline
+                      ? `โหมดรีโมต (${remoteRunnerLabel || 'Localhost'} ออนไลน์)`
+                      : 'เครื่องหลัก (Localhost) ออฟไลน์'
+                    : isRemoteMode
+                      ? `โหมดรีโมต (คุม ${remoteRunnerLabel || 'เครื่องหลัก'})`
+                      : `เครื่องหลัก Localhost (${currentDeviceLabel})`}
                 </Typography>
               </Stack>
+            )}
+            {isLocalHost && isRunning && mqttConnected && (
+              <Tooltip title="กำลังรับราคาสดระดับเสี้ยววินาทีผ่าน Webull TH MQTT Streaming (ไม่เปลือง REST Rate Limit)" arrow>
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  spacing={0.5}
+                  sx={{
+                    px: 1.0,
+                    py: 0.3,
+                    borderRadius: '999px',
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    border: '1px solid rgba(16, 185, 129, 0.38)',
+                  }}
+                >
+                  <Radio size={12} color="#10b981" />
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      fontFamily: 'Prompt',
+                      fontSize: '0.69rem',
+                      fontWeight: 700,
+                      color: '#10b981',
+                      lineHeight: 1,
+                    }}
+                  >
+                    MQTT สด (เสี้ยววินาที)
+                  </Typography>
+                </Stack>
+              </Tooltip>
             )}
           </Stack>
           <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ display: 'block', mt: 0.25 }}>
@@ -232,8 +299,8 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
           </Select>
         </FormControl>
 
-        {/* ปุ่มสลับมารันบนเครื่องนี้ (แสดงเฉพาะตอนอยู่โหมดรีโมต) */}
-        {isRemoteSyncConnected && isRemoteMode && onClaimRunner && (
+        {/* ปุ่มสลับมารันบนเครื่องนี้ (แสดงเฉพาะบน Localhost เท่านั้นตามกฎเครื่องหลัก) */}
+        {isLocalHost && isRemoteSyncConnected && isRemoteMode && onClaimRunner && (
           <Button
             variant="outlined"
             color="info"
@@ -294,32 +361,50 @@ export const BotHeaderBar: React.FC<BotHeaderBarProps> = ({
         </Button>
 
         {/* ปุ่มเปิด / ปิดบอท (Primary Control / Remote Control) */}
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<Power size={16} />}
-          onClick={onToggleBot}
-          sx={{
-            ...flatBtnSx,
-            flex: { xs: '1 1 calc(55% - 4px)', sm: 'initial' },
-            minWidth: 155,
-            backgroundColor: isRunning ? '#ef4444' : '#10b981',
-            color: '#ffffff',
-            '&:hover': {
-              backgroundColor: isRunning ? '#dc2626' : '#059669',
-              boxShadow: 'none',
-              transform: 'none',
-            },
-          }}
+        <Tooltip
+          title={
+            !isLocalHost && !isPrimaryRunnerOnline
+              ? 'เครื่องหลัก (Localhost) ปิดอยู่ — ไม่สามารถสั่งเปิดบอทจากภายนอกได้จนกว่าเครื่องหลักจะกลับมาเปิด'
+              : ''
+          }
+          arrow
         >
-          {isRemoteMode
-            ? isRunning
-              ? 'สั่งหยุดบอท (รีโมต)'
-              : 'สั่งเปิดบอท (รีโมต)'
-            : isRunning
-              ? 'หยุดบอท (Stop)'
-              : 'เปิดบอท (Start)'}
-        </Button>
+          <span>
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={<Power size={16} />}
+              onClick={onToggleBot}
+              disabled={!isLocalHost && !isPrimaryRunnerOnline}
+              sx={{
+                ...flatBtnSx,
+                flex: { xs: '1 1 calc(55% - 4px)', sm: 'initial' },
+                minWidth: 155,
+                backgroundColor: isRunning ? '#ef4444' : '#10b981',
+                color: '#ffffff',
+                '&:hover': {
+                  backgroundColor: isRunning ? '#dc2626' : '#059669',
+                  boxShadow: 'none',
+                  transform: 'none',
+                },
+              }}
+            >
+              {!isLocalHost
+                ? !isPrimaryRunnerOnline
+                  ? 'เครื่องหลักดับอยู่'
+                  : isRunning
+                    ? 'สั่งหยุดบอท (รีโมต)'
+                    : 'สั่งเปิดบอท (รีโมต)'
+                : isRemoteMode
+                  ? isRunning
+                    ? 'สั่งหยุดบอท (รีโมต)'
+                    : 'สั่งเปิดบอท (รีโมต)'
+                  : isRunning
+                    ? 'หยุดบอท (Stop)'
+                    : 'เปิดบอท (Start)'}
+            </Button>
+          </span>
+        </Tooltip>
       </Stack>
     </Stack>
   );

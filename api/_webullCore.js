@@ -199,5 +199,9 @@ export async function executeWebullRequest(options) {
     throw err;
   }
 
-  return await response.json();
+  const text = await response.text();
+  if (!text || !text.trim()) {
+    return null;
+  }
+  return JSON.parse(text);
 }

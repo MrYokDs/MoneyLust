@@ -154,6 +154,33 @@ export default defineConfig(({ mode }) => {
                 return res.end(JSON.stringify({ success: false, message: err.message }));
               }
             }
+
+            if (
+              url.pathname === '/api/webull/stream' ||
+              url.pathname === '/api/webull/stream/subscribe' ||
+              url.pathname === '/api/webull/stream/status'
+            ) {
+              process.env.WEBULL_APP_KEY = env.WEBULL_APP_KEY || process.env.WEBULL_APP_KEY;
+              process.env.WEBULL_APP_SECRET = env.WEBULL_APP_SECRET || process.env.WEBULL_APP_SECRET;
+              process.env.WEBULL_API_HOST = env.WEBULL_API_HOST || process.env.WEBULL_API_HOST;
+              process.env.WEBULL_ACCESS_TOKEN = env.WEBULL_ACCESS_TOKEN || process.env.WEBULL_ACCESS_TOKEN;
+
+              try {
+                // @ts-expect-error local JS MQTT bridge module
+                const bridge = await import('./api/_webullMqttBridge.js');
+                if (url.pathname === '/api/webull/stream') {
+                  return bridge.handleWebullStreamSse(req, res);
+                }
+                if (url.pathname === '/api/webull/stream/subscribe') {
+                  return await bridge.handleWebullStreamSubscribe(req, res);
+                }
+                return bridge.handleWebullStreamStatus(req, res);
+              } catch (err: any) {
+                res.statusCode = 500;
+                res.setHeader('Content-Type', 'application/json');
+                return res.end(JSON.stringify({ success: false, message: err.message }));
+              }
+            }
             next();
           });
         },
