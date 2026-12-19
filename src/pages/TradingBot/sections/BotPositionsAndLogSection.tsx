@@ -411,6 +411,20 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                                 />
                               </Tooltip>
                             )}
+                            {pos.manualSellLimitPrice && pos.manualSellLimitPrice > 0 && (
+                              <Tooltip
+                                title={`ตั้งขาย Manual Sell Limit ที่ $${pos.manualSellLimitPrice.toFixed(3)} — รอราคาตลาดจริงหลังจุดส่งคำสั่งขึ้นทะลุสูงกว่า $${pos.manualSellLimitPrice.toFixed(3)} จึงจะถือว่าขายสำเร็จ (กด "ให้บอทจัดการต่อ" หากต้องการยกเลิก)`}
+                                arrow
+                              >
+                                <Chip
+                                  size="small"
+                                  color="warning"
+                                  variant="outlined"
+                                  label={`รอขาย Limit $${pos.manualSellLimitPrice.toFixed(3)}`}
+                                  sx={{ height: 19, fontSize: '0.63rem', fontFamily: 'Prompt', fontWeight: 700 }}
+                                />
+                              </Tooltip>
+                            )}
                           </Stack>
                           <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.68rem', display: 'block' }}>
                             เข้าตอน +{pos.entryChangePercent.toFixed(1)}%
@@ -453,26 +467,43 @@ export const BotPositionsAndLogSection: React.FC<BotPositionsAndLogSectionProps>
                           </Box>
                         </TableCell>
                         <TableCell align="center">
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            color="error"
-                            disabled={Boolean(pos.haltStatus)}
-                            onClick={() => onManualClosePosition(pos.id)}
-                            sx={{
-                              borderRadius: '8px',
-                              fontFamily: 'Prompt',
-                              fontSize: '0.72rem',
-                              fontWeight: 600,
-                              textTransform: 'none',
-                              py: 0.25,
-                              px: 1,
-                              minWidth: 0,
-                              whiteSpace: 'nowrap',
-                            }}
+                          <Tooltip
+                            title={
+                              pos.haltStatus
+                                ? 'หุ้นกำลังติด Halt ไม่สามารถส่งคำสั่งซื้อขายได้'
+                                : pos.manualSellLimitPrice
+                                  ? `ยกเลิกคำสั่งรอขาย Limit $${pos.manualSellLimitPrice.toFixed(3)} และคืนให้บอทจัดการตามกฎต่อ`
+                                  : `ส่งคำสั่ง Manual Sell Limit ณ ราคาปัจจุบัน ($${pos.currentPrice.toFixed(3)}) และรอราคาตลาดจริงทะลุผ่าน`
+                            }
+                            arrow
                           >
-                            {pos.haltStatus ? 'ติด Halt' : 'ขายทันที'}
-                          </Button>
+                            <span>
+                              <Button
+                                size="small"
+                                variant="outlined"
+                                color={pos.manualSellLimitPrice ? 'info' : 'error'}
+                                disabled={Boolean(pos.haltStatus)}
+                                onClick={() => onManualClosePosition(pos.id)}
+                                sx={{
+                                  borderRadius: '8px',
+                                  fontFamily: 'Prompt',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 600,
+                                  textTransform: 'none',
+                                  py: 0.25,
+                                  px: 1,
+                                  minWidth: 0,
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {pos.haltStatus
+                                  ? 'ติด Halt'
+                                  : pos.manualSellLimitPrice
+                                    ? 'ให้บอทจัดการต่อ'
+                                    : 'ขายทันที'}
+                              </Button>
+                            </span>
+                          </Tooltip>
                         </TableCell>
                       </TableRow>
                     );

@@ -156,6 +156,10 @@ export interface PaperPosition {
     reasonThai: string;
     haltTime: string;
   } | null;
+  /** ราคาคำสั่ง Manual Sell Limit ที่ผู้ใช้กด "ขายทันที" ล็อกไว้ ณ ราคาที่เห็นตอนกด (undefined = ให้บอทจัดการตามกฎปกติ) */
+  manualSellLimitPrice?: number;
+  /** เวลาที่ผู้ใช้กดส่งคำสั่ง Manual Sell Limit (Unix timestamp ms) เพื่อตรวจจับคู่เฉพาะราคาที่เกิดหลังจุดส่งคำสั่งจริง */
+  manualSellSubmittedAtMs?: number;
 }
 
 export interface PaperTradeRecord {

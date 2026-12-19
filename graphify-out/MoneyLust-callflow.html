@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>MoneyLust — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 809 nodes, 2082 edges, 33 communities. Commit: f9d8185</p>
+<p class="subtitle">Generated from graphify knowledge graph: 809 nodes, 2082 edges, 33 communities. Commit: 5c410c6</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -1256,12 +1256,8 @@ flowchart LR
     subgraph tradingbot_tradingbot_tsx_src_utils_tradingBotEn_5ede3580["src/utils/tradingBotEngine.ts"]
         src_utils_tradingbotengine_3ef524ac("tradingBotEngine.ts")
         src_utils_tradingbotengine_replaypositionwithbar_41f3cd8d("replayPositionWithBars()<br/><small>src/utils/tradingBotEngine.ts</small>")
+        src_utils_tradingbotengine_simulatesellexecution_b24bbd37("simulateSellExecution()<br/><small>src/utils/tradingBotEngine.ts</small>")
         src_utils_tradingbotengine_simulatebuyexecution_464b6480("simulateBuyExecution()<br/><small>src/utils/tradingBotEngine.ts</small>")
-    end
-    subgraph tradingbot_tradingbot_tsx_src_utils_usMarketTime_27ed72a4["src/utils/usMarketTime.ts"]
-        src_utils_usmarkettime_getusmarketseasoninfo_2d027d74("getUsMarketSeasonInfo()<br/><small>src/utils/usMarketTime.ts</small>")
-        src_utils_usmarkettime_getusmarket23hsessionstat_bad819d6("getUsMarket23hSessionStatus()<br/><small>src/utils/usMarketTime.ts</small>")
-        src_utils_usmarkettime_checkactivetradingwindow_78d8643c("checkActiveTradingWindow()<br/><small>src/utils/usMarketTime.ts</small>")
     end
     subgraph tradingbot_tradingbot_tsx_TradingBot_sections_Bo_da133b44["TradingBot/sections/BotConfigPanel.tsx"]
         src_pages_tradingbot_sections_botconfigpanel_fc2671d9("BotConfigPanel.tsx")
@@ -1275,6 +1271,10 @@ flowchart LR
         src_pages_tradingbot_tradingbot_9bc48e7e("TradingBot.tsx")
         src_pages_tradingbot_tradingbot_tradingbot_6ec4349d("TradingBot()<br/><small>pages/TradingBot/TradingBot.tsx</small>")
     end
+    subgraph tradingbot_tradingbot_tsx_src_utils_usMarketTime_27ed72a4["src/utils/usMarketTime.ts"]
+        src_utils_usmarkettime_getusmarketseasoninfo_2d027d74("getUsMarketSeasonInfo()<br/><small>src/utils/usMarketTime.ts</small>")
+        src_utils_usmarkettime_getusmarket23hsessionstat_bad819d6("getUsMarket23hSessionStatus()<br/><small>src/utils/usMarketTime.ts</small>")
+    end
     src_utils_stockmath_calculatestoplosslevels_2efdf00a("calculateStopLossLevels()<br/><small>src/utils/stockMath.ts</small>")
     src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7 -->|calls| src_utils_usmarkettime_getusmarketseasoninfo_2d027d74
     src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7 -->|calls| src_utils_usmarkettime_getusmarket23hsessionstat_bad819d6
@@ -1284,9 +1284,9 @@ flowchart LR
     src_pages_tradingbot_sections_botversionarchived_686da183 -->|calls| src_utils_botremotesync_savebotversionsnapshotto_5ae1cec7
     src_pages_tradingbot_sections_botversionarchived_686da183 -->|calls| src_utils_botremotesync_fetchbotversionhistory_04d846d0
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_replaypositionwithbar_41f3cd8d
+    src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_simulatesellexecution_b24bbd37
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_tradingbotengine_simulatebuyexecution_464b6480
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_usmarkettime_getusmarketseasoninfo_2d027d74
-    src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_usmarkettime_checkactivetradingwindow_78d8643c
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_pages_tradingbot_sections_botversionarchived_686da183
     src_pages_tradingbot_tradingbot_tradingbot_6ec4349d -->|calls| src_utils_usmarkettime_getusmarket23hsessionstat_bad819d6
@@ -1308,16 +1308,16 @@ flowchart LR
     class src_utils_botremotesync_fetchbotversionhistory_04d846d0 function;
     class src_utils_tradingbotengine_3ef524ac module;
     class src_utils_tradingbotengine_replaypositionwithbar_41f3cd8d function;
+    class src_utils_tradingbotengine_simulatesellexecution_b24bbd37 function;
     class src_utils_tradingbotengine_simulatebuyexecution_464b6480 function;
-    class src_utils_usmarkettime_getusmarketseasoninfo_2d027d74 function;
-    class src_utils_usmarkettime_getusmarket23hsessionstat_bad819d6 function;
-    class src_utils_usmarkettime_checkactivetradingwindow_78d8643c function;
     class src_pages_tradingbot_sections_botconfigpanel_fc2671d9 ui;
     class src_pages_tradingbot_sections_botconfigpanel_bot_a21d29a7 ui;
     class src_pages_tradingbot_sections_botversionarchived_8aa05896 ui;
     class src_pages_tradingbot_sections_botversionarchived_686da183 ui;
     class src_pages_tradingbot_tradingbot_9bc48e7e ui;
     class src_pages_tradingbot_tradingbot_tradingbot_6ec4349d ui;
+    class src_utils_usmarkettime_getusmarketseasoninfo_2d027d74 function;
+    class src_utils_usmarkettime_getusmarket23hsessionstat_bad819d6 function;
     class src_utils_stockmath_calculatestoplosslevels_2efdf00a function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
@@ -4066,7 +4066,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>MoneyLust — Architecture Documentation</p>
-  <p>Generated: 2026-12-19 07:40 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-12-19 07:45 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

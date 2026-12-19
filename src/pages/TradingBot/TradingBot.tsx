@@ -561,9 +561,11 @@ export const TradingBot: React.FC = () => {
   };
 
   /**
-   * ขายปิดสถานะหุ้นจำลองด้วยมือ ณ ราคาตลาดล่าสุด
+   * สลับโหมดคำสั่งขายด้วยมือ (Manual Sell Limit) กับโหมดให้บอทจัดการตามกฎต่อ:
+   * - หากยังไม่ได้ตั้งขายมือ: ล็อกคำสั่ง Sell Limit ณ ราคาตลาดที่เห็นตอนนั้นจริง และรอพิสูจน์ว่าตลาดหลังจุดนี้ทะลุผ่าน (>) จริง
+   * - หากตั้งขายมือค้างไว้แล้ว: ยกเลิกคำสั่งขายมือและคืนสิทธิ์ให้บอทจัดการ TP/SL/TimeStop ตามกฎดั้งเดิมต่อ
    * 
-   * @param positionId - รหัสของ Position ที่ต้องการขาย
+   * @param positionId - รหัสของ Position ที่ต้องการสลับโหมด
    * @returns void
    */
   const handleManualClosePosition = (positionId: string): void => {
@@ -571,22 +573,62 @@ export const TradingBot: React.FC = () => {
     if (!pos) return;
     if (pos.haltStatus) {
       enqueueSnackbar(
-        `ไม่สามารถขาย ${pos.symbol} ได้ขณะนี้ เนื่องจากติด Halt (${pos.haltStatus.code}: ${pos.haltStatus.reasonThai})`,
+        `ไม่สามารถดำเนินการกับ ${pos.symbol} ได้ขณะนี้ เนื่องจากติด Halt (${pos.haltStatus.code}: ${pos.haltStatus.reasonThai})`,
         { variant: 'warning' }
       );
       return;
     }
 
-    const { trade, netProceeds } = simulateSellExecution(pos, pos.currentPrice, 'ขายปิดสถานะด้วยมือ (Manual Close)', config);
-    setPaperAccount((prev) => ({
-      ...prev,
-      availableCash: Number((prev.availableCash + netProceeds).toFixed(2)),
-      positions: prev.positions.filter((p) => p.id !== positionId),
-      trades: [trade, ...prev.trades],
-    }));
-    const plText = `${(trade.realizedPL ?? 0) >= 0 ? '+' : ''}$${(trade.realizedPL ?? 0).toFixed(2)}`;
-    appendLog((trade.realizedPL ?? 0) >= 0 ? 'success' : 'warning', `ขาย ${pos.symbol} ด้วยมือ ${pos.shares} หุ้น @ $${trade.price.toFixed(3)} (${plText})`);
-    enqueueSnackbar(`ขาย ${pos.symbol} สำเร็จ (${plText})`, { variant: (trade.realizedPL ?? 0) >= 0 ? 'success' : 'warning' });
+    // กรณีตั้งรอขายด้วยมืออยู่แล้ว -> กดอีกครั้งเพื่อยกเลิกและคืนสิทธิ์ให้บอทจัดการตามกฎต่อ
+    if (pos.manualSellLimitPrice && pos.manualSellLimitPrice > 0) {
+      const prevLimit = pos.manualSellLimitPrice;
+      const nowMs = Date.now();
+      const updatedPositions = accountRef.current.positions.map((p) =>
+        p.id === positionId
+          ? {
+              ...p,
+              manualSellLimitPrice: undefined,
+              manualSellSubmittedAtMs: undefined,
+              lastEvaluatedAtMs: nowMs,
+            }
+          : p
+      );
+      const nextAccount = { ...accountRef.current, positions: updatedPositions };
+      accountRef.current = nextAccount;
+      setPaperAccount(nextAccount);
+      appendLog(
+        'info',
+        `🤖 ยกเลิก Manual Sell Limit ${pos.symbol} (@ $${prevLimit.toFixed(3)}) — คืนสิทธิ์ให้บอทจัดการตามกฎต่อ (TP $${pos.takeProfitPrice.toFixed(3)} / SL $${pos.stopLossPrice.toFixed(3)})`
+      );
+      enqueueSnackbar(`คืนสิทธิ์ ${pos.symbol} ให้บอทจัดการตามกฎต่อแล้ว`, { variant: 'info' });
+      return;
+    }
+
+    // กรณีปกติ -> ตั้งคำสั่ง Manual Sell Limit ณ ราคาที่เห็นจริงตอนกด และรอตลาดหลังจุดนี้ทะลุผ่าน (>) เพื่อยืนยันการจับคู่จริง
+    const limitPrice = pos.currentPrice;
+    const submittedAtMs = Date.now();
+    const updatedPositions = accountRef.current.positions.map((p) =>
+      p.id === positionId
+        ? {
+            ...p,
+            manualSellLimitPrice: limitPrice,
+            manualSellSubmittedAtMs: submittedAtMs,
+          }
+        : p
+    );
+    const nextAccount = { ...accountRef.current, positions: updatedPositions };
+    accountRef.current = nextAccount;
+    setPaperAccount(nextAccount);
+    appendLog(
+      'info',
+      `📌 ส่งคำสั่ง Manual Sell Limit ${pos.symbol} (${pos.shares} หุ้น @ $${limitPrice.toFixed(3)}) — รอราคาตลาดจริงหลังจุดนี้ขึ้นสูงกว่า $${limitPrice.toFixed(3)} เพื่อยืนยันการจับคู่`
+    );
+    enqueueSnackbar(
+      isRunningRef.current
+        ? `ตั้งขาย Limit ${pos.symbol} @ $${limitPrice.toFixed(3)} แล้ว (รอราคาตลาดจริงทะลุผ่าน)`
+        : `ตั้งขาย Limit ${pos.symbol} @ $${limitPrice.toFixed(3)} แล้ว (เปิดบอทเพื่อเริ่มตรวจจับคู่ราคาจริง)`,
+      { variant: 'warning' }
+    );
   };
 
   /**

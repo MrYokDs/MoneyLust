@@ -671,6 +671,74 @@ export const replayPositionWithBars = (
   let activeTakeProfitPrice = position.takeProfitPrice;
   let latestBarMs = afterMs;
 
+  // กรณีผู้ใช้กด "ขายทันที" ตั้งคำสั่ง Manual Sell Limit ค้างไว้ ณ ราคาที่เห็นตอนกด:
+  // พักกฎอัตโนมัติของบอทไว้ชั่วคราว และตรวจจับคู่เฉพาะราคาตลาดจริงที่เกิดขึ้น "หลัง" จุดส่งคำสั่งเท่านั้น (ต้องสูงกว่า > manualSellLimitPrice)
+  if (position.manualSellLimitPrice && position.manualSellLimitPrice > 0) {
+    const manualLimit = position.manualSellLimitPrice;
+    const submittedAtMs = position.manualSellSubmittedAtMs || Date.now();
+    const minManualBarMs = Math.floor(submittedAtMs / 60_000) * 60_000 + 60_000;
+    const manualEligibleBars = bars
+      .filter((b) => (b.timestampMs ? b.timestampMs >= minManualBarMs : false))
+      .sort((a, b) => (a.timestampMs || 0) - (b.timestampMs || 0));
+
+    for (const bar of manualEligibleBars) {
+      if (bar.timestampMs && bar.timestampMs > latestBarMs) {
+        latestBarMs = bar.timestampMs;
+      }
+      if (bar.high > runningHighest) {
+        runningHighest = bar.high;
+      }
+      if (bar.high > manualLimit) {
+        const barTimeLabel = bar.timestampMs ? ` @ ${dayjs(bar.timestampMs).format('HH:mm')}` : '';
+        return {
+          decision: {
+            action: 'SELL',
+            limitPrice: manualLimit,
+            reason: `ขายปิดสถานะด้วยมือ (Manual Sell Limit @ $${manualLimit.toFixed(3)} — ราคาตลาดทะลุผ่านจริง${barTimeLabel})`,
+          },
+          updatedPosition: {
+            ...position,
+            currentPrice: manualLimit,
+            highestPrice: Math.max(runningHighest, bar.high),
+            lastEvaluatedAtMs: latestBarMs,
+            manualSellLimitPrice: undefined,
+            manualSellSubmittedAtMs: undefined,
+          },
+        };
+      }
+    }
+
+    // ตรวจราคาสดล่าสุดหลังส่งคำสั่งไปแล้วอย่างน้อย 1 วินาที (ต้องสูงกว่า > manualLimit จริงเท่านั้น)
+    if (Date.now() > submittedAtMs + 1000 && livePrice > manualLimit) {
+      return {
+        decision: {
+          action: 'SELL',
+          limitPrice: manualLimit,
+          reason: `ขายปิดสถานะด้วยมือ (Manual Sell Limit @ $${manualLimit.toFixed(3)} — ราคาสดทะลุผ่าน $${livePrice.toFixed(3)})`,
+        },
+        updatedPosition: {
+          ...position,
+          currentPrice: manualLimit,
+          highestPrice: Math.max(runningHighest, livePrice),
+          lastEvaluatedAtMs: Math.max(latestBarMs, Date.now()),
+          manualSellLimitPrice: undefined,
+          manualSellSubmittedAtMs: undefined,
+        },
+      };
+    }
+
+    // ยังไม่ทะลุราคาขายลิมิตที่ตั้งไว้ -> คงสถานะรอขายมือต่อไป (ยังไม่ให้บอทแทรกแซงจนกว่าผู้ใช้จะกดคืนสิทธิ์ให้บอท)
+    return {
+      decision: { action: 'HOLD' },
+      updatedPosition: {
+        ...position,
+        currentPrice: livePrice,
+        highestPrice: Math.max(runningHighest, livePrice),
+        lastEvaluatedAtMs: latestBarMs,
+      },
+    };
+  }
+
   // คำนวณราคา TP ลดครึ่งหนึ่งกรณีไม้ล่าสุดเปิดมานานเกินกำหนด (ค่าเริ่มต้น 12 นาทีทำการ: เช่น 5% -> 2.5%)
   const tpHalfAfterMinutes = Math.max(0, config.tpHalfAfterMinutes ?? 12);
   const tpHalfMs = tpHalfAfterMinutes * 60_000;
