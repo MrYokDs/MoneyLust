@@ -46,7 +46,8 @@ import {
   Activity,
   Database,
   Pin,
-  Bot
+  Bot,
+  Wallet
 } from 'lucide-react';
 
 const drawerWidth = 260;
@@ -553,9 +554,35 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
           </ListItem>
 
           <Collapse in={portfoliosOpen && !sidebarCollapsed} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding sx={{ pl: 2 }}>
-              {/* พอร์ตจริง Webull Real (Read-Only API) */}
-              <ListItem disablePadding sx={{ display: 'block', mb: 0.5 }}>
+            <List component="div" disablePadding sx={{ pl: 2, pt: 0.5 }}>
+              {/* หมวด 1: พอร์ตจริง (Real Portfolios) */}
+              <Stack direction="row" alignItems="center" spacing={0.75} sx={{ px: 2, pt: 0.5, pb: 0.5 }}>
+                <Box
+                  sx={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    bgcolor: '#10b981',
+                    boxShadow: '0 0 6px rgba(16, 185, 129, 0.7)',
+                    flexShrink: 0,
+                  }}
+                />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: 'Prompt',
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.02em',
+                    color: '#10b981',
+                    opacity: 0.9,
+                  }}
+                >
+                  พอร์ตจริง
+                </Typography>
+              </Stack>
+
+              <ListItem disablePadding sx={{ display: 'block', mb: 0.75 }}>
                 <ListItemButton
                   onClick={() => {
                     navigate(PATHS.WEBULL_REAL);
@@ -571,6 +598,9 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                           backgroundColor: 'rgba(16, 185, 129, 0.14)',
                           color: theme.palette.mode === 'light' ? 'success.dark' : '#34d399',
                           borderLeft: '3px solid #10b981',
+                          '& .MuiListItemIcon-root': {
+                            color: theme.palette.mode === 'light' ? 'success.dark' : '#34d399',
+                          },
                         }
                       : {
                           color: 'text.secondary',
@@ -580,10 +610,24 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                                 ? 'rgba(0, 0, 0, 0.04)'
                                 : 'rgba(255, 255, 255, 0.03)',
                             color: 'text.primary',
+                            '& .MuiListItemIcon-root': {
+                              color: '#10b981',
+                            },
                           },
                         }),
                   }}
                 >
+                  <ListItemIcon
+                    sx={{
+                      minWidth: 0,
+                      mr: 1.5,
+                      justifyContent: 'center',
+                      color: '#10b981',
+                      transition: 'color 0.2s',
+                    }}
+                  >
+                    <Wallet size={15} />
+                  </ListItemIcon>
                   <ListItemText
                     primary="Webull Real"
                     primaryTypographyProps={{
@@ -595,22 +639,63 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                   <Box
                     component="span"
                     sx={{
-                      px: 0.75,
+                      px: 0.7,
                       py: 0.15,
                       borderRadius: '6px',
-                      fontSize: '0.6rem',
+                      fontSize: '0.58rem',
                       fontFamily: 'monospace',
                       fontWeight: 800,
                       letterSpacing: '0.04em',
                       color: '#10b981',
-                      backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                      border: '1px solid rgba(16, 185, 129, 0.35)',
+                      backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                      lineHeight: 1.1,
                     }}
                   >
                     LIVE
                   </Box>
                 </ListItemButton>
               </ListItem>
+
+              {/* เส้นคั่นบางๆ แบบจางหัวท้าย */}
+              <Box
+                sx={{
+                  height: '1px',
+                  mx: 1.5,
+                  my: 0.75,
+                  background:
+                    theme.palette.mode === 'light'
+                      ? 'linear-gradient(90deg, transparent 0%, rgba(15,23,42,0.12) 50%, transparent 100%)'
+                      : 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%)',
+                }}
+              />
+
+              {/* หมวด 2: พอร์ตจำลอง (Simulated / Planner Portfolios) */}
+              <Stack direction="row" alignItems="center" spacing={0.75} sx={{ px: 2, pt: 0.25, pb: 0.5 }}>
+                <Box
+                  sx={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    bgcolor: theme.palette.mode === 'light' ? '#64748b' : '#38bdf8',
+                    opacity: 0.75,
+                    flexShrink: 0,
+                  }}
+                />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: 'Prompt',
+                    fontSize: '0.68rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.02em',
+                    color: 'text.secondary',
+                    opacity: 0.8,
+                  }}
+                >
+                  พอร์ตจำลอง
+                </Typography>
+              </Stack>
 
               {portfolios.map((portfolio) => {
                 const pPath = PATHS.PORTFOLIO(portfolio.id);
