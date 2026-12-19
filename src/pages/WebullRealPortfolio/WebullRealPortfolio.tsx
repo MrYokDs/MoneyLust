@@ -112,6 +112,26 @@ const convertMoney = (
 };
 
 /**
+ * แปลงเวลาส่ง/ทำรายการจาก Webull OpenAPI (รองรับทั้ง Unix timestamp 10/13 หลักและ ISO string)
+ * ให้อยู่ในรูปแบบวันที่-เวลาอ่านง่าย DD/MM/YYYY HH:mm:ss
+ *
+ * @param rawTime - ค่าเวลาดิบจากฟิลด์ placeTime
+ * @returns string วันที่และเวลาที่จัดรูปแบบแล้ว หรือ '-' หากไม่มีข้อมูล
+ */
+const formatOrderPlaceTime = (rawTime: string): string => {
+  const trimmed = (rawTime || '').trim();
+  if (!trimmed) return '-';
+  if (/^\d+$/.test(trimmed)) {
+    const num = Number(trimmed);
+    const ms = trimmed.length <= 10 ? num * 1000 : num;
+    const d = dayjs(ms);
+    return d.isValid() ? d.format('DD/MM/YYYY HH:mm:ss') : trimmed;
+  }
+  const d = dayjs(trimmed);
+  return d.isValid() ? d.format('DD/MM/YYYY HH:mm:ss') : trimmed;
+};
+
+/**
  * หน้าพอร์ตจริง Webull Real เชื่อมข้อมูลสดจาก Webull Thailand OpenAPI (Read-Only 100%)
  *
  * @returns JSX Element หน้าพอร์ตจริง Webull Real
@@ -735,7 +755,7 @@ export const WebullRealPortfolio: React.FC = () => {
                     {openOrders.map((ord) => (
                       <TableRow key={ord.orderId}>
                         <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.74rem', whiteSpace: 'nowrap' }}>
-                          {ord.placeTime || '-'}
+                          {formatOrderPlaceTime(ord.placeTime)}
                         </TableCell>
                         <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
                           <Chip
@@ -784,7 +804,7 @@ export const WebullRealPortfolio: React.FC = () => {
                   {historyOrders.map((ord) => (
                     <TableRow key={ord.orderId}>
                       <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.74rem', whiteSpace: 'nowrap' }}>
-                        {ord.placeTime || '-'}
+                        {formatOrderPlaceTime(ord.placeTime)}
                       </TableCell>
                       <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
                         <Chip

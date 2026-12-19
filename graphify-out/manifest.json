@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797675514.0254538,
-    "seen": 1797675538.6544306,
-    "ast_hash": "069b0734c0fb6223cb914d2dde5bd1aa",
+    "mtime": 1797675662.699429,
+    "seen": 1797675697.4907167,
+    "ast_hash": "9e9e3031ed3892d66177830280ef26ec",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,8 +90,8 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797675450.148697,
-    "seen": 1797675538.654449,
+    "mtime": 1797675573.398654,
+    "seen": 1797675697.49073,
     "ast_hash": "6ffd33c382e1b47615512340f2b17584",
     "semantic_hash": ""
   },
@@ -942,8 +942,8 @@
     "semantic_hash": ""
   },
   "src/components/SidebarBotMascotCard.tsx": {
-    "mtime": 1797675450.1041348,
-    "seen": 1797675538.6544502,
+    "mtime": 1797675573.497352,
+    "seen": 1797675697.490731,
     "ast_hash": "fa26646f4e52b2ea27728832c4da9f50",
     "semantic_hash": ""
   },
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "src/pages/WebullRealPortfolio/WebullRealPortfolio.tsx": {
-    "mtime": 1797675504.1655343,
-    "seen": 1797675538.654517,
-    "ast_hash": "ba006114c8ee517a8ffe516188efe349",
+    "mtime": 1797675662.6454523,
+    "seen": 1797675697.4907815,
+    "ast_hash": "69d5c24cd02146be3f83e46679ed098c",
     "semantic_hash": ""
   },
   "src/pages/WebullRealPortfolio/index.ts": {
