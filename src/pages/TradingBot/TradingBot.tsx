@@ -338,6 +338,12 @@ export const TradingBot: React.FC = () => {
   const rateLimitUntilRef = useRef<number | null>(null);
   const softRateLimitUntilRef = useRef<number | null>(null);
   const wasInHardCooldownRef = useRef<boolean>(false);
+  const mqttConnectedRef = useRef<boolean>(false);
+  const screenerCacheRef = useRef<{
+    period: string;
+    fetchedAtMs: number;
+    data: ScreenerStockItem[];
+  } | null>(null);
   const mqttLatestPricesRef = useRef<
     Record<string, { price: number; volume: number; changePercent: number; timestampMs: number }>
   >({});
@@ -1072,7 +1078,27 @@ export const TradingBot: React.FC = () => {
       try {
         // สลับช่วงเวลา Screener อัตโนมัติตามรอบตลาดสหรัฐฯ จริง 23 ชม. (Pre-Market -> ตลาดปกติ 1d -> After-Hours -> Overnight)
         const liveScanPeriod = config.scanPeriod === '5m' ? '5m' : market23h.scanPeriod;
-        const res = await fetchWebullScreener('gainers', liveScanPeriod);
+        const cachedScreener = screenerCacheRef.current;
+        const canReuseScreenerCache =
+          mqttConnectedRef.current &&
+          cachedScreener !== null &&
+          cachedScreener.period === liveScanPeriod &&
+          Date.now() - cachedScreener.fetchedAtMs < 8_000 &&
+          cachedScreener.data.length > 0;
+
+        let res: { success: boolean; data: ScreenerStockItem[]; isRateLimited?: boolean; message?: string };
+        if (canReuseScreenerCache && cachedScreener) {
+          res = { success: true, data: cachedScreener.data };
+        } else {
+          res = await fetchWebullScreener('gainers', liveScanPeriod);
+          if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+            screenerCacheRef.current = {
+              period: liveScanPeriod,
+              fetchedAtMs: Date.now(),
+              data: res.data,
+            };
+          }
+        }
         setLastScanTime(dayjs().format('HH:mm:ss'));
 
         if (res.isRateLimited) {
@@ -1944,6 +1970,7 @@ export const TradingBot: React.FC = () => {
   useEffect(() => {
     if (!isLocalHost || !isRunning || isRemoteMode) {
       setMqttConnected(false);
+      mqttConnectedRef.current = false;
       mqttSubscribedKeyRef.current = '';
       return;
     }
@@ -1953,7 +1980,9 @@ export const TradingBot: React.FC = () => {
     es.addEventListener('status', (ev) => {
       try {
         const st = JSON.parse((ev as MessageEvent).data) as { connected?: boolean };
-        setMqttConnected(Boolean(st.connected));
+        const nextConn = Boolean(st.connected);
+        setMqttConnected(nextConn);
+        mqttConnectedRef.current = nextConn;
       } catch {
         // ignore parse error
       }
@@ -2015,11 +2044,13 @@ export const TradingBot: React.FC = () => {
 
     es.onerror = () => {
       setMqttConnected(false);
+      mqttConnectedRef.current = false;
     };
 
     return () => {
       es.close();
       setMqttConnected(false);
+      mqttConnectedRef.current = false;
     };
   }, [isLocalHost, isRunning, isRemoteMode]);
 
