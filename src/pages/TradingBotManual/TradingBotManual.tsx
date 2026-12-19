@@ -3,7 +3,7 @@
  * Page: TradingBotManual (หน้าคู่มือการทำงานของบอทเทรดจำลอง MoneyLust อย่างละเอียดพร้อมเคสตัวอย่างและ Avatar บอท)
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Container,
@@ -14,11 +14,12 @@ import {
   Alert,
   useTheme,
 } from '@mui/material';
-import { ArrowLeft, BookOpen, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, BookOpen, FlaskConical, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import GlassCard from '../../components/GlassCard';
 import { PATHS } from '../../routes/paths';
 import { APP_VERSION } from '../../utils/version';
+import BotResearchRoadmapModal from './sections/BotResearchRoadmapModal';
 import ManualEntryAndRiskSection from './sections/ManualEntryAndRiskSection';
 import ManualExitAndSizingSection from './sections/ManualExitAndSizingSection';
 import ManualSyncAndSpecSection from './sections/ManualSyncAndSpecSection';
@@ -34,6 +35,7 @@ export const TradingBotManual: React.FC = () => {
   const navigate = useNavigate();
   const isLight = theme.palette.mode === 'light';
   const borderColor = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.1)';
+  const [openResearchModal, setOpenResearchModal] = useState<boolean>(false);
 
   const quickNavItems = [
     { id: 'sec-schedule', label: '1. ตารางเวลา & วันหยุด' },
@@ -80,7 +82,23 @@ export const TradingBotManual: React.FC = () => {
           >
             กลับไปหน้าบอท (/bot)
           </Button>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+            <Button
+              size="small"
+              variant="outlined"
+              color="secondary"
+              startIcon={<FlaskConical size={15} />}
+              onClick={() => setOpenResearchModal(true)}
+              sx={{
+                fontFamily: 'Prompt',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textTransform: 'none',
+                borderRadius: '10px',
+              }}
+            >
+              สิ่งที่บอทกำลังวิจัย (3 หัวข้อ)
+            </Button>
             <Chip
               size="small"
               icon={<ShieldCheck size={13} />}
@@ -239,6 +257,12 @@ export const TradingBotManual: React.FC = () => {
           <ManualExitAndSizingSection />
           <ManualSyncAndSpecSection />
         </Stack>
+
+        {/* Popup Modal แสดงสิ่งที่บอทกำลังเก็บข้อมูลวิจัย */}
+        <BotResearchRoadmapModal
+          open={openResearchModal}
+          onClose={() => setOpenResearchModal(false)}
+        />
       </Container>
     </Box>
   );
