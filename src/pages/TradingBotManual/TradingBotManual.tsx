@@ -80,25 +80,29 @@ export const TradingBotManual: React.FC = () => {
               borderColor,
             }}
           >
-            กลับไปหน้าบอท (/bot)
+            กลับไปหน้าบอท
           </Button>
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-            <Button
+            <Chip
               size="small"
-              variant="outlined"
+              clickable
+              icon={<FlaskConical size={13} />}
+              label="สิ่งที่บอทกำลังวิจัย (3 หัวข้อ)"
               color="secondary"
-              startIcon={<FlaskConical size={15} />}
+              variant="outlined"
               onClick={() => setOpenResearchModal(true)}
               sx={{
                 fontFamily: 'Prompt',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                textTransform: 'none',
-                borderRadius: '10px',
+                fontSize: '0.72rem',
+                fontWeight: 600,
+                bgcolor: 'rgba(6, 182, 212, 0.1)',
+                transition: 'all 0.2s ease',
+                '&:hover': {
+                  bgcolor: 'rgba(6, 182, 212, 0.2)',
+                  transform: 'translateY(-1px)',
+                },
               }}
-            >
-              สิ่งที่บอทกำลังวิจัย (3 หัวข้อ)
-            </Button>
+            />
             <Chip
               size="small"
               icon={<ShieldCheck size={13} />}

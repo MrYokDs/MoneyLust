@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797664169.6672652,
-    "seen": 1797664204.7405846,
-    "ast_hash": "92f1833136aa9b90ecd18c0c5fa4aaba",
+    "mtime": 1797664484.738038,
+    "seen": 1797664512.586728,
+    "ast_hash": "9b8080fdbd1f74c9d84e0db3e6617632",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBotManual/TradingBotManual.tsx": {
-    "mtime": 1797663624.3482208,
-    "seen": 1797663967.4765606,
-    "ast_hash": "0138a7d9228b0648a7f60d9380a404b1",
+    "mtime": 1797664477.3863616,
+    "seen": 1797664512.586841,
+    "ast_hash": "a83ba8ccce5fea2ecdc18074110cbcf9",
     "semantic_hash": ""
   },
   "src/pages/TradingBotManual/index.ts": {
@@ -942,8 +942,8 @@
     "semantic_hash": ""
   },
   "src/components/SidebarBotMascotCard.tsx": {
-    "mtime": 1797664161.663998,
-    "seen": 1797664204.7406044,
+    "mtime": 1797664220.428825,
+    "seen": 1797664512.586749,
     "ast_hash": "a668e00822a84e53c743c0a14b7ac652",
     "semantic_hash": ""
   },

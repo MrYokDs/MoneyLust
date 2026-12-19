@@ -1366,7 +1366,7 @@
       "file_type": "code",
       "norm_label": "sidebarbotmascotcardprops",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L44"
+      "source_location": "L46"
     },
     {
       "id": "src_components_webulltokenmodal_webulltokenmodalprops",
@@ -3706,7 +3706,7 @@
       "file_type": "code",
       "norm_label": "sidebarbotmascotcard()",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L55"
+      "source_location": "L57"
     },
     {
       "id": "src_hooks_usegistautosync_usegistautosync",
@@ -7297,6 +7297,17 @@
       "source_location": "L1"
     },
     {
+      "id": "src_components_sidebarbotmascotcard_aurapulse",
+      "label": "auraPulse",
+      "_origin": "ast",
+      "community": 36,
+      "community_name": "SidebarBotMascotCard.tsx",
+      "file_type": "code",
+      "norm_label": "aurapulse",
+      "source_file": "src/components/SidebarBotMascotCard.tsx",
+      "source_location": "L29"
+    },
+    {
       "id": "src_components_sidebarbotmascotcard_bot_status_event",
       "label": "BOT_STATUS_EVENT",
       "_origin": "ast",
@@ -7305,7 +7316,7 @@
       "file_type": "code",
       "norm_label": "bot_status_event",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L16"
+      "source_location": "L17"
     },
     {
       "id": "src_components_sidebarbotmascotcard_bot_status_storage_key",
@@ -7316,7 +7327,7 @@
       "file_type": "code",
       "norm_label": "bot_status_storage_key",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L15"
+      "source_location": "L16"
     },
     {
       "id": "src_components_sidebarbotmascotcard_breatherest",
@@ -7327,18 +7338,7 @@
       "file_type": "code",
       "norm_label": "breatherest",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L23"
-    },
-    {
-      "id": "src_components_sidebarbotmascotcard_dotpulse",
-      "label": "dotPulse",
-      "_origin": "ast",
-      "community": 36,
-      "community_name": "SidebarBotMascotCard.tsx",
-      "file_type": "code",
-      "norm_label": "dotpulse",
-      "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L39"
+      "source_location": "L24"
     },
     {
       "id": "src_components_sidebarbotmascotcard_floatactive",
@@ -7349,18 +7349,18 @@
       "file_type": "code",
       "norm_label": "floatactive",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L18"
+      "source_location": "L19"
     },
     {
-      "id": "src_components_sidebarbotmascotcard_glowpulse",
-      "label": "glowPulse",
+      "id": "src_components_sidebarbotmascotcard_sparkrise",
+      "label": "sparkRise",
       "_origin": "ast",
       "community": 36,
       "community_name": "SidebarBotMascotCard.tsx",
       "file_type": "code",
-      "norm_label": "glowpulse",
+      "norm_label": "sparkrise",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L28"
+      "source_location": "L40"
     },
     {
       "id": "src_components_sidebarbotmascotcard_zzzfloat",
@@ -7371,7 +7371,7 @@
       "file_type": "code",
       "norm_label": "zzzfloat",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L33"
+      "source_location": "L34"
     },
     {
       "id": "ref_react_router_dom",
@@ -16700,7 +16700,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -16712,7 +16712,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -22609,7 +22609,7 @@
     },
     {
       "source": "src_components_sidebarbotmascotcard",
-      "target": "ref_mui_material",
+      "target": "ref_react",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -22621,7 +22621,7 @@
     },
     {
       "source": "src_components_sidebarbotmascotcard",
-      "target": "ref_react_router_dom",
+      "target": "ref_mui_material",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -22633,7 +22633,7 @@
     },
     {
       "source": "src_components_sidebarbotmascotcard",
-      "target": "src_routes_paths",
+      "target": "ref_react_router_dom",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -22645,7 +22645,7 @@
     },
     {
       "source": "src_components_sidebarbotmascotcard",
-      "target": "src_utils_version",
+      "target": "src_routes_paths",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -22657,14 +22657,14 @@
     },
     {
       "source": "src_components_sidebarbotmascotcard",
-      "target": "ref_react",
+      "target": "src_utils_version",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L9",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -29626,7 +29626,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -29637,7 +29637,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
@@ -29648,7 +29648,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -29659,18 +29659,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
       "source": "src_components_sidebarbotmascotcard",
-      "target": "src_components_sidebarbotmascotcard_glowpulse",
+      "target": "src_components_sidebarbotmascotcard_aurapulse",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -29681,18 +29681,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L33",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
       "source": "src_components_sidebarbotmascotcard",
-      "target": "src_components_sidebarbotmascotcard_dotpulse",
+      "target": "src_components_sidebarbotmascotcard_sparkrise",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L39",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -29703,7 +29703,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L44",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -29714,7 +29714,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/components/SidebarBotMascotCard.tsx",
-      "source_location": "L55",
+      "source_location": "L57",
       "weight": 1.0
     },
     {
@@ -33887,5 +33887,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "5ae6909c4fffd33401e1edb39773c85f478277ee"
+  "built_at_commit": "f89cfc36f2b112355fa9b73c461433131a42aa53"
 }
