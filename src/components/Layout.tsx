@@ -127,8 +127,8 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
   const currentDrawerWidth = sidebarCollapsed ? 70 : drawerWidth;
 
   const drawerContent = (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'col', justifyContent: 'space-between', flexFlow: 'column' }}>
-      <Box>
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <Box sx={{ flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Logo Section */}
         <Toolbar sx={{ display: 'flex', justifyContent: sidebarCollapsed ? 'center' : 'space-between', px: sidebarCollapsed ? 1 : 2, py: 1.75 }}>
           {!sidebarCollapsed && (
@@ -748,8 +748,24 @@ export const Layout: React.FC<LayoutProps> = ({ children, darkMode, setDarkMode 
                   </ListItemButton>
                 </List>
               ) : (
-                /* รายการแท็บ: พอร์ตจำลอง (Drag & Drop ได้เหมือนเดิม) */
-                <List component="div" disablePadding>
+                /* รายการแท็บ: พอร์ตจำลอง (Drag & Drop ได้เหมือนเดิม + Scroll เมื่อรายการยาว) */
+                <List
+                  component="div"
+                  disablePadding
+                  sx={{
+                    maxHeight: '210px',
+                    overflowY: 'auto',
+                    pr: 0.5,
+                    '&::-webkit-scrollbar': { width: 4 },
+                    '&::-webkit-scrollbar-thumb': {
+                      borderRadius: 4,
+                      backgroundColor:
+                        theme.palette.mode === 'light'
+                          ? 'rgba(15, 23, 42, 0.16)'
+                          : 'rgba(255, 255, 255, 0.14)',
+                    },
+                  }}
+                >
                   {portfolios.map((portfolio) => {
                     const pPath = PATHS.PORTFOLIO(portfolio.id);
                     const isActive = location.pathname === pPath;

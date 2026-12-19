@@ -13,7 +13,9 @@ import { BotConfig, BotLogEntry, PaperAccountState, PaperTradeRecord, PendingBuy
 
 const BOT_REMOTE_FILENAME = 'moneylust_bot_state.json';
 const BOT_VERSION_HISTORY_FILENAME = 'moneylust_bot_version_history.json';
+const WEBULL_CAPITAL_LEDGER_FILENAME = 'moneylust_webull_real_ledger.json';
 const STORAGE_VERSION_HISTORY_CACHE_KEY = 'moneylust_bot_version_history_cache';
+const STORAGE_WEBULL_LEDGER_KEY = 'moneylust_webull_real_capital_ledger';
 const STORAGE_DEVICE_ID_KEY = 'moneylust_bot_device_id';
 
 /** ระยะเวลาที่ถือว่าเครื่องหลักยังออนไลน์อยู่ (90 วินาที — เครื่องหลักส่ง Heartbeat ทุก ~30 วิ) */
@@ -518,6 +520,120 @@ export const deleteBotVersionSnapshotFromGit = async (
       success: false,
       snapshots: [],
       message: err?.message || 'เกิดข้อผิดพลาดในการลบประวัติบน GitHub Gist',
+    };
+  }
+};
+
+/**
+ * ดึงรายการบันทึกยอดฝาก/ถอนเงินต้นของพอร์ตจริง Webull Real (moneylust_webull_real_ledger.json) จาก GitHub Gist
+ * พร้อมอัปเดตแคชใน localStorage อัตโนมัติหากดึงสำเร็จ
+ *
+ * @returns Promise<{ success: boolean; entries: T[]; message?: string }> รายการฝาก/ถอนเงินต้น
+ */
+export const fetchWebullCapitalLedgerFromGit = async <T = any>(): Promise<{
+  success: boolean;
+  entries: T[];
+  message?: string;
+}> => {
+  const { token, gistId } = getGistSyncConfig();
+  if (!token || !gistId) {
+    return { success: false, entries: [], message: 'ยังไม่ได้ตั้งค่า GitHub Gist Sync' };
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/gists/${gistId}?_t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+      },
+    });
+    if (!res.ok) {
+      return { success: false, entries: [], message: `GitHub API Error (${res.status})` };
+    }
+
+    const gistData = await res.json();
+    const fileObj = gistData?.files?.[WEBULL_CAPITAL_LEDGER_FILENAME];
+    if (!fileObj) {
+      return { success: true, entries: [] };
+    }
+
+    let rawContent: string = typeof fileObj.content === 'string' ? fileObj.content : '';
+    if (fileObj.truncated && fileObj.raw_url) {
+      const rawRes = await fetch(
+        `${fileObj.raw_url}${fileObj.raw_url.includes('?') ? '&' : '?'}_t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
+      if (rawRes.ok) {
+        rawContent = await rawRes.text();
+      }
+    }
+
+    const parsed = rawContent ? (JSON.parse(rawContent) as T[]) : [];
+    const entries = Array.isArray(parsed) ? parsed : [];
+    try {
+      localStorage.setItem(STORAGE_WEBULL_LEDGER_KEY, JSON.stringify(entries));
+    } catch {
+      // ignore storage quota errors
+    }
+    return { success: true, entries };
+  } catch (err: any) {
+    return {
+      success: false,
+      entries: [],
+      message: err?.message || 'ไม่สามารถดึงยอดเงินต้นจาก GitHub Gist ได้',
+    };
+  }
+};
+
+/**
+ * บันทึกรายการฝาก/ถอนเงินต้นของพอร์ตจริง Webull Real ลงไฟล์ moneylust_webull_real_ledger.json บน GitHub Gist
+ * และอัปเดตแคชใน localStorage ให้ตรงกันทันที
+ *
+ * @param entries - รายการฝาก/ถอนเงินต้นทั้งหมดที่ต้องการบันทึก
+ * @returns Promise<{ success: boolean; message?: string }> สถานะการบันทึก
+ */
+export const saveWebullCapitalLedgerToGit = async <T = any>(
+  entries: T[]
+): Promise<{ success: boolean; message?: string }> => {
+  try {
+    localStorage.setItem(STORAGE_WEBULL_LEDGER_KEY, JSON.stringify(entries));
+  } catch {
+    // ignore storage quota errors
+  }
+
+  const { token, gistId } = getGistSyncConfig();
+  if (!token || !gistId) {
+    return { success: false, message: 'ยังไม่ได้ตั้งค่า GitHub Gist Sync' };
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+      method: 'PATCH',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        files: {
+          [WEBULL_CAPITAL_LEDGER_FILENAME]: {
+            content: JSON.stringify(entries, null, 2),
+          },
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      return { success: false, message: `บันทึกยอดเงินต้นไม่สำเร็จ (HTTP ${res.status})` };
+    }
+    return { success: true };
+  } catch (err: any) {
+    return {
+      success: false,
+      message: err?.message || 'เกิดข้อผิดพลาดในการบันทึกยอดเงินต้นลง GitHub Gist',
     };
   }
 };

@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797675045.425507,
-    "seen": 1797675083.9877663,
-    "ast_hash": "307ac6f7a713e39fbe5af8ed2717106d",
+    "mtime": 1797675514.0254538,
+    "seen": 1797675538.6544306,
+    "ast_hash": "069b0734c0fb6223cb914d2dde5bd1aa",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,9 +90,9 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797675045.370721,
-    "seen": 1797675083.9877844,
-    "ast_hash": "b34ad1a87d9e9c7513bd4b9774287e97",
+    "mtime": 1797675450.148697,
+    "seen": 1797675538.654449,
+    "ast_hash": "6ffd33c382e1b47615512340f2b17584",
     "semantic_hash": ""
   },
   "src/components/TradingNoteHeaderWidget.tsx": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "src/utils/botRemoteSync.ts": {
-    "mtime": 1797667804.1562674,
-    "seen": 1797668011.8334255,
-    "ast_hash": "af91daf1bcf09f75926f0737e868ab75",
+    "mtime": 1797675450.0500896,
+    "seen": 1797675538.6545293,
+    "ast_hash": "332451b7c83254c38410e8c0dc33c314",
     "semantic_hash": ""
   },
   "docs/TRADING_BOT_MANUAL.md": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "src/components/SidebarBotMascotCard.tsx": {
-    "mtime": 1797664220.428825,
-    "seen": 1797664512.586749,
-    "ast_hash": "a668e00822a84e53c743c0a14b7ac652",
+    "mtime": 1797675450.1041348,
+    "seen": 1797675538.6544502,
+    "ast_hash": "fa26646f4e52b2ea27728832c4da9f50",
     "semantic_hash": ""
   },
   "public/bot-avatar-rest.jpg": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "src/pages/WebullRealPortfolio/WebullRealPortfolio.tsx": {
-    "mtime": 1797674480.624339,
-    "seen": 1797674874.9093463,
-    "ast_hash": "47cf138b81b2b9a955805063a15a6b1d",
+    "mtime": 1797675504.1655343,
+    "seen": 1797675538.654517,
+    "ast_hash": "ba006114c8ee517a8ffe516188efe349",
     "semantic_hash": ""
   },
   "src/pages/WebullRealPortfolio/index.ts": {

@@ -6,9 +6,9 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797674835.9790487,
-    "seen": 1797674874.9092636,
-    "ast_hash": "0ceb60f452c8002f5fccf8c8ae073dc0",
+    "mtime": 1797675045.425507,
+    "seen": 1797675083.9877663,
+    "ast_hash": "307ac6f7a713e39fbe5af8ed2717106d",
     "semantic_hash": ""
   },
   "src/App.tsx": {
@@ -90,9 +90,9 @@
     "semantic_hash": "02e38db1c7621d3388c43f751458707c"
   },
   "src/components/Layout.tsx": {
-    "mtime": 1797674835.9367647,
-    "seen": 1797674874.9092805,
-    "ast_hash": "890878cc6e43afaf605cc2fca526f365",
+    "mtime": 1797675045.370721,
+    "seen": 1797675083.9877844,
+    "ast_hash": "b34ad1a87d9e9c7513bd4b9774287e97",
     "semantic_hash": ""
   },
   "src/components/TradingNoteHeaderWidget.tsx": {

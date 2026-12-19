@@ -30,11 +30,14 @@ import {
   ToggleButtonGroup,
   ToggleButton,
   Tooltip,
+  IconButton,
   useTheme,
 } from '@mui/material';
 import {
   Briefcase,
   Clock,
+  Eye,
+  EyeOff,
   History,
   Radio,
   RefreshCw,
@@ -43,10 +46,16 @@ import {
   Wallet,
 } from 'lucide-react';
 import dayjs from 'dayjs';
+import { useSnackbar } from 'notistack';
 import GlassCard from '../../components/GlassCard';
 import { formatCurrency } from '../../utils/stockMath';
 import { fetchLiveExchangeRate, getCachedExchangeRate } from '../../utils/exchangeRate';
 import { listenWebullMqttSnapshots, subscribeMqttScope } from '../../utils/webullMqttClient';
+import {
+  fetchWebullCapitalLedgerFromGit,
+  isBotRemoteSyncConfigured,
+  saveWebullCapitalLedgerToGit,
+} from '../../utils/botRemoteSync';
 import { CapitalTransferEntry, WebullRealAccountPayload } from './types';
 import CapitalLedgerModal, { convertCapitalEntryAmount } from './sections/CapitalLedgerModal';
 
@@ -113,14 +122,24 @@ export const WebullRealPortfolio: React.FC = () => {
   const borderColor = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.08)';
   const subtleBg = isLight ? 'rgba(15, 23, 42, 0.03)' : 'rgba(255, 255, 255, 0.03)';
 
+  const { enqueueSnackbar } = useSnackbar();
   const [payload, setPayload] = useState<WebullRealAccountPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<number>(0);
   const [exchangeRate, setExchangeRate] = useState<number>(() => getCachedExchangeRate());
   const [displayCurrency, setDisplayCurrency] = useState<'THB' | 'USD'>(loadSavedDisplayCurrency);
+  const [hideSensitive, setHideSensitive] = useState<boolean>(true);
   const [isMqttLive, setIsMqttLive] = useState<boolean>(false);
   const [capitalEntries, setCapitalEntries] = useState<CapitalTransferEntry[]>(loadSavedCapitalLedger);
   const [openLedgerModal, setOpenLedgerModal] = useState<boolean>(false);
+
+  /**
+   * ซ่อนตัวเลขสำคัญเมื่อเปิดโหมดความเป็นส่วนตัว (ค่าเริ่มต้นซ่อนไว้ทั้งหมด)
+   *
+   * @param valueText - ข้อความตัวเลขที่ต้องการแสดงหรือซ่อน
+   * @returns string ข้อความจริงหรือ '••••••'
+   */
+  const maskVal = (valueText: string): string => (hideSensitive ? '••••••' : valueText);
 
   /**
    * ดึงข้อมูลพอร์ตจริงล่าสุดจาก /api/webull/account (Read-Only GET)
@@ -145,12 +164,19 @@ export const WebullRealPortfolio: React.FC = () => {
     }
   }, []);
 
-  // โหลดครั้งแรก + ดึงเรตแลกเปลี่ยน + Auto-Refresh เบื้องหลังทุก 30 วินาทีเมื่อแท็บเปิดอยู่
+  // โหลดครั้งแรก + ดึงเรตแลกเปลี่ยน + โหลดยอดเงินต้นจาก GitHub Gist + Auto-Refresh เบื้องหลังทุก 30 วินาทีเมื่อแท็บเปิดอยู่
   useEffect(() => {
     void fetchRealAccount(false);
     void fetchLiveExchangeRate().then((rate) => {
       if (rate && rate > 0) setExchangeRate(rate);
     });
+    if (isBotRemoteSyncConfigured()) {
+      void fetchWebullCapitalLedgerFromGit<CapitalTransferEntry>().then((res) => {
+        if (res.success && res.entries.length > 0) {
+          setCapitalEntries(res.entries);
+        }
+      });
+    }
 
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -251,7 +277,7 @@ export const WebullRealPortfolio: React.FC = () => {
   };
 
   /**
-   * บันทึกการเปลี่ยนแปลงรายการฝาก/ถอนเงินต้นลง LocalStorage
+   * บันทึกการเปลี่ยนแปลงรายการฝาก/ถอนเงินต้นลง LocalStorage และซิงก์ขึ้น GitHub Gist อัตโนมัติ
    *
    * @param nextEntries - รายการฝาก/ถอนชุดใหม่
    */
@@ -261,6 +287,15 @@ export const WebullRealPortfolio: React.FC = () => {
       localStorage.setItem(CAPITAL_LEDGER_STORAGE_KEY, JSON.stringify(nextEntries));
     } catch {
       // ignore storage errors
+    }
+    if (isBotRemoteSyncConfigured()) {
+      void saveWebullCapitalLedgerToGit(nextEntries).then((res) => {
+        if (res.success) {
+          enqueueSnackbar('บันทึกยอดเงินต้นลง Git สำเร็จ', { variant: 'success' });
+        } else {
+          enqueueSnackbar(res.message || 'บันทึกยอดเงินต้นลง Git ไม่สำเร็จ', { variant: 'warning' });
+        }
+      });
     }
   };
 
@@ -335,10 +370,28 @@ export const WebullRealPortfolio: React.FC = () => {
                 {payload?.account && (
                   <Chip
                     size="small"
-                    label={`${payload.account.accountType} · ${payload.account.maskedAccountNumber}`}
+                    label={`${payload.account.accountType} · ${hideSensitive ? '••••••••' : payload.account.maskedAccountNumber}`}
                     sx={{ height: 22, fontSize: '0.68rem', fontFamily: 'monospace', fontWeight: 700 }}
                   />
                 )}
+                <Tooltip title={hideSensitive ? 'แสดงข้อมูลยอดเงินและจำนวนหุ้น' : 'ซ่อนข้อมูลยอดเงินและจำนวนหุ้น'} arrow>
+                  <IconButton
+                    size="small"
+                    onClick={() => setHideSensitive((prev) => !prev)}
+                    sx={{
+                      width: 26,
+                      height: 26,
+                      border: `1px solid ${borderColor}`,
+                      color: hideSensitive ? 'text.secondary' : '#10b981',
+                      '&:hover': {
+                        borderColor: '#10b981',
+                        color: '#10b981',
+                      },
+                    }}
+                  >
+                    {hideSensitive ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </IconButton>
+                </Tooltip>
                 {isMqttLive && (
                   <Tooltip title="ราคาหุ้นที่ถือและมูลค่าพอร์ตอัปเดตสดระดับเสี้ยววินาทีผ่าน Webull TH MQTT (และรีเฟรชยอดเงิน/ออเดอร์ทุก 30 วิ)" arrow>
                     <Chip
@@ -446,10 +499,10 @@ export const WebullRealPortfolio: React.FC = () => {
                 มูลค่าพอร์ตรวม (Net Equity · {displayCurrency})
               </Typography>
               <Typography variant="h5" fontWeight={800} fontFamily="Prompt" sx={{ mt: 0.5 }}>
-                {summary ? formatInDisplay(summary.totalNetEquity) : '-'}
+                {summary ? maskVal(formatInDisplay(summary.totalNetEquity)) : '-'}
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                {summary ? `≈ ${formatInAlt(summary.totalNetEquity)}` : 'รอโหลดข้อมูล'}
+                {summary ? (hideSensitive ? '≈ ••••••' : `≈ ${formatInAlt(summary.totalNetEquity)}`) : 'รอโหลดข้อมูล'}
               </Typography>
             </GlassCard>
           </Grid>
@@ -462,17 +515,23 @@ export const WebullRealPortfolio: React.FC = () => {
               {hasPrincipal ? (
                 <>
                   <Typography variant="h5" fontWeight={800} fontFamily="Prompt" sx={{ mt: 0.5 }}>
-                    {formatCurrency(netPrincipal, displayCurrency, false)}
+                    {maskVal(formatCurrency(netPrincipal, displayCurrency, false))}
                   </Typography>
                   <Typography
                     variant="caption"
                     fontWeight={700}
                     fontFamily="Prompt"
-                    sx={{ color: totalRealizedAndUnrealizedPL >= 0 ? 'success.main' : 'error.main' }}
+                    sx={{
+                      color: hideSensitive
+                        ? 'text.secondary'
+                        : totalRealizedAndUnrealizedPL >= 0
+                          ? 'success.main'
+                          : 'error.main',
+                    }}
                   >
-                    {totalRealizedAndUnrealizedPL >= 0 ? '+' : ''}
-                    {formatCurrency(totalRealizedAndUnrealizedPL, displayCurrency, false)} ({totalReturnPercent >= 0 ? '+' : ''}
-                    {totalReturnPercent.toFixed(2)}%)
+                    {hideSensitive
+                      ? '•••••• (••••%)'
+                      : `${totalRealizedAndUnrealizedPL >= 0 ? '+' : ''}${formatCurrency(totalRealizedAndUnrealizedPL, displayCurrency, false)} (${totalReturnPercent >= 0 ? '+' : ''}${totalReturnPercent.toFixed(2)}%)`}
                   </Typography>
                 </>
               ) : (
@@ -500,12 +559,12 @@ export const WebullRealPortfolio: React.FC = () => {
                 เงินสดคงเหลือ ({displayCurrency})
               </Typography>
               <Typography variant="h5" fontWeight={800} fontFamily="Prompt" sx={{ mt: 0.5 }}>
-                {summary ? formatInDisplay(summary.totalCashBalance) : '-'}
+                {summary ? maskVal(formatInDisplay(summary.totalCashBalance)) : '-'}
               </Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" mt={0.25}>
                 {(summary?.currencyAssets || []).map((a) => (
                   <Typography key={a.currency} variant="caption" color="text.secondary" fontFamily="monospace" sx={{ fontSize: '0.68rem' }}>
-                    {a.currency}: {a.cashBalance.toFixed(2)}
+                    {a.currency}: {hideSensitive ? '••••' : a.cashBalance.toFixed(2)}
                   </Typography>
                 ))}
               </Stack>
@@ -523,15 +582,22 @@ export const WebullRealPortfolio: React.FC = () => {
                 fontFamily="Prompt"
                 sx={{
                   mt: 0.5,
-                  color: !summary ? 'text.primary' : summary.totalUnrealizedPL >= 0 ? 'success.main' : 'error.main',
+                  color:
+                    !summary || hideSensitive
+                      ? 'text.primary'
+                      : summary.totalUnrealizedPL >= 0
+                        ? 'success.main'
+                        : 'error.main',
                 }}
               >
                 {summary
-                  ? `${summary.totalUnrealizedPL >= 0 ? '+' : ''}${formatInDisplay(summary.totalUnrealizedPL)}`
+                  ? hideSensitive
+                    ? '••••••'
+                    : `${summary.totalUnrealizedPL >= 0 ? '+' : ''}${formatInDisplay(summary.totalUnrealizedPL)}`
                   : '-'}
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt">
-                มูลค่าหุ้นที่ถือ: {summary ? formatInDisplay(summary.totalMarketValue) : '-'}
+                มูลค่าหุ้นที่ถือ: {summary ? maskVal(formatInDisplay(summary.totalMarketValue)) : '-'}
               </Typography>
             </GlassCard>
           </Grid>
@@ -603,16 +669,16 @@ export const WebullRealPortfolio: React.FC = () => {
                             </Typography>
                           </TableCell>
                           <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
-                            {pos.quantity.toLocaleString()}
+                            {maskVal(pos.quantity.toLocaleString())}
                           </TableCell>
                           <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
-                            {formatCurrency(pos.costPriceWithFees, posCur, false, effectiveFxRate, 4)}
+                            {maskVal(formatCurrency(pos.costPriceWithFees, posCur, false, effectiveFxRate, 4))}
                           </TableCell>
                           <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem', fontWeight: 600, color: 'info.main' }}>
-                            {formatCurrency(pos.lastPrice, posCur, false, effectiveFxRate, 4)}
+                            {maskVal(formatCurrency(pos.lastPrice, posCur, false, effectiveFxRate, 4))}
                           </TableCell>
                           <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.8rem' }}>
-                            {formatInDisplay(pos.marketValue, posCur)}
+                            {maskVal(formatInDisplay(pos.marketValue, posCur))}
                           </TableCell>
                           <TableCell
                             align="right"
@@ -620,16 +686,22 @@ export const WebullRealPortfolio: React.FC = () => {
                               fontFamily: 'Prompt',
                               fontWeight: 700,
                               fontSize: '0.8rem',
-                              color: pos.unrealizedPL >= 0 ? 'success.main' : 'error.main',
+                              color: hideSensitive
+                                ? 'text.secondary'
+                                : pos.unrealizedPL >= 0
+                                  ? 'success.main'
+                                  : 'error.main',
                             }}
                           >
                             <Box>
-                              {pos.unrealizedPL >= 0 ? '+' : ''}
-                              {formatInDisplay(pos.unrealizedPL, posCur)}
+                              {hideSensitive
+                                ? '••••••'
+                                : `${pos.unrealizedPL >= 0 ? '+' : ''}${formatInDisplay(pos.unrealizedPL, posCur)}`}
                             </Box>
                             <Box sx={{ fontSize: '0.68rem' }}>
-                              ({pos.unrealizedPLPercent >= 0 ? '+' : ''}
-                              {pos.unrealizedPLPercent.toFixed(2)}%)
+                              {hideSensitive
+                                ? '(••••%)'
+                                : `(${pos.unrealizedPLPercent >= 0 ? '+' : ''}${pos.unrealizedPLPercent.toFixed(2)}%)`}
                             </Box>
                           </TableCell>
                         </TableRow>
@@ -676,10 +748,10 @@ export const WebullRealPortfolio: React.FC = () => {
                         </TableCell>
                         <TableCell sx={{ fontFamily: 'Prompt', fontSize: '0.74rem' }}>{ord.orderType || '-'}</TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem' }}>
-                          {ord.filledQuantity}/{ord.totalQuantity}
+                          {maskVal(`${ord.filledQuantity}/${ord.totalQuantity}`)}
                         </TableCell>
                         <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', fontWeight: 600 }}>
-                          {ord.limitPrice ? formatCurrency(ord.limitPrice, 'USD', false, effectiveFxRate, 4) : '-'}
+                          {ord.limitPrice ? maskVal(formatCurrency(ord.limitPrice, 'USD', false, effectiveFxRate, 4)) : '-'}
                         </TableCell>
                         <TableCell align="center">
                           <Chip size="small" variant="outlined" label={ord.status} sx={{ height: 20, fontSize: '0.65rem', fontFamily: 'monospace' }} />
@@ -733,13 +805,13 @@ export const WebullRealPortfolio: React.FC = () => {
                         />
                       </TableCell>
                       <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem' }}>
-                        {ord.filledQuantity}/{ord.totalQuantity}
+                        {maskVal(`${ord.filledQuantity}/${ord.totalQuantity}`)}
                       </TableCell>
                       <TableCell align="right" sx={{ fontFamily: 'Prompt', fontSize: '0.76rem', fontWeight: 600 }}>
                         {ord.filledPrice
-                          ? formatCurrency(ord.filledPrice, 'USD', false, effectiveFxRate, 4)
+                          ? maskVal(formatCurrency(ord.filledPrice, 'USD', false, effectiveFxRate, 4))
                           : ord.limitPrice
-                            ? formatCurrency(ord.limitPrice, 'USD', false, effectiveFxRate, 4)
+                            ? maskVal(formatCurrency(ord.limitPrice, 'USD', false, effectiveFxRate, 4))
                             : '-'}
                       </TableCell>
                     </TableRow>

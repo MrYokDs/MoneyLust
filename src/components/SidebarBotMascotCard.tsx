@@ -7,7 +7,7 @@
  * - แสดงมาสคอตเฉพาะหน้าจอ Desktop (!isMobile) เพื่อคงความลื่นไหลบนมือถือ
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Stack, Tooltip, Typography, keyframes, useTheme } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../routes/paths';
@@ -66,6 +66,34 @@ export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMo
       return false;
     }
   });
+  const mascotAreaRef = useRef<HTMLDivElement | null>(null);
+  const [dynamicSize, setDynamicSize] = useState<number>(142);
+
+  // คำนวณขนาดน้อง LustBot อัตโนมัติตามพื้นที่ว่างที่เหลือใน Sidebar (Desktop only)
+  useEffect(() => {
+    if (isMobile) return;
+    const el = mascotAreaRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+
+    const updateSize = (height: number, width: number) => {
+      const bound = Math.min(height * 0.78, width - 16);
+      const next = Math.round(Math.max(108, Math.min(205, bound)));
+      setDynamicSize((prev) => (Math.abs(prev - next) >= 2 ? next : prev));
+    };
+
+    const rect = el.getBoundingClientRect();
+    if (rect.height > 0 && rect.width > 0) {
+      updateSize(rect.height, rect.width);
+    }
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        updateSize(entry.contentRect.height, entry.contentRect.width);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isMobile]);
 
   useEffect(() => {
     const handleStatusEvent = (ev: Event) => {
@@ -88,66 +116,91 @@ export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMo
   }, []);
 
   return (
-    <Box sx={{ px: 2, pb: 2, pt: isMobile ? 1 : 0.5 }}>
-      {/* มาสคอต LustBot แบบกลมกลืนไร้กรอบ — แสดงเฉพาะ Desktop (!isMobile) */}
+    <Box
+      sx={{
+        px: 2,
+        pb: 2,
+        pt: isMobile ? 1 : 0.5,
+        flex: isMobile ? '0 0 auto' : '1 1 auto',
+        minHeight: isMobile ? 'auto' : 190,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+      }}
+    >
+      {/* มาสคอต LustBot แบบกลมกลืนไร้กรอบ — จัดกึ่งกลางพื้นที่ว่างและขยายขนาดอัตโนมัติ (เฉพาะ Desktop) */}
       {!isMobile && (
-        <Tooltip
-          title={isBotRunning ? 'LustBot กำลังเฝ้าตลาด — คลิกเพื่อไปหน้าบอท' : 'LustBot กำลังพักผ่อน — คลิกเพื่อไปเปิดบอท'}
-          arrow
-          placement="right"
+        <Box
+          ref={mascotAreaRef}
+          sx={{
+            flex: 1,
+            minHeight: 130,
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+          }}
         >
-          <Box
-            onClick={() => navigate(PATHS.BOT)}
-            sx={{
-              position: 'relative',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              mx: 'auto',
-              width: 148,
-              height: 132,
-              mb: 0.5,
-              cursor: 'pointer',
-              userSelect: 'none',
-              '&:hover .lustbot-img': {
-                filter: isBotRunning
-                  ? 'brightness(1.08) saturate(1.12)'
-                  : 'brightness(1.02) saturate(1.02)',
-              },
-            }}
+          <Tooltip
+            title={isBotRunning ? 'LustBot กำลังเฝ้าตลาด — คลิกเพื่อไปหน้าบอท' : 'LustBot กำลังพักผ่อน — คลิกเพื่อไปเปิดบอท'}
+            arrow
+            placement="right"
           >
-            {/* ออร่าบรรยากาศด้านหลัง — กลมกลืนเป็นแสงฟุ้งไปกับพื้นหลัง */}
             <Box
-              sx={{
-                position: 'absolute',
-                width: 122,
-                height: 122,
-                borderRadius: '50%',
-                background: isBotRunning
-                  ? 'radial-gradient(circle, rgba(16,185,129,0.34) 0%, rgba(56,189,248,0.14) 48%, transparent 72%)'
-                  : 'radial-gradient(circle, rgba(56,189,248,0.12) 0%, rgba(16,185,129,0.05) 52%, transparent 74%)',
-                filter: 'blur(12px)',
-                animation: isBotRunning ? `${auraPulse} 2.6s ease-in-out infinite` : 'none',
-                willChange: 'transform, opacity',
-                pointerEvents: 'none',
-              }}
-            />
-
-            {/* รูปน้อง LustBot ใช้ Radial Mask เบลอขอบให้ละลายกลมกลืนกับพื้นหลัง Sidebar */}
-            <Box
+              onClick={() => navigate(PATHS.BOT)}
               sx={{
                 position: 'relative',
-                width: 136,
-                height: 136,
                 display: 'flex',
-                alignItems: 'center',
                 justifyContent: 'center',
-                animation: isBotRunning
-                  ? `${floatActive} 2.8s ease-in-out infinite`
-                  : `${breatheRest} 4.4s ease-in-out infinite`,
-                willChange: 'transform',
+                alignItems: 'center',
+                mx: 'auto',
+                width: dynamicSize + 12,
+                height: dynamicSize,
+                cursor: 'pointer',
+                userSelect: 'none',
+                transition: 'width 0.25s ease, height 0.25s ease',
+                '&:hover .lustbot-img': {
+                  filter: isBotRunning
+                    ? 'brightness(1.08) saturate(1.12)'
+                    : 'brightness(1.02) saturate(1.02)',
+                },
               }}
             >
+              {/* ออร่าบรรยากาศด้านหลัง — ปรับขนาดตามอวาตาร์อัตโนมัติ */}
+              <Box
+                sx={{
+                  position: 'absolute',
+                  width: Math.round(dynamicSize * 0.9),
+                  height: Math.round(dynamicSize * 0.9),
+                  borderRadius: '50%',
+                  background: isBotRunning
+                    ? 'radial-gradient(circle, rgba(16,185,129,0.34) 0%, rgba(56,189,248,0.14) 48%, transparent 72%)'
+                    : 'radial-gradient(circle, rgba(56,189,248,0.12) 0%, rgba(16,185,129,0.05) 52%, transparent 74%)',
+                  filter: 'blur(12px)',
+                  animation: isBotRunning ? `${auraPulse} 2.6s ease-in-out infinite` : 'none',
+                  willChange: 'transform, opacity',
+                  transition: 'width 0.25s ease, height 0.25s ease',
+                  pointerEvents: 'none',
+                }}
+              />
+
+              {/* รูปน้อง LustBot ใช้ Radial Mask เบลอขอบให้ละลายกลมกลืนกับพื้นหลัง Sidebar */}
+              <Box
+                sx={{
+                  position: 'relative',
+                  width: dynamicSize,
+                  height: dynamicSize,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'width 0.25s ease, height 0.25s ease',
+                  animation: isBotRunning
+                    ? `${floatActive} 2.8s ease-in-out infinite`
+                    : `${breatheRest} 4.4s ease-in-out infinite`,
+                  willChange: 'transform',
+                }}
+              >
               <Box
                 component="img"
                 className="lustbot-img"
@@ -278,6 +331,7 @@ export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMo
             )}
           </Box>
         </Tooltip>
+        </Box>
       )}
 
       {/* เส้นคั่นบางเฉียบแบบจางหัวท้ายให้กลมกลืนกับพื้นหลัง */}
