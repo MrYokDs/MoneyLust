@@ -64,7 +64,7 @@ export const ManualSyncAndSpecSection: React.FC = () => {
                 กฎเครื่องหลัก Localhost-Only &amp; MQTT สด (ฟรี 0 บาท)
               </Typography>
               <Typography variant="caption" color="text.secondary" fontFamily="Prompt" sx={{ fontSize: '0.73rem', lineHeight: 1.6, display: 'block' }}>
-                • <strong>Localhost เท่านั้นที่เป็นเครื่องหลัก:</strong> รันผ่าน <code>MoneyLust (Local)</code> บนคอมที่บ้านเพื่อเชื่อมต่อ <strong>Webull TH MQTT Streaming (Level 1 ฟรี)</strong> รับราคาสดระดับเสี้ยววินาทีโดยไม่กิน REST Rate Limit<br />
+                • <strong>Localhost เท่านั้นที่เป็นเครื่องหลัก (Keep-Alive):</strong> รันผ่าน <code>MoneyLust (Local)</code> บนคอมที่บ้านเพื่อเชื่อมต่อ <strong>Webull TH MQTT Streaming (Level 1 ฟรี)</strong> รับราคาสดระดับเสี้ยววินาทีโดยไม่กิน REST Rate Limit และทำงานต่อเนื่องไม่หยุดแม้เปลี่ยนไปเปิดดูหน้าอื่นในเว็บ<br />
                 • <strong>โหมดรีโมตผ่านเว็บ Vercel / มือถือ:</strong> ซิงก์ผ่าน GitHub Gist (<code>moneylust_bot_state.json</code>) ทุก 15 วิ ดูพอร์ตและกดสั่งเปิด/หยุดระยะไกลได้เมื่อเครื่องหลักออนไลน์อยู่<br />
                 • <strong>หากเครื่องหลักดับเกิน 90 วิ:</strong> บอทจะหยุดทำงานทันที <strong>ไม่รับช่วงต่อบนเว็บภายนอก</strong> และล็อกปุ่มสั่งเปิดจนกว่าเครื่องหลักที่บ้านจะกลับมาเปิด
               </Typography>

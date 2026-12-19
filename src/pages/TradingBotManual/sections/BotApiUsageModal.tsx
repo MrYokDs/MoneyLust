@@ -68,7 +68,7 @@ export const BotApiUsageModal: React.FC<BotApiUsageModalProps> = ({ open, onClos
       name: 'Webull OpenAPI Screener',
       endpoint: '/api/webull/screener',
       purpose: 'สแกนรายชื่อหุ้น Top 10 Gainers อัตโนมัติตามช่วงตลาด (Pre-Market / 1D / After-Hours)',
-      rateAndCache: 'แคช 8 วิเมื่อ MQTT ออนไลน์ (~7–8 ครั้ง/นาที) · โหมดไม่มี MQTT ยิงทุก 2 วิ',
+      rateAndCache: 'แคช 8 วิเมื่อ MQTT ออนไลน์ (~7–8 ครั้ง/นาที) · โหมดไม่มี MQTT ยิงทุก 1.5 วิ',
       riskLabel: 'ต่ำมาก',
       riskColor: 'success',
     },
