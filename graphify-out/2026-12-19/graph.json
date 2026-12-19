@@ -15721,6 +15721,19 @@
     },
     {
       "source": "vite_config_configureserver",
+      "target": "api_webull_bars",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "deferred": true,
+      "source_file": "vite.config.ts",
+      "source_location": "L111",
+      "weight": 1.0
+    },
+    {
+      "source": "vite_config_configureserver",
       "target": "api_webull_news",
       "relation": "imports_from",
       "_origin": "ast",
@@ -15729,7 +15742,7 @@
       "context": "import",
       "deferred": true,
       "source_file": "vite.config.ts",
-      "source_location": "L122",
+      "source_location": "L138",
       "weight": 1.0
     },
     {
@@ -15742,7 +15755,7 @@
       "context": "import",
       "deferred": true,
       "source_file": "vite.config.ts",
-      "source_location": "L149",
+      "source_location": "L165",
       "weight": 1.0
     },
     {
@@ -15755,7 +15768,7 @@
       "context": "import",
       "deferred": true,
       "source_file": "vite.config.ts",
-      "source_location": "L170",
+      "source_location": "L186",
       "weight": 1.0
     },
     {
@@ -15768,7 +15781,7 @@
       "context": "import",
       "deferred": true,
       "source_file": "vite.config.ts",
-      "source_location": "L41",
+      "source_location": "L57",
       "weight": 1.0
     },
     {
@@ -15781,20 +15794,7 @@
       "context": "import",
       "deferred": true,
       "source_file": "vite.config.ts",
-      "source_location": "L68",
-      "weight": 1.0
-    },
-    {
-      "source": "vite_config_configureserver",
-      "target": "api_webull_bars",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "deferred": true,
-      "source_file": "vite.config.ts",
-      "source_location": "L95",
+      "source_location": "L84",
       "weight": 1.0
     },
     {
@@ -34840,5 +34840,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "680ffe07553954504b1060ba5423a96ee853da20"
+  "built_at_commit": "67d3f03a6d7c22bce3dcb25b7db23078470e4fd7"
 }

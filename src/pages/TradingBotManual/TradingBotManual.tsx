@@ -11,14 +11,14 @@ import {
   Typography,
   Chip,
   Button,
-  Alert,
   useTheme,
 } from '@mui/material';
-import { ArrowLeft, BookOpen, FlaskConical, ShieldCheck } from 'lucide-react';
+import { Activity, ArrowLeft, BookOpen, FlaskConical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import GlassCard from '../../components/GlassCard';
 import { PATHS } from '../../routes/paths';
 import { APP_VERSION } from '../../utils/version';
+import BotApiUsageModal from './sections/BotApiUsageModal';
 import BotResearchRoadmapModal from './sections/BotResearchRoadmapModal';
 import ManualEntryAndRiskSection from './sections/ManualEntryAndRiskSection';
 import ManualExitAndSizingSection from './sections/ManualExitAndSizingSection';
@@ -36,6 +36,7 @@ export const TradingBotManual: React.FC = () => {
   const isLight = theme.palette.mode === 'light';
   const borderColor = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.1)';
   const [openResearchModal, setOpenResearchModal] = useState<boolean>(false);
+  const [openApiModal, setOpenApiModal] = useState<boolean>(false);
 
   const quickNavItems = [
     { id: 'sec-schedule', label: '1. ตารางเวลา & วันหยุด' },
@@ -105,11 +106,23 @@ export const TradingBotManual: React.FC = () => {
             />
             <Chip
               size="small"
-              icon={<ShieldCheck size={13} />}
-              label="Paper Trading 100% (ไม่ใช้เงินจริง)"
+              clickable
+              icon={<Activity size={13} />}
+              label="API ที่ใช้งาน & โควตา Limit"
               color="success"
               variant="outlined"
-              sx={{ fontFamily: 'Prompt', fontSize: '0.72rem', fontWeight: 600 }}
+              onClick={() => setOpenApiModal(true)}
+              sx={{
+                fontFamily: 'Prompt',
+                fontSize: '0.72rem',
+                fontWeight: 600,
+                bgcolor: 'rgba(16, 185, 129, 0.1)',
+                transition: 'all 0.2s ease',
+                '&:hover': {
+                  bgcolor: 'rgba(16, 185, 129, 0.2)',
+                  transform: 'translateY(-1px)',
+                },
+              }}
             />
             <Chip
               size="small"
@@ -188,7 +201,7 @@ export const TradingBotManual: React.FC = () => {
               >
                 <BookOpen size={20} color="#10b981" />
                 <Typography variant="h5" fontWeight={800} fontFamily="Prompt" sx={{ fontSize: { xs: '1.25rem', sm: '1.55rem' } }}>
-                  คู่มือการทำงานบอทเทรดจำลอง MoneyLust
+                  คู่มือการทำงานบอทเทรด MoneyLust
                 </Typography>
               </Stack>
 
@@ -202,7 +215,7 @@ export const TradingBotManual: React.FC = () => {
                 }}
               >
                 <Typography variant="body2" fontFamily="Prompt" sx={{ fontSize: '0.84rem', lineHeight: 1.65 }}>
-                  &ldquo;สวัสดีครับ! ผมคือ <strong>LustBot (v{APP_VERSION})</strong> ผู้ช่วยสแกนตลาดหุ้นสหรัฐฯ แบบเรียลไทม์ทุก 2 วินาที
+                  &ldquo;สวัสดีครับ! ผมคือ <strong>LustBot (v{APP_VERSION})</strong> ผู้ช่วยสแกนตลาดหุ้นสหรัฐฯ แบบเรียลไทม์ระดับเสี้ยววินาที (MQTT)
                   หน้าที่ของผมคือจับจังหวะย่อตัวของหุ้น Top 10 Gainers, หลบยอดดอยและหุ้นเสี่ยง Halt/T12, แบ่งไม้ถัวอย่างมีวินัย
                   และล็อกกำไรสุทธิหลังหักค่าธรรมเนียม Webull จริงให้ครบทุกไม้ครับ!&rdquo;
                 </Typography>
@@ -242,25 +255,18 @@ export const TradingBotManual: React.FC = () => {
           </Stack>
         </GlassCard>
 
-        {/* แจ้งเตือนความปลอดภัย */}
-        <Alert
-          severity="info"
-          sx={{
-            mb: 3,
-            borderRadius: '14px',
-            fontFamily: 'Prompt',
-            fontSize: '0.8rem',
-          }}
-        >
-          <strong>ความปลอดภัย 100%:</strong> บอทนี้ทำงานในโหมด <strong>Paper Trading (จำลอง)</strong> โดยอิงราคาสดจาก Webull OpenAPI และฟีด Trade Halts จริงจาก Nasdaq — ไม่มีการยิงคำสั่งซื้อขายเงินจริง และไม่มีการเชื่อมต่อเติมเงินอัตโนมัติจากบัญชีธนาคาร
-        </Alert>
-
         {/* เนื้อหาคู่มือครบทั้ง 9 ส่วน */}
         <Stack spacing={3}>
           <ManualEntryAndRiskSection />
           <ManualExitAndSizingSection />
           <ManualSyncAndSpecSection />
         </Stack>
+
+        {/* Popup Modal แสดงรายการ API ที่ใช้งานและสถานะ Rate Limit */}
+        <BotApiUsageModal
+          open={openApiModal}
+          onClose={() => setOpenApiModal(false)}
+        />
 
         {/* Popup Modal แสดงสิ่งที่บอทกำลังเก็บข้อมูลวิจัย */}
         <BotResearchRoadmapModal
