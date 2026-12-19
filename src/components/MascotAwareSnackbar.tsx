@@ -188,3 +188,4 @@ export const MascotAwareSnackbar = React.forwardRef<HTMLDivElement, CustomConten
 MascotAwareSnackbar.displayName = 'MascotAwareSnackbar';
 
 export default MascotAwareSnackbar;
+

@@ -6,14 +6,14 @@
     "semantic_hash": "efbdf41bb2a42fe9f4b2a38d829b4aae"
   },
   "package.json": {
-    "mtime": 1797678736.9238403,
-    "seen": 1797678769.882762,
-    "ast_hash": "c29f8f005bb651a650c216e6b88b8798",
+    "mtime": 1797679646.4100385,
+    "seen": 1797679669.5686953,
+    "ast_hash": "c395ac8b37303a0754de19f313cbbc66",
     "semantic_hash": ""
   },
   "src/App.tsx": {
-    "mtime": 1797678736.8981938,
-    "seen": 1797678769.8827662,
+    "mtime": 1797679525.4940722,
+    "seen": 1797679669.568701,
     "ast_hash": "bb77e336871ecf6efea7f3e07d28c438",
     "semantic_hash": ""
   },
@@ -132,8 +132,8 @@
     "semantic_hash": "a5879408ed89985c092ad7f6858720d2"
   },
   "src/main.tsx": {
-    "mtime": 1797678735.2523057,
-    "seen": 1797678769.8827932,
+    "mtime": 1797679525.7095942,
+    "seen": 1797679669.5687315,
     "ast_hash": "1fb509cfcfcc1dddc69da1e8a60dc426",
     "semantic_hash": ""
   },
@@ -798,9 +798,9 @@
     "semantic_hash": ""
   },
   "src/pages/TradingBot/TradingBot.tsx": {
-    "mtime": 1797672771.3820124,
-    "seen": 1797673748.662697,
-    "ast_hash": "acaf81093e7841a0f537e50bc0cacc08",
+    "mtime": 1797679646.3680725,
+    "seen": 1797679669.5687904,
+    "ast_hash": "6a20ea32d094c4f87b0655f771cc1245",
     "semantic_hash": ""
   },
   "src/pages/TradingBot/index.ts": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "src/components/SidebarBotMascotCard.tsx": {
-    "mtime": 1797676185.7705605,
-    "seen": 1797676296.7233684,
-    "ast_hash": "d3f93b5339a07eb74a7714aeca22f9bd",
+    "mtime": 1797679646.3974192,
+    "seen": 1797679669.5687203,
+    "ast_hash": "1b3d54a969a5aad4ecfbc5904e819b3e",
     "semantic_hash": ""
   },
   "public/bot-avatar-rest.jpg": {
@@ -1014,15 +1014,15 @@
     "semantic_hash": ""
   },
   "src/components/FloatingBotMascot.tsx": {
-    "mtime": 1797678735.23727,
-    "seen": 1797678769.88277,
-    "ast_hash": "2f239dd865b5ea1cc5fd5adf8be65b0d",
+    "mtime": 1797679646.3845162,
+    "seen": 1797679669.5687058,
+    "ast_hash": "cb722625c8d8cce1bde4a9637af6f29b",
     "semantic_hash": ""
   },
   "src/components/MascotAwareSnackbar.tsx": {
-    "mtime": 1797678735.2207973,
-    "seen": 1797678769.8827813,
-    "ast_hash": "e05a7bd0ccf8a02520914b9394d8f0de",
+    "mtime": 1797679525.662999,
+    "seen": 1797679669.568719,
+    "ast_hash": "7a9e11fb8dd63f7c851c5e986ab747d8",
     "semantic_hash": ""
   }
 }

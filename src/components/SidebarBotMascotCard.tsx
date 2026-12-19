@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Stack, Typography, useTheme } from '@mui/material';
 import { APP_VERSION } from '../utils/version';
+import { getUsMarket23hSessionStatus } from '../utils/usMarketTime';
 
 export const BOT_STATUS_STORAGE_KEY = 'moneylust_paper_bot_running';
 export const BOT_STATUS_EVENT = 'moneylust-bot-status-changed';
@@ -28,7 +29,7 @@ export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMo
 
   const [isBotRunning, setIsBotRunning] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(BOT_STATUS_STORAGE_KEY) === '1';
+      return localStorage.getItem(BOT_STATUS_STORAGE_KEY) === '1' && getUsMarket23hSessionStatus().isTradingActive;
     } catch {
       return false;
     }
@@ -43,7 +44,7 @@ export const SidebarBotMascotCard: React.FC<SidebarBotMascotCardProps> = ({ isMo
     };
     const handleStorage = (ev: StorageEvent) => {
       if (ev.key === BOT_STATUS_STORAGE_KEY) {
-        setIsBotRunning(ev.newValue === '1');
+        setIsBotRunning(ev.newValue === '1' && getUsMarket23hSessionStatus().isTradingActive);
       }
     };
     window.addEventListener(BOT_STATUS_EVENT, handleStatusEvent);

@@ -456,12 +456,30 @@ export const TradingBot: React.FC = () => {
 
   useEffect(() => {
     isRunningRef.current = isRunning;
-    try {
-      localStorage.setItem(BOT_STATUS_STORAGE_KEY, isRunning ? '1' : '0');
-    } catch {
-      // ignore storage errors
-    }
-    window.dispatchEvent(new CustomEvent(BOT_STATUS_EVENT, { detail: { isRunning } }));
+
+    /**
+     * ซิงก์สถานะการทำงานจริงของน้อง LustBot (ตื่นเฉพาะตอนเปิดบอทและตลาดเปิดเทรดจริง)
+     * ช่วง Overnight / สุดสัปดาห์ / วันหยุดตลาดสหรัฐฯ น้องจะหลับพักผ่อนอัตโนมัติ
+     *
+     * @returns void
+     */
+    const syncMascotActiveStatus = (): void => {
+      const isMascotActive = isRunning && getUsMarket23hSessionStatus().isTradingActive;
+      try {
+        localStorage.setItem(BOT_STATUS_STORAGE_KEY, isMascotActive ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      window.dispatchEvent(new CustomEvent(BOT_STATUS_EVENT, { detail: { isRunning: isMascotActive } }));
+    };
+
+    syncMascotActiveStatus();
+    if (!isRunning) return;
+
+    const timerId = window.setInterval(syncMascotActiveStatus, 30_000);
+    return () => {
+      window.clearInterval(timerId);
+    };
   }, [isRunning]);
 
   // เมื่อออกจากหน้า /bot ให้แจ้ง Sidebar ว่าบอทไม่ได้ทำงานอยู่บนหน้านี้แล้ว (น้องกลับมานอนพัก)

@@ -12,6 +12,7 @@ import { Box, IconButton, Typography, keyframes, useTheme } from '@mui/material'
 import { Bot, ChevronUp, Minus, Plus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PATHS } from '../routes/paths';
+import { getUsMarket23hSessionStatus } from '../utils/usMarketTime';
 import { BOT_STATUS_EVENT, BOT_STATUS_STORAGE_KEY } from './SidebarBotMascotCard';
 import {
   MASCOT_SPEECH_EVENT,
@@ -90,7 +91,7 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
 
   const [isBotRunning, setIsBotRunning] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(BOT_STATUS_STORAGE_KEY) === '1';
+      return localStorage.getItem(BOT_STATUS_STORAGE_KEY) === '1' && getUsMarket23hSessionStatus().isTradingActive;
     } catch {
       return false;
     }
@@ -199,7 +200,7 @@ export const FloatingBotMascot: React.FC<FloatingBotMascotProps> = ({ isMobile }
     };
     const handleStorage = (ev: StorageEvent) => {
       if (ev.key === BOT_STATUS_STORAGE_KEY) {
-        setIsBotRunning(ev.newValue === '1');
+        setIsBotRunning(ev.newValue === '1' && getUsMarket23hSessionStatus().isTradingActive);
       } else if (ev.key === MASCOT_MINIMIZED_STORAGE_KEY) {
         setIsMinimized(ev.newValue === '1');
       } else if (ev.key === MASCOT_SIZE_STORAGE_KEY && ev.newValue !== null) {
