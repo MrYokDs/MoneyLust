@@ -1653,7 +1653,26 @@ export const TradingBot: React.FC = () => {
 
             const prevCloseForSync = getPreviousClosePrice(candidate);
             let liveCandidate = candidate;
-            if (isLatestBarFresh && latestBar) {
+            const freshMqttCandidateTick = mqttLatestPricesRef.current[candidate.symbol];
+            const hasFreshMqttTick = Boolean(
+              freshMqttCandidateTick &&
+              Date.now() - freshMqttCandidateTick.timestampMs < 10_000 &&
+              freshMqttCandidateTick.price > 0
+            );
+            if (hasFreshMqttTick && freshMqttCandidateTick) {
+              const syncedPrice = Number(freshMqttCandidateTick.price.toFixed(4));
+              const syncedChange = prevCloseForSync > 0 ? Number((syncedPrice - prevCloseForSync).toFixed(4)) : candidate.change;
+              const syncedChangePct =
+                prevCloseForSync > 0
+                  ? Number((((syncedPrice - prevCloseForSync) / prevCloseForSync) * 100).toFixed(2))
+                  : candidate.changePercent;
+              liveCandidate = {
+                ...candidate,
+                price: syncedPrice,
+                change: syncedChange,
+                changePercent: syncedChangePct,
+              };
+            } else if (isLatestBarFresh && latestBar) {
               const syncedPrice = Number(latestBar.close.toFixed(4));
               const syncedChange = prevCloseForSync > 0 ? Number((syncedPrice - prevCloseForSync).toFixed(4)) : candidate.change;
               const syncedChangePct =
@@ -1983,10 +2002,31 @@ export const TradingBot: React.FC = () => {
         }
 
         if (stateChanged) {
+          // กัน Race Condition: หากผู้ใช้เพิ่งกด "ขายทันที" หรือ "ให้บอทจัดการต่อ" ระหว่างที่รอบนี้กำลัง await API อยู่
+          // ให้คงสถานะ manualSellLimitPrice / manualSellSubmittedAtMs ล่าสุดจาก accountRef.current ไว้เสมอ
+          const latestManualStateById = new Map(
+            accountRef.current.positions.map((p) => [
+              p.id,
+              {
+                manualSellLimitPrice: p.manualSellLimitPrice,
+                manualSellSubmittedAtMs: p.manualSellSubmittedAtMs,
+              },
+            ])
+          );
+          const mergedPositions = nextPositions.map((p) => {
+            const latestManual = latestManualStateById.get(p.id);
+            if (!latestManual) return p;
+            return {
+              ...p,
+              manualSellLimitPrice: latestManual.manualSellLimitPrice,
+              manualSellSubmittedAtMs: latestManual.manualSellSubmittedAtMs,
+            };
+          });
+
           const updatedAccount: PaperAccountState = {
             ...accountRef.current,
             availableCash: nextCash,
-            positions: nextPositions,
+            positions: mergedPositions,
             trades: newTrades.slice(0, 500),
           };
           const tradeCountChanged = updatedAccount.trades.length !== accountRef.current.trades.length;
@@ -2026,7 +2066,16 @@ export const TradingBot: React.FC = () => {
     if (!isLocalHost || !isRunning || isRemoteMode) {
       setMqttConnected(false);
       mqttConnectedRef.current = false;
-      mqttSubscribedKeyRef.current = '';
+      if (isLocalHost && mqttSubscribedKeyRef.current) {
+        mqttSubscribedKeyRef.current = '';
+        void fetch('/api/webull/stream/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scope: 'bot', symbols: [] }),
+        }).catch(() => {
+          // ignore
+        });
+      }
       return;
     }
 
